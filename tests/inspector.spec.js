@@ -69,6 +69,125 @@ const FIXTURE_HTML = `<!DOCTYPE html><html><body style="margin:0;padding:40px;fo
   </div>
 </body></html>`;
 
+for (const mode of ['inspect', 'spacing']) {
+  test.describe(`${mode} panel dragging`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 1000 });
+      await page.setContent(FIXTURE_HTML);
+      await injectInspector(page, mode);
+      await hoverAndFlush(page, '#box-a');
+    });
+
+    const panelSelector = mode === 'inspect' ? '#__q-inspector-badge' : '#__q-spacing-panel';
+
+    async function dragPanel(page, dx, dy) {
+      const header = await page.locator(`${panelSelector} .__q-panel-drag`).boundingBox();
+      if (!header) throw new Error('Inspector title bar is not visible');
+      const x = header.x + 20;
+      const y = header.y + header.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + dx, y + dy, { steps: 10 });
+      await page.mouse.up();
+    }
+
+    test('unpinned panel moves without changing selection or pin state, and keeps its position on new hover', async ({ page }) => {
+      const panel = page.locator(panelSelector);
+      const before = await panel.boundingBox();
+      if (!before) throw new Error('Inspector panel is not visible');
+      const text = await panel.innerText();
+      const overlay = await page.locator('#__q-inspector-overlay').boundingBox();
+
+      await dragPanel(page, 350, 80);
+
+      const after = await panel.boundingBox();
+      if (!after) throw new Error('Inspector panel disappeared after dragging');
+      expect(after.x).toBeCloseTo(before.x + 350, 0);
+      expect(after.y).toBeCloseTo(before.y + 80, 0);
+      expect(await panel.innerText()).toBe(text);
+      expect(await page.locator('#__q-inspector-overlay').boundingBox()).toEqual(overlay);
+      expect(await page.evaluate(() => !!window.__qInspectorPinned)).toBe(false);
+
+      await hoverAndFlush(page, '#box-b');
+      const updated = await panel.boundingBox();
+      expect(updated?.x).toBeCloseTo(after.x, 0);
+      expect(updated?.y).toBeCloseTo(after.y, 0);
+      if (mode === 'inspect') await expect(panel).toContainText('box-b');
+      else await expect(panel).toContainText('Padding T/B');
+    });
+
+    test('pinned panel stays pinned after dragging and existing controls still work', async ({ page }) => {
+      await page.keyboard.press('p');
+      await dragPanel(page, 350, 40);
+      expect(await page.evaluate(() => window.__qInspectorPinned)).toBe(true);
+
+      if (mode === 'inspect') {
+        await page.locator(`${panelSelector} [data-style="xpath"]`).click();
+        await expect(page.locator(panelSelector)).toContainText('box-a');
+        await page.locator('#__q-pin-label').click();
+      } else {
+        await page.keyboard.press('a');
+        await expect(page.locator('#__q-gap-all-layer')).toBeVisible();
+        await page.keyboard.press('p');
+      }
+      expect(await page.evaluate(() => window.__qInspectorPinned)).toBe(false);
+      await hoverAndFlush(page, '#box-b');
+      if (mode === 'inspect') await expect(page.locator(panelSelector)).toContainText('box-b');
+      else await expect(page.locator(panelSelector)).toContainText('Padding T/B');
+    });
+
+    test('drag position is clamped at viewport edges and survives scroll and resize', async ({ page }) => {
+      const panel = page.locator(panelSelector);
+      await page.keyboard.press('p');
+      await dragPanel(page, -1000, -1000);
+      const topLeft = await panel.boundingBox();
+      expect(topLeft?.x).toBe(8);
+      expect(topLeft?.y).toBe(8);
+
+      await dragPanel(page, 2000, 2000);
+      const bottomRight = await panel.boundingBox();
+      if (!bottomRight) throw new Error('Inspector panel is not visible');
+      expect(bottomRight.x + bottomRight.width).toBeCloseTo(1272, 0);
+      expect(bottomRight.y + bottomRight.height).toBeCloseTo(992, 0);
+
+      await page.evaluate(() => {
+        document.body.style.minHeight = '2500px';
+        window.scrollTo(0, 100);
+      });
+      await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const afterScroll = await panel.boundingBox();
+      expect(afterScroll?.x).toBeCloseTo(bottomRight.x, 0);
+      expect(afterScroll?.y).toBeCloseTo(bottomRight.y, 0);
+      await page.setViewportSize({ width: 900, height: 800 });
+      await expect.poll(async () => {
+        const rect = await panel.boundingBox();
+        return !!rect && rect.x >= 8 && rect.y >= 8 &&
+          rect.x + rect.width <= 893 && rect.y + rect.height <= 793;
+      }).toBe(true);
+    });
+
+    test('Escape cancels an in-progress drag and exit clears the chosen position', async ({ page }) => {
+      const panel = page.locator(panelSelector);
+      const header = await panel.locator('.__q-panel-drag').boundingBox();
+      if (!header) throw new Error('Inspector title bar is not visible');
+      await page.mouse.move(header.x + 20, header.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(700, 100);
+      await page.keyboard.press('Escape');
+      await page.mouse.move(800, 200);
+      await page.mouse.up();
+      await expect(panel).toBeHidden();
+      await expect(page.locator('#__q-inspector-overlay')).toBeHidden();
+
+      await page.evaluate(() => { window.__qInspectorActive = true; });
+      await page.addScriptTag({ path: INSPECTOR_JS });
+      await hoverAndFlush(page, '#box-a');
+      const rect = await panel.boundingBox();
+      expect(rect?.x).toBeLessThan(200);
+    });
+  });
+}
+
 // ─── SPACING INSPECTOR tests ──────────────────────────────────────────────────
 
 test.describe('Spacing Inspector', () => {

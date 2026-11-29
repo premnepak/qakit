@@ -137,7 +137,7 @@
     border: '1px solid rgba(130,100,255,0.55)', color: '#eef0f6',
     maxWidth: '260px', minWidth: '180px',
     boxShadow: '0 10px 36px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.04)',
-    display: 'none', overflow: 'hidden',
+    display: 'none', overflowX: 'hidden', overflowY: 'auto', maxHeight: '90vh',
   });
   document.documentElement.appendChild(spacingPanel);
 
@@ -149,8 +149,84 @@
   });
   document.documentElement.appendChild(allGapLayer);
 
+  const panelPositions = new Map();
+  let panelDrag = null;
+
+  function movePanel(panel, left, top) {
+    // Measure at the viewport origin so fixed-position shrink-to-fit sizing
+    // doesn't change the panel width after its new left position is applied.
+    panel.style.left = '0px';
+    panel.style.top = '0px';
+    const rect = panel.getBoundingClientRect();
+    const position = {
+      left: Math.max(8, Math.min(left, window.innerWidth - rect.width - 8)),
+      top: Math.max(8, Math.min(top, window.innerHeight - rect.height - 8)),
+    };
+    panel.style.left = position.left + 'px';
+    panel.style.top = position.top + 'px';
+    panelPositions.set(panel, position);
+  }
+
+  function restorePanelPosition(panel) {
+    const position = panelPositions.get(panel);
+    if (!position) return false;
+    movePanel(panel, position.left, position.top);
+    return true;
+  }
+
+  function endPanelDrag() {
+    if (!panelDrag) return;
+    const { panel, pointerId, header } = panelDrag;
+    panelDrag = null;
+    header.style.cursor = 'grab';
+    if (panel.hasPointerCapture(pointerId)) panel.releasePointerCapture(pointerId);
+  }
+
+  [badge, spacingPanel].forEach(panel => {
+    panel.addEventListener('pointerdown', e => {
+      const header = e.target.closest('.__q-panel-drag');
+      if (!window.__qInspectorActive || !header || e.button !== 0 ||
+          e.target.closest('#__q-pin-label, button')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+        window.__qInspectorRafId = null;
+      }
+      const rect = panel.getBoundingClientRect();
+      panelDrag = {
+        panel, header, pointerId: e.pointerId,
+        offsetX: e.clientX - rect.left, offsetY: e.clientY - rect.top,
+      };
+      header.style.cursor = 'grabbing';
+      panel.setPointerCapture(e.pointerId);
+    });
+    panel.addEventListener('pointermove', e => {
+      if (!panelDrag || panelDrag.panel !== panel || panelDrag.pointerId !== e.pointerId) return;
+      if (!window.__qInspectorActive) { endPanelDrag(); return; }
+      e.preventDefault();
+      e.stopPropagation();
+      movePanel(panel, e.clientX - panelDrag.offsetX, e.clientY - panelDrag.offsetY);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => {
+      panel.addEventListener(type, e => {
+        if (panelDrag && panelDrag.panel === panel && panelDrag.pointerId === e.pointerId) {
+          endPanelDrag();
+        }
+      });
+    });
+  });
+  window.addEventListener('resize', () => {
+    [badge, spacingPanel].forEach(panel => {
+      if (panel.style.display !== 'none') restorePanelPosition(panel);
+    });
+  });
+
   // ── Hide all ──────────────────────────────────────────────────────────────
   function hideAll() {
+    endPanelDrag();
+    if (!window.__qInspectorActive) panelPositions.clear();
     [overlay, badge, marginBox, paddingBox, contentBox, spacingPanel, allGapLayer].forEach(el => {
       el.style.display = 'none';
     });
@@ -823,6 +899,8 @@
         pinBtn.textContent = window.__qInspectorPinned ? '📌 Pinned' : '📌 Pin';
         pinBtn.style.color = window.__qInspectorPinned ? '#f9c74f' : 'rgba(255,255,255,.5)';
         pinBtn.style.borderColor = window.__qInspectorPinned ? '#f9c74f' : 'rgba(255,255,255,.15)';
+        applyPinStyles();
+        if (!window.__qInspectorPinned) lastTarget = null;
         return;
       }
       // Output-style toggle (CSS / XPath / Playwright / Cypress)
@@ -925,7 +1003,7 @@
     }
 
     let html =
-      '<div style="background:rgba(0,229,160,.12);border-bottom:1px solid rgba(0,229,160,.2);padding:6px 11px;display:flex;align-items:center;justify-content:space-between;gap:6px">' +
+      '<div class="__q-panel-drag" title="Drag to move" style="pointer-events:auto;cursor:grab;touch-action:none;user-select:none;background:rgba(0,229,160,.12);border-bottom:1px solid rgba(0,229,160,.2);padding:6px 11px;display:flex;align-items:center;justify-content:space-between;gap:6px">' +
         '<span style="font-size:13px;color:rgba(0,229,160,.98);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;font-weight:600">&lt;' + tag + ctx + '&gt;</span>' +
         '<span id="__q-pin-label" style="font-size:11px;color:rgba(255,255,255,.7);cursor:pointer;padding:2px 7px;border-radius:3px;border:1px solid rgba(255,255,255,.25);flex-shrink:0" ' +
           'title="Click to pin / unpin (P)">📌 Pin</span>' +
@@ -1090,7 +1168,7 @@
     }
 
     html += '<div style="font-size:10.5px;color:#7ec8ff;margin-top:5px;text-align:center;padding:0 2px;line-height:1.6;display:flex;justify-content:center;">' +
-      '<span style="display:inline-block;padding:3px 8px;border-radius:4px;border:1px solid rgba(126,200,255,.45);background:rgba(80,160,255,.12);max-width:100%;">Press <strong style="font-weight:800;color:#ff7d7d">P</strong> to 📌 pin/unpin · <strong style="font-weight:800;color:#ff7d7d">Esc</strong> to Exit<br><span style="color:#ff7d7d;font-weight:800">⎘</span> copy · <span style="color:#ff7d7d;font-weight:800">Alt/⌥</span>-click drill · click <span style="color:#ff7d7d;font-weight:800">crumb</span> to navigate</span>' +
+      '<span style="display:inline-block;padding:3px 8px;border-radius:4px;border:1px solid rgba(126,200,255,.45);background:rgba(80,160,255,.12);max-width:100%;">Press <strong style="font-weight:800;color:#ff7d7d">P</strong> to 📌 pin/unpin · <strong style="font-weight:800;color:#ff7d7d">Esc</strong> to Exit<br>Drag title bar to move<br><span style="color:#ff7d7d;font-weight:800">⎘</span> copy · <span style="color:#ff7d7d;font-weight:800">Alt/⌥</span>-click drill · click <span style="color:#ff7d7d;font-weight:800">crumb</span> to navigate</span>' +
     '</div>';
     html += '</div>';
     badge.innerHTML = html;
@@ -1592,7 +1670,7 @@
 
     spacingPanel.innerHTML =
       // Header
-      '<div style="background:rgba(130,100,255,.22);border-bottom:1px solid rgba(130,100,255,.35);padding:6px 10px;font-size:12.5px;color:#c9bbff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' +
+      '<div class="__q-panel-drag" title="Drag to move" style="pointer-events:auto;cursor:grab;touch-action:none;user-select:none;background:rgba(130,100,255,.22);border-bottom:1px solid rgba(130,100,255,.35);padding:6px 10px;font-size:12.5px;color:#c9bbff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' +
         '&lt;' + s.tag + (s.testId ? ' ' + s.testId : '') + '&gt;' +
       '</div>' +
       '<div style="padding:8px 10px;display:flex;flex-direction:column;gap:4px;">' +
@@ -1650,6 +1728,7 @@
             (s.lineHeight && s.lineHeight !== 'normal' ? sRow('Line height', formatSpacing(s.lineHeight), '#f9c74f') : '') +
             (s.letterSpacing && s.letterSpacing !== 'normal' ? sRow('Letter spacing', formatSpacing(s.letterSpacing), '#f9c74f') : '') +
           '</div>' : '') +
+        '<div style="font-size:11px;color:#7ec8ff;margin-top:4px">Drag title bar to move · P to pin/unpin</div>' +
         '<div style="border-top:1px solid rgba(255,255,255,.12);margin:4px 0 0;padding-top:6px;">' +
           '<span style="display:inline-block;padding:3px 8px;border-radius:6px;border:1px solid rgba(126,200,255,.45);background:rgba(80,160,255,.12);font-size:11.5px;letter-spacing:.05px;color:#7ec8ff;white-space:nowrap;">' +
             'Press <strong style="font-weight:800;color:#ff7d7d;">A</strong> = ' + (showAllSpacingGaps ? 'Hide' : 'Show') + ' <span style="text-decoration:underline;text-underline-offset:1px;font-weight:700;color:#ff7d7d;">A</span>ll page gaps' +
@@ -1658,6 +1737,7 @@
       '</div>';
 
     spacingPanel.style.display = 'block';
+    if (restorePanelPosition(spacingPanel)) return panelPositions.get(spacingPanel).left;
     spacingPanel.style.left = '0px'; spacingPanel.style.top = '0px';
 
     const pw = spacingPanel.offsetWidth;
@@ -1704,6 +1784,7 @@
     const vw     = window.innerWidth;
     const vh     = window.innerHeight;
     badge.style.display = 'block';
+    if (restorePanelPosition(badge)) return;
     badge.style.left = '0px'; badge.style.top = '0px';
     const bw     = badge.offsetWidth;
     const bh     = badge.offsetHeight;
@@ -1776,10 +1857,10 @@
   function onMouseMove(e) {
     if (!window.__qInspectorActive) return;
     // If pinned, badge is frozen — don't update on mouse move
-    if (window.__qInspectorPinned) return;
+    if (window.__qInspectorPinned || panelDrag) return;
     // Use elementFromPoint to get the topmost element under the cursor
     const el = document.elementFromPoint(e.clientX, e.clientY) || e.target;
-    if (el === overlay || el === badge || el === spacingPanel ||
+    if (badge.contains(el) || spacingPanel.contains(el) || el === overlay ||
         el === marginBox || el === paddingBox || el === contentBox ||
         (el.id && el.id.startsWith('__q-'))) return;
     if (el === lastTarget) return;
@@ -1797,6 +1878,7 @@
       // Re-check active flag — Esc may have fired between mousemove and rAF callback,
       // which would otherwise leave the green overlay visible after deactivation.
       if (!window.__qInspectorActive) { hideAll(); return; }
+      if (window.__qInspectorPinned || panelDrag) return;
       hideAll();
 
       if (window.__qInspectorMode === 'spacing') {
@@ -1820,6 +1902,7 @@
 
   function onScroll() {
     if (!window.__qInspectorActive || !lastTarget) return;
+    if (panelDrag) return;
     hideAll();
     if (window.__qInspectorMode === 'spacing') {
       positionOverlay(lastTarget);
@@ -1840,6 +1923,8 @@
 
   // Helper to apply/remove pointer events based on pin state
   function applyPinStyles() {
+    endPanelDrag();
+    spacingPanel.style.pointerEvents = window.__qInspectorPinned ? 'auto' : 'none';
     if (window.__qInspectorPinned) {
       badge.style.pointerEvents = 'auto';
       badge.style.userSelect    = 'text';
@@ -1857,7 +1942,7 @@
   // Fix 20: Alt+click also works in spacing mode for drill-down.
   document.addEventListener('click', (e) => {
     if (!window.__qInspectorActive) return;
-    if (e.target === badge || badge.contains(e.target)) return; // handled inline
+    if (badge.contains(e.target) || spacingPanel.contains(e.target)) return;
 
     // Alt (Option on Mac) + click → drill down. Works in BOTH inspect AND spacing modes.
     // Picks the literal element under the cursor, bypassing snap-to-ancestor.
@@ -1899,12 +1984,18 @@
   }, { capture: true });
 
   document.addEventListener('mousemove',  (e) => onMouseMove(e), { capture: true, passive: true });
-  document.addEventListener('mouseleave', () => { if (!window.__qInspectorPinned) { lastTarget = null; hideAll(); } }, { capture: true });
+  document.addEventListener('mouseleave', e => {
+    if (!e.relatedTarget && !window.__qInspectorPinned && !panelDrag) {
+      lastTarget = null;
+      hideAll();
+    }
+  }, { capture: true });
   window.addEventListener('scroll',       onScroll, { passive: true });
 
   document.addEventListener('keydown', (e) => {
     if (!window.__qInspectorActive) return;
     if (e.key === 'Escape') {
+      endPanelDrag();
       if (window.__qInspectorPinned) {
         // First Esc unpins
         window.__qInspectorPinned = false;
