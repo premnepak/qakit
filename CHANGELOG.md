@@ -9,9 +9,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+---
+
+## [1.1.1] — In preparation
+
 ### Fixed
 - **Net Rules** — the creation form and existing-rule controls/list now share a scrollable area, so rule details and actions remain reachable in the fixed-height popup, including with advanced options expanded.
 - **Net Rules help** — corrected outdated guidance that described block and redirect rules as unavailable.
+- **Net Rules initialization** — concurrent first-time reads and writes no longer overwrite newly created rules during migration.
+
+### Changed
+- The panel title now uses **Network Rules** instead of Unified Rules.
 
 ### Quality
 - **Playwright test architecture** — added reusable page objects for popup panels and standalone tools, a shared base page and page-object fixture factory, plus example tests and migration documentation.
@@ -189,6 +197,7 @@ Internal pre-release versions (0.0.x) are kept here for historical traceability,
 - **MINOR** — new feature added
 - **PATCH** — bug fix or doc update
 
+[1.1.1]: https://github.com/premnepak/qakit/releases/tag/v1.1.1
 [1.1.0]: https://github.com/premnepak/qakit/releases/tag/v1.1.0
 [1.0.6]: https://github.com/premnepak/qakit/releases/tag/v1.0.6
 [1.0.5]: https://github.com/premnepak/qakit/releases/tag/v1.0.5
