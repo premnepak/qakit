@@ -2,7 +2,7 @@
 
 > All-in-one browser toolkit for QA engineers and web developers.
 
-**Status:** v1.1.1 — in preparation
+**Status:** v1.1.1
 
 QAKit puts the tools QA engineers and developers reach for every day into a single fast popup — element inspection, screenshot capture, analytics monitoring, network mocking, page audits, cookie management, and more — replacing half a dozen single-purpose extensions and the constant juggling of DevTools tabs.
 
@@ -123,7 +123,7 @@ After running `./scripts/package.sh`, the resulting `releases/qakit-vX.Y.Z.zip` 
 
 ## Version
 
-**1.1.1** (in preparation) — see [`CHANGELOG.md`](CHANGELOG.md) for full version history.
+**1.1.1** — see [`CHANGELOG.md`](CHANGELOG.md) for full version history.
 
 ## License
 

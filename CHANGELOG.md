@@ -11,7 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
-## [1.1.1] — In preparation
+## [1.1.1] — 2026-11-29
 
 ### Fixed
 - **Net Rules** — the creation form and existing-rule controls/list now share a scrollable area, so rule details and actions remain reachable in the fixed-height popup, including with advanced options expanded.
