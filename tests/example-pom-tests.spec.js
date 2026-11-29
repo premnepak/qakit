@@ -35,10 +35,12 @@ test.describe('Example: Basic Navigation', () => {
     // The PopupPage provides methods for consistent panel navigation
     await popup.openPanel('cookies');
     await expect(popup.panel('cookies')).toHaveClass(/active/);
+    await expect(popup.panel('cookies')).toBeInViewport({ ratio: 0.99 });
     
     // Switch to another panel
     await popup.openPanel('utils');
     await expect(popup.panel('utils')).toHaveClass(/active/);
+    await expect(popup.panel('cookies')).not.toHaveClass(/active/);
   });
 });
 

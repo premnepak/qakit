@@ -167,6 +167,11 @@ class PopupPage extends BasePage {
   elementById(id) { return this.page.locator(`#${id}`); }
 
   async openPanel(tab) {
+    const activePanel = this.page.locator('.panel.active:not(#panel-home)');
+    if (await activePanel.count()) {
+      await activePanel.locator('.panel-nav-back').click();
+      await expect(activePanel).toHaveCount(0);
+    }
     await this.homeTile(tab).click();
     await expect(this.panel(tab)).toHaveClass(/active/);
   }

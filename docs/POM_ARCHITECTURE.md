@@ -89,7 +89,7 @@ Main popup UI with access to all extension features.
 - `actionTile(action)` - Get action tile by data-action
 - `panel(tab)` - Get panel by name
 - `subtab(group, sub)` - Get subtab element
-- `openPanel(tab)` - Open a panel and wait for it to be active
+- `openPanel(tab)` - Return via the active tool's Home button if needed, then open the requested panel and wait for it to be active
 - `openStandalone(action)` - Open standalone page (new tab)
 
 **Usage:**

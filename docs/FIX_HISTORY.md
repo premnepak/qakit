@@ -6,6 +6,18 @@ The numbering (Issue 64, Issue 65, etc.) reflects the chronological tracking fro
 
 ---
 
+## CI regression — Page-object navigation clicks through an active panel
+
+**Symptom:** The multiple-panel POM example timed out clicking the Utilities Home tile because the active Cookies panel intercepted pointer events.
+
+**Root cause:** `PopupPage.openPanel()` assumed Home was unobstructed. Sequential calls only succeeded when the next tile click happened before the first panel finished sliding in.
+
+**Fix:** Return through the active tool panel's Home button before clicking another Home tile. The existing navigation test now waits until Cookies is onscreen before switching and verifies that Cookies is deactivated.
+
+**Files touched:** `tests/pages/popup-page.js`, `tests/example-pom-tests.spec.js`, `docs/POM_ARCHITECTURE.md`
+
+---
+
 ## CI regression — Workspace tiles briefly outside narrow-screen bounds
 
 **Symptom:** The workspace accessibility test intermittently measured a Network Rules tile beyond the 320px viewport.
