@@ -4,8 +4,7 @@ let allCookies = [];
 let cookieEditingName = null;
 
 async function getCookieTab() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  return tab || null;
+  return window.qakitGetTargetTab();
 }
 
 async function loadCookies() {

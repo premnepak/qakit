@@ -326,7 +326,7 @@ function switchBodyTab(tab) {
 // ── Helper ────────────────────────────────────────────────────────────────────
 async function getActiveTabForNet() {
   try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const tab = await window.qakitGetTargetTab();
     const matchFn = window.domainsMatchUrl || ((u) => u && u.startsWith('http'));
     return (tab?.url && matchFn(tab.url)) ? tab : null;
   } catch { return null; }

@@ -55,6 +55,34 @@ test.describe('Utils panel — UI', () => {
     await expect(popup.b64Input).toBeVisible();
   });
 
+  test('opens the selected utility in a larger standalone tab', async ({ popup, popupPage, context }) => {
+    await openUtilsPanel(popup);
+    await popup.subtab('util', 'base64').click();
+    const [page] = await Promise.all([
+      context.waitForEvent('page'),
+      popupPage.locator('#openUtilsTabBtn').click(),
+    ]);
+    await page.waitForLoadState('domcontentloaded');
+    await expect(page).toHaveURL(/encoder-decoder\.html#base64$/);
+    await expect(page.locator('#utilsub-base64')).toBeVisible();
+    await page.locator('#b64Input').fill('hello ✓');
+    await page.locator('#b64EncodeBtn').click();
+    await expect(page.locator('#b64Output')).toHaveValue(Buffer.from('hello ✓').toString('base64'));
+    const inputBox = await page.locator('#b64Input').boundingBox();
+    expect(inputBox.width).toBeGreaterThan(420);
+    expect(inputBox.height).toBeGreaterThan(100);
+
+    await page.locator('.util-subtab[data-sub="url"]').click();
+    await page.locator('#urlInput').fill('hello world');
+    await page.locator('#urlEncodeBtn').click();
+    await expect(page.locator('#urlOutput')).toHaveValue('hello%20world');
+    await page.locator('.util-subtab[data-sub="jwt"]').click();
+    await page.locator('#jwtInput').fill(TEST_JWT);
+    await page.locator('#jwtDecodeBtn').click();
+    await expect(page.locator('#jwtDecodeOut')).toContainText('user123');
+    await page.close();
+  });
+
   // ── JWT decode ──────────────────────────────────────────────────────────────
 
   test('JWT Decode button produces output for a valid token', async ({ popup, popupPage }) => {

@@ -68,8 +68,7 @@ const GEO_PRESETS = [
 ];
 
 async function getGeoTab() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  return tab || null;
+  return window.qakitGetTargetTab();
 }
 
 async function attachDebugger(tabId) {

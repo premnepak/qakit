@@ -1075,7 +1075,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 
   if (msg.action === 'INJECT_SPELL') {
-    injectSpellBundle(sender.tab?.id || msg.tabId).then(() => sendResponse({ ok: true }));
+    const extensionPage = sender.url?.startsWith(chrome.runtime.getURL(''));
+    const tabId = extensionPage ? (msg.tabId || sender.tab?.id) : (sender.tab?.id || msg.tabId);
+    injectSpellBundle(tabId).then(() => sendResponse({ ok: true }));
     return true;
   }
 
@@ -1292,7 +1294,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   // Page scripts: inject on demand
   if (msg.action === 'INJECT_PAGE_SCRIPTS') {
-    const tabId = sender.tab?.id || msg.tabId;
+    const extensionPage = sender.url?.startsWith(chrome.runtime.getURL(''));
+    const tabId = extensionPage ? (msg.tabId || sender.tab?.id) : (sender.tab?.id || msg.tabId);
     if (tabId) {
       ensurePageScripts(tabId).then(() => sendResponse({ ok: true })).catch(e => sendResponse({ error: e.message }));
       return true;
@@ -1303,7 +1306,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   // Full-page screenshot: orchestrate scroll+stitch
   if (msg.action === 'CAPTURE_FULL_PAGE') {
-    const tabId = sender.tab?.id || msg.tabId;
+    const extensionPage = sender.url?.startsWith(chrome.runtime.getURL(''));
+    const tabId = extensionPage ? (msg.tabId || sender.tab?.id) : (sender.tab?.id || msg.tabId);
     if (!tabId) { sendResponse({ error: 'no tab' }); return; }
     captureFullPage(tabId)
       .then(result => sendResponse({ ok: true, ...result }))

@@ -1365,6 +1365,70 @@
   ::-webkit-scrollbar { width: 3px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: #c5cbd4; border-radius: 2px; }
+
+  body.rules-window { width: 100%; height: 100vh; }
+  body.rules-window > .header, body.rules-window > .feedback-footer,
+  body.rules-window > #dlPermBanner, body.rules-window > #analyticsFooter,
+  body.rules-window #panel-home, body.rules-window #rulesOpenWindowArea { display: none !important; }
+  body.rules-window #panel-rules { transform: none; z-index: 3; }
+  .rules-workspace-title { display: none; }
+  body.rules-window .rules-workspace-title {
+    display: block; padding: 14px 18px; background: #1a1f2c;
+    color: #fff; font-size: 15px; font-weight: 700;
+  }
+  body.rules-window #panel-rules > .net-panel { padding: 12px; }
+  body.rules-window #panel-rules .net-input,
+  body.rules-window #panel-rules .net-select,
+  body.rules-window #panel-rules button,
+  body.rules-window #panel-rules summary,
+  body.rules-window #panel-rules [style*="font-size"],
+  body.rules-window #rulesEditModal .net-input,
+  body.rules-window #rulesEditModal .net-select,
+  body.rules-window #rulesEditModal button,
+  body.rules-window #rulesEditModal label { font-size: 13px !important; }
+  body.rules-window #rulesEditModal .net-modal { width: min(600px, 95vw) !important; max-height: 90vh; overflow-y: auto; }
+  body.workspace-panel { width: 100%; height: 100vh; }
+  body.workspace-panel > .header, body.workspace-panel > .feedback-footer,
+  body.workspace-panel > #dlPermBanner,
+  body.workspace-panel #panel-home, body.workspace-panel .panel-nav-back,
+  body.workspace-panel #rulesOpenWindowArea, body.workspace-panel #openUtilsTabBtn { display: none !important; }
+  body.workspace-panel .panel.active { transform: none; }
+  body.workspace-panel .net-input, body.workspace-panel .net-select,
+  body.workspace-panel .net-textarea, body.workspace-panel button { font-size: 13px !important; }
+  body.workspace-panel .panel-nav {
+    min-height: 62px; padding: 16px 24px;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  body.workspace-panel .panel-nav-title {
+    position: static; transform: none; color: var(--text);
+    font: 700 18px/1.3 -apple-system, 'Segoe UI', sans-serif; text-align: left;
+  }
+  body.workspace-panel .rules-workspace-title {
+    display: block; padding: 18px 24px; background: var(--surface);
+    border-bottom: 1px solid var(--border); color: var(--text);
+    font: 700 18px/1.3 -apple-system, 'Segoe UI', sans-serif;
+  }
+  body.workspace-panel #panel-rules > .net-panel { padding: 20px 24px; }
+  body.workspace-panel #rulesComposerBlock,
+  body.workspace-panel #rulesManageSection {
+    margin-bottom: 14px; border: 1px solid var(--border) !important;
+    border-radius: 10px; overflow: hidden;
+  }
+  body.workspace-panel #rulesComposerBlock { padding: 18px !important; }
+  body.workspace-panel #rulesManageSection summary { padding: 14px 18px !important; }
+  body.workspace-panel #panel-rules [style*="font-size"] { font-size: 13px !important; }
+  body.workspace-panel #panel-rules .rules-type-tile { min-height: 42px; }
+  body.workspace-panel #rulesEditModal .net-modal { width: min(600px, 95vw) !important; max-height: 90vh; overflow-y: auto; }
+  body.workspace-panel .net-label, body.workspace-panel .setting-desc,
+  body.workspace-panel .empty-text, body.workspace-panel .ls-status { font-size: 12px; }
+  @media (max-width: 520px) {
+    body.workspace-panel #panel-rules > .net-panel { padding: 14px; }
+    body.workspace-panel #rulesComposerBlock { padding: 14px !important; }
+    body.workspace-panel #rulesTypeTiles { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) !important; }
+  }
+  body.workspace-panel ::-webkit-scrollbar { width: 8px; }
+  .workspace-element-capture { display: none; }
+  body.workspace-panel .workspace-element-capture { display: block; }
 </style>
 </head>
 <body>
@@ -1442,6 +1506,9 @@
      Home Panel — default landing screen.
      ═══════════════════════════════════════════════════════════════════════════ -->
 <div class="panel active" id="panel-home">
+  <div style="padding:6px 10px;text-align:right;border-bottom:1px solid var(--border)">
+    <button class="btn-ghost" id="openWorkspaceBtn">↗ Open QAKit Workspace</button>
+  </div>
   <!-- Compact status strip — only shows indicators that have something to show -->
   <div class="home-status-strip" id="homeStatusStrip">
     <span class="home-status-dom" id="homeDomain">—</span>
@@ -1602,6 +1669,7 @@
     <div style="display:flex;gap:5px;padding:6px 8px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0">
       <button class="btn-accent" id="ss-fullBtn"   title="Capture full page — Ctrl+Shift+F / Cmd+Shift+F" style="flex:1;font-size:9px;padding:6px 4px">📄 Full Page</button>
       <button class="btn-ghost"  id="ss-regionBtn" title="Select a region to capture — Ctrl+Shift+Z / Cmd+Shift+Z" style="flex:1;font-size:9px;padding:6px 4px">⬚ Region</button>
+      <button class="btn-ghost workspace-element-capture" id="ss-elementBtn" title="Select an element to capture">Element</button>
       <button class="btn-ghost"  id="ssCopyBtn"    title="Copy screenshot to clipboard" style="font-size:9px;padding:6px 8px">⎘</button>
       <button class="btn-accent" id="ssSaveBtn"    title="Save screenshot as PNG"       style="font-size:9px;padding:6px 10px">⬇ Save</button>
       <button class="btn-ghost"  id="ssClearBtn"   title="Clear screenshot canvas"      style="font-size:9px;padding:6px 7px">✕</button>
@@ -1966,7 +2034,12 @@
 
 <!-- Network Rules Panel -->
 <div class="panel" id="panel-rules">
+  <div class="rules-workspace-title">QAKit · Network Rules</div>
   <div class="net-panel">
+    <div id="rulesOpenWindowArea" style="padding:6px 10px;border-bottom:1px solid var(--border);text-align:right">
+      <button class="btn-ghost" id="rulesOpenWindowBtn">↗ Open in separate window</button>
+      <div style="font-size:8.5px;color:var(--muted);margin-top:4px">Unsaved drafts are not transferred.</div>
+    </div>
     <div id="rulesComposerBlock" style="padding:8px 10px;border-bottom:1px solid var(--border);background:var(--surface)">
       <div style="font-size:10px;font-weight:700;color:var(--text);margin-bottom:6px">Create Rule</div>
       <div id="rulesComposerHint" style="font-size:8.5px;color:var(--muted);margin-bottom:8px">Pick one flow below. Each flow has its own focused panel.</div>
@@ -2206,6 +2279,9 @@
 
 <!-- Utils Panel (JWT / URL / Base64) -->
 <div class="panel" id="panel-utils">
+  <div style="padding:6px 10px;text-align:right;border-bottom:1px solid var(--border)">
+    <button class="btn-ghost" id="openUtilsTabBtn" title="Open a fresh Encoder / Decoder workspace in a new tab">↗ Open in new tab</button>
+  </div>
   <!-- Sub-tabs (Encode = JWT, URL, Base64). JSON/Compare moved to Tools tab. -->
   <div class="pt-subtab-bar" style="background:var(--tab-bg)">
     <button class="util-subtab pt-subtab active" data-sub="jwt"      style="flex:1">🔑 JWT</button>
@@ -2621,6 +2697,7 @@
   <a href="mailto:qakit.extension@gmail.com" class="feedback-link">Feedback</a><span class="feedback-sep">·</span><a href="privacy-policy.html" target="_blank" class="feedback-link">Privacy</a><span class="feedback-sep">·</span><a href="help.html" target="_blank" class="feedback-link">Help</a>
 </div>
 
+<script src="workspace-target.js"></script>
 <script src="pagetools.js"></script>
 <script src="network-mock.js"></script>
 <script src="settings.js"></script>

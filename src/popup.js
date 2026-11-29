@@ -1,4 +1,12 @@
 // popup.js — QAKit
+const isRulesWindow = new URLSearchParams(location.search).get('workspace') === 'rules';
+const isWorkspacePanel = window.qakitWorkspacePanel;
+if (isRulesWindow) {
+  document.body.classList.add('rules-window');
+  document.title = 'QAKit · Network Rules';
+  document.getElementById('panel-rules').classList.add('active');
+}
+if (isWorkspacePanel) document.body.classList.add('workspace-panel');
 
 const CATEGORY_COLORS = {
   // DOM events (content.js)
@@ -709,8 +717,7 @@ async function execLS(tabId, operation) {
 }
 
 async function getActiveTab() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  return tab;
+  return window.qakitGetTargetTab();
 }
 
 async function fetchAndRenderLS() {
@@ -975,6 +982,32 @@ function showLsToast(msg, isError) {
 }
 window.showLsToast = showLsToast;
 
+document.getElementById('openWorkspaceBtn')?.addEventListener('click', async () => {
+  try {
+    const tab = await window.qakitGetTargetTab();
+    const url = new URL(chrome.runtime.getURL('workspace.html'));
+    if (tab?.id && /^https?:/.test(tab.url || '')) url.searchParams.set('target', String(tab.id));
+    await chrome.tabs.create({ url: url.href });
+  } catch (error) {
+    console.error('[QAKit] Could not open workspace', error);
+    showLsToast('Could not open workspace', true);
+  }
+});
+
+document.getElementById('rulesOpenWindowBtn')?.addEventListener('click', async () => {
+  try {
+    await chrome.windows.create({
+      url: chrome.runtime.getURL('popup.html') + '?workspace=rules',
+      type: 'popup',
+      width: 1000,
+      height: 800,
+    });
+  } catch (error) {
+    console.error('[QAKit] Could not open Network Rules window', error);
+    showLsToast('Could not open Network Rules window', true);
+  }
+});
+
 
 // ── Tab switching ─────────────────────────────────────────────────────────────
 // Panel labels for the ← Back nav bar
@@ -1092,6 +1125,7 @@ const LAST_TAB_KEY = 'qakit_last_active_tab';
 
 // ── Persist last active tab so popup reopens on the user's last tab ────────────
 function persistActiveTab(tabId) {
+  if (isWorkspacePanel) return;
   chrome.storage.local.set({ [LAST_TAB_KEY]: tabId }).catch(() => {});
 }
 
@@ -1107,7 +1141,7 @@ async function restoreLastTab() {
   } catch(_) {}
 }
 async function checkCurrentTab() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const tab = await window.qakitGetTargetTab();
   if (!tab?.url) { isAllowedTab = false; updateStatus(); updateFooterVisibility(); return; }
 
   // Always load latest settings before domain check — fixes race where
@@ -1223,6 +1257,7 @@ function formatRecentTime(isoStr) {
 
 // Populate Home panel with live session data. Called whenever state changes.
 function updateHomePanel() {
+  if (isWorkspacePanel || isRulesWindow) return;
   const panel = document.getElementById('panel-home');
   if (!panel) return;
 
@@ -2943,8 +2978,9 @@ if (typeof render === 'function') {
 // ── Controls ──────────────────────────────────────────────────────────────────
 document.getElementById('pauseBtn')?.addEventListener('click', async () => {
   if (!isAllowedTab) return;
+  const tab = await window.qakitGetTargetTab();
+  if (!tab?.id) { showToast('Select an available web tab'); return; }
   paused = !paused;
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   chrome.tabs.sendMessage(tab.id, { action: paused ? 'PAUSE' : 'RESUME' });
   updateStatus();
 });
@@ -2952,8 +2988,9 @@ document.getElementById('pauseBtn')?.addEventListener('click', async () => {
 // New header recording toggle (iOS-style switch) — same behaviour as pauseBtn
 document.getElementById('recToggle')?.addEventListener('click', async () => {
   if (!isAllowedTab) return;
+  const tab = await window.qakitGetTargetTab();
+  if (!tab?.id) { showToast('Select an available web tab'); return; }
   paused = !paused;
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   chrome.tabs.sendMessage(tab.id, { action: paused ? 'PAUSE' : 'RESUME' });
   updateStatus();
 });
@@ -2979,7 +3016,7 @@ document.getElementById('clearBtn').addEventListener('click', () => {
   btn.style.color = '';
   allEvents = [];
   chrome.runtime.sendMessage({ action: 'CLEAR_ALL' });
-  chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
+  window.qakitGetTargetTab().then(tab => {
     const matchFnClear = window.domainsMatchUrl || ((u) => u && u.startsWith('http'));
     if (tab?.url && matchFnClear(tab.url)) chrome.tabs.sendMessage(tab.id, { action: 'CLEAR' });
   });
@@ -3168,7 +3205,7 @@ document.getElementById('consoleClearBtn').addEventListener('click', async () =>
   // Req 6: reset the shim on the page so stale browser console errors
   // don't re-appear — clear the installed flag so next page action re-injects fresh
   try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const tab = await window.qakitGetTargetTab();
     if (tab?.id) {
       await chrome.scripting.executeScript({
         target: { tabId: tab.id },
@@ -3194,7 +3231,7 @@ Object.defineProperty(window, '_activeTab', { get: () => activeTab });
 let inspectorMode   = null; // null | 'inspect' | 'spacing'
 
 async function getInspectorTab() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const tab = await window.qakitGetTargetTab();
   const matchFn = window.domainsMatchUrl || ((url) => url && url.startsWith('http'));
   return (tab?.url && matchFn(tab.url)) ? tab : null;
 }
@@ -3204,6 +3241,7 @@ async function activateInspector(mode) {
   if (!tab) { showToast('Inspector: navigate to an allowed domain first'); return; }
 
   try {
+    await window.qakitFocusTarget(tab);
     // Inject inspector.js into MAIN world — the __MODE__ placeholder
     // is replaced at runtime via a wrapper function
     // Pass custom test attr from settings into inspector
@@ -3254,7 +3292,7 @@ async function activateInspector(mode) {
     inspectorMode = mode;
     updateInspectorBtns();
     showToast((mode === 'spacing' ? '📐 Spacing' : '🔍 Inspector') + ' ON — Esc to exit');
-    window.close();
+    window.qakitClosePopup();
 
   } catch(e) {
     showToast('Could not inject: ' + e.message);
@@ -3344,21 +3382,23 @@ document.getElementById('spacingBtn').addEventListener('click', async () => {
   const vEl = document.querySelector('.logo-version');
   if (vEl) vEl.textContent = 'v' + chrome.runtime.getManifest().version;
 })();
-try {
-  if (typeof initPageTools === 'function') initPageTools();
-} catch(e) {
-  console.error('[QAKit] initPageTools failed:', e);
-  const pt = document.getElementById('panel-pagetools');
-  if (pt) pt.innerHTML = '<div style="padding:20px;color:var(--warn);font-size:10px">⚠ Page Kit failed to load: ' + e.message + '</div>';
+if (!isRulesWindow) {
+  try {
+    if (typeof initPageTools === 'function') initPageTools();
+  } catch(e) {
+    console.error('[QAKit] initPageTools failed:', e);
+    const pt = document.getElementById('panel-pagetools');
+    if (pt) pt.innerHTML = '<div style="padding:20px;color:var(--warn);font-size:10px">⚠ Page Kit failed to load: ' + e.message + '</div>';
+  }
+  if (typeof initNetworkMock   === 'function') initNetworkMock();
+  if (typeof initPageAudit     === 'function') initPageAudit();
+  if (typeof initCookieManager === 'function') initCookieManager();
+  if (typeof initGeolocation   === 'function') initGeolocation();
+  if (typeof initTime          === 'function') initTime();
+  if (typeof initUtils         === 'function') initUtils();
+  if (typeof initHeaders       === 'function') initHeaders();
+  if (typeof initEnvMarker     === 'function') initEnvMarker();
 }
-if (typeof initNetworkMock   === 'function') initNetworkMock();
-if (typeof initPageAudit     === 'function') initPageAudit();
-if (typeof initCookieManager === 'function') initCookieManager();
-if (typeof initGeolocation   === 'function') initGeolocation();
-if (typeof initTime          === 'function') initTime();
-if (typeof initUtils         === 'function') initUtils();
-if (typeof initHeaders       === 'function') initHeaders();
-if (typeof initEnvMarker     === 'function') initEnvMarker();
 if (typeof initSettings      === 'function') initSettings();
 
 // ── Option 2 nav init ───────────────────────────────────────────────────────
@@ -3395,7 +3435,6 @@ function initSubTabs(tabClass, subClass) {
     });
   });
 }
-initSubTabs('util-subtab', 'util-sub');
 initSubTabs('tools-subtab', 'tools-sub');
 
 // ── Page Tools quick-action buttons ──────────────────────────────────────────
@@ -3465,14 +3504,28 @@ document.getElementById('settingsCloseBtn')?.addEventListener('click', closeSett
 })();
 
 // ── Init ──────────────────────────────────────────────────────────────────────
-checkCurrentTab();
-loadEvents();
-checkInspectorState();
-restoreLastTab(); // open on the tab the user was last on
+if (!isRulesWindow && !isWorkspacePanel) {
+  checkCurrentTab();
+  loadEvents();
+  checkInspectorState();
+  restoreLastTab(); // open on the tab the user was last on
 
-// Initial Home panel populate + 30s tick so session age stays fresh
-updateHomePanel();
-setInterval(updateHomePanel, 30_000);
+  // Initial Home panel populate + 30s tick so session age stays fresh
+  updateHomePanel();
+  setInterval(updateHomePanel, 30_000);
+}
+if (isWorkspacePanel) {
+  const panel = new URLSearchParams(location.search).get('panel');
+  if (panel && Object.hasOwn(PANEL_LABELS, panel)) {
+    switchToTab(panel);
+    const sub = new URLSearchParams(location.search).get('sub');
+    if (panel === 'pagetools' && ['inspect', 'screenshot', 'responsive', 'meta'].includes(sub)) {
+      document.querySelector('#panel-pagetools .pt-subtab[data-sub="' + sub + '"]')?.click();
+    }
+    checkCurrentTab();
+    loadEvents();
+  }
+}
 
 // ── Pending action handoff from context menu ──────────────────────────────
 // Context-menu items can set qakit_pending_action in storage and open the
@@ -3510,7 +3563,7 @@ async function processPendingAction() {
 }
 
 // Defer slightly so module init (initPageAudit etc.) has wired up its handlers
-setTimeout(processPendingAction, 120);
+if (!isRulesWindow && !isWorkspacePanel) setTimeout(processPendingAction, 120);
 
 // ── Fix 55: floating home pill removed ─────────────────────────────────────
 // ← Home in panel nav bar is the sole back navigation.
@@ -3520,6 +3573,7 @@ setTimeout(processPendingAction, 120);
 // permission (required for screenshot saving). Once granted, the banner
 // never appears again. Dismissing hides it for the current session only.
 document.addEventListener('DOMContentLoaded', () => {
+  if (isRulesWindow || isWorkspacePanel) return;
   const banner      = document.getElementById('dlPermBanner');
   const enableBtn   = document.getElementById('dlPermEnableBtn');
   const dismissBtn  = document.getElementById('dlPermDismissBtn');

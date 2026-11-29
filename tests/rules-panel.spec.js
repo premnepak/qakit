@@ -23,6 +23,51 @@ async function createBlockRule(popup, pattern, group) {
   await expect(popup.rulesBlockPattern).toHaveValue('');
 }
 
+test('opens a separate rules window with shared create and edit controls', async ({ popup, popupPage, context }) => {
+  await openRulesPanel(popup);
+  const popupWindow = await popupPage.evaluate(() => chrome.windows.getCurrent());
+  await popupPage.evaluate(() => chrome.storage.local.set({
+    qakit_last_active_tab: 'utils',
+    qakit_pending_action: 'run-audit',
+    qakit_pending_ts: Date.now(),
+  }));
+  const [page] = await Promise.all([
+    context.waitForEvent('page'),
+    popupPage.locator('#rulesOpenWindowBtn').click(),
+  ]);
+  await page.waitForLoadState('domcontentloaded');
+  await expect(page).toHaveURL(/popup\.html\?workspace=rules$/);
+  const windowInfo = await page.evaluate(() => chrome.windows.getCurrent());
+  expect(windowInfo.id).not.toBe(popupWindow.id);
+  expect(windowInfo.type).toBe('popup');
+  await expect(page.locator('#panel-rules')).toBeVisible();
+  await expect(page.locator('#rulesOpenWindowBtn')).toBeHidden();
+  const width = (await page.locator('#panel-rules').boundingBox()).width;
+  expect(width).toBeGreaterThan(420);
+  expect(width).toBeCloseTo(await page.evaluate(() => window.innerWidth), 0);
+  expect(parseFloat(await page.locator('#rulesBlockPattern').evaluate(el => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(13);
+
+  const workspace = new PopupPage(page);
+  await expect(workspace.rulesStatus).toHaveText(/\d+ rules · \d+ shown/);
+  await createBlockRule(workspace, '*://example.com/window-rule/*', 'window-test');
+  await workspace.rulesManageSummary.click();
+  await workspace.rulesRefresh.click();
+  const rule = workspace.rulesListEntries.filter({ hasText: 'window-rule' }).first();
+  await expect(rule).toBeVisible();
+  await rule.locator('.rules-edit').click();
+  await expect(page.locator('#rulesEditModal')).toBeVisible();
+  await page.locator('#rulesEditName').fill('Window rule edited');
+  await page.locator('#rulesEditSaveBtn').click();
+  await expect(workspace.rulesListEntries.filter({ hasText: 'Window rule edited' }).first()).toBeVisible();
+
+  await popup.rulesRefresh.click();
+  await expect(popup.rulesListEntries.filter({ hasText: 'Window rule edited' }).first()).toBeVisible();
+  const state = await page.evaluate(() => chrome.storage.local.get(['qakit_last_active_tab', 'qakit_pending_action']));
+  expect(state.qakit_last_active_tab).toBe('utils');
+  expect(state.qakit_pending_action).toBe('run-audit');
+  await page.close();
+});
+
 for (const ruleCount of [2, 20]) {
   test(`Rules panel scrolls to all details with ${ruleCount} existing rules`, async ({ popup, popupPage }) => {
     await popupPage.setViewportSize({ width: 420, height: 600 });
@@ -80,7 +125,8 @@ for (const ruleCount of [2, 20]) {
     await popup.rulesManageSummary.click();
     await expect(popup.rulesList).toBeHidden();
     await popup.rulesManageSummary.click();
-    await lastRule.scrollIntoViewIfNeeded();
+    await popupPage.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await popupPage.mouse.wheel(0, 5000);
     await expect.poll(lastRuleFullyVisible).toBe(true);
   });
 }
