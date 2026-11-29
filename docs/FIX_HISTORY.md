@@ -6,6 +6,18 @@ The numbering (Issue 64, Issue 65, etc.) reflects the chronological tracking fro
 
 ---
 
+## CI regression — Workspace tiles briefly outside narrow-screen bounds
+
+**Symptom:** The workspace accessibility test intermittently measured a Network Rules tile beyond the 320px viewport.
+
+**Root cause:** Embedded popup panels retained the popup's transform transition. A panel could already be visible while still sliding into place, so its bounding box included the remaining horizontal translation.
+
+**Fix:** Disable panel transitions only in workspace mode, preserving popup slide-ins. A regression test activates Network Rules from embedded Settings with an extended transition duration and checks the tiles immediately, without relaxing the viewport bounds.
+
+**Files touched:** `src/popup.html`, `tests/workspace.spec.js`
+
+---
+
 ## CI regression — Rules lost during first-time initialization
 
 **Symptom:** The Playwright rules-panel test seeded 20 rules but intermittently found only 19 in the panel.
