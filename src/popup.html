@@ -1369,7 +1369,7 @@
   body.rules-window { width: 100%; height: 100vh; }
   body.rules-window > .header, body.rules-window > .feedback-footer,
   body.rules-window > #dlPermBanner, body.rules-window > #analyticsFooter,
-  body.rules-window #panel-home, body.rules-window #rulesOpenWindowArea { display: none !important; }
+  body.rules-window #panel-home, body.rules-window #rulesOpenWindowBtn { display: none !important; }
   body.rules-window #panel-rules { transform: none; z-index: 3; }
   .rules-workspace-title { display: none; }
   body.rules-window .rules-workspace-title {
@@ -1391,7 +1391,7 @@
   body.workspace-panel > .header, body.workspace-panel > .feedback-footer,
   body.workspace-panel > #dlPermBanner,
   body.workspace-panel #panel-home, body.workspace-panel .panel-nav-back,
-  body.workspace-panel #rulesOpenWindowArea, body.workspace-panel #openUtilsTabBtn { display: none !important; }
+  body.workspace-panel #rulesOpenWindowBtn, body.workspace-panel #openUtilsTabBtn { display: none !important; }
   body.workspace-panel .panel.active { transform: none; }
   body.workspace-panel .net-input, body.workspace-panel .net-select,
   body.workspace-panel .net-textarea, body.workspace-panel button { font-size: 13px !important; }
@@ -1456,6 +1456,7 @@
   </div>
   <div class="header-right">
     <div class="header-btns">
+      <button class="inspect-btn" id="openWorkspaceBtn" title="Open QAKit Workspace in a new tab">↗ Workspace</button>
       <button class="inspect-btn" id="inspectBtn" title="Element inspector — highlights data-testid on hover" style="display:none">🔍 Inspect</button>
       <button class="inspect-btn" id="spacingBtn" title="Spacing inspector — shows Figma-style box model" style="display:none">📐 Spacing</button>
       <button class="inspect-btn" id="settingsBtn" title="Open Settings">⚙ Settings</button>
@@ -1506,9 +1507,6 @@
      Home Panel — default landing screen.
      ═══════════════════════════════════════════════════════════════════════════ -->
 <div class="panel active" id="panel-home">
-  <div style="padding:6px 10px;text-align:right;border-bottom:1px solid var(--border)">
-    <button class="btn-ghost" id="openWorkspaceBtn">↗ Open QAKit Workspace</button>
-  </div>
   <!-- Compact status strip — only shows indicators that have something to show -->
   <div class="home-status-strip" id="homeStatusStrip">
     <span class="home-status-dom" id="homeDomain">—</span>
@@ -2036,12 +2034,11 @@
 <div class="panel" id="panel-rules">
   <div class="rules-workspace-title">QAKit · Network Rules</div>
   <div class="net-panel">
-    <div id="rulesOpenWindowArea" style="padding:6px 10px;border-bottom:1px solid var(--border);text-align:right">
-      <button class="btn-ghost" id="rulesOpenWindowBtn">↗ Open in separate window</button>
-      <div style="font-size:8.5px;color:var(--muted);margin-top:4px">Unsaved drafts are not transferred.</div>
-    </div>
     <div id="rulesComposerBlock" style="padding:8px 10px;border-bottom:1px solid var(--border);background:var(--surface)">
-      <div style="font-size:10px;font-weight:700;color:var(--text);margin-bottom:6px">Create Rule</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <span style="font-size:10px;font-weight:700;color:var(--text)">Create Rule</span>
+        <button class="inspect-btn" id="rulesOpenWindowBtn" title="Open in Workspace; unsaved drafts are not transferred">↗ Open in Workspace</button>
+      </div>
       <div id="rulesComposerHint" style="font-size:8.5px;color:var(--muted);margin-bottom:8px">Pick one flow below. Each flow has its own focused panel.</div>
 
       <div id="rulesTypeTiles" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px">
@@ -2279,14 +2276,12 @@
 
 <!-- Utils Panel (JWT / URL / Base64) -->
 <div class="panel" id="panel-utils">
-  <div style="padding:6px 10px;text-align:right;border-bottom:1px solid var(--border)">
-    <button class="btn-ghost" id="openUtilsTabBtn" title="Open a fresh Encoder / Decoder workspace in a new tab">↗ Open in new tab</button>
-  </div>
   <!-- Sub-tabs (Encode = JWT, URL, Base64). JSON/Compare moved to Tools tab. -->
   <div class="pt-subtab-bar" style="background:var(--tab-bg)">
     <button class="util-subtab pt-subtab active" data-sub="jwt"      style="flex:1">🔑 JWT</button>
     <button class="util-subtab pt-subtab"        data-sub="url"      style="flex:1">🔗 URL</button>
     <button class="util-subtab pt-subtab"        data-sub="base64"   style="flex:1">📦 Base64</button>
+    <button class="inspect-btn" id="openUtilsTabBtn" title="Open in Workspace; existing input is not transferred">↗ Open in Workspace</button>
   </div>
 
   <!-- JWT sub-panel -->

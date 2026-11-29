@@ -982,30 +982,25 @@ function showLsToast(msg, isError) {
 }
 window.showLsToast = showLsToast;
 
-document.getElementById('openWorkspaceBtn')?.addEventListener('click', async () => {
+async function openWorkspace(route, sub) {
   try {
     const tab = await window.qakitGetTargetTab();
     const url = new URL(chrome.runtime.getURL('workspace.html'));
     if (tab?.id && /^https?:/.test(tab.url || '')) url.searchParams.set('target', String(tab.id));
+    if (sub) url.searchParams.set('sub', sub);
+    if (route) url.hash = route;
     await chrome.tabs.create({ url: url.href });
   } catch (error) {
     console.error('[QAKit] Could not open workspace', error);
     showLsToast('Could not open workspace', true);
   }
-});
+}
 
-document.getElementById('rulesOpenWindowBtn')?.addEventListener('click', async () => {
-  try {
-    await chrome.windows.create({
-      url: chrome.runtime.getURL('popup.html') + '?workspace=rules',
-      type: 'popup',
-      width: 1000,
-      height: 800,
-    });
-  } catch (error) {
-    console.error('[QAKit] Could not open Network Rules window', error);
-    showLsToast('Could not open Network Rules window', true);
-  }
+document.getElementById('openWorkspaceBtn')?.addEventListener('click', () => openWorkspace());
+document.getElementById('rulesOpenWindowBtn')?.addEventListener('click', () => openWorkspace('rules'));
+document.getElementById('openUtilsTabBtn')?.addEventListener('click', () => {
+  const sub = document.querySelector('.util-subtab.active')?.dataset.sub || 'jwt';
+  openWorkspace('encode', sub);
 });
 
 

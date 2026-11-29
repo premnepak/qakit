@@ -55,31 +55,36 @@ test.describe('Utils panel — UI', () => {
     await expect(popup.b64Input).toBeVisible();
   });
 
-  test('opens the selected utility in a larger standalone tab', async ({ popup, popupPage, context }) => {
+  test('opens the selected utility in the workspace', async ({ popup, popupPage, context }) => {
     await openUtilsPanel(popup);
     await popup.subtab('util', 'base64').click();
+    const launcher = popupPage.locator('#openUtilsTabBtn');
+    await expect(launcher).toHaveText('↗ Open in Workspace');
+    const launcherBox = await launcher.boundingBox();
+    const tabBox = await popup.subtab('util', 'base64').boundingBox();
+    expect(launcherBox.y).toBeLessThan(tabBox.y + tabBox.height);
     const [page] = await Promise.all([
       context.waitForEvent('page'),
-      popupPage.locator('#openUtilsTabBtn').click(),
+      launcher.click(),
     ]);
-    await page.waitForLoadState('domcontentloaded');
-    await expect(page).toHaveURL(/encoder-decoder\.html#base64$/);
-    await expect(page.locator('#utilsub-base64')).toBeVisible();
-    await page.locator('#b64Input').fill('hello ✓');
-    await page.locator('#b64EncodeBtn').click();
-    await expect(page.locator('#b64Output')).toHaveValue(Buffer.from('hello ✓').toString('base64'));
-    const inputBox = await page.locator('#b64Input').boundingBox();
+    await expect(page).toHaveURL(/workspace\.html\?.*sub=base64#encode$/);
+    const frame = page.frameLocator('#workspacePage');
+    await expect(frame.locator('#utilsub-base64')).toBeVisible();
+    await frame.locator('#b64Input').fill('hello ✓');
+    await frame.locator('#b64EncodeBtn').click();
+    await expect(frame.locator('#b64Output')).toHaveValue(Buffer.from('hello ✓').toString('base64'));
+    const inputBox = await frame.locator('#b64Input').boundingBox();
     expect(inputBox.width).toBeGreaterThan(420);
     expect(inputBox.height).toBeGreaterThan(100);
 
-    await page.locator('.util-subtab[data-sub="url"]').click();
-    await page.locator('#urlInput').fill('hello world');
-    await page.locator('#urlEncodeBtn').click();
-    await expect(page.locator('#urlOutput')).toHaveValue('hello%20world');
-    await page.locator('.util-subtab[data-sub="jwt"]').click();
-    await page.locator('#jwtInput').fill(TEST_JWT);
-    await page.locator('#jwtDecodeBtn').click();
-    await expect(page.locator('#jwtDecodeOut')).toContainText('user123');
+    await frame.locator('.util-subtab[data-sub="url"]').click();
+    await frame.locator('#urlInput').fill('hello world');
+    await frame.locator('#urlEncodeBtn').click();
+    await expect(frame.locator('#urlOutput')).toHaveValue('hello%20world');
+    await frame.locator('.util-subtab[data-sub="jwt"]').click();
+    await frame.locator('#jwtInput').fill(TEST_JWT);
+    await frame.locator('#jwtDecodeBtn').click();
+    await expect(frame.locator('#jwtDecodeOut')).toContainText('user123');
     await page.close();
   });
 

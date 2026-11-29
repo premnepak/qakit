@@ -11,6 +11,62 @@ async function openWorkspace(popupPage, context) {
   return workspace;
 }
 
+test('workspace launcher fits in the popup header without pushing down tools', async ({ popupPage, context }) => {
+  await popupPage.setViewportSize({ width: 420, height: 600 });
+  await popupPage.evaluate(() => document.fonts.ready);
+  const header = await popupPage.locator('.header').boundingBox();
+  const launcher = await popupPage.locator('#openWorkspaceBtn').boundingBox();
+  const settings = await popupPage.locator('#settingsBtn').boundingBox();
+  const strip = await popupPage.locator('#homeStatusStrip').boundingBox();
+  const scroll = await popupPage.locator('.home-scroll').boundingBox();
+  const help = await popupPage.locator('[data-action="open-help"]').boundingBox();
+  expect(header.height).toBeLessThanOrEqual(50);
+  expect(launcher.x + launcher.width).toBeLessThanOrEqual(settings.x);
+  expect(strip.y).toBeCloseTo(header.y + header.height, 0);
+  expect(help.y).toBeLessThanOrEqual(scroll.y + scroll.height - 20);
+  await popupPage.locator('[data-action="open-help"]').scrollIntoViewIfNeeded();
+  await expect(popupPage.locator('[data-action="open-help"]')).toBeInViewport({ ratio: 0.99 });
+  await openWorkspace(popupPage, context);
+});
+
+test('workspace lists all destinations and keeps header links accessible', async ({ popupPage, context }) => {
+  const page = await openWorkspace(popupPage, context);
+  const logo = page.locator('.brand-mark');
+  await expect(logo).toHaveAttribute('src', 'icons/icon48.png');
+  await expect.poll(() => logo.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  const navLinks = await page.locator('nav .nav-group:has(h2) a').evaluateAll(links => links.map(link => link.getAttribute('href')));
+  const homeLinks = await page.locator('#homeDirectory a').evaluateAll(links => links.map(link => link.getAttribute('href')));
+  expect(homeLinks).toEqual(navLinks);
+  for (const link of await page.locator('nav .nav-group:has(h2) a').all()) {
+    const href = await link.getAttribute('href');
+    const card = page.locator(`#homeDirectory a[href="${href}"]`);
+    await expect(card).toHaveAccessibleName(await link.textContent());
+    await expect(card.locator('.card-icon')).toHaveAttribute('aria-hidden', 'true');
+    await expect(card.locator('.card-icon')).not.toBeEmpty();
+  }
+  await page.locator('#homeDirectory a[href="#json"]').click();
+  await expect(page.frameLocator('#workspacePage').locator('#qdTextArea')).toBeVisible();
+  await page.evaluate(() => { location.hash = 'home'; });
+  await expect(page.locator('#workspaceHome')).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 700 });
+  const info = page.locator('.workspace-header .workspace-info');
+  await expect(info).toBeInViewport();
+  await expect(info).toContainText('Built with passion for QAs & developers — by Prem Nepak');
+  await expect(info.getByRole('link', { name: 'Feedback' })).toHaveAttribute('href', 'mailto:qakit.extension@gmail.com');
+  await expect(info.getByRole('link', { name: 'Help' })).toHaveAttribute('href', '#help');
+  const target = await page.locator('#targetTab').boundingBox();
+  const infoBox = await info.boundingBox();
+  expect(infoBox.y).toBeGreaterThanOrEqual(target.y + target.height);
+  expect(infoBox.x + infoBox.width).toBeLessThanOrEqual(320);
+  await info.getByRole('link', { name: 'Privacy' }).click();
+  await expect(page).toHaveURL(/#privacy$/);
+  await expect(page.frameLocator('#workspacePage').locator('body')).toContainText('Privacy');
+  await expect(info).toBeInViewport();
+  await info.getByRole('link', { name: 'Help' }).click();
+  await expect(page).toHaveURL(/#help$/);
+  await expect(page.frameLocator('#workspacePage').locator('body')).toContainText('Net Rules');
+});
+
 test('workspace search and narrow-screen menu keep tools accessible', async ({ popupPage, context }) => {
   const page = await openWorkspace(popupPage, context);
   await page.setViewportSize({ width: 650, height: 700 });
@@ -63,7 +119,7 @@ test('workspace navigates between standalone tools and documentation', async ({ 
   await expect(frame.locator('#rulesList')).toContainText('workspace-rule');
   await page.getByRole('link', { name: 'Text Compare' }).click();
   await expect(frame.locator('body')).toContainText('Text Compare');
-  await page.getByRole('link', { name: 'Help', exact: true }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Help', exact: true }).click();
   await expect(frame.locator('body')).toContainText('Net Rules');
   await page.getByRole('link', { name: 'Changelog' }).click();
   await expect(frame.locator('body')).toContainText("What's New");

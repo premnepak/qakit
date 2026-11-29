@@ -22,6 +22,35 @@ const search = document.getElementById('workspaceSearch');
 const searchEmpty = document.getElementById('workspaceSearchEmpty');
 let selectedId = new URLSearchParams(location.search).get('target') || '';
 
+document.querySelectorAll('nav .nav-group').forEach(group => {
+  const title = group.querySelector('h2');
+  if (!title) return;
+  const heading = document.createElement('h2');
+  heading.className = 'home-section';
+  heading.textContent = title.textContent;
+  const links = document.createElement('div');
+  links.className = 'home-links';
+  group.querySelectorAll('a').forEach(link => {
+    const card = document.createElement('a');
+    card.className = 'home-card';
+    card.href = link.getAttribute('href');
+    const icon = document.createElement('span');
+    icon.className = 'card-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = link.dataset.icon;
+    const label = document.createElement('span');
+    label.className = 'card-label';
+    label.textContent = link.textContent;
+    const arrow = document.createElement('span');
+    arrow.className = 'card-arrow';
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '↗';
+    card.append(icon, label, arrow);
+    links.appendChild(card);
+  });
+  document.getElementById('homeDirectory').append(heading, links);
+});
+
 function setMenuOpen(open) {
   layout.classList.toggle('nav-open', open);
   menuButton.setAttribute('aria-expanded', String(open));
@@ -87,7 +116,8 @@ function showRoute() {
     if (route[1]) params.set('sub', route[1]);
     frame.src = 'popup.html?' + params;
   } else {
-    frame.src = route;
+    const sub = new URLSearchParams(location.search).get('sub');
+    frame.src = route + (name === 'encode' && ['jwt', 'url', 'base64'].includes(sub) ? '#' + sub : '');
   }
   frame.title = document.querySelector('nav a.active').textContent;
 }

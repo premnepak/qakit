@@ -14,15 +14,6 @@ window.initUtils = function () {
   });
   utilTabs[0]?.click();
 
-  document.getElementById('openUtilsTabBtn')?.addEventListener('click', (event) => {
-    const button = event.currentTarget;
-    const sub = document.querySelector('.util-subtab.active')?.dataset.sub || 'jwt';
-    chrome.tabs.create({ url: chrome.runtime.getURL('encoder-decoder.html') + '#' + sub }).catch(error => {
-      console.error('[QAKit] Could not open Encoder / Decoder tab', error);
-      button.textContent = 'Could not open tab — try again';
-    });
-  });
-
   // ── JSON Viewer + Text Compare launchers ─────────────────────────────────
   document.getElementById('openJsonDiffBtn')?.addEventListener('click', () => {
     chrome.tabs.create({ url: chrome.runtime.getURL('json-diff-tool.html') });
