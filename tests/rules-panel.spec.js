@@ -1,6 +1,7 @@
 // @ts-check
 const { test, expect } = require('./fixtures');
 const { PopupPage } = require('./pages/popup-page');
+const http = require('http');
 
 async function openRulesPanel(popup, restored = false) {
   if (!restored) await popup.homeTile('rules').click();
@@ -162,4 +163,86 @@ test('Rules panel keeps filter prefs across popup reopen in same context', async
   await expect(reopenedPopup.rulesStatus).toHaveText(/group pw-prefs-group/);
 
   await reopened.close();
+});
+
+test('block and redirect rules affect requests and respect rule controls', async ({ popup, popupPage, context }) => {
+  test.setTimeout(60000);
+  const requests = [];
+  const server = http.createServer((req, res) => {
+    requests.push(req.url);
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(req.url);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+
+  try {
+    const page = await context.newPage();
+    await page.goto(origin);
+    await openRulesPanel(popup);
+
+    await createBlockRule(popup, `${origin}/blocked`, 'traffic');
+    await popup.ruleType('redirect-request').click();
+    await popupPage.locator('#rulesRedirectPattern').fill(`${origin}/original`);
+    await popupPage.locator('#rulesQuickRedirectUrl').fill(`${origin}/destination`);
+    await popupPage.locator('#rulesBuilderRedirect summary').click();
+    await popupPage.locator('#rulesRedirectGroupId').fill('traffic');
+    await popup.rulesQuickCreate.click();
+    await expect(popupPage.locator('#rulesRedirectPattern')).toHaveValue('');
+
+    const api = async (action, data = {}) => {
+      const result = await popupPage.evaluate(({ action, data }) => chrome.runtime.sendMessage({ action, ...data }), { action, data });
+      expect(result.ok, result.error).toBe(true);
+      return result;
+    };
+    const fetchPath = path => page.evaluate(async path => {
+      try {
+        return await fetch(path, { cache: 'no-store' }).then(response => response.text());
+      } catch {
+        return 'blocked';
+      }
+    }, path);
+
+    expect(await fetchPath('/blocked')).toBe('blocked');
+    expect(requests).not.toContain('/blocked');
+    expect(await fetchPath('/original')).toBe('/destination');
+    expect(await fetchPath('/unmatched')).toBe('/unmatched');
+
+    const { rules } = await api('GET_UNIFIED_RULES');
+    const block = rules.find(rule => rule.type === 'cancel-request');
+    const redirect = rules.find(rule => rule.type === 'redirect-request');
+    expect(block).toBeTruthy();
+    expect(redirect).toBeTruthy();
+    await api('SET_UNIFIED_GROUP_STATE', { groupId: 'traffic', enabled: false });
+    expect(await fetchPath('/blocked')).toBe('/blocked');
+    expect(await fetchPath('/original')).toBe('/original');
+    await api('SET_UNIFIED_GROUP_STATE', { groupId: 'traffic', enabled: true });
+    await api('SET_UNIFIED_RULES_PAUSED', { paused: true });
+    expect(await fetchPath('/blocked')).toBe('/blocked');
+    expect(await fetchPath('/original')).toBe('/original');
+    await api('SET_UNIFIED_RULES_PAUSED', { paused: false });
+    expect(await fetchPath('/blocked')).toBe('blocked');
+    expect(await fetchPath('/original')).toBe('/destination');
+    await api('TOGGLE_UNIFIED_RULE', { id: block.id, enabled: false });
+    expect(await fetchPath('/blocked')).toBe('/blocked');
+
+    await popup.rulesRefresh.click();
+    const redirectEntry = popup.rulesListEntries.filter({ hasText: `name=Redirect ${origin}/original` });
+    await redirectEntry.locator('.rules-edit').click();
+    await popupPage.locator('#rulesEditRedirectUrl').fill(`${origin}/edited`);
+    await popupPage.locator('#rulesEditSaveBtn').click();
+    await expect(popupPage.locator('#rulesEditModal')).toBeHidden();
+    expect(await fetchPath('/original')).toBe('/edited');
+    await page.reload();
+    expect(await fetchPath('/original')).toBe('/edited');
+
+    const { pack } = await api('EXPORT_UNIFIED_RULES');
+    await api('DELETE_UNIFIED_RULE', { id: redirect.id });
+    expect(await fetchPath('/original')).toBe('/original');
+    await api('IMPORT_UNIFIED_RULES', { pack, strategy: 'replace' });
+    expect(await fetchPath('/original')).toBe('/edited');
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
 });
