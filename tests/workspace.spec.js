@@ -97,6 +97,27 @@ test('workspace search and narrow-screen menu keep tools accessible', async ({ p
   }
 });
 
+test('workspace panel activation keeps narrow-screen tools immediately in bounds', async ({ popupPage, context }) => {
+  const page = await openWorkspace(popupPage, context);
+  await page.getByRole('navigation').getByRole('link', { name: 'Settings', exact: true }).click();
+  await page.setViewportSize({ width: 320, height: 700 });
+  const frame = page.frameLocator('#workspacePage');
+  await expect(frame.locator('#settingOpenRulesBtn')).toBeVisible();
+  await frame.locator('#panel-rules').evaluate(panel => {
+    // Expose unintended slide-ins reliably, regardless of test-runner speed.
+    panel.style.transitionDuration = '2s';
+  });
+  await frame.locator('#settingOpenRulesBtn').click();
+  await expect(frame.locator('#panel-rules')).toHaveClass(/active/);
+  const tiles = frame.locator('.rules-type-tile');
+  await expect(tiles).toHaveCount(3);
+  for (const tile of await tiles.all()) {
+    const box = await tile.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+  }
+});
+
 test('workspace navigates between standalone tools and documentation', async ({ popupPage, context }) => {
   const page = await openWorkspace(popupPage, context);
   const frame = page.frameLocator('#workspacePage');

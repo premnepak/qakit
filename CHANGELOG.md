@@ -18,6 +18,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 - **QAKit Workspace** — refreshed the full-tab layout with searchable navigation, an icon-labelled home directory, QAKit branding, header links, and roomier embedded panels. Compact popup launchers open the workspace directly to Network Rules or the selected encoder.
 
+### Fixed
+- **QAKit Workspace** — embedded panels no longer inherit the popup slide-in animation, keeping Network Rules tiles immediately within narrow-screen bounds.
+
 ---
 
 ## [1.1.1] — 2026-11-29
