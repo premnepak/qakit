@@ -405,24 +405,24 @@ tr:nth-child(even) td{background:#fafbfc}
   <h2><span class="h2-icon">🧩</span> Net Rules (Network Rules System)</h2>
   <p class="h2-sub">Centralized HTTP rule management with import/export</p>
 
-  <p>Net Rules is a unified management interface for all HTTP interception rules — combining Network Mock, Headers Modifier, and future rule types under one schema. Create, organize, filter, and bulk-manage rules as groups. Import and export entire rule packs for team sharing.</p>
+  <p>Net Rules is a unified management interface for HTTP interception rules — combining Network Mock, Headers Modifier, blocking, and redirects under one schema. Create, organize, filter, and bulk-manage rules as groups. Import and export entire rule packs for team sharing.</p>
 
   <h3>Rule types</h3>
   <ul>
     <li><strong>Mock response</strong> — intercept a request and return a custom response (status, headers, body)</li>
     <li><strong>Modify header</strong> — add, override, or remove request or response headers</li>
-    <li><strong>Cancel request</strong> — block a request entirely (Phase 1 foundation — UI coming soon)</li>
-    <li><strong>Redirect</strong> — rewrite the request URL (Phase 1 foundation — UI coming soon)</li>
+    <li><strong>Cancel request</strong> — block a matching request entirely</li>
+    <li><strong>Redirect</strong> — send a matching request to a specified destination URL</li>
   </ul>
 
   <h3>Creating a rule</h3>
   <ol class="steps">
     <li>Open the <strong>Net Rules</strong> panel from Home</li>
-    <li>Click <strong>+ Add Rule</strong> or select a rule type from the builder</li>
-    <li>Fill in the rule details (name, URL pattern, action)</li>
-    <li>Assign the rule to a group for organization</li>
-    <li>Set the priority (higher = executed first)</li>
-    <li>Click <strong>Create</strong> and toggle it on</li>
+    <li>Select <strong>Block</strong> or <strong>Redirect</strong> in the builder</li>
+    <li>Enter a URL pattern and, for redirects, a destination URL</li>
+    <li>Optionally assign the rule to a group under <strong>Advanced options</strong></li>
+    <li>Click <strong>Save Rule</strong>; the new rule is enabled immediately</li>
+    <li>Use <strong>Manage Existing Rules</strong> to edit its name, priority, and other properties</li>
   </ol>
 
   <h3>Rule properties</h3>
@@ -470,7 +470,7 @@ tr:nth-child(even) td{background:#fafbfc}
   </ul>
 
   <div class="tip"><strong>API access:</strong> For advanced users and automation, the unified rules API is exposed at <code>window.qakitUnifiedRulesApi</code>. See the GitHub repository for documentation.</div>
-  <div class="info"><strong>Phase 1 foundation:</strong> This release introduces the unified rules schema and import/export. Additional rule types (cancel, redirect) and advanced features (regex matching, header inspection) are coming soon.</div>
+  <div class="info">Block and redirect rules are applied by Chrome to matching requests. Redirects use the specified destination URL.</div>
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════════════ NET MOCK -->
