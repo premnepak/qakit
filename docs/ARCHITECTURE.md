@@ -24,6 +24,14 @@ QAKit is a Manifest V3 Chrome extension with three main runtime contexts:
 - **Content scripts** — injected into every matching page on demand, run in the page's content script context.
 - **MAIN-world scripts** (`inspector.js`, parts of `pagescripts.js`) — injected into the page's actual JavaScript context when needed (e.g., to read `dataLayer`, override `navigator.geolocation`, intercept `XMLHttpRequest`).
 
+## Full-tab workspace
+
+The Home launcher opens `workspace.html`, which hosts standalone tools and documentation alongside popup panels. The target selector identifies the web tab for page-specific panels; `workspace-target.js` resolves that tab without falling back to the workspace tab if it closes or leaves the web. Interactive tools and screenshot captures focus the selected tab.
+
+The workspace navigation can be filtered by tool name and becomes a menu at narrow widths. Workspace-specific popup styling is scoped to `body.workspace-panel` so the compact popup and separate Rules window retain their layouts.
+
+The ordinary popup still uses the active tab. For messages sent by extension pages, the service worker honors an explicit target ID for page-script injection, spelling, and full-page capture; messages from content scripts retain their sender-tab targeting. Workspace panels do not change the popup's last-active-tab or consume pending popup actions.
+
 ## Navigation pattern: Option 2 — Pure Launcher
 
 The popup is structured as a "launcher" rather than a tab strip:

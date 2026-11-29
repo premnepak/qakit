@@ -1,6 +1,18 @@
 // utils.js — QAKit: JWT Decoder/Encoder, URL Encoder/Decoder, Base64
 
 window.initUtils = function () {
+  const utilTabs = document.querySelectorAll('.util-subtab');
+  utilTabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      utilTabs.forEach(tab => tab.classList.toggle('active', tab === btn));
+      document.querySelectorAll('.util-sub').forEach(panel => {
+        const active = panel.id === 'utilsub-' + btn.dataset.sub;
+        panel.style.display = active ? 'flex' : 'none';
+        panel.classList.toggle('active', active);
+      });
+    });
+  });
+  utilTabs[0]?.click();
 
   // ── JSON Viewer + Text Compare launchers ─────────────────────────────────
   document.getElementById('openJsonDiffBtn')?.addEventListener('click', () => {
@@ -207,3 +219,11 @@ window.initUtils = function () {
 
   b64CopyBtn?.addEventListener('click', () => copyText(b64Output.value, b64CopyBtn));
 };
+
+if (document.body.id === 'encoder-decoder') {
+  window.initUtils();
+  const sub = location.hash.slice(1);
+  if (['jwt', 'url', 'base64'].includes(sub)) {
+    document.querySelector('.util-subtab[data-sub="' + sub + '"]').click();
+  }
+}

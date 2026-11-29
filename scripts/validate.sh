@@ -78,7 +78,7 @@ python3 << PYEOF
 import re, sys, os
 sys.stdout.reconfigure(encoding='utf-8')
 SRC = '$SRC_DIR'
-files = ['popup.html','json-diff-tool.html','text-compare.html','help.html','privacy-policy.html','markup.html']
+files = ['popup.html','workspace.html','json-diff-tool.html','text-compare.html','encoder-decoder.html','help.html','privacy-policy.html','markup.html']
 all_ok = True
 for fname in files:
     path = os.path.join(SRC, fname)

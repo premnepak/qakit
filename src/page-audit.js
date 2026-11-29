@@ -59,8 +59,7 @@ function auditKeyForUrl(url) {
 }
 
 async function getAuditTab() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  return tab || null;
+  return window.qakitGetTargetTab();
 }
 
 // A-6 User skip-words (merged with hardcoded set)

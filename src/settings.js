@@ -192,7 +192,7 @@ async function handleSaveSettings() {
   // Re-inject analytics interceptor on current tab so the new providers list
   // takes effect for subsequent events (display-time filter catches the rest).
   try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const tab = await window.qakitGetTargetTab();
     if (tab?.id) {
       chrome.runtime.sendMessage({ action: 'REINJECT_ANALYTICS', tabId: tab.id }).catch(() => {});
     }

@@ -9,6 +9,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **QAKit Workspace** — open a full-tab workspace with navigation for tools and documentation, and select the web tab for page-specific tools.
+- **Element and Spacing Inspectors** — drag either floating panel by its title bar, pinned or unpinned, to uncover page elements. The chosen position stays within the viewport and is retained until the inspector exits.
+- **Encoder / Decoder** — open JWT, URL, and Base64 tools in the larger workspace.
+- **Network Rules** — open the rule builder and management controls in the larger workspace.
+
+### Changed
+- **QAKit Workspace** — refreshed the full-tab layout with searchable navigation, an icon-labelled home directory, QAKit branding, header links, and roomier embedded panels. Compact popup launchers open the workspace directly to Network Rules or the selected encoder.
+
 ---
 
 ## [1.1.1] — 2026-11-29

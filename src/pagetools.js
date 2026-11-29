@@ -43,8 +43,7 @@ window.initPageTools = function () {
 
   // ── Shared helpers ────────────────────────────────────────────────────────
   async function getActiveTab() {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    return tab || null;
+    return window.qakitGetTargetTab();
   }
 
   async function injectAndRun(tabId, func, args) {
@@ -109,10 +108,11 @@ window.initPageTools = function () {
       await injectAndRun(tab.id, () => window.__qkitStopRuler?.());
       rulerActive = false;
     } else {
+      await window.qakitFocusTarget(tab);
       await injectAndRun(tab.id, () => window.__qkitStartRuler?.());
       rulerActive = true;
       toast('📏 Ruler ON — click to set point · Esc to close');
-      window.close();
+      window.qakitClosePopup();
     }
     rulerBtn?.classList.toggle('active', rulerActive);
   }
@@ -133,11 +133,12 @@ window.initPageTools = function () {
       annotateActive = false;
       annotateBtn?.classList.remove('active');
     } else {
+      await window.qakitFocusTarget(tab);
       await injectAndRun(tab.id, () => window.__qkitStartAnnotation?.());
       annotateActive = true;
       annotateBtn?.classList.add('active');
       toast('✏ Draw on the page · 📸 in toolbar to capture · Esc to exit');
-      window.close();
+      window.qakitClosePopup();
     }
   }
 
@@ -277,9 +278,10 @@ window.initPageTools = function () {
     }
     const selected = viewports.filter(v => v.selected);
     if (!selected.length) { showLsToast('Select at least one viewport', true); return; }
+    await window.qakitFocusTarget(tab);
     await injectAndRun(tab.id, (vps) => window.__qkitStartResponsive?.(vps), [selected]);
     toast('📐 Responsive Preview launched');
-    window.close();
+    window.qakitClosePopup();
   });
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -358,6 +360,7 @@ window.initPageTools = function () {
     }
     showProgress(true); setStatus('Capturing full page… (please wait)');
     try {
+      await window.qakitFocusTarget(tab);
       const result = await chrome.runtime.sendMessage({ action: 'CAPTURE_FULL_PAGE', tabId: tab.id });
       showProgress(false);
       if (!result?.strips) { setStatus('Capture failed: ' + (result?.error || 'unknown'), true); return; }
@@ -425,6 +428,7 @@ window.initPageTools = function () {
     // the extension popup is the active context. After popup.close(), it fails.
     let captureDataUrl = null;
     try {
+      await window.qakitFocusTarget(tab);
       captureDataUrl = await new Promise((resolve, reject) => {
         chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' }, (dataUrl) => {
           if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
@@ -459,7 +463,29 @@ window.initPageTools = function () {
     }
 
     // STEP 4: Close popup — user now drags on the page
-    setTimeout(() => window.close(), 80);
+    setTimeout(() => window.qakitClosePopup(), 80);
+  });
+
+  document.getElementById('ss-elementBtn')?.addEventListener('click', async () => {
+    const tab = await getActiveTab();
+    if (!tab?.id || !tab.url?.startsWith('http')) {
+      setStatus('Select a web tab first', true); return;
+    }
+    if (tab.url.includes('chromewebstore.google.com')) {
+      setStatus('Screenshots not available on the Chrome Web Store', true); return;
+    }
+    try {
+      await window.qakitFocusTarget(tab);
+      const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' });
+      if (!dataUrl) throw new Error('No screenshot returned');
+      const result = await chrome.runtime.sendMessage({ action: 'STORE_REGION_SCREENSHOT', tabId: tab.id, dataUrl });
+      if (!result?.ok) throw new Error(result?.error || 'Could not store screenshot');
+      await injectAndRun(tab.id, () => window.__qkitStartElementCapture());
+      setStatus('Select an element on the page');
+    } catch (error) {
+      console.error('[QAKit] Element capture failed:', error);
+      setStatus('Element capture failed: ' + error.message, true);
+    }
   });
 
   // Receive cropped/annotated screenshot delivered from background
@@ -529,9 +555,10 @@ window.initPageTools = function () {
     if (tab.url?.includes('chromewebstore.google.com')) {
       setStatus('Screenshots not available on the Chrome Web Store', true); return;
     }
+    await window.qakitFocusTarget(tab);
     await injectAndRun(tab.id, () => window.__qkitStartAnnotation?.());
     toast('✏ Draw on the page · 📸 to capture with annotations · Esc to exit');
-    window.close();
+    window.qakitClosePopup();
   });
 
   // Undo in page annotation context

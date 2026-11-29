@@ -23,6 +23,29 @@ async function createBlockRule(popup, pattern, group) {
   await expect(popup.rulesBlockPattern).toHaveValue('');
 }
 
+test('opens Network Rules in the workspace with shared rules', async ({ popup, popupPage, context }) => {
+  await openRulesPanel(popup);
+  const launcher = popupPage.locator('#rulesOpenWindowBtn');
+  await expect(launcher).toHaveText('↗ Open in Workspace');
+  const launcherBox = await launcher.boundingBox();
+  const headingBox = await popupPage.locator('#rulesComposerBlock span').first().boundingBox();
+  expect(launcherBox.y).toBeLessThan(headingBox.y + headingBox.height);
+  const [page] = await Promise.all([
+    context.waitForEvent('page'),
+    launcher.click(),
+  ]);
+  await expect(page).toHaveURL(/workspace\.html.*#rules$/);
+  const frame = page.frameLocator('#workspacePage');
+  await expect(frame.locator('#rulesOpenWindowBtn')).toBeHidden();
+  await frame.locator('.rules-type-tile[data-rules-type="cancel-request"]').click();
+  await frame.locator('#rulesBlockPattern').fill('*://example.com/workspace-rule/*');
+  await frame.locator('#rulesQuickCreateBtn').click();
+  await expect(frame.locator('#rulesBlockPattern')).toHaveValue('');
+  await popup.rulesRefresh.click();
+  await expect(popup.rulesListEntries.filter({ hasText: 'workspace-rule' }).first()).toBeVisible();
+  await page.close();
+});
+
 for (const ruleCount of [2, 20]) {
   test(`Rules panel scrolls to all details with ${ruleCount} existing rules`, async ({ popup, popupPage }) => {
     await popupPage.setViewportSize({ width: 420, height: 600 });
@@ -80,7 +103,8 @@ for (const ruleCount of [2, 20]) {
     await popup.rulesManageSummary.click();
     await expect(popup.rulesList).toBeHidden();
     await popup.rulesManageSummary.click();
-    await lastRule.scrollIntoViewIfNeeded();
+    await popupPage.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await popupPage.mouse.wheel(0, 5000);
     await expect.poll(lastRuleFullyVisible).toBe(true);
   });
 }

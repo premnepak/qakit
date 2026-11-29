@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QAKit Workspace</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #172b32; background: #f2f6f5; }
+  button, input, select { font: inherit; }
+  :focus-visible { outline: 3px solid #28b98b; outline-offset: 3px; }
+  .workspace-header { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; row-gap: 6px; min-height: 76px; padding: 12px 24px; background: #112a30; color: #fff; border-bottom: 1px solid #294148; }
+  .brand { display: flex; align-items: center; gap: 11px; flex-shrink: 0; }
+  .brand-mark { display: block; width: 38px; height: 38px; border-radius: 8px; }
+  .brand-copy { display: flex; flex-direction: column; line-height: 1.25; }
+  .brand-copy strong { font-size: 15px; letter-spacing: .01em; }
+  .brand-copy span { color: #adc4c5; font-size: 11px; }
+  .target-picker { display: flex; align-items: center; gap: 12px; margin-left: auto; min-width: 0; }
+  .target-label { display: flex; flex-direction: column; color: #fff; font-size: 12px; font-weight: 650; white-space: nowrap; }
+  .target-label span { color: #adc4c5; font-size: 11px; font-weight: 400; }
+  .target-control { min-width: 0; }
+  #targetTab { width: min(350px, 32vw); min-width: 190px; padding: 9px 32px 9px 11px; border: 1px solid #547074; border-radius: 8px; color: #173238; background: #fff; cursor: pointer; }
+  #targetStatus { display: block; margin-top: 3px; color: #ffdda0; font-size: 11px; }
+  #targetStatus:empty { display: none; }
+  .menu-toggle { display: none; padding: 7px 10px; border: 1px solid #547074; border-radius: 7px; color: #fff; background: transparent; cursor: pointer; }
+  .layout { position: relative; display: flex; flex: 1; min-height: 0; }
+  .sidebar { display: flex; flex-direction: column; width: 248px; flex-shrink: 0; background: #173238; color: #d7e6e3; }
+  .nav-search { padding: 18px 14px 8px; }
+  .nav-search input { width: 100%; padding: 9px 11px; border: 1px solid #496369; border-radius: 8px; background: #203d43; color: #fff; }
+  .nav-search input::placeholder { color: #b6c8c8; }
+  nav { overflow: auto; flex: 1; padding: 4px 10px 22px; scrollbar-width: thin; scrollbar-color: #537077 transparent; }
+  nav h2 { margin: 19px 10px 6px; color: #9db8b5; font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+  nav a { display: block; margin: 2px 0; padding: 9px 11px; border-radius: 7px; color: #d7e6e3; text-decoration: none; }
+  nav a:hover { background: #29484d; color: #fff; }
+  nav a.active { background: #d6f7e9; color: #104c3c; font-weight: 700; }
+  .nav-empty { margin: 12px 10px; color: #c3d6d3; font-size: 12px; }
+  main { flex: 1; min-width: 0; display: flex; background: #f2f6f5; }
+  iframe { flex: 1; width: 100%; height: 100%; border: 0; background: #fff; }
+  #workspaceHome { flex: 1; overflow: auto; padding: clamp(24px, 4vw, 56px); background: radial-gradient(circle at 85% 0%, #dff3ea, transparent 38%), #f2f6f5; }
+  .home-inner { max-width: 1080px; margin: 0 auto; }
+  .home-eyebrow { margin: 0 0 9px; color: #087958; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  #workspaceHome h1 { margin: 0; color: #122e35; font-size: clamp(27px, 3vw, 36px); letter-spacing: -.035em; line-height: 1.15; }
+  .home-intro { max-width: 690px; margin: 12px 0 0; color: #526a6f; font-size: 15px; line-height: 1.65; }
+  .home-note { display: flex; gap: 10px; align-items: flex-start; margin: 25px 0 34px; padding: 14px 16px; border: 1px solid #cce5d8; border-radius: 10px; background: #eaf8f0; color: #315a4b; font-size: 13px; line-height: 1.5; }
+  .home-note-mark { display: grid; place-items: center; width: 21px; height: 21px; flex-shrink: 0; border-radius: 50%; background: #c9efda; color: #12684d; font-weight: 800; }
+  .home-section { margin: 26px 0 12px; color: #173238; font-size: 16px; }
+  .home-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 12px; }
+  .home-card { display: flex; align-items: center; gap: 13px; min-height: 58px; padding: 14px 18px; border: 1px solid #dce8e4; border-radius: 12px; background: #fff; color: #19333a; font-weight: 650; text-decoration: none; box-shadow: 0 3px 14px rgba(24,60,54,.04); transition: border-color .15s, box-shadow .15s, transform .15s; }
+  .home-card:hover { border-color: #89cdb0; box-shadow: 0 8px 20px rgba(24,60,54,.09); transform: translateY(-2px); }
+  .card-icon { display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; border-radius: 9px; background: #e3f6ec; color: #087958; font-size: 17px; }
+  .card-label { flex: 1; min-width: 0; }
+  .card-arrow { color: #8aa29e; font-size: 17px; }
+  .workspace-info { width: 100%; color: #c3d6d3; font-size: 12px; line-height: 1.5; }
+  .workspace-info a { color: #a4e8cc; text-decoration: none; }
+  .workspace-info a:hover { text-decoration: underline; }
+  @media (max-width: 760px) {
+    .workspace-header { flex-wrap: wrap; gap: 10px; padding: 12px 16px; }
+    .menu-toggle { display: block; }
+    .target-picker { width: 100%; margin-left: 0; }
+    .target-control { flex: 1; }
+    #targetTab { width: 100%; min-width: 0; }
+    .sidebar { display: none; position: absolute; z-index: 20; inset: 0 auto 0 0; width: min(290px, 85vw); box-shadow: 12px 0 30px rgba(12,31,34,.2); }
+    .layout.nav-open .sidebar { display: flex; }
+    #workspaceHome { padding: 24px 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .home-card { transition: none; } }
+</style>
+</head>
+<body>
+<header class="workspace-header">
+  <button class="menu-toggle" id="workspaceMenuBtn" aria-controls="workspaceSidebar" aria-expanded="false">☰ Menu</button>
+  <div class="brand">
+    <img class="brand-mark" src="icons/icon48.png" alt="">
+    <div class="brand-copy"><strong>QAKit</strong><span>Workspace</span></div>
+  </div>
+  <div class="target-picker">
+    <label class="target-label" for="targetTab">Target page<span>For page-specific tools</span></label>
+    <div class="target-control">
+      <select id="targetTab" aria-label="Target page" aria-describedby="targetStatus"><option value="">Select a web tab</option></select>
+      <span id="targetStatus" role="status"></span>
+    </div>
+  </div>
+  <div class="workspace-info">
+    Built with passion for QAs &amp; developers — by Prem Nepak ·
+    <a href="mailto:qakit.extension@gmail.com">Feedback</a> ·
+    <a href="#privacy">Privacy</a> ·
+    <a href="#help">Help</a>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="workspaceSidebar">
+    <div class="nav-search"><input type="search" id="workspaceSearch" aria-label="Search tools" placeholder="Search tools…"></div>
+    <nav aria-label="Workspace navigation">
+    <div class="nav-group">
+    <a href="#home">Home</a>
+    </div>
+    <div class="nav-group"><h2>Page tools</h2>
+    <a href="#inspect" data-icon="🔍">Inspector &amp; Spacing</a>
+    <a href="#screenshots" data-icon="📷">Screenshots &amp; Markup</a>
+    <a href="#viewports" data-icon="📱">Viewports</a>
+    <a href="#metadata" data-icon="🏷">Metadata</a>
+    <a href="#audit" data-icon="🔬">Page Audit</a>
+    <a href="#analytics" data-icon="⚡">Analytics</a>
+    <a href="#console" data-icon="⌗">Console</a>
+    </div>
+    <div class="nav-group"><h2>Network &amp; session</h2>
+    <a href="#rules" data-icon="🧩">Network Rules</a>
+    <a href="#network" data-icon="⟷">Network Mock</a>
+    <a href="#headers" data-icon="🏷">Headers</a>
+    <a href="#cookies" data-icon="🍪">Cookies</a>
+    <a href="#storage" data-icon="🗄">Storage</a>
+    <a href="#geolocation" data-icon="📍">Geolocation</a>
+    <a href="#environment" data-icon="🚩">Environment Marker</a>
+    </div>
+    <div class="nav-group"><h2>Utilities</h2>
+    <a href="#json" data-icon="{ }">JSON Viewer</a>
+    <a href="#encode" data-icon="🔐">Encoder / Decoder</a>
+    <a href="#compare" data-icon="⇄">Text Compare</a>
+    <a href="#time" data-icon="⏱">Time &amp; Epoch</a>
+    </div>
+    <div class="nav-group"><h2>QAKit</h2>
+    <a href="#settings" data-icon="⚙">Settings</a>
+    <a href="#help" data-icon="❓">Help</a>
+    <a href="#changelog" data-icon="📋">Changelog</a>
+    <a href="#privacy" data-icon="🛡">Privacy Policy</a>
+    <a href="#welcome" data-icon="👋">Welcome</a>
+    </div>
+    <p class="nav-empty" id="workspaceSearchEmpty" role="status" hidden>No tools found.</p>
+    </nav>
+  </aside>
+  <main>
+    <section id="workspaceHome">
+      <div class="home-inner">
+      <p class="home-eyebrow">Your testing toolkit</p>
+      <h1>QAKit Workspace</h1>
+      <p class="home-intro">A little more room for the tools you use every day. Choose a tool below or from the sidebar.</p>
+      <div class="home-note"><span class="home-note-mark" aria-hidden="true">i</span><span>Select a target page above for page-specific tools. Interactive tools and screenshots bring that page to the foreground. Switching tools, or changing the target in a page-specific tool, clears unsaved input.</span></div>
+      <div id="homeDirectory"></div>
+      </div>
+    </section>
+    <iframe id="workspacePage" title="QAKit tool" hidden></iframe>
+  </main>
+</div>
+<script src="workspace.js"></script>
+</body>
+</html>
