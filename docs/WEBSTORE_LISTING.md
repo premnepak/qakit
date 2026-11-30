@@ -85,9 +85,9 @@ Key features to test:
 
 8. Inspector deactivation — Run Inspect or Spacing, press Esc. Green border should disappear. Switch modes (Inspect → Spacing) without closing popup — green border should not persist.
 
-9. Privacy — Open privacy-policy.html. Should explain all data stays on device (no transmission, no collection).
+9. Privacy — Open privacy-policy.html. Should explain local storage, no provider data collection, and the explicit exception for user-authored or URL-loaded Insert Scripts code.
 
-No telemetry, no accounts, no remote code execution. All data local.
+No telemetry or accounts. QAKit's own implementation is bundled locally. Insert Scripts optionally runs user-authored code or loads JS/CSS URLs explicitly configured by the user; those sources may make network requests and access page data.
 ```
 
 ## Promotional assets

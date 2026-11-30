@@ -22,9 +22,9 @@ QAKit puts the tools QA engineers and developers reach for every day into a sing
 - ❌ No data collection
 - ❌ No telemetry
 - ❌ No accounts
-- ❌ No remote code execution
+- ✅ QAKit's implementation is bundled locally; Insert Scripts can load explicitly user-configured JavaScript/CSS URLs
 - ❌ No advertising
-- ✅ Everything stays on your device
+- ✅ Built-in tool data stays on your device; only run user-configured scripts and URLs you trust
 
 See [`src/privacy-policy.html`](src/privacy-policy.html) for the full policy.
 

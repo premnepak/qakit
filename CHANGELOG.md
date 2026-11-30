@@ -13,13 +13,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **QAKit Workspace** — open a full-tab workspace with navigation for tools and documentation, and select the web tab for page-specific tools.
 - **Element and Spacing Inspectors** — drag either floating panel by its title bar, pinned or unpinned, to uncover page elements. The chosen position stays within the viewport and is retained until the inspector exits.
 - **Encoder / Decoder** — open JWT, URL, and Base64 tools in the larger workspace.
-- **Network Rules** — open the rule builder and management controls in the larger workspace.
+- **Network Rules** — add subpages for URL rewrites, request/response body changes, local API responses, headers, User-Agent, Insert Scripts, request cancellation, and capped request delays. Insert Scripts requests the optional User Scripts permission only when used.
+- **User-Agent rules** — choose example device or browser presets, or enter a custom request header.
+- **Insert Scripts editor** — compose JavaScript/CSS blocks from custom code or explicitly user-configured HTTP(S) URLs, with relative URL support, per-block insertion timing, example placeholders, copy, pretty print, expand/collapse, removal, and character counts. URL blocks show a read-only tag preview and load in order within each insertion phase, subject to page security policies.
 
 ### Changed
+- **Network Rules layout** — compact shared form spacing and the resizable Description field, use more workspace width, and wrap sidebar labels without horizontal overflow.
 - **QAKit Workspace** — refreshed the full-tab layout with searchable navigation, an icon-labelled home directory, QAKit branding, header links, and roomier embedded panels. Compact popup launchers open the workspace directly to Network Rules or the selected encoder.
+- **Network Rules** — keep the popup composer compact and use the workspace for full rule-specific subpages, with the shared rules manager available below the editor.
 
 ### Fixed
-- **QAKit Workspace** — embedded panels no longer inherit the popup slide-in animation, keeping Network Rules tiles immediately within narrow-screen bounds.
+- **QAKit Workspace** — embedded panels no longer inherit the popup slide-in animation, keeping Network Rules navigation immediately accessible on narrow screens.
 
 ---
 

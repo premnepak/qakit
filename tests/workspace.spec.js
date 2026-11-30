@@ -11,6 +11,21 @@ async function openWorkspace(popupPage, context) {
   return workspace;
 }
 
+async function stubUserScriptsApi(context, editor) {
+  const worker = context.serviceWorkers()[0];
+  await worker.evaluate(() => {
+    Object.defineProperty(chrome, 'userScripts', { configurable: true, value: {
+      getScripts: async () => [],
+      unregister: async () => {},
+      register: async scripts => { self.__registeredScripts = scripts; },
+    } });
+  });
+  await editor.evaluate(() => {
+    Object.defineProperty(chrome, 'userScripts', { configurable: true, value: { getScripts: async () => [] } });
+  });
+  return worker;
+}
+
 test('workspace launcher fits in the popup header without pushing down tools', async ({ popupPage, context }) => {
   await popupPage.setViewportSize({ width: 420, height: 600 });
   await popupPage.evaluate(() => document.fonts.ready);
@@ -88,12 +103,71 @@ test('workspace search and narrow-screen menu keep tools accessible', async ({ p
   await nav.getByRole('link', { name: 'Network Rules' }).click();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(nav).toBeHidden();
-  await expect(page.frameLocator('#workspacePage').locator('#rulesQuickCreateBtn')).toBeVisible();
+  const frame = page.frameLocator('#workspacePage');
+  await expect(frame.locator('#rulesWorkspaceShell')).toBeVisible();
+  await expect(frame.locator('#rulesManageSection')).toHaveAttribute('open', '');
+  await expect(frame.locator('.rules-workspace-type')).toHaveCount(10);
+  const editorByType = {
+    'redirect-request': '#workspaceRule_redirectUrl',
+    'replace-string': '#workspaceRule_replacement',
+    'query-param': '#workspaceRule_paramName',
+    'modify-request-body': '#workspaceRule_body',
+    'modify-api-response': '#workspaceRule_responseBody',
+    'modify-header': '#workspaceRule_header',
+    'user-agent': '#workspaceRule_userAgent',
+    'insert-scripts': '[data-script-code]',
+    'cancel-request': '#workspaceRule_urlPattern',
+    'delay-request': '#workspaceRule_delayMs',
+  };
+  for (const [type, selector] of Object.entries(editorByType)) {
+    await frame.locator(`.rules-workspace-type[data-workspace-rule-type="${type}"]`).click();
+    await expect(frame.locator(selector)).toBeVisible();
+    const description = await frame.locator('#workspaceRule_description').boundingBox();
+    expect(description.height).toBeLessThanOrEqual(40);
+  }
+  await frame.locator('.rules-workspace-type[data-workspace-rule-type="modify-api-response"]').click();
+  await expect(frame.locator('#workspaceRule_serveLocally')).toBeVisible();
   await page.setViewportSize({ width: 320, height: 700 });
-  for (const tile of await page.frameLocator('#workspacePage').locator('.rules-type-tile').all()) {
-    const box = await tile.boundingBox();
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(320);
+  const rulesShell = frame.locator('#rulesWorkspaceShell');
+  await expect.poll(() => rulesShell.evaluate(el => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length)).toBe(1);
+  expect(await frame.locator('#panel-rules > .net-panel').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+test('Network Rules forms stay compact and sidebar text stays within its buttons', async ({ popupPage, context }) => {
+  const page = await openWorkspace(popupPage, context);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole('navigation').getByRole('link', { name: 'Network Rules' }).click();
+  const frame = page.frameLocator('#workspacePage');
+  const form = frame.locator('#rulesWorkspaceForm');
+  await expect(form).toBeVisible();
+  const shell = await frame.locator('#rulesWorkspaceShell').boundingBox();
+  const panel = await frame.locator('#panel-rules > .net-panel').boundingBox();
+  expect(shell.width).toBeCloseTo(panel.width, 0);
+  expect((await form.boundingBox()).width).toBeGreaterThan(700);
+  const name = await frame.locator('#workspaceRule_name').boundingBox();
+  const description = await frame.locator('#workspaceRule_description').boundingBox();
+  expect(description.y).toBeCloseTo(name.y, 0);
+  expect(description.height).toBeLessThanOrEqual(40);
+  expect((await form.boundingBox()).height).toBeLessThanOrEqual(500);
+  await frame.locator('#workspaceRule_description').fill('Short description\nwith more detail');
+  await expect(frame.locator('#workspaceRule_description')).toHaveValue('Short description\nwith more detail');
+
+  for (const width of [1440, 1024, 650, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => frame.locator('.rules-workspace-sidebar').evaluate(sidebar =>
+      sidebar.scrollWidth <= sidebar.clientWidth &&
+      Array.from(sidebar.querySelectorAll('button')).every(button => {
+        const bounds = button.getBoundingClientRect();
+        return button.scrollWidth <= button.clientWidth &&
+          Array.from(button.querySelectorAll('strong, small')).every(text => {
+            if (!text.getClientRects().length) return true;
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            const content = range.getBoundingClientRect();
+            return content.left >= bounds.left && content.right <= bounds.right;
+          });
+      })
+    )).toBe(true);
   }
 });
 
@@ -109,13 +183,10 @@ test('workspace panel activation keeps narrow-screen tools immediately in bounds
   });
   await frame.locator('#settingOpenRulesBtn').click();
   await expect(frame.locator('#panel-rules')).toHaveClass(/active/);
-  const tiles = frame.locator('.rules-type-tile');
-  await expect(tiles).toHaveCount(3);
-  for (const tile of await tiles.all()) {
-    const box = await tile.boundingBox();
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(320);
-  }
+  const shell = frame.locator('#rulesWorkspaceShell');
+  await expect(shell).toBeVisible();
+  const panel = frame.locator('#panel-rules > .net-panel');
+  expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
 test('workspace navigates between standalone tools and documentation', async ({ popupPage, context }) => {
@@ -130,13 +201,14 @@ test('workspace navigates between standalone tools and documentation', async ({ 
   await frame.locator('#urlInput').fill('hello world');
   await frame.locator('#urlEncodeBtn').click();
   await expect(frame.locator('#urlOutput')).toHaveValue('hello%20world');
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole('link', { name: 'Network Rules' }).click();
   await expect(frame.locator('#rulesStatus')).toHaveText(/\d+ rules · \d+ shown/);
-  await frame.locator('.rules-type-tile[data-rules-type="cancel-request"]').click();
-  await frame.locator('#rulesBlockPattern').fill('*://example.com/workspace-rule/*');
-  await frame.locator('#rulesQuickCreateBtn').click();
-  await expect(frame.locator('#rulesBlockPattern')).toHaveValue('');
-  await frame.locator('#rulesManageSection summary').first().click();
+  await frame.locator('.rules-workspace-type[data-workspace-rule-type="cancel-request"]').click();
+  await frame.locator('#workspaceRule_name').fill('Workspace block rule');
+  await frame.locator('#workspaceRule_urlPattern').fill('*://example.com/workspace-rule/*');
+  await frame.locator('#rulesWorkspaceForm button[type="submit"]').click();
+  await expect(frame.locator('#rulesWorkspaceMessage')).toHaveText('Rule saved and enabled.');
   await expect(frame.locator('#rulesList')).toContainText('workspace-rule');
   await page.getByRole('link', { name: 'Text Compare' }).click();
   await expect(frame.locator('body')).toContainText('Text Compare');
@@ -145,6 +217,244 @@ test('workspace navigates between standalone tools and documentation', async ({ 
   await page.getByRole('link', { name: 'Changelog' }).click();
   await expect(frame.locator('body')).toContainText("What's New");
   expect(await page.evaluate(async () => (await chrome.storage.local.get('qakit_last_active_tab')).qakit_last_active_tab)).toBe('utils');
+});
+
+test('User-Agent presets and custom values are saved as request headers', async ({ popupPage, context }) => {
+  const server = http.createServer((req, res) => {
+    res.end(req.headers['user-agent']);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const target = await context.newPage();
+    await target.goto(origin);
+    const workspace = await openWorkspace(popupPage, context);
+    await workspace.getByRole('navigation').getByRole('link', { name: 'Network Rules' }).click();
+    const frame = workspace.frameLocator('#workspacePage');
+    await frame.locator('.rules-workspace-type[data-workspace-rule-type="user-agent"]').click();
+    const mode = frame.locator('#workspaceRule_userAgentMode');
+    const preset = frame.locator('#workspaceRule_userAgentPreset');
+    const agent = frame.locator('#workspaceRule_userAgent');
+    const save = frame.locator('#rulesWorkspaceForm button[type="submit"]');
+    await expect(preset).toBeHidden();
+    await agent.fill('Custom-QAKit/1.0');
+    await mode.selectOption('device');
+    await expect(preset.locator('option')).toHaveText([
+      'Choose a preset', 'Android Phone', 'Android Tablet', 'Apple iPhone', 'Apple iPad', 'Windows Phone',
+    ]);
+    await save.click();
+    await expect(frame.locator('#rulesWorkspaceMessage')).toHaveText('Choose a User-Agent preset.');
+    await preset.selectOption('iphone');
+    const iphone = await agent.inputValue();
+    expect(iphone).toContain('iPhone');
+    await expect(agent).toHaveAttribute('readonly', '');
+    await frame.locator('#workspaceRule_urlPattern').fill(`${origin}/device`);
+    await frame.locator('#workspaceRule_matchType').selectOption('exact');
+    await save.click();
+    await expect(frame.locator('#rulesWorkspaceMessage')).toHaveText('Rule saved and enabled.');
+    expect(await target.evaluate(async url => (await fetch(url)).text(), `${origin}/device`)).toBe(iphone);
+    await mode.selectOption('browser');
+    await expect(preset.locator('option')).toHaveText([
+      'Choose a preset', 'Chrome on Windows', 'Chrome on Macintosh', 'Chrome on Linux',
+      'Firefox on Windows', 'Firefox on Macintosh', 'Firefox on Linux',
+    ]);
+    await preset.selectOption('firefox-linux');
+    const firefox = await agent.inputValue();
+    expect(firefox).toContain('Firefox/');
+    expect(firefox).toContain('Linux');
+    await frame.locator('#workspaceRule_name').fill('Browser User-Agent');
+    await frame.locator('#workspaceRule_urlPattern').fill(`${origin}/preset`);
+    await save.click();
+    await expect(frame.locator('#rulesWorkspaceMessage')).toHaveText('Rule saved and enabled.');
+    expect(await target.evaluate(async url => (await fetch(url)).text(), `${origin}/preset`)).toBe(firefox);
+
+    await mode.selectOption('custom');
+    await expect(preset).toBeHidden();
+    await expect(agent).toHaveValue('Custom-QAKit/1.0');
+    await expect(agent).not.toHaveAttribute('readonly', '');
+    await frame.locator('#workspaceRule_name').fill('Custom User-Agent');
+    await frame.locator('#workspaceRule_urlPattern').fill(`${origin}/custom`);
+    await save.click();
+    await expect(frame.locator('#rulesWorkspaceMessage')).toHaveText('Rule saved and enabled.');
+    expect(await target.evaluate(async url => (await fetch(url)).text(), `${origin}/custom`)).toBe('Custom-QAKit/1.0');
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
+});
+
+test('Insert Scripts supports local code tools and ordered insertion phases', async ({ popupPage, context }) => {
+  const workspace = await openWorkspace(popupPage, context);
+  await workspace.getByRole('navigation').getByRole('link', { name: 'Network Rules' }).click();
+  const frame = workspace.frameLocator('#workspacePage');
+  await frame.locator('.rules-workspace-type[data-workspace-rule-type="insert-scripts"]').click();
+  const blocks = frame.locator('.workspace-script-block');
+  const editor = blocks.first().locator('[data-script-code]');
+  await expect(editor).toHaveAttribute('placeholder', /console\.log\("Hello from QAKit"\)/);
+  await expect(editor).toHaveValue('');
+  await expect(blocks.first().locator('[data-script-url]')).toBeHidden();
+  await editor.fill('window.scriptOrder=["early"];');
+  await blocks.first().getByRole('button', { name: 'Pretty print' }).click();
+  await expect(editor).toHaveValue('window.scriptOrder = ["early"];\n');
+  await expect(blocks.first().locator('[data-script-count]')).toHaveText('32 characters');
+  await editor.evaluate(el => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async text => { window.__copiedScript = text; } },
+    });
+  });
+  await blocks.first().getByRole('button', { name: 'Copy code' }).click();
+  await expect(blocks.first().locator('[data-script-status]')).toHaveText('Code copied.');
+  expect(await editor.evaluate(() => window.__copiedScript)).toBe(await editor.inputValue());
+  await blocks.first().getByRole('button', { name: 'Expand', exact: true }).click();
+  await expect(blocks.first().getByRole('button', { name: 'Collapse' })).toHaveAttribute('aria-expanded', 'true');
+  await blocks.first().getByRole('button', { name: 'Collapse' }).click();
+  await blocks.first().locator('[data-script-timing]').selectOption('document_start');
+  await frame.locator('#workspaceAddScript').click();
+  await blocks.nth(1).locator('[data-script-code]').fill('window.scriptOrder.push("late");window.scriptReadyState=document.readyState;');
+  await frame.locator('#workspaceAddScript').click();
+  await blocks.nth(2).locator('[data-script-language]').selectOption('css');
+  await expect(blocks.nth(2).locator('[data-script-code]')).toHaveAttribute('placeholder', /body \{\n {2}outline:/);
+  await blocks.nth(2).locator('[data-script-code]').fill('body{color:rgb(1,2,3);}');
+  await blocks.nth(2).getByRole('button', { name: 'Pretty print' }).click();
+  await expect(blocks.nth(2).locator('[data-script-code]')).toHaveValue(/body \{\n {2}color:/);
+  await frame.locator('#workspaceAddScript').click();
+  await blocks.last().getByRole('button', { name: 'Remove' }).click();
+  await expect(blocks).toHaveCount(3);
+
+  // Capture the browser registration boundary without requiring a manual Allow User Scripts toggle.
+  const worker = await stubUserScriptsApi(context, editor);
+  await frame.locator('#workspaceRule_urlPattern').fill('*://example.com/*');
+  await frame.locator('#rulesWorkspaceForm button[type="submit"]').click();
+  await expect(frame.locator('#rulesWorkspaceMessage')).toHaveText('Rule saved and enabled.');
+  const registrations = await worker.evaluate(() => self.__registeredScripts);
+  expect(registrations).toHaveLength(1);
+  expect(registrations[0]).toMatchObject({ matches: ['*://example.com/*'], runAt: 'document_start', world: 'MAIN' });
+  expect(registrations[0].js).toHaveLength(3);
+  const target = await context.newPage();
+  await target.route('http://example.com/**', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><body>Script test</body>' }));
+  await target.addInitScript(registrations[0].js.map(script => script.code).join('\n'));
+  await target.goto('http://example.com/');
+  expect(await target.evaluate(() => ({ order: window.scriptOrder, ready: window.scriptReadyState })))
+    .toEqual({ order: ['early', 'late'], ready: 'complete' });
+  await expect(target.locator('body')).toHaveCSS('color', 'rgb(1, 2, 3)');
+  const legacy = await worker.evaluate(async () => {
+    await syncUnifiedUserScripts([{
+      id: 'legacy-script',
+      type: 'insert-scripts',
+      source: { matchType: 'wildcard', urlPattern: '*://example.com/*' },
+      action: { javascript: 'window.legacyScript = true;', css: 'body { color: red; }', runAt: 'document_idle' },
+    }]);
+    return self.__registeredScripts;
+  });
+  expect(legacy[0].runAt).toBe('document_idle');
+  expect(legacy[0].js).toHaveLength(2);
+  expect(legacy[0].js[0].code).toBe('window.legacyScript = true;');
+});
+
+test('Insert Scripts loads user URL sources in order and reports loading failures', async ({ popupPage, context }) => {
+  const server = http.createServer((req, res) => {
+    if (req.url === '/assets/first.js') {
+      res.setHeader('content-type', 'text/javascript');
+      setTimeout(() => res.end('window.urlOrder = ["first"];'), 50);
+    } else if (req.url === '/assets/second.js') {
+      res.setHeader('content-type', 'text/javascript');
+      res.end('window.urlOrder.push("second");');
+    } else if (req.url === '/assets/theme.css') {
+      res.setHeader('content-type', 'text/css');
+      res.end('body { color: rgb(4, 5, 6); }');
+    } else if (req.url === '/missing.js') {
+      res.writeHead(404);
+      res.end('Not found');
+    } else {
+      res.setHeader('content-type', 'text/html');
+      res.end('<!doctype html><body>User URL source test</body>');
+    }
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const workspace = await openWorkspace(popupPage, context);
+    await workspace.getByRole('navigation').getByRole('link', { name: 'Network Rules' }).click();
+    const frame = workspace.frameLocator('#workspacePage');
+    await frame.locator('.rules-workspace-type[data-workspace-rule-type="insert-scripts"]').click();
+    const blocks = frame.locator('.workspace-script-block');
+    const first = blocks.first();
+    const editor = first.locator('[data-script-code]');
+    await editor.fill('window.customDraft = true;');
+    await first.locator('[data-script-source]').selectOption('url');
+    await expect(editor).toHaveValue('<script src="{{scriptURL}}" type="text/javascript"></script>');
+    await expect(editor).toHaveAttribute('readonly', '');
+    await expect(first.getByRole('button', { name: 'Pretty print' })).toBeDisabled();
+    await first.locator('[data-script-language]').selectOption('css');
+    await expect(editor).toHaveValue('<link rel="stylesheet" href="{{styleURL}}">');
+    await first.locator('[data-script-source]').selectOption('code');
+    await expect(editor).toHaveValue('window.customDraft = true;');
+    await first.locator('[data-script-language]').selectOption('javascript');
+    await first.locator('[data-script-source]').selectOption('url');
+    const save = frame.locator('#rulesWorkspaceForm button[type="submit"]');
+    for (const invalid of ['', 'javascript:alert(1)', 'data:text/javascript,alert(1)', 'https://user:password@example.com/script.js']) {
+      await first.locator('[data-script-url]').fill(invalid);
+      await save.click();
+      await expect(frame.locator('#rulesWorkspaceMessage')).toHaveText('Enter an HTTP(S) or relative source URL without embedded credentials.');
+    }
+    await first.locator('[data-script-url]').fill(`${origin}/assets/first.js`);
+    await first.locator('[data-script-timing]').selectOption('document_start');
+    const append = async (language, codeSource, content, runAt) => {
+      await frame.locator('#workspaceAddScript').click();
+      const block = blocks.last();
+      await block.locator('[data-script-language]').selectOption(language);
+      await block.locator('[data-script-source]').selectOption(codeSource);
+      await block.locator(codeSource === 'url' ? '[data-script-url]' : '[data-script-code]').fill(content);
+      await block.locator('[data-script-timing]').selectOption(runAt);
+    };
+    await append('javascript', 'code', 'window.urlOrder.push("inline");', 'document_start');
+    await append('javascript', 'url', '../assets/second.js', 'document_start');
+    await append('css', 'url', '/assets/theme.css', 'document_idle');
+    await append('javascript', 'code', 'window.afterUrlStyle = getComputedStyle(document.body).color;', 'document_idle');
+    const worker = await stubUserScriptsApi(context, editor);
+    await frame.locator('#workspaceRule_urlPattern').fill('http://127.0.0.1/*');
+    await save.click();
+    await expect(frame.locator('#rulesWorkspaceMessage')).toHaveText('Rule saved and enabled.');
+    const registrations = await worker.evaluate(() => self.__registeredScripts);
+    const target = await context.newPage();
+    await target.addInitScript(registrations[0].js.map(script => script.code).join('\n'));
+    await target.goto(`${origin}/page/index.html`);
+    await expect.poll(() => target.evaluate(() => window.urlOrder)).toEqual(['first', 'inline', 'second']);
+    await expect.poll(() => target.evaluate(() => window.afterUrlStyle)).toBe('rgb(4, 5, 6)');
+
+    const invalidImport = await worker.evaluate(async () => {
+      try {
+        await syncUnifiedUserScripts([{
+          id: 'invalid-url', type: 'insert-scripts',
+          source: { matchType: 'wildcard', urlPattern: '*://example.com/*' },
+          action: { scripts: [{ language: 'javascript', codeSource: 'url', sourceUrl: 'javascript:alert(1)' }] },
+        }]);
+        return '';
+      } catch (error) { return error.message; }
+    });
+    expect(invalidImport).toContain('HTTP(S) or relative source URL');
+    const failedRegistrations = await worker.evaluate(async origin => {
+      await syncUnifiedUserScripts([{
+        id: 'failed-url', type: 'insert-scripts',
+        source: { matchType: 'wildcard', urlPattern: 'http://127.0.0.1/*' },
+        action: { scripts: [
+          { language: 'javascript', codeSource: 'url', sourceUrl: origin + '/missing.js', runAt: 'document_start' },
+          { language: 'javascript', codeSource: 'code', code: 'window.shouldNotRun = true;', runAt: 'document_start' },
+        ] },
+      }]);
+      return self.__registeredScripts;
+    }, origin);
+    const failedTarget = await context.newPage();
+    await failedTarget.addInitScript(failedRegistrations[0].js.map(script => script.code).join('\n'));
+    const failure = failedTarget.waitForEvent('console', message => message.type() === 'error' && message.text().includes('[QAKit] Insert Scripts failed:'));
+    await failedTarget.goto(`${origin}/failure`);
+    expect((await failure).text()).toContain('/missing.js');
+    expect(await failedTarget.evaluate(() => window.shouldNotRun === true)).toBe(false);
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
 });
 
 test('all popup panels are reachable in the workspace', async ({ popupPage, context }) => {
