@@ -4115,35 +4115,35 @@
 <body>
 
 <!-- Download permission banner — shown each session until permission is granted -->
-<div id="dlPermBanner" style="display:none;background:#0a2d20;border-bottom:1px solid rgba(0,229,160,.3);padding:7px 12px;align-items:center;gap:8px;font-size:11px;color:#8b949e;flex-shrink:0">
+<div id="dlPermBanner" data-testid="dl-perm-banner" style="display:none;background:#0a2d20;border-bottom:1px solid rgba(0,229,160,.3);padding:7px 12px;align-items:center;gap:8px;font-size:11px;color:#8b949e;flex-shrink:0">
   <span style="flex:1;line-height:1.4">📥 <strong style="color:#e6edf3">Enable screenshot saving</strong> — your screenshots stay on your machine, nothing is transmitted.</span>
-  <button id="dlPermEnableBtn" style="background:#0a6e51;color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap">Enable Now</button>
-  <button id="dlPermDismissBtn" style="background:none;border:none;color:#8b949e;font-size:16px;line-height:1;cursor:pointer;padding:0 2px" title="Dismiss">✕</button>
+  <button id="dlPermEnableBtn" data-testid="dl-perm-enable-btn" style="background:#0a6e51;color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap">Enable Now</button>
+  <button id="dlPermDismissBtn" data-testid="dl-perm-dismiss-btn" style="background:none;border:none;color:#8b949e;font-size:16px;line-height:1;cursor:pointer;padding:0 2px" title="Dismiss">✕</button>
 </div>
 
 <!-- Header -->
-<div class="header">
-  <div class="logo">
-    <div class="dot" id="dot"></div>
-    <img class="logo-favicon-large" id="logoFavicon" src="icons/icon48.png" alt="QAKit" />
+<div class="header" data-testid="popup-header">
+  <div class="logo" data-testid="popup-logo">
+    <div class="dot" id="dot" data-testid="rec-dot"></div>
+    <img class="logo-favicon-large" id="logoFavicon" data-testid="logo-favicon" src="icons/icon48.png" alt="QAKit" />
     <div class="logo-text">
       <div class="logo-line1">
         <span class="logo-qa">QA</span><span class="logo-tools">Kit</span>
       </div>
       <div class="logo-line2">
-        <span class="logo-version"></span>
+        <span class="logo-version" data-testid="logo-version"></span>
       </div>
     </div>
   </div>
   <div class="header-right">
     <div class="header-btns">
-      <button class="inspect-btn" id="openWorkspaceBtn" title="Open QAKit Workspace in a new tab">↗ Workspace</button>
-      <button class="inspect-btn" id="inspectBtn" title="Element inspector — highlights data-testid on hover" style="display:none">🔍 Inspect</button>
-      <button class="inspect-btn" id="spacingBtn" title="Spacing inspector — shows Figma-style box model" style="display:none">📐 Spacing</button>
-      <button class="inspect-btn" id="settingsBtn" title="Open Settings">⚙ Settings</button>
+      <button class="inspect-btn" id="openWorkspaceBtn" data-testid="open-workspace-btn" title="Open QAKit Workspace in a new tab">↗ Workspace</button>
+      <button class="inspect-btn" id="inspectBtn" data-testid="inspect-btn" title="Element inspector — highlights data-testid on hover" style="display:none">🔍 Inspect</button>
+      <button class="inspect-btn" id="spacingBtn" data-testid="spacing-btn" title="Spacing inspector — shows Figma-style box model" style="display:none">📐 Spacing</button>
+      <button class="inspect-btn" id="settingsBtn" data-testid="settings-btn" title="Open Settings">⚙ Settings</button>
     </div>
-    <label class="rec-toggle" id="recToggle" title="Recording ON — click to pause">
-      <span class="rec-label" id="recLabel">REC</span>
+    <label class="rec-toggle" id="recToggle" data-testid="rec-toggle" title="Recording ON — click to pause">
+      <span class="rec-label" id="recLabel" data-testid="rec-label">REC</span>
       <span class="rec-switch"><span class="rec-knob"></span></span>
     </label>
   </div>
@@ -4152,31 +4152,31 @@
 
 
 <!-- Tabs — HIDDEN in Option 2 pure launcher (kept for JS compat) -->
-<div class="tabs" id="tabsBar" style="display:none">
+<div class="tabs" id="tabsBar" data-testid="tabs-bar" style="display:none">
   <div class="tabs-scroll" id="tabsScroll">
-    <div class="tab active" data-tab="home">Home</div>
-    <div class="tab" data-tab="pagetools">Page Kit</div>
-    <div class="tab" data-tab="audit">Page Audit</div>
-    <div class="tab" data-tab="ddl">Analytics</div>
-    <div class="tab" data-tab="net">Net Mock</div>
-    <div class="tab" data-tab="rules">Rules</div>
-    <div class="tab" data-tab="tools">Tools</div>
+    <div class="tab active" data-tab="home" data-testid="tab-home">Home</div>
+    <div class="tab" data-tab="pagetools" data-testid="tab-pagetools">Page Kit</div>
+    <div class="tab" data-tab="audit" data-testid="tab-audit">Page Audit</div>
+    <div class="tab" data-tab="ddl" data-testid="tab-ddl">Analytics</div>
+    <div class="tab" data-tab="net" data-testid="tab-net">Net Mock</div>
+    <div class="tab" data-tab="rules" data-testid="tab-rules">Rules</div>
+    <div class="tab" data-tab="tools" data-testid="tab-tools">Tools</div>
     <!-- Secondary tabs live in the overflow menu. popup.js shows/hides them
          based on visibleTabs settings. Marked data-overflow. -->
-    <div class="tab" data-tab="headers" data-overflow="true" style="display:none">Headers</div>
-    <div class="tab" data-tab="ls"      data-overflow="true" style="display:none">Storage</div>
-    <div class="tab" data-tab="time"    data-overflow="true" style="display:none">Time</div>
-    <div class="tab" data-tab="utils"   data-overflow="true" style="display:none">Encode</div>
-    <div class="tab" data-tab="cookies" data-overflow="true" style="display:none">Cookies</div>
-    <div class="tab" data-tab="console" data-overflow="true" style="display:none">Console</div>
-    <div class="tab" data-tab="geo"     data-overflow="true" style="display:none">Geo</div>
-    <div class="tab" data-tab="envmarker" data-overflow="true" style="display:none">Env Marker</div>
+    <div class="tab" data-tab="headers" data-testid="tab-headers" data-overflow="true" style="display:none">Headers</div>
+    <div class="tab" data-tab="ls"      data-testid="tab-ls" data-overflow="true" style="display:none">Storage</div>
+    <div class="tab" data-tab="time"    data-testid="tab-time" data-overflow="true" style="display:none">Time</div>
+    <div class="tab" data-tab="utils"   data-testid="tab-utils" data-overflow="true" style="display:none">Encode</div>
+    <div class="tab" data-tab="cookies" data-testid="tab-cookies" data-overflow="true" style="display:none">Cookies</div>
+    <div class="tab" data-tab="console" data-testid="tab-console" data-overflow="true" style="display:none">Console</div>
+    <div class="tab" data-tab="geo"     data-testid="tab-geo" data-overflow="true" style="display:none">Geo</div>
+    <div class="tab" data-tab="envmarker" data-testid="tab-envmarker" data-overflow="true" style="display:none">Env Marker</div>
   </div>
-  <div class="tab-more" id="tabMoreBtn" title="More tabs">
+  <div class="tab-more" id="tabMoreBtn" data-testid="tab-more-btn" title="More tabs">
     <span class="tab-more-dots">⋯</span>
-    <span class="tab-more-badge" id="tabMoreBadge" style="display:none">0</span>
+    <span class="tab-more-badge" id="tabMoreBadge" data-testid="tab-more-badge" style="display:none">0</span>
   </div>
-  <div class="tab-more-menu" id="tabMoreMenu" style="display:none"></div>
+  <div class="tab-more-menu" id="tabMoreMenu" data-testid="tab-more-menu" style="display:none"></div>
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════════════════
@@ -4187,41 +4187,41 @@
 <!-- ═══════════════════════════════════════════════════════════════════════════
      Home Panel — default landing screen.
      ═══════════════════════════════════════════════════════════════════════════ -->
-<div class="panel active" id="panel-home">
+<div class="panel active" id="panel-home" data-testid="panel-home">
   <!-- Compact status strip — only shows indicators that have something to show -->
-  <div class="home-status-strip" id="homeStatusStrip">
-    <span class="home-status-dom" id="homeDomain">—</span>
+  <div class="home-status-strip" id="homeStatusStrip" data-testid="home-status-strip">
+    <span class="home-status-dom" id="homeDomain" data-testid="home-domain">—</span>
     <span class="home-status-sep">·</span>
-    <span class="home-status-item home-status-err"   id="homeStatErrors"  data-tab="console"   style="display:none">⚠ <span class="num" id="homeErrors">0</span> errors</span>
+    <span class="home-status-item home-status-err"   id="homeStatErrors" data-testid="home-stat-errors" data-tab="console"   style="display:none">⚠ <span class="num" id="homeErrors" data-testid="home-errors">0</span> errors</span>
     <span class="home-status-sep" id="homeStatErrorsSep" style="display:none">·</span>
-    <span class="home-status-item" id="homeStatAudit" data-tab="audit"     style="display:none"><span class="audit-pill" id="homeAuditPill">—</span> Audit</span>
+    <span class="home-status-item" id="homeStatAudit" data-testid="home-stat-audit" data-tab="audit"     style="display:none"><span class="audit-pill" id="homeAuditPill" data-testid="home-audit-pill">—</span> Audit</span>
     <span class="home-status-sep" id="homeStatAuditSep" style="display:none">·</span>
-    <span class="home-status-item" id="homeStatEvents" data-tab="ddl">⚡ <span class="num" id="homeEvents">0</span> events</span>
+    <span class="home-status-item" id="homeStatEvents" data-testid="home-stat-events" data-tab="ddl">⚡ <span class="num" id="homeEvents" data-testid="home-events">0</span> events</span>
     <span class="home-status-sep">·</span>
-    <span class="home-status-item" id="homeStatCookies" data-tab="cookies"><span id="homeHintCookies">🍪 —</span></span>
+    <span class="home-status-item" id="homeStatCookies" data-testid="home-stat-cookies" data-tab="cookies"><span id="homeHintCookies" data-testid="home-hint-cookies">🍪 —</span></span>
     <span class="home-status-sep" id="homeStatGeoSep" style="display:none">·</span>
-    <span class="home-status-item" id="homeStatGeo"     data-tab="geo"     style="display:none">📍 <span id="homeHintGeo">—</span></span>
+    <span class="home-status-item" id="homeStatGeo" data-testid="home-stat-geo" data-tab="geo"     style="display:none">📍 <span id="homeHintGeo" data-testid="home-hint-geo">—</span></span>
     <span class="home-status-actions">
-      <button id="homeExportBtn" title="Export event log as JSON" class="home-status-action-btn">⬇</button>
-      <button id="homeClearBtn"  title="Clear all captured events" class="home-status-action-btn home-status-danger">🗑</button>
+      <button id="homeExportBtn" data-testid="home-export-btn" title="Export event log as JSON" class="home-status-action-btn">⬇</button>
+      <button id="homeClearBtn"  data-testid="home-clear-btn" title="Clear all captured events" class="home-status-action-btn home-status-danger">🗑</button>
     </span>
   </div>
 
   <div class="home-scroll">
-    <div class="home-alerts" id="homeAlerts" style="display:none"></div>
+    <div class="home-alerts" id="homeAlerts" data-testid="home-alerts" style="display:none"></div>
 
     <!-- ── QUICK TOOLS ── two rows of most-used actions -->
     <div class="home-section">
       <div class="home-section-label">QUICK TOOLS</div>
       <div class="home-grid">
-        <div class="home-tile" data-action="inspect"><div class="home-tile-icon">🔍</div><div class="home-tile-name">Inspect</div><div class="home-tile-hint">⌘⇧Q</div></div>
-        <div class="home-tile" data-action="spacing"><div class="home-tile-icon">📐</div><div class="home-tile-name">Spacing</div><div class="home-tile-hint">⌘⇧Y</div></div>
-        <div class="home-tile" data-action="viewports"><div class="home-tile-icon">📱</div><div class="home-tile-name">Viewports</div><div class="home-tile-hint">preview</div></div>
-        <div class="home-tile" data-tab="audit"><div class="home-tile-icon">🔬</div><div class="home-tile-name">Page Audit</div><div class="home-tile-hint" id="homeHintAudit">a11y · perf</div></div>
-        <div class="home-tile" data-tab="ddl"><div class="home-tile-icon">⚡</div><div class="home-tile-name">Analytics</div><div class="home-tile-hint" id="homeHintEvents">0 events</div></div>
-        <div class="home-tile" data-action="annotate"><div class="home-tile-icon">✏</div><div class="home-tile-name">Annotate</div><div class="home-tile-hint">draw</div></div>
-        <div class="home-tile" data-action="region"><div class="home-tile-icon">⬚</div><div class="home-tile-name">Region</div><div class="home-tile-hint">⌘⇧Z</div></div>
-        <div class="home-tile" data-action="fullpage"><div class="home-tile-icon">📄</div><div class="home-tile-name">Full Page</div><div class="home-tile-hint">⌘⇧F</div></div>
+        <div class="home-tile" data-action="inspect" data-testid="home-tile-inspect"><div class="home-tile-icon">🔍</div><div class="home-tile-name">Inspect</div><div class="home-tile-hint">⌘⇧Q</div></div>
+        <div class="home-tile" data-action="spacing" data-testid="home-tile-spacing"><div class="home-tile-icon">📐</div><div class="home-tile-name">Spacing</div><div class="home-tile-hint">⌘⇧Y</div></div>
+        <div class="home-tile" data-action="viewports" data-testid="home-tile-viewports"><div class="home-tile-icon">📱</div><div class="home-tile-name">Viewports</div><div class="home-tile-hint">preview</div></div>
+        <div class="home-tile" data-tab="audit" data-testid="home-tile-audit"><div class="home-tile-icon">🔬</div><div class="home-tile-name">Page Audit</div><div class="home-tile-hint" id="homeHintAudit">a11y · perf</div></div>
+        <div class="home-tile" data-tab="ddl" data-testid="home-tile-ddl"><div class="home-tile-icon">⚡</div><div class="home-tile-name">Analytics</div><div class="home-tile-hint" id="homeHintEvents">0 events</div></div>
+        <div class="home-tile" data-action="annotate" data-testid="home-tile-annotate"><div class="home-tile-icon">✏</div><div class="home-tile-name">Annotate</div><div class="home-tile-hint">draw</div></div>
+        <div class="home-tile" data-action="region" data-testid="home-tile-region"><div class="home-tile-icon">⬚</div><div class="home-tile-name">Region</div><div class="home-tile-hint">⌘⇧Z</div></div>
+        <div class="home-tile" data-action="fullpage" data-testid="home-tile-fullpage"><div class="home-tile-icon">📄</div><div class="home-tile-name">Full Page</div><div class="home-tile-hint">⌘⇧F</div></div>
       </div>
     </div>
 
@@ -4229,9 +4229,9 @@
     <div class="home-section">
       <div class="home-section-label">DATA &amp; NETWORK</div>
       <div class="home-grid home-grid-3">
-        <div class="home-tile" data-tab="net"><div class="home-tile-icon">⟷</div><div class="home-tile-name">Net Mock</div><div class="home-tile-hint" id="homeHintMocks">0 rules</div></div>
-        <div class="home-tile" data-tab="rules"><div class="home-tile-icon">🧩</div><div class="home-tile-name">Net Rules</div><div class="home-tile-hint" id="homeHintUnifiedRules">0 unified rules</div></div>
-        <div class="home-tile" data-tab="headers"><div class="home-tile-icon">🏷</div><div class="home-tile-name">Headers</div><div class="home-tile-hint">inject</div></div>
+        <div class="home-tile" data-tab="net" data-testid="home-tile-net"><div class="home-tile-icon">⟷</div><div class="home-tile-name">Net Mock</div><div class="home-tile-hint" id="homeHintMocks">0 rules</div></div>
+        <div class="home-tile" data-tab="rules" data-testid="home-tile-rules"><div class="home-tile-icon">🧩</div><div class="home-tile-name">Net Rules</div><div class="home-tile-hint" id="homeHintUnifiedRules">0 unified rules</div></div>
+        <div class="home-tile" data-tab="headers" data-testid="home-tile-headers"><div class="home-tile-icon">🏷</div><div class="home-tile-name">Headers</div><div class="home-tile-hint">inject</div></div>
       </div>
     </div>
 
@@ -4239,10 +4239,10 @@
     <div class="home-section">
       <div class="home-section-label">SESSION &amp; ENVIRONMENT</div>
       <div class="home-grid">
-        <div class="home-tile" data-tab="envmarker"><div class="home-tile-icon">🏷</div><div class="home-tile-name">Env Marker</div><div class="home-tile-hint" id="homeHintEnv">configure</div></div>
-        <div class="home-tile" data-tab="cookies"><div class="home-tile-icon">🍪</div><div class="home-tile-name">Cookies</div><div class="home-tile-hint" id="homeHintCookies2">—</div></div>
-        <div class="home-tile" data-tab="ls"><div class="home-tile-icon">🗄</div><div class="home-tile-name">Storage</div><div class="home-tile-hint" id="homeHintStorage">—</div></div>
-        <div class="home-tile" data-tab="console"><div class="home-tile-icon">⌗</div><div class="home-tile-name">Console</div><div class="home-tile-hint" id="homeHintConsole">—</div></div>
+        <div class="home-tile" data-tab="envmarker" data-testid="home-tile-envmarker"><div class="home-tile-icon">🏷</div><div class="home-tile-name">Env Marker</div><div class="home-tile-hint" id="homeHintEnv">configure</div></div>
+        <div class="home-tile" data-tab="cookies" data-testid="home-tile-cookies"><div class="home-tile-icon">🍪</div><div class="home-tile-name">Cookies</div><div class="home-tile-hint" id="homeHintCookies2">—</div></div>
+        <div class="home-tile" data-tab="ls" data-testid="home-tile-ls"><div class="home-tile-icon">🗄</div><div class="home-tile-name">Storage</div><div class="home-tile-hint" id="homeHintStorage">—</div></div>
+        <div class="home-tile" data-tab="console" data-testid="home-tile-console"><div class="home-tile-icon">⌗</div><div class="home-tile-name">Console</div><div class="home-tile-hint" id="homeHintConsole">—</div></div>
       </div>
     </div>
 
@@ -4250,10 +4250,10 @@
     <div class="home-section">
       <div class="home-section-label">UTILITIES</div>
       <div class="home-grid">
-        <div class="home-tile" data-tab="time"><div class="home-tile-icon">⏱</div><div class="home-tile-name">Time</div><div class="home-tile-hint">epoch · tz</div></div>
-        <div class="home-tile" data-tab="utils"><div class="home-tile-icon">🔐</div><div class="home-tile-name">Encode</div><div class="home-tile-hint">JWT · B64</div></div>
-        <div class="home-tile" data-tab="geo"><div class="home-tile-icon">📍</div><div class="home-tile-name">Geolocation</div><div class="home-tile-hint" id="homeHintGeo2">—</div></div>
-        <div class="home-tile" data-action="metadata"><div class="home-tile-icon">🔎</div><div class="home-tile-name">Metadata</div><div class="home-tile-hint">scan</div></div>
+        <div class="home-tile" data-tab="time" data-testid="home-tile-time"><div class="home-tile-icon">⏱</div><div class="home-tile-name">Time</div><div class="home-tile-hint">epoch · tz</div></div>
+        <div class="home-tile" data-tab="utils" data-testid="home-tile-utils"><div class="home-tile-icon">🔐</div><div class="home-tile-name">Encode</div><div class="home-tile-hint">JWT · B64</div></div>
+        <div class="home-tile" data-tab="geo" data-testid="home-tile-geo"><div class="home-tile-icon">📍</div><div class="home-tile-name">Geolocation</div><div class="home-tile-hint" id="homeHintGeo2">—</div></div>
+        <div class="home-tile" data-action="metadata" data-testid="home-tile-metadata"><div class="home-tile-icon">🔎</div><div class="home-tile-name">Metadata</div><div class="home-tile-hint">scan</div></div>
       </div>
     </div>
 
@@ -4261,9 +4261,9 @@
     <div class="home-section">
       <div class="home-section-label">TOOLS</div>
       <div class="home-grid home-grid-3">
-        <div class="home-tile" data-action="open-jsondiff"><div class="home-tile-icon" style="font-family:monospace">{ }</div><div class="home-tile-name">JSON Viewer</div><div class="home-tile-hint">↗ new tab</div></div>
-        <div class="home-tile" data-action="open-textcompare"><div class="home-tile-icon">⇄</div><div class="home-tile-name">Text Compare</div><div class="home-tile-hint">↗ new tab</div></div>
-        <div class="home-tile" data-action="open-help"><div class="home-tile-icon">❓</div><div class="home-tile-name">Help</div><div class="home-tile-hint">docs</div></div>
+        <div class="home-tile" data-action="open-jsondiff" data-testid="home-tile-open-jsondiff"><div class="home-tile-icon" style="font-family:monospace">{ }</div><div class="home-tile-name">JSON Viewer</div><div class="home-tile-hint">↗ new tab</div></div>
+        <div class="home-tile" data-action="open-textcompare" data-testid="home-tile-open-textcompare"><div class="home-tile-icon">⇄</div><div class="home-tile-name">Text Compare</div><div class="home-tile-hint">↗ new tab</div></div>
+        <div class="home-tile" data-action="open-help" data-testid="home-tile-open-help"><div class="home-tile-icon">❓</div><div class="home-tile-name">Help</div><div class="home-tile-hint">docs</div></div>
       </div>
     </div>
 
@@ -4271,18 +4271,18 @@
 </div>
 
 <!-- Page Tools Panel -->
-<div class="panel" id="panel-pagetools">
+<div class="panel" id="panel-pagetools" data-testid="panel-pagetools">
   <!-- Sub-tabs -->
   <div class="pt-subtab-bar">
-    <button class="pt-subtab active" data-sub="inspect">🔍 Inspect</button>
-    <button class="pt-subtab" data-sub="responsive">📐 Responsive</button>
-    <button class="pt-subtab" data-sub="meta">🏷 Metadata</button>
+    <button class="pt-subtab active" data-sub="inspect" data-testid="pt-subtab-inspect">🔍 Inspect</button>
+    <button class="pt-subtab" data-sub="responsive" data-testid="pt-subtab-responsive">📐 Responsive</button>
+    <button class="pt-subtab" data-sub="meta" data-testid="pt-subtab-meta">🏷 Metadata</button>
     <!-- Screenshot sub-tab hidden — all screenshot actions accessible via Home tiles -->
-    <button class="pt-subtab" data-sub="screenshot" style="display:none">📸 Screenshot</button>
+    <button class="pt-subtab" data-sub="screenshot" data-testid="pt-subtab-screenshot" style="display:none">📸 Screenshot</button>
   </div>
 
   <!-- Inspect / Spacing / Ruler sub-panel -->
-  <div class="pt-sub active" id="ptsub-inspect" style="flex-direction:column;flex:1;min-height:0;overflow:hidden">
+  <div class="pt-sub active" id="ptsub-inspect" data-testid="ptsub-inspect" style="flex-direction:column;flex:1;min-height:0;overflow:hidden">
   <div class="pt-inspect-scroll" style="padding:10px;gap:8px;overflow-y:auto;flex:1;display:flex;flex-direction:column;min-height:0">
 
     <div class="pt-ws-only pt-ws-header">
@@ -4293,7 +4293,7 @@
 
     <!-- Tool buttons — same style, accent when active -->
     <div class="pt-inspect-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-      <button class="pt-tool-btn" id="pt-inspectBtn" title="Toggle Element Inspector — hover to see tag/class/ID/testid/selector/xpath" style="padding:10px 6px;font-size:9.5px">
+      <button class="pt-tool-btn" id="pt-inspectBtn" data-testid="pt-inspect-btn" title="Toggle Element Inspector — hover to see tag/class/ID/testid/selector/xpath" style="padding:10px 6px;font-size:9.5px">
         <span class="pt-popup-only">🔍 Element Inspector</span>
         <span class="pt-ws-only pt-ws-card">
           <span class="pt-ws-card-top">
@@ -4304,7 +4304,7 @@
           <span class="pt-ws-card-desc">Inspect DOM tags, classes, IDs, test IDs, CSS selectors, and XPath.</span>
         </span>
       </button>
-      <button class="pt-tool-btn" id="pt-spacingBtn" title="Toggle Spacing Inspector — hover to see W×H, margin, padding, colours, font" style="padding:10px 6px;font-size:9.5px">
+      <button class="pt-tool-btn" id="pt-spacingBtn" data-testid="pt-spacing-btn" title="Toggle Spacing Inspector — hover to see W×H, margin, padding, colours, font" style="padding:10px 6px;font-size:9.5px">
         <span class="pt-popup-only">📐 Spacing Inspector</span>
         <span class="pt-ws-only pt-ws-card">
           <span class="pt-ws-card-top">
@@ -4315,7 +4315,7 @@
           <span class="pt-ws-card-desc">Measure box dimensions, margins, padding, typography, and colors.</span>
         </span>
       </button>
-      <button class="pt-tool-btn" id="pt-rulerBtn" title="Ruler — click to set start point, move to measure pixel distance" style="padding:10px 6px;font-size:9.5px">
+      <button class="pt-tool-btn" id="pt-rulerBtn" data-testid="pt-ruler-btn" title="Ruler — click to set start point, move to measure pixel distance" style="padding:10px 6px;font-size:9.5px">
         <span class="pt-popup-only">📏 Ruler</span>
         <span class="pt-ws-only pt-ws-card">
           <span class="pt-ws-card-top">
@@ -4326,7 +4326,7 @@
           <span class="pt-ws-card-desc">Click to set an origin point and measure live pixel distances across the page.</span>
         </span>
       </button>
-      <button class="pt-tool-btn" id="pt-annotateBtn" title="Annotate Page — draw on the live page with pen, rect, arrow, text" style="padding:10px 6px;font-size:9.5px">
+      <button class="pt-tool-btn" id="pt-annotateBtn" data-testid="pt-annotate-btn" title="Annotate Page — draw on the live page with pen, rect, arrow, text" style="padding:10px 6px;font-size:9.5px">
         <span class="pt-popup-only">✏ Annotate Page</span>
         <span class="pt-ws-only pt-ws-card">
           <span class="pt-ws-card-top">
@@ -4364,7 +4364,7 @@
   </div><!-- /inner scroll -->
 
   <!-- Responsive Viewer sub-panel -->
-  <div class="pt-sub" id="ptsub-responsive" style="flex-direction:column;flex:1;min-height:0">
+  <div class="pt-sub" id="ptsub-responsive" data-testid="ptsub-responsive" style="flex-direction:column;flex:1;min-height:0">
     <div class="pt-ws-only pt-ws-header">
       <span class="pt-ws-eyebrow">Responsive Preview</span>
       <h2>Viewport Presets</h2>
@@ -4373,28 +4373,28 @@
     <!-- Top toolbar -->
     <div class="pt-vp-toolbar" style="padding:6px 8px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--surface);display:flex;gap:6px;align-items:center">
       <span style="font-size:9px;color:var(--muted);flex:1">Select up to 6 viewports, then launch</span>
-      <button class="btn-accent" id="vpLaunchBtn" title="Launch responsive preview overlay — shows selected viewports side by side" style="padding:4px 10px;font-size:9px;white-space:nowrap">↗ Launch Preview</button>
+      <button class="btn-accent" id="vpLaunchBtn" data-testid="vp-launch-btn" title="Launch responsive preview overlay — shows selected viewports side by side" style="padding:4px 10px;font-size:9px;white-space:nowrap">↗ Launch Preview</button>
     </div>
 
     <!-- Viewport list with checkboxes -->
-    <div id="vpPresetList" style="overflow-y:auto;flex:1;padding:6px;display:flex;flex-direction:column;gap:3px;min-height:0"></div>
+    <div id="vpPresetList" data-testid="vp-preset-list" style="overflow-y:auto;flex:1;padding:6px;display:flex;flex-direction:column;gap:3px;min-height:0"></div>
 
     <!-- Add custom viewport -->
     <div class="pt-vp-add" style="padding:6px 8px;border-top:1px solid var(--border);flex-shrink:0;background:var(--surface)">
       <div style="font-size:9px;font-weight:700;color:var(--text);margin-bottom:4px">+ Add Custom Viewport</div>
       <div class="pt-vp-add-row" style="display:flex;gap:4px;align-items:center">
-        <input id="vpNewName" class="net-input" placeholder="Name" style="flex:1;padding:4px 6px;font-size:9px" />
-        <input id="vpNewW" class="net-input" type="number" placeholder="W" style="width:55px;padding:4px 5px;font-size:9px" />
+        <input id="vpNewName" data-testid="vp-new-name" class="net-input" placeholder="Name" style="flex:1;padding:4px 6px;font-size:9px" />
+        <input id="vpNewW" data-testid="vp-new-w" class="net-input" type="number" placeholder="W" style="width:55px;padding:4px 5px;font-size:9px" />
         <span style="font-size:9px;color:var(--muted)">×</span>
-        <input id="vpNewH" class="net-input" type="number" placeholder="H" style="width:55px;padding:4px 5px;font-size:9px" />
-        <button class="btn-accent" id="vpAddBtn" title="Add custom viewport to list" style="padding:4px 10px;font-size:9px">Add</button>
+        <input id="vpNewH" data-testid="vp-new-h" class="net-input" type="number" placeholder="H" style="width:55px;padding:4px 5px;font-size:9px" />
+        <button class="btn-accent" id="vpAddBtn" data-testid="vp-add-btn" title="Add custom viewport to list" style="padding:4px 10px;font-size:9px">Add</button>
       </div>
       <div class="pt-ws-only pt-vp-tip">Tip: Click any preset name or dimension to edit inline. Up to 6 viewports can be previewed side by side.</div>
     </div>
   </div>
 
   <!-- Screenshot sub-panel -->
-  <div class="pt-sub" id="ptsub-screenshot" style="flex-direction:column;flex:1;min-height:0;overflow:hidden">
+  <div class="pt-sub" id="ptsub-screenshot" data-testid="ptsub-screenshot" style="flex-direction:column;flex:1;min-height:0;overflow:hidden">
     <div class="pt-ws-only pt-ws-header">
       <span class="pt-ws-eyebrow">Capture &amp; Markup</span>
       <h2>Screenshots &amp; Markup</h2>
@@ -4402,23 +4402,23 @@
     </div>
 
     <!-- Annotation toolbar — uses the full in-page annotation engine -->
-    <div id="ssAnnotateToolbar" style="display:flex;gap:5px;align-items:center;padding:5px 8px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0">
-      <button class="pt-tool-btn" id="ss-annotatePageBtn" title="Open in-page annotation mode — draw on page then 📸 to capture" style="padding:5px 8px;font-size:9px">✏ Annotate Page</button>
+    <div id="ssAnnotateToolbar" data-testid="ss-annotate-toolbar" style="display:flex;gap:5px;align-items:center;padding:5px 8px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0">
+      <button class="pt-tool-btn" id="ss-annotatePageBtn" data-testid="ss-annotate-page-btn" title="Open in-page annotation mode — draw on page then 📸 to capture" style="padding:5px 8px;font-size:9px">✏ Annotate Page</button>
       <span style="font-size:9px;color:var(--muted);flex:1">Draw on the page first, then capture.</span>
-      <button class="btn-ghost" id="ssUndoBtn" title="Undo last annotation stroke" style="font-size:9px;padding:3px 6px">↩</button>
-      <button class="btn-ghost" id="ssClearAnnotBtn" title="Clear all annotations" style="font-size:9px;padding:3px 6px">✕</button>
+      <button class="btn-ghost" id="ssUndoBtn" data-testid="ss-undo-btn" title="Undo last annotation stroke" style="font-size:9px;padding:3px 6px">↩</button>
+      <button class="btn-ghost" id="ssClearAnnotBtn" data-testid="ss-clear-annot-btn" title="Clear all annotations" style="font-size:9px;padding:3px 6px">✕</button>
     </div>
 
     <!-- Canvas area — scrollable, takes remaining space -->
     <div class="pt-ss-stage" style="flex:1;overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:5px;min-height:0">
-      <div id="ssStatus" style="font-size:9px;color:var(--muted)">Choose Full Page or Region capture. Annotate before or after capturing.</div>
-      <div id="ssProgress" style="display:none;height:3px;background:var(--accent);border-radius:2px;animation:progressPulse 1s ease-in-out infinite"></div>
-      <canvas id="ssCanvas" style="display:none;width:100%;border-radius:5px;border:1px solid var(--border);cursor:crosshair;touch-action:none;pointer-events:auto"></canvas>
+      <div id="ssStatus" data-testid="ss-status" style="font-size:9px;color:var(--muted)">Choose Full Page or Region capture. Annotate before or after capturing.</div>
+      <div id="ssProgress" data-testid="ss-progress" style="display:none;height:3px;background:var(--accent);border-radius:2px;animation:progressPulse 1s ease-in-out infinite"></div>
+      <canvas id="ssCanvas" data-testid="ss-canvas" style="display:none;width:100%;border-radius:5px;border:1px solid var(--border);cursor:crosshair;touch-action:none;pointer-events:auto"></canvas>
     </div>
 
     <!-- Bottom action bar — flex-shrink:0 keeps it always visible -->
     <div class="pt-ss-actions" style="display:flex;gap:5px;padding:6px 8px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0">
-      <button class="btn-accent" id="ss-fullBtn" title="Capture full page — Ctrl+Shift+F / Cmd+Shift+F" style="flex:1;font-size:9px;padding:6px 4px">
+      <button class="btn-accent" id="ss-fullBtn" data-testid="ss-full-btn" title="Capture full page — Ctrl+Shift+F / Cmd+Shift+F" style="flex:1;font-size:9px;padding:6px 4px">
         <span class="pt-popup-only">📄 Full Page</span>
         <span class="pt-ws-only pt-ws-card">
           <span class="pt-ws-card-top">
@@ -4429,7 +4429,7 @@
           <span class="pt-ws-card-desc">Scroll and stitch the entire document into one PNG.</span>
         </span>
       </button>
-      <button class="btn-ghost" id="ss-regionBtn" title="Select a region to capture — Ctrl+Shift+Z / Cmd+Shift+Z" style="flex:1;font-size:9px;padding:6px 4px">
+      <button class="btn-ghost" id="ss-regionBtn" data-testid="ss-region-btn" title="Select a region to capture — Ctrl+Shift+Z / Cmd+Shift+Z" style="flex:1;font-size:9px;padding:6px 4px">
         <span class="pt-popup-only">⬚ Region</span>
         <span class="pt-ws-only pt-ws-card">
           <span class="pt-ws-card-top">
@@ -4440,7 +4440,7 @@
           <span class="pt-ws-card-desc">Drag to crop any custom area on the target page.</span>
         </span>
       </button>
-      <button class="btn-ghost workspace-element-capture" id="ss-elementBtn" title="Select an element to capture">
+      <button class="btn-ghost workspace-element-capture" id="ss-elementBtn" data-testid="ss-element-btn" title="Select an element to capture">
         <span class="pt-popup-only">Element</span>
         <span class="pt-ws-only pt-ws-card">
           <span class="pt-ws-card-top">
@@ -4453,15 +4453,15 @@
       </button>
       <div class="pt-ss-export">
         <span class="pt-ws-only pt-ss-export-label">Export or clear the captured preview</span>
-        <button class="btn-ghost"  id="ssCopyBtn"    title="Copy screenshot to clipboard" style="font-size:9px;padding:6px 8px">⎘<span class="pt-ws-only" style="margin-left:5px">Copy</span></button>
-        <button class="btn-accent" id="ssSaveBtn"    title="Save screenshot as PNG"       style="font-size:9px;padding:6px 10px">⬇ Save</button>
-        <button class="btn-ghost"  id="ssClearBtn"   title="Clear screenshot canvas"      style="font-size:9px;padding:6px 7px">✕<span class="pt-ws-only" style="margin-left:5px">Clear</span></button>
+        <button class="btn-ghost"  id="ssCopyBtn" data-testid="ss-copy-btn" title="Copy screenshot to clipboard" style="font-size:9px;padding:6px 8px">⎘<span class="pt-ws-only" style="margin-left:5px">Copy</span></button>
+        <button class="btn-accent" id="ssSaveBtn" data-testid="ss-save-btn" title="Save screenshot as PNG"       style="font-size:9px;padding:6px 10px">⬇ Save</button>
+        <button class="btn-ghost"  id="ssClearBtn" data-testid="ss-clear-btn" title="Clear screenshot canvas"      style="font-size:9px;padding:6px 7px">✕<span class="pt-ws-only" style="margin-left:5px">Clear</span></button>
       </div>
     </div>
   </div>
 
   <!-- Metadata sub-panel -->
-  <div class="pt-sub" id="ptsub-meta" style="flex-direction:column;flex:1;min-height:0">
+  <div class="pt-sub" id="ptsub-meta" data-testid="ptsub-meta" style="flex-direction:column;flex:1;min-height:0">
     <div class="pt-ws-only pt-ws-header">
       <span class="pt-ws-eyebrow">SEO &amp; Social</span>
       <h2>Page Metadata</h2>
@@ -4469,43 +4469,43 @@
     </div>
     <div class="pt-meta-toolbar" style="padding:5px 8px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:6px;background:var(--surface)">
       <span style="font-size:9px;color:var(--muted);flex:1">SEO meta tags, Open Graph, page stats</span>
-      <button class="btn-accent" id="metaRefreshBtn" title="Load page metadata — SEO tags, OG, page stats" style="padding:4px 10px;font-size:9px">↻ Load</button>
-      <button class="btn-ghost"  id="metaCopyBtn"   title="Copy all metadata as text" style="padding:4px 8px;font-size:9px" disabled>⎘</button>
+      <button class="btn-accent" id="metaRefreshBtn" data-testid="meta-refresh-btn" title="Load page metadata — SEO tags, OG, page stats" style="padding:4px 10px;font-size:9px">↻ Load</button>
+      <button class="btn-ghost"  id="metaCopyBtn" data-testid="meta-copy-btn" title="Copy all metadata as text" style="padding:4px 8px;font-size:9px" disabled>⎘</button>
       <div style="position:relative;display:inline-block">
-        <button class="btn-ghost" id="metaExportBtn" title="Export metadata" style="padding:4px 8px;font-size:9px" disabled>⬇</button>
-        <div id="metaExportMenu" style="display:none;position:absolute;top:100%;right:0;background:var(--surface);border:1px solid var(--border);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.12);z-index:100;min-width:110px;padding:3px">
-          <div data-meta-format="text" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">📄 Text</div>
-          <div data-meta-format="json" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">{ } JSON</div>
+        <button class="btn-ghost" id="metaExportBtn" data-testid="meta-export-btn" title="Export metadata" style="padding:4px 8px;font-size:9px" disabled>⬇</button>
+        <div id="metaExportMenu" data-testid="meta-export-menu" style="display:none;position:absolute;top:100%;right:0;background:var(--surface);border:1px solid var(--border);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.12);z-index:100;min-width:110px;padding:3px">
+          <div data-meta-format="text" data-testid="meta-export-text" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">📄 Text</div>
+          <div data-meta-format="json" data-testid="meta-export-json" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">{ } JSON</div>
         </div>
       </div>
     </div>
-    <div id="metaContent" style="overflow-y:auto;flex:1">
+    <div id="metaContent" data-testid="meta-content" style="overflow-y:auto;flex:1">
       <div style="padding:16px;text-align:center;color:var(--muted);font-size:10px">Click ↻ Load to read page metadata</div>
     </div>
   </div>
 </div>
 
 <!-- Page Metadata Panel — standalone (Fix 51) -->
-<div class="panel" id="panel-meta">
+<div class="panel" id="panel-meta" data-testid="panel-meta">
   <div style="padding:5px 8px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:6px;background:var(--surface)">
     <span style="font-size:9px;color:var(--muted);flex:1">SEO meta tags, Open Graph, page stats</span>
-    <button class="btn-accent" id="metaRefreshBtn2" title="Load page metadata" style="padding:4px 10px;font-size:9px">↻ Load</button>
-    <button class="btn-ghost"  id="metaCopyBtn2"   title="Copy all metadata as text" style="padding:4px 8px;font-size:9px" disabled>⎘</button>
+    <button class="btn-accent" id="metaRefreshBtn2" data-testid="meta-refresh-btn-2" title="Load page metadata" style="padding:4px 10px;font-size:9px">↻ Load</button>
+    <button class="btn-ghost"  id="metaCopyBtn2" data-testid="meta-copy-btn-2" title="Copy all metadata as text" style="padding:4px 8px;font-size:9px" disabled>⎘</button>
     <div style="position:relative;display:inline-block">
-      <button class="btn-ghost" id="metaExportBtn2" title="Export metadata" style="padding:4px 8px;font-size:9px" disabled>⬇</button>
-      <div id="metaExportMenu2" style="display:none;position:absolute;top:100%;right:0;background:var(--surface);border:1px solid var(--border);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.12);z-index:100;min-width:110px;padding:3px">
-        <div data-meta-format2="text" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">📄 Text</div>
-        <div data-meta-format2="json" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">{ } JSON</div>
+      <button class="btn-ghost" id="metaExportBtn2" data-testid="meta-export-btn-2" title="Export metadata" style="padding:4px 8px;font-size:9px" disabled>⬇</button>
+      <div id="metaExportMenu2" data-testid="meta-export-menu-2" style="display:none;position:absolute;top:100%;right:0;background:var(--surface);border:1px solid var(--border);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.12);z-index:100;min-width:110px;padding:3px">
+        <div data-meta-format2="text" data-testid="meta-export-text-2" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">📄 Text</div>
+        <div data-meta-format2="json" data-testid="meta-export-json-2" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">{ } JSON</div>
       </div>
     </div>
   </div>
-  <div id="metaContent2" style="overflow-y:auto;flex:1">
+  <div id="metaContent2" data-testid="meta-content-2" style="overflow-y:auto;flex:1">
     <div style="padding:16px;text-align:center;color:var(--muted);font-size:10px">Loading metadata…</div>
   </div>
 </div>
 
 <!-- Analytics Panel -->
-<div class="panel" id="panel-ddl">
+<div class="panel" id="panel-ddl" data-testid="panel-ddl">
   <div class="pt-ddl-head">
     <div class="pt-ws-only pt-ddl-title-wrap">
       <h2>Analytics</h2>
@@ -4513,14 +4513,14 @@
     <div class="pt-ddl-filters">
       <!-- Row 1: Search + event type filter -->
       <div class="pt-ddl-row" style="padding:5px 8px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:5px;background:var(--surface)">
-        <input class="search" id="searchInput" placeholder="🔍 Search (comma-separated, e.g. wae, ddl)" value="" title="Multiple terms separated by commas/spaces (OR). Use +term for AND, -term to exclude." style="margin:0;flex:1;padding:4px 8px;height:auto;font-size:10px" />
-        <select id="ddlEventTypeFilter" style="font-family:'JetBrains Mono',monospace;font-size:9px;padding:3px 4px;border:1px solid var(--border);border-radius:5px;background:var(--card);color:var(--text);cursor:pointer;max-width:90px">
+        <input class="search" id="searchInput" data-testid="ddl-search-input" placeholder="🔍 Search (comma-separated, e.g. wae, ddl)" value="" title="Multiple terms separated by commas/spaces (OR). Use +term for AND, -term to exclude." style="margin:0;flex:1;padding:4px 8px;height:auto;font-size:10px" />
+        <select id="ddlEventTypeFilter" data-testid="ddl-event-type-filter" style="font-family:'JetBrains Mono',monospace;font-size:9px;padding:3px 4px;border:1px solid var(--border);border-radius:5px;background:var(--card);color:var(--text);cursor:pointer;max-width:90px">
           <option value="">All types</option>
         </select>
       </div>
       <!-- Row 2: Platform filter + live tail + event count -->
       <div class="pt-ddl-row" style="padding:3px 8px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:5px;background:var(--card)">
-        <select id="ddlPlatformFilter" style="font-family:'JetBrains Mono',monospace;font-size:9px;padding:2px 4px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text);cursor:pointer;flex:1">
+        <select id="ddlPlatformFilter" data-testid="ddl-platform-filter" style="font-family:'JetBrains Mono',monospace;font-size:9px;padding:2px 4px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text);cursor:pointer;flex:1">
           <option value="">All platforms</option>
           <option value="GTM">GTM / dataLayer</option>
           <option value="DDL">DDL / digitalDataLayer</option>
@@ -4533,11 +4533,11 @@
           <option value="Floodlight">Floodlight</option>
           <option value="Segment">Segment</option>
         </select>
-        <span style="font-size:9px;color:var(--muted);flex-shrink:0" id="ddlEventCount"></span>
+        <span style="font-size:9px;color:var(--muted);flex-shrink:0" id="ddlEventCount" data-testid="ddl-event-count"></span>
       </div>
     </div>
   </div>
-  <div class="ddl-panel" id="ddlList">
+  <div class="ddl-panel" id="ddlList" data-testid="ddl-list">
     <div class="empty">
       <div class="empty-icon">📊</div>
       <div class="empty-text">Browse the page to record events.<br><span style="font-size:11px;opacity:.6">Analytics events will appear here automatically.</span></div>
@@ -4546,37 +4546,37 @@
 </div>
 
 <!-- Local Storage Panel -->
-<div class="panel" id="panel-ls">
+<div class="panel" id="panel-ls" data-testid="panel-ls">
   <div class="ls-panel">
     <div class="pt-ls-head">
       <div class="pt-ls-top">
         <div class="pt-ws-only pt-ls-title-wrap">
           <h2>Storage</h2>
           <div class="pt-subtab-bar" role="tablist">
-            <button class="pt-subtab active" id="lsTypeLocal"   data-store="local"   role="tab">Local Storage</button>
-            <button class="pt-subtab"        id="lsTypeSession" data-store="session" role="tab">Session Storage</button>
+            <button class="pt-subtab active" id="lsTypeLocal" data-testid="ls-type-local"   data-store="local"   role="tab">Local Storage</button>
+            <button class="pt-subtab"        id="lsTypeSession" data-testid="ls-type-session" data-store="session" role="tab">Session Storage</button>
           </div>
         </div>
         <!-- Header showing storage type + origin -->
         <div class="pt-ls-meta" style="padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--border);font-size:9.5px;color:var(--muted);flex-shrink:0;display:flex;align-items:center;gap:6px">
-          <span id="lsTypeLabel" style="font-weight:700;color:var(--text)">🗄 Local Storage</span>
+          <span id="lsTypeLabel" data-testid="ls-type-label" style="font-weight:700;color:var(--text)">🗄 Local Storage</span>
           <span>·</span>
-          <span id="lsOrigin" style="font-family:monospace;color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">—</span>
-          <span id="lsCount" style="font-size:9px">—</span>
+          <span id="lsOrigin" data-testid="ls-origin" style="font-family:monospace;color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">—</span>
+          <span id="lsCount" data-testid="ls-count" style="font-size:9px">—</span>
         </div>
       </div>
       <!-- Search + actions -->
       <div class="pt-ls-actions" style="padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;gap:6px;align-items:center;flex-shrink:0">
       <div style="position:relative;flex:1">
-        <input class="net-input" id="lsSearch" placeholder="🔍 Search keys or values…" style="width:100%;padding-right:24px" />
-        <button id="lsSearchClear" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;padding:2px 6px;font-size:11px;display:none" title="Clear search">✕</button>
+        <input class="net-input" id="lsSearch" data-testid="ls-search" placeholder="🔍 Search keys or values…" style="width:100%;padding-right:24px" />
+        <button id="lsSearchClear" data-testid="ls-search-clear" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;padding:2px 6px;font-size:11px;display:none" title="Clear search">✕</button>
       </div>
-      <button class="btn-ghost" id="lsToggleAllBtn" style="padding:4px 8px;font-size:9px" title="Expand/Collapse all keys">⊞ Expand all</button>
-      <button class="btn-accent" id="lsAddBtn" style="padding:4px 8px;font-size:9px" title="Add a new storage key">+ Add</button>
-      <button class="btn-ghost" id="lsRefreshBtn" style="padding:4px 9px;font-size:9px" title="Refresh">↻</button>
+      <button class="btn-ghost" id="lsToggleAllBtn" data-testid="ls-toggle-all-btn" style="padding:4px 8px;font-size:9px" title="Expand/Collapse all keys">⊞ Expand all</button>
+      <button class="btn-accent" id="lsAddBtn" data-testid="ls-add-btn" style="padding:4px 8px;font-size:9px" title="Add a new storage key">+ Add</button>
+      <button class="btn-ghost" id="lsRefreshBtn" data-testid="ls-refresh-btn" style="padding:4px 9px;font-size:9px" title="Refresh">↻</button>
       </div>
     </div>
-    <div id="lsContent" style="overflow-y:auto;flex:1">
+    <div id="lsContent" data-testid="ls-content" style="overflow-y:auto;flex:1">
       <div class="empty">
         <div class="empty-icon">🗄</div>
         <div class="empty-text">Loading Local Storage…</div>
@@ -4586,7 +4586,7 @@
 </div>
 
 <!-- Network Mock Panel -->
-<div class="panel" id="panel-net">
+<div class="panel" id="panel-net" data-testid="panel-net">
   <div class="net-panel">
     <div class="pt-net-head">
       <div class="pt-ws-only pt-net-title-wrap">
@@ -4594,16 +4594,16 @@
       </div>
       <!-- Toolbar: status + add button -->
       <div class="net-toolbar">
-        <span class="net-status-dot" id="netStatusDot"></span>
-        <span class="net-status-label" id="netStatusLabel">Interceptor inactive</span>
+        <span class="net-status-dot" id="netStatusDot" data-testid="net-status-dot"></span>
+        <span class="net-status-label" id="netStatusLabel" data-testid="net-status-label">Interceptor inactive</span>
         <div style="flex:1"></div>
-        <button class="btn-accent" id="netAddBtn" title="Add a new network mock rule">+ Add Rule</button>
+        <button class="btn-accent" id="netAddBtn" data-testid="net-add-btn" title="Add a new network mock rule">+ Add Rule</button>
       </div>
     </div>
 
     <!-- Rule list -->
-    <div id="netRuleList">
-      <div class="empty" id="netEmpty">
+    <div id="netRuleList" data-testid="net-rule-list">
+      <div class="empty" id="netEmpty" data-testid="net-empty">
         <div class="empty-icon">🔀</div>
         <div class="empty-text">No mock rules yet.<br>Click "+ Add Rule" to intercept a network call.</div>
       </div>
@@ -4613,9 +4613,9 @@
     <div class="pt-net-log-card">
       <div class="net-log-header">
         <span>Intercept Log</span>
-        <button class="net-log-clear btn-ghost" id="netLogClearBtn">Clear</button>
+        <button class="net-log-clear btn-ghost" id="netLogClearBtn" data-testid="net-log-clear-btn">Clear</button>
       </div>
-      <div class="net-log" id="netLog">
+      <div class="net-log" id="netLog" data-testid="net-log">
         <div class="net-log-empty">No intercepted requests yet</div>
       </div>
     </div>
@@ -4624,63 +4624,63 @@
 </div>
 
 <!-- Add/Edit Rule Modal (hidden by default) -->
-<div class="net-modal-overlay" id="netModalOverlay" style="display:none">
-  <div class="net-modal">
-    <div class="net-modal-title" id="netModalTitle">New Mock Rule</div>
+<div class="net-modal-overlay" id="netModalOverlay" data-testid="net-modal-overlay" style="display:none">
+  <div class="net-modal" data-testid="net-modal">
+    <div class="net-modal-title" id="netModalTitle" data-testid="net-modal-title">New Mock Rule</div>
 
     <label class="net-label">Rule Name</label>
-    <input class="net-input" id="netRuleName" placeholder="e.g. Mock flights API" />
+    <input class="net-input" id="netRuleName" data-testid="net-rule-name" placeholder="e.g. Mock flights API" />
 
     <label class="net-label">URL Pattern</label>
     <div class="net-match-row">
-      <select class="net-select" id="netMatchType">
+      <select class="net-select" id="netMatchType" data-testid="net-match-type">
         <option value="contains">Contains</option>
         <option value="exact">Exact</option>
         <option value="regex">Regex</option>
         <option value="path">Path only</option>
       </select>
-      <input class="net-input" id="netPattern" placeholder="e.g. /api/flights" style="flex:1" />
+      <input class="net-input" id="netPattern" data-testid="net-pattern" placeholder="e.g. /api/flights" style="flex:1" />
     </div>
 
     <label class="net-label">Response Status</label>
-    <input class="net-input" id="netStatus" type="number" value="200" style="width:100px" />
+    <input class="net-input" id="netStatus" data-testid="net-status" type="number" value="200" style="width:100px" />
 
     <label class="net-label">Response Body</label>
     <div class="net-body-tabs">
-      <button class="net-body-tab active" data-bodytab="text">Paste JSON</button>
-      <button class="net-body-tab" data-bodytab="file">Upload File</button>
+      <button class="net-body-tab active" data-bodytab="text" data-testid="net-body-tab-text">Paste JSON</button>
+      <button class="net-body-tab" data-bodytab="file" data-testid="net-body-tab-file">Upload File</button>
     </div>
-    <div id="netBodyText">
-      <textarea class="net-textarea" id="netBodyPaste" placeholder='{"key": "value"}' rows="6"></textarea>
+    <div id="netBodyText" data-testid="net-body-text">
+      <textarea class="net-textarea" id="netBodyPaste" data-testid="net-body-paste" placeholder='{"key": "value"}' rows="6"></textarea>
     </div>
-    <div id="netBodyFile" style="display:none">
-      <div class="net-file-drop" id="netFileDrop">
+    <div id="netBodyFile" data-testid="net-body-file" style="display:none">
+      <div class="net-file-drop" id="netFileDrop" data-testid="net-file-drop">
         <div class="net-file-icon">📂</div>
         <div class="net-file-label">Drop a .json file here or click to browse</div>
-        <input type="file" id="netFileInput" accept=".json,.txt" style="display:none" />
+        <input type="file" id="netFileInput" data-testid="net-file-input" accept=".json,.txt" style="display:none" />
       </div>
-      <div class="net-file-name" id="netFileName" style="display:none"></div>
+      <div class="net-file-name" id="netFileName" data-testid="net-file-name" style="display:none"></div>
     </div>
 
     <div class="net-modal-actions">
-      <button class="btn-ghost" id="netModalCancel">Cancel</button>
-      <button class="btn-accent" id="netModalSave">Save Rule</button>
+      <button class="btn-ghost" id="netModalCancel" data-testid="net-modal-cancel">Cancel</button>
+      <button class="btn-accent" id="netModalSave" data-testid="net-modal-save">Save Rule</button>
     </div>
   </div>
 </div>
 
 <!-- Console Errors Panel -->
-<div class="panel" id="panel-console">
+<div class="panel" id="panel-console" data-testid="panel-console">
   <div class="ls-toolbar" style="padding:8px 10px;border-bottom:1px solid var(--border);flex-shrink:0;">
     <span style="font-size:9px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;">
-      <span id='consolePathsLabel' style='color:var(--accent);font-size:9px'>Configured paths</span>
+      <span id='consolePathsLabel' data-testid="console-paths-label" style='color:var(--accent);font-size:9px'>Configured paths</span>
     </span>
     <div style="display:flex;gap:6px;margin-left:auto;">
-      <button class="btn-accent" id="consoleRefreshBtn" title="Refresh console errors" style="padding:4px 10px;font-size:9px;">↻ Refresh</button>
-      <button class="btn-ghost" id="consoleClearBtn" title="Clear captured console errors" style="padding:4px 8px;font-size:9px;">✕ Clear</button>
+      <button class="btn-accent" id="consoleRefreshBtn" data-testid="console-refresh-btn" title="Refresh console errors" style="padding:4px 10px;font-size:9px;">↻ Refresh</button>
+      <button class="btn-ghost" id="consoleClearBtn" data-testid="console-clear-btn" title="Clear captured console errors" style="padding:4px 8px;font-size:9px;">✕ Clear</button>
     </div>
   </div>
-  <div class="ddl-panel" id="consoleList">
+  <div class="ddl-panel" id="consoleList" data-testid="console-list">
     <div class="empty">
       <div class="empty-icon">🖥</div>
       <div class="empty-text">No console errors from /scripts/* paths yet</div>
@@ -4689,7 +4689,7 @@
 </div>
 
 <!-- Page Audit Panel -->
-<div class="panel" id="panel-audit">
+<div class="panel" id="panel-audit" data-testid="panel-audit">
   <div class="pt-audit-head">
     <div class="pt-ws-only pt-ws-header">
       <span class="pt-ws-eyebrow">Quality &amp; Compliance</span>
@@ -4699,42 +4699,42 @@
     <!-- Toolbar -->
     <div class="ls-toolbar" style="padding:6px 10px;border-bottom:1px solid var(--border);flex-shrink:0;gap:6px;">
       <span style="font-size:9px;color:var(--muted);flex:1">Scan: Links · Images · Spelling · Perf · Security · A11y</span>
-      <button class="btn-accent"  id="auditRunBtn" title="Run full page audit — links, images, spelling, performance, security, accessibility"    style="padding:4px 10px;font-size:9px;">▶ Run<span class="pt-ws-only" style="margin-left:4px">Audit</span></button>
+      <button class="btn-accent"  id="auditRunBtn" data-testid="audit-run-btn" title="Run full page audit — links, images, spelling, performance, security, accessibility"    style="padding:4px 10px;font-size:9px;">▶ Run<span class="pt-ws-only" style="margin-left:4px">Audit</span></button>
       <div style="position:relative;display:inline-block">
-        <button class="btn-ghost" id="auditExportBtn" title="Export audit results — text, JSON, or CSV" style="padding:4px 8px;font-size:9px;">⬇<span class="pt-ws-only" style="margin-left:5px">Export</span></button>
-        <div id="auditExportMenu" style="display:none;position:absolute;top:100%;right:0;background:var(--surface);border:1px solid var(--border);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.12);z-index:100;min-width:110px;padding:3px">
-          <div data-export-format="text" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">📄 Text</div>
-          <div data-export-format="json" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">{ } JSON</div>
-          <div data-export-format="csv"  style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">📊 CSV</div>
+        <button class="btn-ghost" id="auditExportBtn" data-testid="audit-export-btn" title="Export audit results — text, JSON, or CSV" style="padding:4px 8px;font-size:9px;">⬇<span class="pt-ws-only" style="margin-left:5px">Export</span></button>
+        <div id="auditExportMenu" data-testid="audit-export-menu" style="display:none;position:absolute;top:100%;right:0;background:var(--surface);border:1px solid var(--border);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.12);z-index:100;min-width:110px;padding:3px">
+          <div data-export-format="text" data-testid="audit-export-text" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">📄 Text</div>
+          <div data-export-format="json" data-testid="audit-export-json" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">{ } JSON</div>
+          <div data-export-format="csv"  data-testid="audit-export-csv" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">📊 CSV</div>
         </div>
       </div>
-      <button class="btn-ghost"   id="auditClearBtn" title="Clear audit results"  style="padding:4px 8px;font-size:9px;">✕<span class="pt-ws-only" style="margin-left:5px">Clear</span></button>
+      <button class="btn-ghost"   id="auditClearBtn" data-testid="audit-clear-btn" title="Clear audit results"  style="padding:4px 8px;font-size:9px;">✕<span class="pt-ws-only" style="margin-left:5px">Clear</span></button>
     </div>
   </div>
   <!-- Spinner -->
-  <div id="auditSpinner" style="display:none;align-items:center;justify-content:center;padding:16px;gap:8px;color:var(--muted);font-size:10px;flex-shrink:0">
+  <div id="auditSpinner" data-testid="audit-spinner" style="display:none;align-items:center;justify-content:center;padding:16px;gap:8px;color:var(--muted);font-size:10px;flex-shrink:0">
     <span style="animation:spin 1s linear infinite;display:inline-block">⟳</span> Scanning…
   </div>
   <!-- Page header (url + timestamp) -->
-  <div id="auditPageHeader" style="display:none;padding:6px 10px;border-bottom:1px solid var(--border);background:var(--card);flex-shrink:0"></div>
+  <div id="auditPageHeader" data-testid="audit-page-header" style="display:none;padding:6px 10px;border-bottom:1px solid var(--border);background:var(--card);flex-shrink:0"></div>
 
   <!-- Sub-tab bar -->
-  <div class="pt-subtab-bar" id="auditSubTabBar" style="background:var(--tab-bg);display:none">
-    <button class="time-subtab pt-subtab active" data-auditsub="overview"  style="flex:1;font-size:8px">📋 Overview</button>
-    <button class="time-subtab pt-subtab"        data-auditsub="perf"      style="flex:1;font-size:8px">⚡ Perf</button>
-    <button class="time-subtab pt-subtab"        data-auditsub="security"  style="flex:1;font-size:8px">🔒 Security</button>
-    <button class="time-subtab pt-subtab"        data-auditsub="a11y"      style="flex:1;font-size:8px">♿ A11y</button>
-    <button class="time-subtab pt-subtab"        data-auditsub="history"   style="flex:1;font-size:8px">📊 History</button>
+  <div class="pt-subtab-bar" id="auditSubTabBar" data-testid="audit-subtab-bar" style="background:var(--tab-bg);display:none">
+    <button class="time-subtab pt-subtab active" data-auditsub="overview" data-testid="audit-subtab-overview"  style="flex:1;font-size:8px">📋 Overview</button>
+    <button class="time-subtab pt-subtab"        data-auditsub="perf"      data-testid="audit-subtab-perf" style="flex:1;font-size:8px">⚡ Perf</button>
+    <button class="time-subtab pt-subtab"        data-auditsub="security"  data-testid="audit-subtab-security" style="flex:1;font-size:8px">🔒 Security</button>
+    <button class="time-subtab pt-subtab"        data-auditsub="a11y"      data-testid="audit-subtab-a11y" style="flex:1;font-size:8px">♿ A11y</button>
+    <button class="time-subtab pt-subtab"        data-auditsub="history"   data-testid="audit-subtab-history" style="flex:1;font-size:8px">📊 History</button>
   </div>
 
   <!-- Sub-panels -->
-  <div class="ddl-panel" id="auditContent">
-    <div class="empty"><div class="empty-icon">🔍</div><div class="empty-text" id="auditScanStatus">Click "Run" to scan this page</div></div>
+  <div class="ddl-panel" id="auditContent" data-testid="audit-content">
+    <div class="empty"><div class="empty-icon">🔍</div><div class="empty-text" id="auditScanStatus" data-testid="audit-scan-status">Click "Run" to scan this page</div></div>
   </div>
-  <div class="ddl-panel" id="auditPerfContent"     style="display:none"></div>
-  <div class="ddl-panel" id="auditSecContent"      style="display:none"></div>
-  <div class="ddl-panel" id="auditA11yContent"     style="display:none"></div>
-  <div class="ddl-panel" id="auditHistoryContent"  style="display:none"></div>
+  <div class="ddl-panel" id="auditPerfContent"     data-testid="audit-perf-content" style="display:none"></div>
+  <div class="ddl-panel" id="auditSecContent"      data-testid="audit-sec-content" style="display:none"></div>
+  <div class="ddl-panel" id="auditA11yContent"     data-testid="audit-a11y-content" style="display:none"></div>
+  <div class="ddl-panel" id="auditHistoryContent"  data-testid="audit-history-content" style="display:none"></div>
 </div>
 
 <!-- Inline CSS for per-sub-tab Run buttons injected via JS -->
@@ -4752,60 +4752,60 @@
 </style>
 
 <!-- Cookie Manager Panel -->
-<div class="panel" id="panel-cookies">
+<div class="panel" id="panel-cookies" data-testid="panel-cookies">
   <div class="pt-cookies-head">
     <div class="pt-ws-only pt-cookies-title-wrap">
       <h2>Cookies</h2>
     </div>
     <div class="ls-toolbar" style="padding:6px 10px;border-bottom:1px solid var(--border);flex-shrink:0;gap:6px;">
-      <input class="search" id="cookieSearch" placeholder="Filter cookies…" style="flex:1;margin:0;padding:4px 8px;height:auto" />
-      <span id="cookieCount" style="font-size:9px;color:var(--muted);white-space:nowrap"></span>
-      <button class="btn-ghost" id="cookieToggleAllBtn" style="padding:4px 8px;font-size:9px" title="Expand/Collapse all cookies">⊞ Expand</button>
-      <button class="btn-accent" id="cookieAddBtn" style="padding:4px 8px;font-size:9px" title="Add a new cookie for the current domain">+ Add</button>
-      <button class="btn-ghost" id="cookieRefreshBtn" title="Refresh cookies for the current domain" style="padding:4px 10px;font-size:9px;">↻ Refresh</button>
+      <input class="search" id="cookieSearch" data-testid="cookie-search" placeholder="Filter cookies…" style="flex:1;margin:0;padding:4px 8px;height:auto" />
+      <span id="cookieCount" data-testid="cookie-count" style="font-size:9px;color:var(--muted);white-space:nowrap"></span>
+      <button class="btn-ghost" id="cookieToggleAllBtn" data-testid="cookie-toggle-all-btn" style="padding:4px 8px;font-size:9px" title="Expand/Collapse all cookies">⊞ Expand</button>
+      <button class="btn-accent" id="cookieAddBtn" data-testid="cookie-add-btn" style="padding:4px 8px;font-size:9px" title="Add a new cookie for the current domain">+ Add</button>
+      <button class="btn-ghost" id="cookieRefreshBtn" data-testid="cookie-refresh-btn" title="Refresh cookies for the current domain" style="padding:4px 10px;font-size:9px;">↻ Refresh</button>
     </div>
   </div>
-  <div class="ls-panel" style="padding:6px 8px;overflow-y:auto;flex:1" id="cookieList">
+  <div class="ls-panel" style="padding:6px 8px;overflow-y:auto;flex:1" id="cookieList" data-testid="cookie-list">
     <div class="empty"><div class="empty-icon">🍪</div><div class="empty-text">Click Refresh to load cookies</div></div>
   </div>
 </div>
 
 <!-- Cookie Add/Edit Modal -->
-<div class="net-modal-overlay" id="cookieEditOverlay" style="display:none">
-  <div class="net-modal" style="width:340px">
-    <div class="net-modal-title" id="ckModalTitle">Edit Cookie</div>
+<div class="net-modal-overlay" id="cookieEditOverlay" data-testid="cookie-edit-overlay" style="display:none">
+  <div class="net-modal" data-testid="cookie-edit-modal" style="width:340px">
+    <div class="net-modal-title" id="ckModalTitle" data-testid="ck-modal-title">Edit Cookie</div>
     <label class="net-label">Name</label>
-    <input class="net-input" id="ckEditName" />
+    <input class="net-input" id="ckEditName" data-testid="ck-edit-name" />
     <label class="net-label">Value</label>
-    <textarea class="net-textarea" id="ckEditValue" rows="3"></textarea>
+    <textarea class="net-textarea" id="ckEditValue" data-testid="ck-edit-value" rows="3"></textarea>
     <label class="net-label">Domain</label>
-    <input class="net-input" id="ckEditDomain" />
+    <input class="net-input" id="ckEditDomain" data-testid="ck-edit-domain" />
     <label class="net-label">Path</label>
-    <input class="net-input" id="ckEditPath" value="/" />
+    <input class="net-input" id="ckEditPath" data-testid="ck-edit-path" value="/" />
     <div class="net-modal-actions">
-      <button class="btn-ghost" id="ckEditCancel">Cancel</button>
-      <button class="btn-accent" id="ckEditSave">💾 Save</button>
+      <button class="btn-ghost" id="ckEditCancel" data-testid="ck-edit-cancel">Cancel</button>
+      <button class="btn-accent" id="ckEditSave" data-testid="ck-edit-save">💾 Save</button>
     </div>
   </div>
 </div>
 
 <!-- Storage Add Key Modal -->
-<div class="net-modal-overlay" id="lsAddOverlay" style="display:none">
-  <div class="net-modal" style="width:340px">
-    <div class="net-modal-title" id="lsAddModalTitle">Add Local Storage Key</div>
+<div class="net-modal-overlay" id="lsAddOverlay" data-testid="ls-add-overlay" style="display:none">
+  <div class="net-modal" data-testid="ls-add-modal" style="width:340px">
+    <div class="net-modal-title" id="lsAddModalTitle" data-testid="ls-add-modal-title">Add Local Storage Key</div>
     <label class="net-label">Key</label>
-    <input class="net-input" id="lsAddKey" placeholder="my_key" />
+    <input class="net-input" id="lsAddKey" data-testid="ls-add-key" placeholder="my_key" />
     <label class="net-label">Value</label>
-    <textarea class="net-textarea" id="lsAddValue" rows="4" placeholder="String or JSON value"></textarea>
+    <textarea class="net-textarea" id="lsAddValue" data-testid="ls-add-value" rows="4" placeholder="String or JSON value"></textarea>
     <div class="net-modal-actions">
-      <button class="btn-ghost" id="lsAddCancel">Cancel</button>
-      <button class="btn-accent" id="lsAddSave">💾 Save</button>
+      <button class="btn-ghost" id="lsAddCancel" data-testid="ls-add-cancel">Cancel</button>
+      <button class="btn-accent" id="lsAddSave" data-testid="ls-add-save">💾 Save</button>
     </div>
   </div>
 </div>
 
 <!-- Geolocation Panel -->
-<div class="panel" id="panel-geo">
+<div class="panel" id="panel-geo" data-testid="panel-geo">
   <div class="pt-ws-only pt-geo-head">
     <h2>Geolocation</h2>
     <span>Spoof coordinates and accuracy for the target tab</span>
@@ -4813,17 +4813,17 @@
   <div class="pt-geo-card" style="padding:12px;overflow-y:auto;flex:1">
 
     <!-- Active indicator -->
-    <div id="geoActiveIndicator" style="display:none;align-items:center;gap:8px;
+    <div id="geoActiveIndicator" data-testid="geo-active-indicator" style="display:none;align-items:center;gap:8px;
       padding:8px 10px;background:#00e5a018;border:1px solid #00e5a030;border-radius:6px;margin-bottom:10px">
       <span style="width:8px;height:8px;border-radius:50%;background:var(--accent);
         box-shadow:0 0 6px var(--accent);flex-shrink:0;animation:pulse 2s ease-in-out infinite;display:block"></span>
       <span style="font-size:9px;color:var(--accent)">Spoofing active</span>
-      <span class="geo-active-coords" style="font-size:9px;color:var(--muted);margin-left:auto;font-family:monospace"></span>
+      <span class="geo-active-coords" data-testid="geo-active-coords" style="font-size:9px;color:var(--muted);margin-left:auto;font-family:monospace"></span>
     </div>
 
     <!-- Presets -->
     <label class="net-label">Quick Preset</label>
-    <select class="net-select" id="geoPresetSelect" style="width:100%;margin-bottom:10px">
+    <select class="net-select" id="geoPresetSelect" data-testid="geo-preset-select" style="width:100%;margin-bottom:10px">
       <option value="">— Select a city —</option>
     </select>
 
@@ -4831,22 +4831,22 @@
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
       <div>
         <label class="net-label">Latitude</label>
-        <input class="net-input" id="geoLat" placeholder="-33.8688" type="number" step="any" />
+        <input class="net-input" id="geoLat" data-testid="geo-lat" placeholder="-33.8688" type="number" step="any" />
       </div>
       <div>
         <label class="net-label">Longitude</label>
-        <input class="net-input" id="geoLng" placeholder="151.2093" type="number" step="any" />
+        <input class="net-input" id="geoLng" data-testid="geo-lng" placeholder="151.2093" type="number" step="any" />
       </div>
     </div>
     <label class="net-label">Accuracy (metres)</label>
-    <input class="net-input" id="geoAccuracy" placeholder="10" type="number" value="10" style="width:100px;margin-bottom:10px" />
+    <input class="net-input" id="geoAccuracy" data-testid="geo-accuracy" placeholder="10" type="number" value="10" style="width:100px;margin-bottom:10px" />
 
     <div style="display:flex;gap:8px;margin-bottom:10px">
-      <button class="btn-accent" id="geoApplyBtn" title="Apply spoofed geolocation to this tab" style="flex:1">📍 Apply Geolocation</button>
-      <button class="btn-ghost" id="geoClearBtn" title="Clear geolocation spoofing — restore real location">✕ Clear</button>
+      <button class="btn-accent" id="geoApplyBtn" data-testid="geo-apply-btn" title="Apply spoofed geolocation to this tab" style="flex:1">📍 Apply Geolocation</button>
+      <button class="btn-ghost" id="geoClearBtn" data-testid="geo-clear-btn" title="Clear geolocation spoofing — restore real location">✕ Clear</button>
     </div>
 
-    <div id="geoStatusMsg" class="geo-status-msg geo-status-idle">Not active — real location in use</div>
+    <div id="geoStatusMsg" data-testid="geo-status-msg" class="geo-status-msg geo-status-idle">Not active — real location in use</div>
 
     <div class="pt-geo-note" style="margin-top:12px;padding:8px;background:var(--card);border-radius:6px;border:1px solid var(--border)">
       <div style="font-size:9px;color:var(--muted);line-height:1.6">
@@ -4857,51 +4857,51 @@
 </div>
 
 <!-- Network Rules Panel -->
-<div class="panel" id="panel-rules">
+<div class="panel" id="panel-rules" data-testid="panel-rules">
   <div class="rules-workspace-title">QAKit · Network Rules</div>
   <div class="net-panel">
-    <div id="rulesWorkspaceShell" hidden>
-      <aside class="rules-workspace-sidebar" aria-label="Network rule types">
+    <div id="rulesWorkspaceShell" data-testid="rules-workspace-shell" hidden>
+      <aside class="rules-workspace-sidebar" data-testid="rules-workspace-sidebar" aria-label="Network rule types">
         <h2>Create new rule</h2>
         <section>
           <h3>URL rewrites</h3>
-          <button type="button" class="rules-workspace-type" data-workspace-rule-type="redirect-request" data-tone="emerald">
+          <button type="button" class="rules-workspace-type" data-workspace-rule-type="redirect-request" data-testid="rules-workspace-type-redirect-request" data-tone="emerald">
             <span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span><span><strong>Redirect Request</strong><small>Map matching requests to a URL</small></span>
           </button>
-          <button type="button" class="rules-workspace-type" data-workspace-rule-type="replace-string" data-tone="emerald">
+          <button type="button" class="rules-workspace-type" data-workspace-rule-type="replace-string" data-testid="rules-workspace-type-replace-string" data-tone="emerald">
             <span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span><span><strong>Replace String</strong><small>Rewrite matching parts of a URL</small></span>
           </button>
-          <button type="button" class="rules-workspace-type" data-workspace-rule-type="query-param" data-tone="emerald">
+          <button type="button" class="rules-workspace-type" data-workspace-rule-type="query-param" data-testid="rules-workspace-type-query-param" data-tone="emerald">
             <span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><span><strong>Query Param</strong><small>Add or remove query parameters</small></span>
           </button>
         </section>
         <section>
           <h3>API mocking</h3>
-          <button type="button" class="rules-workspace-type" data-workspace-rule-type="modify-request-body" data-tone="blue">
+          <button type="button" class="rules-workspace-type" data-workspace-rule-type="modify-request-body" data-testid="rules-workspace-type-modify-request-body" data-tone="blue">
             <span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/></svg></span><span><strong>Modify Request Body</strong><small>Override POST request bodies</small></span>
           </button>
-          <button type="button" class="rules-workspace-type" data-workspace-rule-type="modify-api-response" data-tone="blue">
+          <button type="button" class="rules-workspace-type" data-workspace-rule-type="modify-api-response" data-testid="rules-workspace-type-modify-api-response" data-tone="blue">
             <span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span><span><strong>Modify API Response</strong><small>Replace Fetch/XHR responses</small></span>
           </button>
         </section>
         <section>
           <h3>Headers</h3>
-          <button type="button" class="rules-workspace-type" data-workspace-rule-type="modify-header" data-tone="indigo">
+          <button type="button" class="rules-workspace-type" data-workspace-rule-type="modify-header" data-testid="rules-workspace-type-modify-header" data-tone="indigo">
             <span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg></span><span><strong>Modify Headers</strong><small>Change request or response headers</small></span>
           </button>
-          <button type="button" class="rules-workspace-type" data-workspace-rule-type="user-agent" data-tone="indigo">
+          <button type="button" class="rules-workspace-type" data-workspace-rule-type="user-agent" data-testid="rules-workspace-type-user-agent" data-tone="indigo">
             <span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span><span><strong>User-Agent</strong><small>Emulate a different browser or device</small></span>
           </button>
         </section>
         <section>
           <h3>Others</h3>
-          <button type="button" class="rules-workspace-type" data-workspace-rule-type="insert-scripts" data-tone="violet">
+          <button type="button" class="rules-workspace-type" data-workspace-rule-type="insert-scripts" data-testid="rules-workspace-type-insert-scripts" data-tone="violet">
             <span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span><strong>Insert Scripts</strong><small>Run JavaScript or CSS on a site</small></span>
           </button>
-          <button type="button" class="rules-workspace-type" data-workspace-rule-type="cancel-request" data-tone="rose">
+          <button type="button" class="rules-workspace-type" data-workspace-rule-type="cancel-request" data-testid="rules-workspace-type-cancel-request" data-tone="rose">
             <span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></span><span><strong>Cancel Request</strong><small>Block matching URLs</small></span>
           </button>
-          <button type="button" class="rules-workspace-type" data-workspace-rule-type="delay-request" data-tone="amber">
+          <button type="button" class="rules-workspace-type" data-workspace-rule-type="delay-request" data-testid="rules-workspace-type-delay-request" data-tone="amber">
             <span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span><strong>Delay Network Requests</strong><small>Add a response delay</small></span>
           </button>
         </section>
@@ -4910,65 +4910,65 @@
         <header class="rules-workspace-page-header">
           <div>
             <span class="rules-workspace-kicker">Network Rules</span>
-            <h1 id="rulesWorkspaceTitle">Redirect Request</h1>
-            <p id="rulesWorkspaceDescription">Map matching requests to a different destination URL.</p>
+            <h1 id="rulesWorkspaceTitle" data-testid="rules-workspace-title">Redirect Request</h1>
+            <p id="rulesWorkspaceDescription" data-testid="rules-workspace-description">Map matching requests to a different destination URL.</p>
           </div>
           <div class="rules-workspace-header-actions">
-            <button type="button" class="btn-ghost" id="rulesJumpBtn">Existing Rules</button>
-            <button type="button" class="btn-accent" id="rulesHeaderSaveBtn">Save rule</button>
+            <button type="button" class="btn-ghost" id="rulesJumpBtn" data-testid="rules-jump-btn">Existing Rules</button>
+            <button type="button" class="btn-accent" id="rulesHeaderSaveBtn" data-testid="rules-header-save-btn">Save rule</button>
           </div>
         </header>
-        <form id="rulesWorkspaceForm" novalidate>
-          <div id="rulesWorkspaceFields"></div>
+        <form id="rulesWorkspaceForm" data-testid="rules-workspace-form" novalidate>
+          <div id="rulesWorkspaceFields" data-testid="rules-workspace-fields"></div>
           <div class="rules-workspace-save-row">
-            <p id="rulesWorkspaceMessage" role="status" aria-live="polite"></p>
-            <button type="submit" class="btn-accent">Save rule</button>
+            <p id="rulesWorkspaceMessage" data-testid="rules-workspace-message" role="status" aria-live="polite"></p>
+            <button type="submit" class="btn-accent" data-testid="rules-workspace-save-btn">Save rule</button>
           </div>
         </form>
-        <div id="rulesManageMount"></div>
+        <div id="rulesManageMount" data-testid="rules-manage-mount"></div>
       </main>
     </div>
-    <div id="rulesComposerBlock" style="padding:8px 10px;border-bottom:1px solid var(--border);background:var(--surface)">
+    <div id="rulesComposerBlock" data-testid="rules-composer-block" style="padding:8px 10px;border-bottom:1px solid var(--border);background:var(--surface)">
       <div class="rules-composer-header">
         <div>
           <span class="rules-popup-title">Create Rule</span>
           <span class="rules-eyebrow">Network rule builder</span>
           <h2>Create a rule</h2>
-          <p id="rulesComposerHint">Pick a rule type to configure how matching requests behave.</p>
+          <p id="rulesComposerHint" data-testid="rules-composer-hint">Pick a rule type to configure how matching requests behave.</p>
         </div>
-        <button class="inspect-btn" id="rulesOpenWindowBtn" title="Open in Workspace; unsaved drafts are not transferred">↗ Open in Workspace</button>
+        <button class="inspect-btn" id="rulesOpenWindowBtn" data-testid="rules-open-window-btn" title="Open in Workspace; unsaved drafts are not transferred">↗ Open in Workspace</button>
       </div>
       <div class="rules-composer-layout">
         <aside class="rules-type-picker">
           <div class="rules-type-heading">Rule type<span>Choose an action for matching traffic.</span></div>
-          <div id="rulesTypeTiles">
-            <button type="button" class="btn-ghost rules-type-tile" data-rules-type="modify-header" style="cursor:pointer">
+          <div id="rulesTypeTiles" data-testid="rules-type-tiles">
+            <button type="button" class="btn-ghost rules-type-tile" data-rules-type="modify-header" data-testid="rules-type-tile-modify-header" style="cursor:pointer">
               <span class="rules-type-icon" aria-hidden="true">↔</span>
               <span class="rules-type-copy"><span class="rules-type-name">Modify Headers</span><span class="rules-type-description">Set, add, or remove request and response headers.</span></span>
             </button>
-            <button type="button" class="btn-ghost rules-type-tile" data-rules-type="redirect-request" style="cursor:pointer">
+            <button type="button" class="btn-ghost rules-type-tile" data-rules-type="redirect-request" data-testid="rules-type-tile-redirect-request" style="cursor:pointer">
               <span class="rules-type-icon" aria-hidden="true">↗</span>
               <span class="rules-type-copy"><span class="rules-type-name">Redirect</span><span class="rules-type-description">Send a matching request to a different URL.</span></span>
             </button>
-            <button type="button" class="btn-ghost rules-type-tile" data-rules-type="cancel-request" style="cursor:pointer">
+            <button type="button" class="btn-ghost rules-type-tile" data-rules-type="cancel-request" data-testid="rules-type-tile-cancel-request" style="cursor:pointer">
               <span class="rules-type-icon" aria-hidden="true">⊘</span>
               <span class="rules-type-copy"><span class="rules-type-name">Block</span><span class="rules-type-description">Cancel matching requests before they reach the destination.</span></span>
             </button>
           </div>
         </aside>
         <div class="rules-editor">
-      <select class="net-select" id="rulesQuickType" style="display:none">
+      <select class="net-select" id="rulesQuickType" data-testid="rules-quick-type" style="display:none">
         <option value="modify-header">Modify Header</option>
         <option value="cancel-request">Cancel Request</option>
         <option value="redirect-request">Redirect Request</option>
       </select>
 
-      <div id="rulesBuilderHeaders" style="display:none;margin-bottom:7px;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--bg)">
+      <div id="rulesBuilderHeaders" data-testid="rules-builder-headers" style="display:none;margin-bottom:7px;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--bg)">
         <div style="font-size:9px;font-weight:700;color:var(--text);margin-bottom:6px">Headers Rule</div>
         <label class="rules-field-label" for="rulesHeaderPattern">Request URL pattern</label>
         <div style="display:grid;grid-template-columns:1fr 110px;gap:6px;margin-bottom:6px">
-          <input class="net-input" id="rulesHeaderPattern" placeholder="When request URL matches this pattern" />
-          <select class="net-select" id="rulesHeaderMatchType" style="width:100%">
+          <input class="net-input" id="rulesHeaderPattern" data-testid="rules-header-pattern" placeholder="When request URL matches this pattern" />
+          <select class="net-select" id="rulesHeaderMatchType" data-testid="rules-header-match-type" style="width:100%">
             <option value="wildcard">wildcard</option>
             <option value="contains">contains</option>
             <option value="exact">equals</option>
@@ -4976,40 +4976,40 @@
           </select>
         </div>
         <div style="display:grid;grid-template-columns:1fr 84px 90px;gap:6px;margin-bottom:6px">
-          <input class="net-input" id="rulesQuickHeader" placeholder="Header name (e.g. Authorization)" />
-          <select class="net-select" id="rulesQuickHeaderOp" style="width:100%">
+          <input class="net-input" id="rulesQuickHeader" data-testid="rules-quick-header" placeholder="Header name (e.g. Authorization)" />
+          <select class="net-select" id="rulesQuickHeaderOp" data-testid="rules-quick-header-op" style="width:100%">
             <option value="set">set</option>
             <option value="add">add</option>
             <option value="remove">remove</option>
           </select>
-          <select class="net-select" id="rulesQuickTarget" style="width:100%">
+          <select class="net-select" id="rulesQuickTarget" data-testid="rules-quick-target" style="width:100%">
             <option value="request">request</option>
             <option value="response">response</option>
           </select>
         </div>
-        <div id="rulesQuickHeaderValueWrap" style="margin-bottom:6px">
-          <input class="net-input" id="rulesQuickHeaderValue" placeholder="Header value" />
+        <div id="rulesQuickHeaderValueWrap" data-testid="rules-quick-header-value-wrap" style="margin-bottom:6px">
+          <input class="net-input" id="rulesQuickHeaderValue" data-testid="rules-quick-header-value" placeholder="Header value" />
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px">
-          <button type="button" class="btn-ghost rules-template-btn" data-rules-template="header-auth" style="padding:3px 7px;font-size:8px;cursor:pointer">Add Authorization</button>
-          <button type="button" class="btn-ghost rules-template-btn" data-rules-template="header-remove-csp" style="padding:3px 7px;font-size:8px;cursor:pointer">Remove CSP</button>
+          <button type="button" class="btn-ghost rules-template-btn" data-rules-template="header-auth" data-testid="rules-template-header-auth" style="padding:3px 7px;font-size:8px;cursor:pointer">Add Authorization</button>
+          <button type="button" class="btn-ghost rules-template-btn" data-rules-template="header-remove-csp" data-testid="rules-template-header-remove-csp" style="padding:3px 7px;font-size:8px;cursor:pointer">Remove CSP</button>
         </div>
         <details>
           <summary style="font-size:8.5px;color:var(--muted);cursor:pointer">Advanced options</summary>
           <div style="display:flex;gap:6px;align-items:center;margin-top:6px">
-            <input class="net-input" id="rulesHeaderGroupId" placeholder="group" style="flex:1" />
-            <button class="btn-ghost" id="rulesGroupEnableBtn" style="padding:4px 8px;font-size:9px">Enable Group</button>
-            <button class="btn-ghost" id="rulesGroupDisableBtn" style="padding:4px 8px;font-size:9px">Disable Group</button>
+            <input class="net-input" id="rulesHeaderGroupId" data-testid="rules-header-group-id" placeholder="group" style="flex:1" />
+            <button class="btn-ghost" id="rulesGroupEnableBtn" data-testid="rules-group-enable-btn" style="padding:4px 8px;font-size:9px">Enable Group</button>
+            <button class="btn-ghost" id="rulesGroupDisableBtn" data-testid="rules-group-disable-btn" style="padding:4px 8px;font-size:9px">Disable Group</button>
           </div>
         </details>
       </div>
 
-      <div id="rulesBuilderRedirect" style="display:none;margin-bottom:7px;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--bg)">
+      <div id="rulesBuilderRedirect" data-testid="rules-builder-redirect" style="display:none;margin-bottom:7px;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--bg)">
         <div style="font-size:9px;font-weight:700;color:var(--text);margin-bottom:6px">Redirect Rule</div>
         <label class="rules-field-label" for="rulesRedirectPattern">Request URL pattern</label>
         <div style="display:grid;grid-template-columns:1fr 110px;gap:6px;margin-bottom:6px">
-          <input class="net-input" id="rulesRedirectPattern" placeholder="When request URL matches this pattern" />
-          <select class="net-select" id="rulesRedirectMatchType" style="width:100%">
+          <input class="net-input" id="rulesRedirectPattern" data-testid="rules-redirect-pattern" placeholder="When request URL matches this pattern" />
+          <select class="net-select" id="rulesRedirectMatchType" data-testid="rules-redirect-match-type" style="width:100%">
             <option value="wildcard">wildcard</option>
             <option value="contains">contains</option>
             <option value="exact">equals</option>
@@ -5017,28 +5017,28 @@
           </select>
         </div>
         <label class="rules-field-label" for="rulesQuickRedirectUrl">Redirect destination</label>
-        <input class="net-input" id="rulesQuickRedirectUrl" placeholder="Redirect to URL" style="margin-bottom:6px" />
+        <input class="net-input" id="rulesQuickRedirectUrl" data-testid="rules-quick-redirect-url" placeholder="Redirect to URL" style="margin-bottom:6px" />
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px">
-          <button type="button" class="btn-ghost rules-template-btn" data-rules-template="redirect-local" style="padding:3px 7px;font-size:8px;cursor:pointer">Prod -> localhost</button>
-          <button type="button" class="btn-ghost rules-template-btn" data-rules-template="redirect-staging" style="padding:3px 7px;font-size:8px;cursor:pointer">Prod -> staging</button>
+          <button type="button" class="btn-ghost rules-template-btn" data-rules-template="redirect-local" data-testid="rules-template-redirect-local" style="padding:3px 7px;font-size:8px;cursor:pointer">Prod -> localhost</button>
+          <button type="button" class="btn-ghost rules-template-btn" data-rules-template="redirect-staging" data-testid="rules-template-redirect-staging" style="padding:3px 7px;font-size:8px;cursor:pointer">Prod -> staging</button>
         </div>
         <details>
           <summary style="font-size:8.5px;color:var(--muted);cursor:pointer">Advanced options</summary>
           <div style="display:flex;gap:6px;align-items:center;margin-top:6px">
-            <input class="net-input" id="rulesRedirectGroupId" placeholder="group" style="flex:1" />
-            <button class="btn-ghost" id="rulesRedirectGroupEnableBtn" style="padding:4px 8px;font-size:9px">Enable Group</button>
-            <button class="btn-ghost" id="rulesRedirectGroupDisableBtn" style="padding:4px 8px;font-size:9px">Disable Group</button>
+            <input class="net-input" id="rulesRedirectGroupId" data-testid="rules-redirect-group-id" placeholder="group" style="flex:1" />
+            <button class="btn-ghost" id="rulesRedirectGroupEnableBtn" data-testid="rules-redirect-group-enable-btn" style="padding:4px 8px;font-size:9px">Enable Group</button>
+            <button class="btn-ghost" id="rulesRedirectGroupDisableBtn" data-testid="rules-redirect-group-disable-btn" style="padding:4px 8px;font-size:9px">Disable Group</button>
           </div>
         </details>
       </div>
 
-      <div id="rulesBuilderBlock" style="display:none;margin-bottom:7px;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--bg)">
+      <div id="rulesBuilderBlock" data-testid="rules-builder-block" style="display:none;margin-bottom:7px;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--bg)">
         <div style="font-size:9px;font-weight:700;color:var(--text);margin-bottom:6px">Block Rule</div>
         <div style="font-size:8.5px;color:var(--muted);margin-bottom:6px">Matching requests are cancelled before they reach the destination.</div>
         <label class="rules-field-label" for="rulesBlockPattern">Request URL pattern</label>
         <div style="display:grid;grid-template-columns:1fr 110px;gap:6px;margin-bottom:6px">
-          <input class="net-input" id="rulesBlockPattern" placeholder="When request URL matches this pattern" />
-          <select class="net-select" id="rulesBlockMatchType" style="width:100%">
+          <input class="net-input" id="rulesBlockPattern" data-testid="rules-block-pattern" placeholder="When request URL matches this pattern" />
+          <select class="net-select" id="rulesBlockMatchType" data-testid="rules-block-match-type" style="width:100%">
             <option value="wildcard">wildcard</option>
             <option value="contains">contains</option>
             <option value="exact">equals</option>
@@ -5046,43 +5046,43 @@
           </select>
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px">
-          <button type="button" class="btn-ghost rules-template-btn" data-rules-template="block-tracking" style="padding:3px 7px;font-size:8px;cursor:pointer">Block tracking pixels</button>
-          <button type="button" class="btn-ghost rules-template-btn" data-rules-template="block-thirdparty" style="padding:3px 7px;font-size:8px;cursor:pointer">Block 3rd-party scripts</button>
+          <button type="button" class="btn-ghost rules-template-btn" data-rules-template="block-tracking" data-testid="rules-template-block-tracking" style="padding:3px 7px;font-size:8px;cursor:pointer">Block tracking pixels</button>
+          <button type="button" class="btn-ghost rules-template-btn" data-rules-template="block-thirdparty" data-testid="rules-template-block-thirdparty" style="padding:3px 7px;font-size:8px;cursor:pointer">Block 3rd-party scripts</button>
         </div>
-        <details>
-          <summary style="font-size:8.5px;color:var(--muted);cursor:pointer">Advanced options</summary>
+        <details data-testid="rules-block-advanced">
+          <summary data-testid="rules-block-advanced-summary" style="font-size:8.5px;color:var(--muted);cursor:pointer">Advanced options</summary>
           <div style="display:flex;gap:6px;align-items:center;margin-top:6px">
-            <input class="net-input" id="rulesBlockGroupId" placeholder="group" style="flex:1" />
-            <button class="btn-ghost" id="rulesBlockGroupEnableBtn" style="padding:4px 8px;font-size:9px">Enable Group</button>
-            <button class="btn-ghost" id="rulesBlockGroupDisableBtn" style="padding:4px 8px;font-size:9px">Disable Group</button>
+            <input class="net-input" id="rulesBlockGroupId" data-testid="rules-block-group-id" placeholder="group" style="flex:1" />
+            <button class="btn-ghost" id="rulesBlockGroupEnableBtn" data-testid="rules-block-group-enable-btn" style="padding:4px 8px;font-size:9px">Enable Group</button>
+            <button class="btn-ghost" id="rulesBlockGroupDisableBtn" data-testid="rules-block-group-disable-btn" style="padding:4px 8px;font-size:9px">Disable Group</button>
           </div>
         </details>
       </div>
 
-      <div id="rulesComposerValidation" style="min-height:14px;margin-bottom:6px;font-size:8.5px;color:var(--muted)"></div>
+      <div id="rulesComposerValidation" data-testid="rules-composer-validation" style="min-height:14px;margin-bottom:6px;font-size:8.5px;color:var(--muted)"></div>
 
       <div style="display:flex;justify-content:flex-end;gap:6px">
-        <button class="btn-accent" id="rulesQuickCreateBtn" style="padding:5px 9px;font-size:9px">Save Rule</button>
+        <button class="btn-accent" id="rulesQuickCreateBtn" data-testid="rules-quick-create-btn" style="padding:5px 9px;font-size:9px">Save Rule</button>
       </div>
         </div>
       </div>
     </div>
 
-    <details id="rulesManageSection" style="border-bottom:1px solid var(--border)">
-      <summary style="padding:8px 10px;font-size:9px;color:var(--muted);cursor:pointer;user-select:none;flex-shrink:0">Manage Existing Rules</summary>
+    <details id="rulesManageSection" data-testid="rules-manage-section" style="border-bottom:1px solid var(--border)">
+      <summary data-testid="rules-manage-summary" style="padding:8px 10px;font-size:9px;color:var(--muted);cursor:pointer;user-select:none;flex-shrink:0">Manage Existing Rules</summary>
 
       <div class="rules-manage-controls">
         <div class="net-toolbar" style="gap:6px;flex-wrap:nowrap;padding:6px 8px;overflow-x:auto;flex-shrink:0">
-          <button class="btn-ghost" id="rulesRefreshBtn" style="padding:3px 7px;font-size:8.5px;white-space:nowrap">↻ Refresh</button>
-          <button class="btn-ghost" id="rulesPauseBtn" style="padding:3px 7px;font-size:8.5px;white-space:nowrap">⏸ Pause</button>
-          <button class="btn-ghost" id="rulesExportBtn" style="padding:3px 7px;font-size:8.5px;white-space:nowrap">⬇ Export</button>
-          <button class="btn-ghost" id="rulesImportBtn" style="padding:3px 7px;font-size:8.5px;white-space:nowrap">⬆ Import</button>
-          <input type="file" id="rulesImportFile" accept="application/json,.json" style="display:none">
+          <button class="btn-ghost" id="rulesRefreshBtn" data-testid="rules-refresh-btn" style="padding:3px 7px;font-size:8.5px;white-space:nowrap">↻ Refresh</button>
+          <button class="btn-ghost" id="rulesPauseBtn" data-testid="rules-pause-btn" style="padding:3px 7px;font-size:8.5px;white-space:nowrap">⏸ Pause</button>
+          <button class="btn-ghost" id="rulesExportBtn" data-testid="rules-export-btn" style="padding:3px 7px;font-size:8.5px;white-space:nowrap">⬇ Export</button>
+          <button class="btn-ghost" id="rulesImportBtn" data-testid="rules-import-btn" style="padding:3px 7px;font-size:8.5px;white-space:nowrap">⬆ Import</button>
+          <input type="file" id="rulesImportFile" data-testid="rules-import-file" accept="application/json,.json" style="display:none">
         </div>
 
         <div class="rules-manage-filters" style="padding:5px 8px;border-top:1px solid var(--border);display:grid;grid-template-columns:minmax(0,1fr) 110px 100px;gap:4px;flex-shrink:0;align-items:center">
-          <input class="net-input" id="rulesFilterText" placeholder="Search by name, group, pattern" style="font-size:8px;padding:3px 6px" />
-          <select class="net-select" id="rulesFilterType" style="width:100%;font-size:8px;padding:3px 4px">
+          <input class="net-input" id="rulesFilterText" data-testid="rules-filter-text" placeholder="Search by name, group, pattern" style="font-size:8px;padding:3px 6px" />
+          <select class="net-select" id="rulesFilterType" data-testid="rules-filter-type" style="width:100%;font-size:8px;padding:3px 4px">
             <option value="all">All Types</option>
             <option value="redirect-request">redirect-request</option>
             <option value="replace-string">replace-string</option>
@@ -5096,7 +5096,7 @@
             <option value="delay-request">delay-request</option>
             <option value="mock-response">mock-response</option>
           </select>
-          <select class="net-select" id="rulesSortBy" style="width:100%;font-size:8px;padding:3px 4px">
+          <select class="net-select" id="rulesSortBy" data-testid="rules-sort-by" style="width:100%;font-size:8px;padding:3px 4px">
             <option value="priority-asc">Priority ↑</option>
             <option value="priority-desc">Priority ↓</option>
             <option value="name-asc">Name A-Z</option>
@@ -5105,18 +5105,18 @@
         </div>
       </div>
 
-      <div id="rulesBulkBar" style="display:none;padding:5px 8px;border-top:1px solid var(--border);gap:4px;align-items:center;flex-wrap:wrap;background:var(--surface);font-size:8px;flex-shrink:0">
-        <button class="btn-ghost" id="rulesEnableSelectedBtn" style="padding:2px 6px;font-size:8px">Enable</button>
-        <button class="btn-ghost" id="rulesDisableSelectedBtn" style="padding:2px 6px;font-size:8px">Disable</button>
-        <button class="btn-ghost" id="rulesDeleteSelectedBtn" style="padding:2px 6px;font-size:8px;color:var(--warn)">Delete</button>
-        <span id="rulesSelectedCount" style="font-size:8px;color:var(--muted);font-family:monospace">selected=0</span>
+      <div id="rulesBulkBar" data-testid="rules-bulk-bar" style="display:none;padding:5px 8px;border-top:1px solid var(--border);gap:4px;align-items:center;flex-wrap:wrap;background:var(--surface);font-size:8px;flex-shrink:0">
+        <button class="btn-ghost" id="rulesEnableSelectedBtn" data-testid="rules-enable-selected-btn" style="padding:2px 6px;font-size:8px">Enable</button>
+        <button class="btn-ghost" id="rulesDisableSelectedBtn" data-testid="rules-disable-selected-btn" style="padding:2px 6px;font-size:8px">Disable</button>
+        <button class="btn-ghost" id="rulesDeleteSelectedBtn" data-testid="rules-delete-selected-btn" style="padding:2px 6px;font-size:8px;color:var(--warn)">Delete</button>
+        <span id="rulesSelectedCount" data-testid="rules-selected-count" style="font-size:8px;color:var(--muted);font-family:monospace">selected=0</span>
       </div>
 
-      <div id="rulesGroupChips" style="padding:4px 8px;border-top:1px solid var(--border);display:flex;gap:4px;flex-wrap:wrap;background:var(--bg);max-height:28px;overflow-y:auto;font-size:8px;flex-shrink:0"></div>
+      <div id="rulesGroupChips" data-testid="rules-group-chips" style="padding:4px 8px;border-top:1px solid var(--border);display:flex;gap:4px;flex-wrap:wrap;background:var(--bg);max-height:28px;overflow-y:auto;font-size:8px;flex-shrink:0"></div>
 
-      <div id="rulesStatus" style="padding:4px 8px;font-size:8px;color:var(--muted);font-family:monospace;border-top:1px solid var(--border);flex-shrink:0">Loading unified rules…</div>
+      <div id="rulesStatus" data-testid="rules-status" style="padding:4px 8px;font-size:8px;color:var(--muted);font-family:monospace;border-top:1px solid var(--border);flex-shrink:0">Loading unified rules…</div>
 
-      <div id="rulesList" style="background:var(--bg);border-top:1px solid var(--border)">
+      <div id="rulesList" data-testid="rules-list" style="background:var(--bg);border-top:1px solid var(--border)">
         <div style="padding:8px 10px;font-size:9px;color:var(--muted)">No unified rules loaded</div>
       </div>
     </details>
@@ -5124,23 +5124,23 @@
 </div>
 
 <!-- Time Panel (Epoch + World Clock + Timezone Converter) -->
-<div class="panel" id="panel-time">
+<div class="panel" id="panel-time" data-testid="panel-time">
   <!-- Sub-tabs: World Clock first (default), Epoch & Timezone second -->
   <div class="pt-subtab-bar" style="background:var(--tab-bg)">
-    <button class="time-subtab pt-subtab active" data-sub="clock"     style="flex:1">🌍 World Clock</button>
-    <button class="time-subtab pt-subtab"        data-sub="timestamp" style="flex:1">⏱ Epoch &amp; Timezone</button>
+    <button class="time-subtab pt-subtab active" data-sub="clock" data-testid="time-subtab-clock" style="flex:1">🌍 World Clock</button>
+    <button class="time-subtab pt-subtab"        data-sub="timestamp" data-testid="time-subtab-timestamp" style="flex:1">⏱ Epoch &amp; Timezone</button>
   </div>
 
   <!-- World Clock sub-panel (default) -->
-  <div class="time-sub active" id="timesub-clock" style="overflow:hidden;flex:1;display:flex;flex-direction:column">
+  <div class="time-sub active" id="timesub-clock" data-testid="timesub-clock" style="overflow:hidden;flex:1;display:flex;flex-direction:column">
     <div style="padding:6px 10px;border-bottom:1px solid var(--border);flex-shrink:0">
-      <input class="search" id="clockFilter" placeholder="Filter cities…" style="width:100%;margin:0;padding:5px 9px;height:auto" />
+      <input class="search" id="clockFilter" data-testid="clock-filter" placeholder="Filter cities…" style="width:100%;margin:0;padding:5px 9px;height:auto" />
     </div>
-    <div id="worldClockGrid" style="overflow-y:auto;flex:1"></div>
+    <div id="worldClockGrid" data-testid="world-clock-grid" style="overflow-y:auto;flex:1"></div>
   </div>
 
   <!-- Epoch & Timezone sub-panel — two stacked sections -->
-  <div class="time-sub" id="timesub-timestamp" style="display:none;overflow-y:auto;flex:1;padding:10px;flex-direction:column;gap:12px">
+  <div class="time-sub" id="timesub-timestamp" data-testid="timesub-timestamp" style="display:none;overflow-y:auto;flex:1;padding:10px;flex-direction:column;gap:12px">
 
     <!-- ── Section 1: Unix Epoch ↔ Human Date ───────────────────────────── -->
     <div class="epoch-card">
@@ -5149,27 +5149,27 @@
       <div style="margin-bottom:10px">
         <label class="net-label">Unix epoch → human date</label>
         <div style="display:flex;gap:4px;align-items:center;margin-bottom:3px">
-          <input class="net-input" id="epochInput" placeholder="e.g. 1741783721 (auto-detects s/ms/μs)" style="flex:1" />
-          <select class="net-select" id="epochUnit" style="width:62px" title="Epoch unit">
+          <input class="net-input" id="epochInput" data-testid="epoch-input" placeholder="e.g. 1741783721 (auto-detects s/ms/μs)" style="flex:1" />
+          <select class="net-select" id="epochUnit" data-testid="epoch-unit" style="width:62px" title="Epoch unit">
             <option value="auto">auto</option>
             <option value="s">s</option>
             <option value="ms">ms</option>
             <option value="us">μs</option>
           </select>
-          <button class="btn-ghost" id="epochNowBtn" style="padding:5px 8px;font-size:9px" title="Use current time">Now</button>
-          <button class="btn-ghost" id="epochPasteBtn" style="padding:5px 8px;font-size:9px" title="Paste from clipboard">📋</button>
+          <button class="btn-ghost" id="epochNowBtn" data-testid="epoch-now-btn" style="padding:5px 8px;font-size:9px" title="Use current time">Now</button>
+          <button class="btn-ghost" id="epochPasteBtn" data-testid="epoch-paste-btn" style="padding:5px 8px;font-size:9px" title="Paste from clipboard">📋</button>
         </div>
-        <div id="epochDetected" style="font-size:8.5px;color:var(--muted);font-family:monospace;min-height:12px"></div>
-        <div id="epochResult" class="epoch-results" style="margin-top:4px"></div>
+        <div id="epochDetected" data-testid="epoch-detected" style="font-size:8.5px;color:var(--muted);font-family:monospace;min-height:12px"></div>
+        <div id="epochResult" data-testid="epoch-result" class="epoch-results" style="margin-top:4px"></div>
       </div>
 
       <div style="border-top:1px solid var(--border);padding-top:10px">
         <label class="net-label">Human date → Unix epoch</label>
         <div style="display:flex;gap:4px;align-items:center;margin-bottom:3px">
-          <input class="net-input" id="humanDateInput" type="datetime-local" style="flex:1" />
-          <button class="btn-ghost" id="humanNowBtn" style="padding:5px 8px;font-size:9px" title="Use current time">Now</button>
+          <input class="net-input" id="humanDateInput" data-testid="human-date-input" type="datetime-local" style="flex:1" />
+          <button class="btn-ghost" id="humanNowBtn" data-testid="human-now-btn" style="padding:5px 8px;font-size:9px" title="Use current time">Now</button>
         </div>
-        <div id="humanResult" class="epoch-results" style="margin-top:4px"></div>
+        <div id="humanResult" data-testid="human-result" class="epoch-results" style="margin-top:4px"></div>
       </div>
     </div>
 
@@ -5180,110 +5180,110 @@
       <div style="margin-bottom:6px">
         <label class="net-label">Date / Time</label>
         <div style="display:flex;gap:4px;align-items:center">
-          <input class="net-input" id="tzDateInput" type="datetime-local" style="flex:1" />
-          <button class="btn-ghost" id="tzNowBtn" style="padding:5px 8px;font-size:9px" title="Use current time">Now</button>
+          <input class="net-input" id="tzDateInput" data-testid="tz-date-input" type="datetime-local" style="flex:1" />
+          <button class="btn-ghost" id="tzNowBtn" data-testid="tz-now-btn" style="padding:5px 8px;font-size:9px" title="Use current time">Now</button>
         </div>
       </div>
 
       <div style="display:flex;gap:6px;align-items:flex-end;margin-bottom:8px">
         <div style="flex:1">
           <label class="net-label">From</label>
-          <select class="net-select" id="tzFrom" style="width:100%"></select>
+          <select class="net-select" id="tzFrom" data-testid="tz-from" style="width:100%"></select>
         </div>
-        <button class="btn-ghost" id="tzSwapBtn" style="padding:6px 8px;font-size:11px;margin-bottom:1px" title="Swap timezones">⇄</button>
+        <button class="btn-ghost" id="tzSwapBtn" data-testid="tz-swap-btn" style="padding:6px 8px;font-size:11px;margin-bottom:1px" title="Swap timezones">⇄</button>
         <div style="flex:1">
           <label class="net-label">To</label>
-          <select class="net-select" id="tzTo" style="width:100%"></select>
+          <select class="net-select" id="tzTo" data-testid="tz-to" style="width:100%"></select>
         </div>
       </div>
 
-      <button class="btn-accent" id="tzConvertBtn" style="width:100%;padding:7px;font-size:10px">↔ Convert</button>
-      <div id="tzResult" class="epoch-results" style="margin-top:8px"></div>
+      <button class="btn-accent" id="tzConvertBtn" data-testid="tz-convert-btn" style="width:100%;padding:7px;font-size:10px">↔ Convert</button>
+      <div id="tzResult" data-testid="tz-result" class="epoch-results" style="margin-top:8px"></div>
     </div>
   </div>
 </div>
 
 <!-- Utils Panel (JWT / URL / Base64) -->
-<div class="panel" id="panel-utils">
+<div class="panel" id="panel-utils" data-testid="panel-utils">
   <!-- Sub-tabs (Encode = JWT, URL, Base64). JSON/Compare moved to Tools tab. -->
   <div class="pt-subtab-bar" style="background:var(--tab-bg)">
-    <button class="util-subtab pt-subtab active" data-sub="jwt"      style="flex:1">🔑 JWT</button>
-    <button class="util-subtab pt-subtab"        data-sub="url"      style="flex:1">🔗 URL</button>
-    <button class="util-subtab pt-subtab"        data-sub="base64"   style="flex:1">📦 Base64</button>
-    <button class="inspect-btn" id="openUtilsTabBtn" title="Open in Workspace; existing input is not transferred">↗ Open in Workspace</button>
+    <button class="util-subtab pt-subtab active" data-sub="jwt" data-testid="util-subtab-jwt" style="flex:1">🔑 JWT</button>
+    <button class="util-subtab pt-subtab"        data-sub="url" data-testid="util-subtab-url" style="flex:1">🔗 URL</button>
+    <button class="util-subtab pt-subtab"        data-sub="base64" data-testid="util-subtab-base64" style="flex:1">📦 Base64</button>
+    <button class="inspect-btn" id="openUtilsTabBtn" data-testid="open-utils-tab-btn" title="Open in Workspace; existing input is not transferred">↗ Open in Workspace</button>
   </div>
 
   <!-- JWT sub-panel -->
-  <div class="util-sub active" id="utilsub-jwt" style="overflow-y:auto;flex:1;padding:10px;display:flex;flex-direction:column;gap:8px">
+  <div class="util-sub active" id="utilsub-jwt" data-testid="utilsub-jwt" style="overflow-y:auto;flex:1;padding:10px;display:flex;flex-direction:column;gap:8px">
     <div>
       <div class="epoch-section-title">Decode JWT</div>
-      <textarea class="net-textarea" id="jwtInput" rows="3" placeholder="Paste JWT token here…" style="width:100%"></textarea>
+      <textarea class="net-textarea" id="jwtInput" data-testid="jwt-input" rows="3" placeholder="Paste JWT token here…" style="width:100%"></textarea>
       <div style="display:flex;gap:6px;margin-top:5px">
-        <button class="btn-accent" id="jwtDecodeBtn" style="flex:1">▶ Decode</button>
-        <button class="btn-ghost"  id="jwtCopyBtn">⎘ Copy JSON</button>
+        <button class="btn-accent" id="jwtDecodeBtn" data-testid="jwt-decode-btn" style="flex:1">▶ Decode</button>
+        <button class="btn-ghost"  id="jwtCopyBtn" data-testid="jwt-copy-btn">⎘ Copy JSON</button>
       </div>
-      <div id="jwtDecodeOut" style="margin-top:6px"></div>
+      <div id="jwtDecodeOut" data-testid="jwt-decode-out" style="margin-top:6px"></div>
     </div>
     <div style="border-top:1px solid var(--border);padding-top:8px">
       <div class="epoch-section-title">Encode JWT (unsigned)</div>
       <label class="net-label">Header JSON</label>
-      <textarea class="net-textarea" id="jwtHdrInput" rows="2" style="width:100%;margin-bottom:5px">{"alg":"HS256","typ":"JWT"}</textarea>
+      <textarea class="net-textarea" id="jwtHdrInput" data-testid="jwt-hdr-input" rows="2" style="width:100%;margin-bottom:5px">{"alg":"HS256","typ":"JWT"}</textarea>
       <label class="net-label">Payload JSON</label>
-      <textarea class="net-textarea" id="jwtPayInput" rows="3" placeholder='{"sub":"user123","iat":1700000000}' style="width:100%;margin-bottom:5px"></textarea>
+      <textarea class="net-textarea" id="jwtPayInput" data-testid="jwt-pay-input" rows="3" placeholder='{"sub":"user123","iat":1700000000}' style="width:100%;margin-bottom:5px"></textarea>
       <div style="display:flex;gap:6px">
-        <button class="btn-accent" id="jwtEncodeBtn" style="flex:1">▶ Encode</button>
-        <button class="btn-ghost"  id="jwtEnCopyBtn">⎘ Copy Token</button>
+        <button class="btn-accent" id="jwtEncodeBtn" data-testid="jwt-encode-btn" style="flex:1">▶ Encode</button>
+        <button class="btn-ghost"  id="jwtEnCopyBtn" data-testid="jwt-en-copy-btn">⎘ Copy Token</button>
       </div>
-      <div id="jwtEncodeOut" style="margin-top:6px"></div>
+      <div id="jwtEncodeOut" data-testid="jwt-encode-out" style="margin-top:6px"></div>
     </div>
   </div>
 
   <!-- URL sub-panel -->
-  <div class="util-sub" id="utilsub-url" style="display:none;overflow-y:auto;flex:1;padding:10px;flex-direction:column;gap:8px">
+  <div class="util-sub" id="utilsub-url" data-testid="utilsub-url" style="display:none;overflow-y:auto;flex:1;padding:10px;flex-direction:column;gap:8px">
     <div class="epoch-section-title">URL Encoder / Decoder</div>
     <label class="net-label">Input</label>
-    <textarea class="net-textarea" id="urlInput" rows="4" placeholder="Enter URL or text to encode/decode…" style="width:100%"></textarea>
+    <textarea class="net-textarea" id="urlInput" data-testid="url-input" rows="4" placeholder="Enter URL or text to encode/decode…" style="width:100%"></textarea>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <button class="btn-accent" id="urlEncodeBtn"  style="flex:1">encodeURIComponent</button>
-      <button class="btn-ghost"  id="urlDecodeBtn"  style="flex:1">Decode</button>
-      <button class="btn-ghost"  id="urlFullEncBtn" style="flex:1">encodeURI</button>
+      <button class="btn-accent" id="urlEncodeBtn" data-testid="url-encode-btn" style="flex:1">encodeURIComponent</button>
+      <button class="btn-ghost"  id="urlDecodeBtn" data-testid="url-decode-btn" style="flex:1">Decode</button>
+      <button class="btn-ghost"  id="urlFullEncBtn" data-testid="url-full-enc-btn" style="flex:1">encodeURI</button>
     </div>
     <label class="net-label">Output</label>
-    <textarea class="net-textarea" id="urlOutput" rows="4" style="width:100%" readonly></textarea>
-    <button class="btn-ghost" id="urlCopyBtn">⎘ Copy Output</button>
+    <textarea class="net-textarea" id="urlOutput" data-testid="url-output" rows="4" style="width:100%" readonly></textarea>
+    <button class="btn-ghost" id="urlCopyBtn" data-testid="url-copy-btn">⎘ Copy Output</button>
   </div>
 
   <!-- Base64 sub-panel -->
-  <div class="util-sub" id="utilsub-base64" style="display:none;overflow-y:auto;flex:1;padding:10px;flex-direction:column;gap:8px">
+  <div class="util-sub" id="utilsub-base64" data-testid="utilsub-base64" style="display:none;overflow-y:auto;flex:1;padding:10px;flex-direction:column;gap:8px">
     <div class="epoch-section-title">Base64 Encoder / Decoder</div>
     <label class="net-label">Input</label>
-    <textarea class="net-textarea" id="b64Input" rows="4" placeholder="Enter text to encode or Base64 to decode…" style="width:100%"></textarea>
+    <textarea class="net-textarea" id="b64Input" data-testid="b64-input" rows="4" placeholder="Enter text to encode or Base64 to decode…" style="width:100%"></textarea>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <button class="btn-accent" id="b64EncodeBtn"  style="flex:1">Encode → Base64</button>
-      <button class="btn-ghost"  id="b64DecodeBtn"  style="flex:1">Decode ← Base64</button>
-      <button class="btn-ghost"  id="b64UrlEncBtn"  style="flex:1">URL-safe Base64</button>
+      <button class="btn-accent" id="b64EncodeBtn" data-testid="b64-encode-btn" style="flex:1">Encode → Base64</button>
+      <button class="btn-ghost"  id="b64DecodeBtn" data-testid="b64-decode-btn" style="flex:1">Decode ← Base64</button>
+      <button class="btn-ghost"  id="b64UrlEncBtn" data-testid="b64-url-enc-btn" style="flex:1">URL-safe Base64</button>
     </div>
     <label class="net-label">Output</label>
-    <textarea class="net-textarea" id="b64Output" rows="4" style="width:100%" readonly></textarea>
-    <button class="btn-ghost" id="b64CopyBtn">⎘ Copy Output</button>
+    <textarea class="net-textarea" id="b64Output" data-testid="b64-output" rows="4" style="width:100%" readonly></textarea>
+    <button class="btn-ghost" id="b64CopyBtn" data-testid="b64-copy-btn">⎘ Copy Output</button>
   </div>
 </div>
 
 <!-- Tools Panel — JSON Viewer + Text Compare launchers -->
-<div class="panel" id="panel-tools">
+<div class="panel" id="panel-tools" data-testid="panel-tools">
   <div class="pt-subtab-bar" style="background:var(--tab-bg)">
-    <button class="tools-subtab pt-subtab active" data-sub="json"    style="flex:1">{ } JSON Viewer</button>
-    <button class="tools-subtab pt-subtab"        data-sub="compare" style="flex:1">⇄ Text Compare</button>
+    <button class="tools-subtab pt-subtab active" data-sub="json" data-testid="tools-subtab-json" style="flex:1">{ } JSON Viewer</button>
+    <button class="tools-subtab pt-subtab"        data-sub="compare" data-testid="tools-subtab-compare" style="flex:1">⇄ Text Compare</button>
   </div>
 
-  <div class="tools-sub active" id="toolssub-json" style="overflow-y:auto;flex:1;padding:18px;display:flex;flex-direction:column;gap:14px">
+  <div class="tools-sub active" id="toolssub-json" data-testid="toolssub-json" style="overflow-y:auto;flex:1;padding:18px;display:flex;flex-direction:column;gap:14px">
     <div style="text-align:center;padding:18px 14px;background:var(--card);border:1px solid var(--border);border-radius:8px">
       <div style="font-size:38px;line-height:1;margin-bottom:10px">{ }</div>
       <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px">JSON Viewer</div>
       <div style="font-size:10.5px;color:var(--muted);margin-bottom:14px;line-height:1.55">
         Paste JSON in the Data tab, see it as a collapsible<br>tree in the Tree View tab. Search, expand all,<br>colour-coded structure, click to drill in.
       </div>
-      <button class="btn-accent" id="openJsonDiffBtn" style="padding:9px 22px;font-size:12px;font-weight:700">▶ Open JSON Viewer</button>
+      <button class="btn-accent" id="openJsonDiffBtn" data-testid="open-json-diff-btn" style="padding:9px 22px;font-size:12px;font-weight:700">▶ Open JSON Viewer</button>
       <div style="font-size:9px;color:var(--muted);margin-top:8px">opens in a new browser tab</div>
     </div>
     <div style="font-size:9.5px;color:var(--muted);line-height:1.7;padding:0 4px">
@@ -5297,14 +5297,14 @@
     </div>
   </div>
 
-  <div class="tools-sub" id="toolssub-compare" style="display:none;overflow-y:auto;flex:1;padding:18px;flex-direction:column;gap:14px">
+  <div class="tools-sub" id="toolssub-compare" data-testid="toolssub-compare" style="display:none;overflow-y:auto;flex:1;padding:18px;flex-direction:column;gap:14px">
     <div style="text-align:center;padding:18px 14px;background:var(--card);border:1px solid var(--border);border-radius:8px">
       <div style="font-size:38px;line-height:1;margin-bottom:10px">⇄</div>
       <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px">Text Compare</div>
       <div style="font-size:10.5px;color:var(--muted);margin-bottom:14px;line-height:1.55">
         Side-by-side text comparison with line and word<br>highlighting. Live compare, inline edit, copy-right<br>and copy-left, minimap navigation.
       </div>
-      <button class="btn-accent" id="openTextCompareBtn" style="padding:9px 22px;font-size:12px;font-weight:700">▶ Open Text Compare</button>
+      <button class="btn-accent" id="openTextCompareBtn" data-testid="open-text-compare-btn" style="padding:9px 22px;font-size:12px;font-weight:700">▶ Open Text Compare</button>
       <div style="font-size:9px;color:var(--muted);margin-top:8px">opens in a new browser tab</div>
     </div>
     <div style="font-size:9.5px;color:var(--muted);line-height:1.7;padding:0 4px">
@@ -5320,40 +5320,40 @@
 </div>
 
 <!-- Header Modifier Panel -->
-<div class="panel" id="panel-headers">
+<div class="panel" id="panel-headers" data-testid="panel-headers">
   <div class="pt-hdr-head" style="display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--surface)">
     <div class="pt-ws-only pt-hdr-title-wrap">
       <h2>Headers</h2>
       <span class="pt-hdr-desc">Modify request and response headers for matching URLs</span>
     </div>
     <span class="pt-popup-only" style="font-size:9px;color:var(--muted);flex:1">Modify request headers for matching URLs</span>
-    <span id="hdrInfo" style="font-size:8px;color:var(--muted)"></span>
-    <button class="btn-ghost" id="hdrClearAllBtn" style="padding:3px 8px;font-size:8px">✕ Clear All</button>
-    <button class="btn-accent" id="hdrAddBtn" style="padding:4px 10px;font-size:9px">+ Add Rule</button>
+    <span id="hdrInfo" data-testid="hdr-info" style="font-size:8px;color:var(--muted)"></span>
+    <button class="btn-ghost" id="hdrClearAllBtn" data-testid="hdr-clear-all-btn" style="padding:3px 8px;font-size:8px">✕ Clear All</button>
+    <button class="btn-accent" id="hdrAddBtn" data-testid="hdr-add-btn" style="padding:4px 10px;font-size:9px">+ Add Rule</button>
   </div>
-  <div id="hdrRuleList" style="overflow-y:auto;flex:1;padding:6px"></div>
+  <div id="hdrRuleList" data-testid="hdr-rule-list" style="overflow-y:auto;flex:1;padding:6px"></div>
 </div>
 
 <!-- Header Rule Modal -->
-<div class="net-modal-overlay" id="hdrModal" style="display:none">
+<div class="net-modal-overlay" id="hdrModal" data-testid="hdr-modal" style="display:none">
   <div class="net-modal" style="width:360px">
-    <div class="net-modal-title" id="hdrModalTitle">Add Header Rule</div>
+    <div class="net-modal-title" id="hdrModalTitle" data-testid="hdr-modal-title">Add Header Rule</div>
     <label class="net-label">URL Filter (use * as wildcard)</label>
-    <input class="net-input" id="hdrUrlFilter" placeholder="*example.com*  or  https://api.example.com/*" />
+    <input class="net-input" id="hdrUrlFilter" data-testid="hdr-url-filter" placeholder="*example.com*  or  https://api.example.com/*" />
     <label class="net-label">Header Name</label>
-    <input class="net-input" id="hdrHeaderName" placeholder="e.g. Authorization, X-Custom-Header" />
+    <input class="net-input" id="hdrHeaderName" data-testid="hdr-header-name" placeholder="e.g. Authorization, X-Custom-Header" />
     <label class="net-label">Operation</label>
-    <select class="net-select" id="hdrOp" style="width:100%">
+    <select class="net-select" id="hdrOp" data-testid="hdr-op" style="width:100%">
       <option value="set">Set (create or overwrite)</option>
       <option value="add">Add (append if exists)</option>
       <option value="remove">Remove (delete header)</option>
     </select>
-    <div id="hdrValueRow">
+    <div id="hdrValueRow" data-testid="hdr-value-row">
       <label class="net-label">Header Value</label>
-      <input class="net-input" id="hdrHeaderValue" placeholder="e.g. Bearer token123" />
+      <input class="net-input" id="hdrHeaderValue" data-testid="hdr-header-value" placeholder="e.g. Bearer token123" />
     </div>
     <label class="net-label">Apply to Request Type</label>
-    <select class="net-select" id="hdrReqType" style="width:100%">
+    <select class="net-select" id="hdrReqType" data-testid="hdr-req-type" style="width:100%">
       <option value="all">All requests</option>
       <option value="xhr">XHR / Fetch only</option>
       <option value="doc">Documents only</option>
@@ -5361,30 +5361,30 @@
       <option value="image">Images only</option>
     </select>
     <label class="net-label">Modify</label>
-    <select class="net-select" id="hdrTarget" style="width:100%">
+    <select class="net-select" id="hdrTarget" data-testid="hdr-target" style="width:100%">
       <option value="request">Request headers</option>
       <option value="response">Response headers</option>
       <option value="both">Both request and response headers</option>
     </select>
     <div class="net-modal-actions">
-      <button class="btn-ghost" id="hdrModalCancel">Cancel</button>
-      <button class="btn-accent" id="hdrModalSave">💾 Save Rule</button>
+      <button class="btn-ghost" id="hdrModalCancel" data-testid="hdr-modal-cancel">Cancel</button>
+      <button class="btn-accent" id="hdrModalSave" data-testid="hdr-modal-save">💾 Save Rule</button>
     </div>
   </div>
 </div>
 
 <!-- Unified Rule Edit Modal -->
-<div class="net-modal-overlay" id="rulesEditModal" style="display:none">
+<div class="net-modal-overlay" id="rulesEditModal" data-testid="rules-edit-modal" style="display:none">
   <div class="net-modal" style="width:380px">
-    <div class="net-modal-title" id="rulesEditModalTitle">Edit Unified Rule</div>
+    <div class="net-modal-title" id="rulesEditModalTitle" data-testid="rules-edit-modal-title">Edit Unified Rule</div>
 
     <label class="net-label">Rule Name</label>
-    <input class="net-input" id="rulesEditName" placeholder="Rule name" />
+    <input class="net-input" id="rulesEditName" data-testid="rules-edit-name" placeholder="Rule name" />
 
     <div style="display:flex;gap:6px;align-items:center">
       <div style="flex:1">
         <label class="net-label">Rule Type</label>
-        <select class="net-select" id="rulesEditType" style="width:100%">
+        <select class="net-select" id="rulesEditType" data-testid="rules-edit-type" style="width:100%">
           <option value="redirect-request">redirect-request</option>
           <option value="replace-string">replace-string</option>
           <option value="query-param">query-param</option>
@@ -5400,20 +5400,20 @@
       </div>
       <div style="width:110px">
         <label class="net-label">Priority</label>
-        <input class="net-input" id="rulesEditPriority" type="number" min="1" max="9999" value="100" />
+        <input class="net-input" id="rulesEditPriority" data-testid="rules-edit-priority" type="number" min="1" max="9999" value="100" />
       </div>
     </div>
 
     <label class="net-label">Group</label>
-    <input class="net-input" id="rulesEditGroup" placeholder="default" />
+    <input class="net-input" id="rulesEditGroup" data-testid="rules-edit-group" placeholder="default" />
 
     <label class="net-label">URL Pattern</label>
-    <input class="net-input" id="rulesEditPattern" placeholder="*://example.com/*" />
+    <input class="net-input" id="rulesEditPattern" data-testid="rules-edit-pattern" placeholder="*://example.com/*" />
 
     <div style="display:flex;gap:6px;align-items:center">
       <div style="flex:1">
         <label class="net-label">Match Type</label>
-        <select class="net-select" id="rulesEditMatchType" style="width:100%">
+        <select class="net-select" id="rulesEditMatchType" data-testid="rules-edit-match-type" style="width:100%">
           <option value="wildcard">wildcard</option>
           <option value="contains">contains</option>
           <option value="exact">equals</option>
@@ -5422,7 +5422,7 @@
       </div>
       <div style="flex:1">
         <label class="net-label">Request Type</label>
-        <select class="net-select" id="rulesEditReqType" style="width:100%">
+        <select class="net-select" id="rulesEditReqType" data-testid="rules-edit-req-type" style="width:100%">
           <option value="all">all</option>
           <option value="xhr">xhr</option>
           <option value="doc">doc</option>
@@ -5432,13 +5432,13 @@
       </div>
     </div>
 
-    <div id="rulesEditHeaderBlock" style="display:none">
+    <div id="rulesEditHeaderBlock" data-testid="rules-edit-header-block" style="display:none">
       <label class="net-label">Header Name</label>
-      <input class="net-input" id="rulesEditHeader" placeholder="x-test-header" />
+      <input class="net-input" id="rulesEditHeader" data-testid="rules-edit-header" placeholder="x-test-header" />
       <div style="display:flex;gap:6px;align-items:center">
         <div style="flex:1">
           <label class="net-label">Operation</label>
-          <select class="net-select" id="rulesEditHeaderOp" style="width:100%">
+          <select class="net-select" id="rulesEditHeaderOp" data-testid="rules-edit-header-op" style="width:100%">
             <option value="set">set</option>
             <option value="add">add</option>
             <option value="remove">remove</option>
@@ -5446,38 +5446,38 @@
         </div>
         <div style="flex:1">
           <label class="net-label">Target</label>
-          <select class="net-select" id="rulesEditTarget" style="width:100%">
+          <select class="net-select" id="rulesEditTarget" data-testid="rules-edit-target" style="width:100%">
             <option value="request">request</option>
             <option value="response">response</option>
             <option value="both">both</option>
           </select>
         </div>
       </div>
-      <div id="rulesEditValueRow">
+      <div id="rulesEditValueRow" data-testid="rules-edit-value-row">
         <label class="net-label">Header Value</label>
-        <input class="net-input" id="rulesEditValue" placeholder="value" />
+        <input class="net-input" id="rulesEditValue" data-testid="rules-edit-value" placeholder="value" />
       </div>
     </div>
 
-    <div id="rulesEditRedirectBlock" style="display:none">
+    <div id="rulesEditRedirectBlock" data-testid="rules-edit-redirect-block" style="display:none">
       <label class="net-label">Redirect URL</label>
-      <input class="net-input" id="rulesEditRedirectUrl" placeholder="https://example.com/new-path" />
+      <input class="net-input" id="rulesEditRedirectUrl" data-testid="rules-edit-redirect-url" placeholder="https://example.com/new-path" />
     </div>
 
-    <div id="rulesEditActionJsonBlock" style="display:none">
+    <div id="rulesEditActionJsonBlock" data-testid="rules-edit-action-json-block" style="display:none">
       <label class="net-label">Rule action (JSON)</label>
-      <textarea class="net-textarea" id="rulesEditActionJson" rows="8" style="width:100%" spellcheck="false"></textarea>
+      <textarea class="net-textarea" id="rulesEditActionJson" data-testid="rules-edit-action-json" rows="8" style="width:100%" spellcheck="false"></textarea>
     </div>
 
     <div class="net-modal-actions">
-      <button class="btn-ghost" id="rulesEditCancelBtn">Cancel</button>
-      <button class="btn-accent" id="rulesEditSaveBtn">Save Rule</button>
+      <button class="btn-ghost" id="rulesEditCancelBtn" data-testid="rules-edit-cancel-btn">Cancel</button>
+      <button class="btn-accent" id="rulesEditSaveBtn" data-testid="rules-edit-save-btn">Save Rule</button>
     </div>
   </div>
 </div>
 
 <!-- Environment Marker Panel -->
-<div class="panel" id="panel-envmarker">
+<div class="panel" id="panel-envmarker" data-testid="panel-envmarker">
   <div class="pt-env-head" style="padding:6px 10px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:6px">
     <div class="pt-ws-only pt-env-title-wrap">
       <h2>Environment Marker</h2>
@@ -5485,17 +5485,17 @@
     </div>
     <span class="pt-popup-only" style="font-size:9px;color:var(--muted);flex:1">Inject a coloured ribbon on pages matching URL rules — helps testers spot the environment</span>
     <div class="pt-env-actions">
-      <button class="btn-accent" id="envmarkerAddBtn" style="padding:4px 9px;font-size:9px">+ Add</button>
-      <button class="btn-ghost" id="envmarkerResetBtn" title="Reset to defaults" style="padding:4px 7px;font-size:9px">↺</button>
+      <button class="btn-accent" id="envmarkerAddBtn" data-testid="envmarker-add-btn" style="padding:4px 9px;font-size:9px">+ Add</button>
+      <button class="btn-ghost" id="envmarkerResetBtn" data-testid="envmarker-reset-btn" title="Reset to defaults" style="padding:4px 7px;font-size:9px">↺</button>
     </div>
   </div>
-  <div id="envmarkerList" style="overflow-y:auto;flex:1;padding:8px"></div>
+  <div id="envmarkerList" data-testid="envmarker-list" style="overflow-y:auto;flex:1;padding:8px"></div>
 </div>
 
 <!-- Settings Panel -->
 
 <!-- Settings Panel -->
-<div class="panel" id="panel-settings">
+<div class="panel" id="panel-settings" data-testid="panel-settings">
   <div class="pt-settings-grid" style="overflow-y:auto;flex:1;padding:10px 12px;display:flex;flex-direction:column;gap:10px">
 
     <div class="pt-settings-head">
@@ -5507,13 +5507,13 @@
         <div style="display:flex;align-items:center;justify-content:space-between">
           <span style="font-size:11px;font-weight:700;color:var(--text)">🎨 Theme</span>
           <div style="display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:3px;gap:2px">
-            <button id="themeLightBtn" style="
+            <button id="themeLightBtn" data-testid="theme-light-btn" style="
               display:inline-flex;align-items:center;gap:4px;padding:4px 10px;
               border-radius:4px;cursor:pointer;font-size:10px;font-weight:700;
               font-family:inherit;transition:all .15s;
               background:var(--card);border:1px solid var(--border);color:var(--text);
             ">☀ Light</button>
-            <button id="themeDarkBtn" style="
+            <button id="themeDarkBtn" data-testid="theme-dark-btn" style="
               display:inline-flex;align-items:center;gap:4px;padding:4px 10px;
               border-radius:4px;cursor:pointer;font-size:10px;font-weight:700;
               font-family:inherit;transition:all .15s;
@@ -5527,23 +5527,23 @@
     <div class="setting-group">
       <div class="setting-group-title">🌐 Allowed Domains</div>
       <div class="setting-desc">Comma-separated patterns. Use * as wildcard. Leave blank or use * to work on all domains. e.g. *.example.com, *.mysite.com</div>
-      <input class="net-input" id="settingDomains" placeholder="*" />
-      <div id="settingDomainsPreview" style="font-size:8.5px;color:var(--muted);margin-top:3px;font-family:monospace">✓ Matches all domains</div>
+      <input class="net-input" id="settingDomains" data-testid="setting-domains" placeholder="*" />
+      <div id="settingDomainsPreview" data-testid="setting-domains-preview" style="font-size:8.5px;color:var(--muted);margin-top:3px;font-family:monospace">✓ Matches all domains</div>
     </div>
 
     <div class="setting-group">
       <div class="setting-group-title">📡 Analytics Providers</div>
       <div class="setting-desc">Select which analytics platforms to intercept and show in the Analytics tab. WAE attributes are always captured automatically via click handler — not listed here.</div>
-      <div id="settingProviders" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:4px">
-        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="gtm" style="accent-color:var(--accent)"> <span>GTM / dataLayer</span></label>
-        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="ga4" style="accent-color:var(--accent)"> <span>GA4 (gtag)</span></label>
-        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="ddl" style="accent-color:var(--accent)"> <span>Digital DataLayer</span></label>
-        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="adobe" style="accent-color:var(--accent)"> <span>Adobe Analytics</span></label>
-        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="adobedl" style="accent-color:var(--accent)"> <span>Adobe DataLayer (ACDL)</span></label>
-        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="tealium" style="accent-color:var(--accent)"> <span>Tealium (utag)</span></label>
-        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="meta" style="accent-color:var(--accent)"> <span>Meta Pixel (fbq)</span></label>
-        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="floodlight" style="accent-color:var(--accent)"> <span>Floodlight / CM360</span></label>
-        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="segment" style="accent-color:var(--accent)"> <span>Segment / analytics.js</span></label>
+      <div id="settingProviders" data-testid="setting-providers" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:4px">
+        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="gtm" data-testid="setting-provider-gtm" style="accent-color:var(--accent)"> <span>GTM / dataLayer</span></label>
+        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="ga4" data-testid="setting-provider-ga4" style="accent-color:var(--accent)"> <span>GA4 (gtag)</span></label>
+        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="ddl" data-testid="setting-provider-ddl" style="accent-color:var(--accent)"> <span>Digital DataLayer</span></label>
+        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="adobe" data-testid="setting-provider-adobe" style="accent-color:var(--accent)"> <span>Adobe Analytics</span></label>
+        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="adobedl" data-testid="setting-provider-adobedl" style="accent-color:var(--accent)"> <span>Adobe DataLayer (ACDL)</span></label>
+        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="tealium" data-testid="setting-provider-tealium" style="accent-color:var(--accent)"> <span>Tealium (utag)</span></label>
+        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="meta" data-testid="setting-provider-meta" style="accent-color:var(--accent)"> <span>Meta Pixel (fbq)</span></label>
+        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="floodlight" data-testid="setting-provider-floodlight" style="accent-color:var(--accent)"> <span>Floodlight / CM360</span></label>
+        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="segment" data-testid="setting-provider-segment" style="accent-color:var(--accent)"> <span>Segment / analytics.js</span></label>
       </div>
     </div>
 
@@ -5551,13 +5551,13 @@
     <div class="setting-group">
       <div class="setting-group-title">🔍 Test Locator Attribute</div>
       <div class="setting-desc">The attribute used for test IDs. Inspector will highlight this. Leave blank for auto-suggest.</div>
-      <input class="net-input" id="settingTestIdAttr" placeholder="data-testid" />
+      <input class="net-input" id="settingTestIdAttr" data-testid="setting-test-id-attr" placeholder="data-testid" />
     </div>
 
     <div class="setting-group">
       <div class="setting-group-title">📋 Locator Output Style</div>
       <div class="setting-desc">Format used when copying locators from the right-click menu and as the inspector badge default. The badge has a per-session toggle to switch on the fly.</div>
-      <select class="net-input" id="settingLocatorOutput">
+      <select class="net-input" id="settingLocatorOutput" data-testid="setting-locator-output">
         <option value="css">CSS Selector</option>
         <option value="xpath">XPath</option>
         <option value="playwright">Playwright (page.getBy* / page.locator)</option>
@@ -5568,28 +5568,28 @@
     <div class="setting-group">
       <div class="setting-group-title">🗄 Local Storage Keys</div>
       <div class="setting-desc">Comma-separated keys to track. Leave blank to show all keys.</div>
-      <textarea class="net-textarea" id="settingLsKeys" rows="2" placeholder="dismissed_alerts,redirectPopupSelection"></textarea>
-      <div id="settingLsKeysPreview" style="font-size:8.5px;color:var(--muted);margin-top:3px;font-family:monospace">✓ Showing all LS keys</div>
+      <textarea class="net-textarea" id="settingLsKeys" data-testid="setting-ls-keys" rows="2" placeholder="dismissed_alerts,redirectPopupSelection"></textarea>
+      <div id="settingLsKeysPreview" data-testid="setting-ls-keys-preview" style="font-size:8.5px;color:var(--muted);margin-top:3px;font-family:monospace">✓ Showing all LS keys</div>
     </div>
 
     <div class="setting-group">
       <div class="setting-group-title">🗄 Session Storage Keys</div>
       <div class="setting-desc">Comma-separated keys to track. Leave blank to show all keys.</div>
-      <textarea class="net-textarea" id="settingSsKeys" rows="2" placeholder="Leave blank for all session keys"></textarea>
-      <div id="settingSsKeysPreview" style="font-size:8.5px;color:var(--muted);margin-top:3px;font-family:monospace">✓ Showing all SS keys</div>
+      <textarea class="net-textarea" id="settingSsKeys" data-testid="setting-ss-keys" rows="2" placeholder="Leave blank for all session keys"></textarea>
+      <div id="settingSsKeysPreview" data-testid="setting-ss-keys-preview" style="font-size:8.5px;color:var(--muted);margin-top:3px;font-family:monospace">✓ Showing all SS keys</div>
     </div>
 
     <div class="setting-group">
       <div class="setting-group-title">🍪 Cookie Filter</div>
       <div class="setting-desc">Comma-separated cookie names to show. Leave blank to show all.</div>
-      <input class="net-input" id="settingCookieFilter" placeholder="Leave blank for all cookies" />
-      <div id="settingCookieFilterPreview" style="font-size:8.5px;color:var(--muted);margin-top:3px;font-family:monospace">✓ Showing all cookies</div>
+      <input class="net-input" id="settingCookieFilter" data-testid="setting-cookie-filter" placeholder="Leave blank for all cookies" />
+      <div id="settingCookieFilterPreview" data-testid="setting-cookie-filter-preview" style="font-size:8.5px;color:var(--muted);margin-top:3px;font-family:monospace">✓ Showing all cookies</div>
     </div>
 
     <div class="setting-group">
       <div class="setting-group-title">🖥 Console Error Paths</div>
       <div class="setting-desc">Comma-separated URL path prefixes. Console errors from these paths are captured. Defaults: /scripts/,/blocks/</div>
-      <input class="net-input" id="settingConsolePaths" placeholder="/scripts/,/blocks/" />
+      <input class="net-input" id="settingConsolePaths" data-testid="setting-console-paths" placeholder="/scripts/,/blocks/" />
     </div>
 
     <div class="setting-group">
@@ -5614,9 +5614,9 @@
       <div class="setting-group-title">📤 Import / Export</div>
       <div class="setting-desc">Share settings with your team, or back them up.</div>
       <div style="display:flex;gap:6px;margin-top:4px">
-        <button class="btn-ghost" id="settingExportBtn" style="flex:1;padding:5px 8px;font-size:9.5px">⬇ Export as JSON</button>
-        <button class="btn-ghost" id="settingImportBtn" style="flex:1;padding:5px 8px;font-size:9.5px">⬆ Import JSON</button>
-        <input type="file" id="settingImportFile" accept="application/json,.json" style="display:none">
+        <button class="btn-ghost" id="settingExportBtn" data-testid="setting-export-btn" style="flex:1;padding:5px 8px;font-size:9.5px">⬇ Export as JSON</button>
+        <button class="btn-ghost" id="settingImportBtn" data-testid="setting-import-btn" style="flex:1;padding:5px 8px;font-size:9.5px">⬆ Import JSON</button>
+        <input type="file" id="settingImportFile" data-testid="setting-import-file" accept="application/json,.json" style="display:none">
       </div>
     </div>
 
@@ -5624,31 +5624,31 @@
       <div class="setting-group-title">🧩 Rules Management</div>
       <div class="setting-desc">Rules are managed from the dedicated Rules tab for a clearer workflow.</div>
       <div style="display:flex;gap:6px;align-items:center;margin-top:6px">
-        <button class="btn-ghost" id="settingOpenRulesBtn" style="padding:5px 8px;font-size:9.5px">Open Rules Tab</button>
+        <button class="btn-ghost" id="settingOpenRulesBtn" data-testid="setting-open-rules-btn" style="padding:5px 8px;font-size:9.5px">Open Rules Tab</button>
         <span style="font-size:8.5px;color:var(--muted)">Create, group, import/export, and edit rules there.</span>
       </div>
     </div>
 
     <div class="pt-settings-footer" style="display:flex;gap:8px;padding-top:4px;flex-wrap:wrap">
-      <button class="btn-accent" id="settingSaveBtn" title="Save settings and apply to popup" style="flex:1;min-width:120px">💾 Save Settings</button>
-      <button class="btn-ghost" id="settingResetBtn" style="padding:6px 10px">↺ Reset</button>
+      <button class="btn-accent" id="settingSaveBtn" data-testid="setting-save-btn" title="Save settings and apply to popup" style="flex:1;min-width:120px">💾 Save Settings</button>
+      <button class="btn-ghost" id="settingResetBtn" data-testid="setting-reset-btn" style="padding:6px 10px">↺ Reset</button>
     </div>
   </div>
 </div>
 
 </div><!-- end .panel-area -->
 
-<div class="footer" id="analyticsFooter">
-  <button class="btn-ghost" id="pauseBtn" title="Pause/resume analytics recording">⏸ Pause</button>
-  <button class="btn-ghost" id="exportBtn" title="Export all recorded analytics events as JSON">⬇ Export</button>
-  <button class="btn-warn" id="clearBtn" title="Clear all recorded analytics events">🗑 Clear Log</button>
+<div class="footer" id="analyticsFooter" data-testid="analytics-footer">
+  <button class="btn-ghost" id="pauseBtn" data-testid="pause-btn" title="Pause/resume analytics recording">⏸ Pause</button>
+  <button class="btn-ghost" id="exportBtn" data-testid="export-btn" title="Export all recorded analytics events as JSON">⬇ Export</button>
+  <button class="btn-warn" id="clearBtn" data-testid="clear-btn" title="Clear all recorded analytics events">🗑 Clear Log</button>
 </div>
 
 <!-- Feedback footer -->
-<div class="feedback-footer">
+<div class="feedback-footer" data-testid="feedback-footer">
   <span class="feedback-made">Built with passion for QAs &amp; developers — by Prem Nepak</span>
   <span class="feedback-sep">·</span>
-  <a href="mailto:qakit.extension@gmail.com" class="feedback-link">Feedback</a><span class="feedback-sep">·</span><a href="privacy-policy.html" target="_blank" class="feedback-link">Privacy</a><span class="feedback-sep">·</span><a href="help.html" target="_blank" class="feedback-link">Help</a>
+  <a href="mailto:qakit.extension@gmail.com" class="feedback-link" data-testid="feedback-link-email">Feedback</a><span class="feedback-sep">·</span><a href="privacy-policy.html" target="_blank" class="feedback-link" data-testid="feedback-link-privacy">Privacy</a><span class="feedback-sep">·</span><a href="help.html" target="_blank" class="feedback-link" data-testid="feedback-link-help">Help</a>
 </div>
 
 <script src="workspace-target.js"></script>

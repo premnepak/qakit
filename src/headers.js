@@ -74,6 +74,7 @@ function renderHeaderRules() {
   headerRules.forEach((rule, idx) => {
     const card = document.createElement('div');
     card.className = 'net-rule-card';
+    card.dataset.testid = 'hdr-rule-card';
     card.style.marginBottom = '6px';
 
     const opColor = { add: 'var(--accent)', set: '#0ea5e9', remove: 'var(--warn)' }[rule.op] || '#888';
@@ -86,14 +87,14 @@ function renderHeaderRules() {
 
     card.innerHTML =
       '<div class="net-rule-header" style="display:flex;align-items:center;gap:8px;padding:7px 10px">' +
-        '<button class="net-rule-toggle ' + (rule.enabled ? 'on' : '') + '" data-idx="' + idx + '"></button>' +
+        '<button class="net-rule-toggle ' + (rule.enabled ? 'on' : '') + '" data-testid="hdr-rule-toggle" data-idx="' + idx + '"></button>' +
         '<span style="font-size:10px;font-weight:700;color:' + opColor + ';min-width:54px">' + opLabel + '</span>' +
         '<span style="font-weight:700;font-size:10px;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
           rule.header +
         '</span>' +
         '<div class="net-rule-actions">' +
-          '<button class="net-rule-btn edit" data-idx="' + idx + '">✎ Edit</button>' +
-          '<button class="net-rule-btn del"  data-idx="' + idx + '">✕</button>' +
+          '<button class="net-rule-btn edit" data-testid="hdr-rule-edit" data-idx="' + idx + '">✎ Edit</button>' +
+          '<button class="net-rule-btn del"  data-testid="hdr-rule-del" data-idx="' + idx + '">✕</button>' +
         '</div>' +
       '</div>' +
       '<div style="padding:5px 10px 7px;background:var(--card);font-size:9px;color:var(--muted)">' +

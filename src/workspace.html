@@ -148,78 +148,78 @@
 </style>
 </head>
 <body>
-<header class="workspace-header">
-  <button class="menu-toggle" id="workspaceMenuBtn" aria-controls="workspaceSidebar" aria-expanded="false">☰ Menu</button>
-  <div class="brand">
+<header class="workspace-header" data-testid="workspace-header">
+  <button class="menu-toggle" id="workspaceMenuBtn" data-testid="workspace-menu-btn" aria-controls="workspaceSidebar" aria-expanded="false">☰ Menu</button>
+  <div class="brand" data-testid="workspace-brand">
     <img class="brand-mark" src="icons/icon48.png" alt="">
     <div class="brand-copy"><strong>QAKit</strong><span>Workspace</span></div>
   </div>
-  <div class="target-picker" id="targetPicker">
+  <div class="target-picker" id="targetPicker" data-testid="target-picker">
     <label class="target-label" for="targetTab"><span class="target-dot" aria-hidden="true"></span>Target page<span>For page tools</span></label>
     <div class="target-control">
-      <select id="targetTab" aria-label="Target page" aria-describedby="targetStatus"><option value="">Select a web tab</option></select>
-      <span id="targetStatus" role="status"></span>
+      <select id="targetTab" data-testid="target-tab" aria-label="Target page" aria-describedby="targetStatus"><option value="">Select a web tab</option></select>
+      <span id="targetStatus" data-testid="target-status" role="status"></span>
     </div>
   </div>
-  <div class="workspace-info">
+  <div class="workspace-info" data-testid="workspace-info">
     Built with passion for QAs &amp; developers — by Prem Nepak ·
-    <a href="mailto:qakit.extension@gmail.com">Feedback</a> ·
-    <a href="#privacy">Privacy</a> ·
-    <a href="#help">Help</a>
+    <a href="mailto:qakit.extension@gmail.com" data-testid="ws-header-feedback">Feedback</a> ·
+    <a href="#privacy" data-testid="ws-header-privacy">Privacy</a> ·
+    <a href="#help" data-testid="ws-header-help">Help</a>
   </div>
 </header>
 <div class="layout">
-  <aside class="sidebar" id="workspaceSidebar">
-    <div class="nav-search"><input type="search" id="workspaceSearch" aria-label="Search tools" placeholder="Search tools…"><span class="nav-search-kbd" aria-hidden="true">/</span></div>
-    <nav aria-label="Workspace navigation">
+  <aside class="sidebar" id="workspaceSidebar" data-testid="workspace-sidebar">
+    <div class="nav-search"><input type="search" id="workspaceSearch" data-testid="workspace-search" aria-label="Search tools" placeholder="Search tools…"><span class="nav-search-kbd" aria-hidden="true">/</span></div>
+    <nav aria-label="Workspace navigation" data-testid="workspace-nav">
     <div class="nav-group">
-    <a href="#home">Home</a>
+    <a href="#home" data-testid="ws-nav-home">Home</a>
     </div>
     <div class="nav-group"><h2>Page tools</h2>
-    <a href="#inspect" data-icon="🔍">Inspector &amp; Spacing</a>
-    <a href="#screenshots" data-icon="📷">Screenshots &amp; Markup</a>
-    <a href="#viewports" data-icon="📱">Viewports</a>
-    <a href="#metadata" data-icon="🏷">Metadata</a>
-    <a href="#audit" data-icon="🔬">Page Audit</a>
-    <a href="#analytics" data-icon="⚡">Analytics</a>
-    <a href="#console" data-icon="⌗">Console</a>
+    <a href="#inspect" data-icon="🔍" data-testid="ws-nav-inspect">Inspector &amp; Spacing</a>
+    <a href="#screenshots" data-icon="📷" data-testid="ws-nav-screenshots">Screenshots &amp; Markup</a>
+    <a href="#viewports" data-icon="📱" data-testid="ws-nav-viewports">Viewports</a>
+    <a href="#metadata" data-icon="🏷" data-testid="ws-nav-metadata">Metadata</a>
+    <a href="#audit" data-icon="🔬" data-testid="ws-nav-audit">Page Audit</a>
+    <a href="#analytics" data-icon="⚡" data-testid="ws-nav-analytics">Analytics</a>
+    <a href="#console" data-icon="⌗" data-testid="ws-nav-console">Console</a>
     </div>
     <div class="nav-group"><h2>Network &amp; session</h2>
-    <a href="#rules" data-icon="🧩">Network Rules</a>
-    <a href="#network" data-icon="⟷">Network Mock</a>
-    <a href="#headers" data-icon="🏷">Headers</a>
-    <a href="#cookies" data-icon="🍪">Cookies</a>
-    <a href="#storage" data-icon="🗄">Storage</a>
-    <a href="#geolocation" data-icon="📍">Geolocation</a>
-    <a href="#environment" data-icon="🚩">Environment Marker</a>
+    <a href="#rules" data-icon="🧩" data-testid="ws-nav-rules">Network Rules</a>
+    <a href="#network" data-icon="⟷" data-testid="ws-nav-network">Network Mock</a>
+    <a href="#headers" data-icon="🏷" data-testid="ws-nav-headers">Headers</a>
+    <a href="#cookies" data-icon="🍪" data-testid="ws-nav-cookies">Cookies</a>
+    <a href="#storage" data-icon="🗄" data-testid="ws-nav-storage">Storage</a>
+    <a href="#geolocation" data-icon="📍" data-testid="ws-nav-geolocation">Geolocation</a>
+    <a href="#environment" data-icon="🚩" data-testid="ws-nav-environment">Environment Marker</a>
     </div>
     <div class="nav-group"><h2>Utilities</h2>
-    <a href="#json" data-icon="{ }">JSON Viewer</a>
-    <a href="#encode" data-icon="🔐">Encoder / Decoder</a>
-    <a href="#compare" data-icon="⇄">Text Compare</a>
-    <a href="#time" data-icon="⏱">Time &amp; Epoch</a>
+    <a href="#json" data-icon="{ }" data-testid="ws-nav-json">JSON Viewer</a>
+    <a href="#encode" data-icon="🔐" data-testid="ws-nav-encode">Encoder / Decoder</a>
+    <a href="#compare" data-icon="⇄" data-testid="ws-nav-compare">Text Compare</a>
+    <a href="#time" data-icon="⏱" data-testid="ws-nav-time">Time &amp; Epoch</a>
     </div>
     <div class="nav-group"><h2>QAKit</h2>
-    <a href="#settings" data-icon="⚙">Settings</a>
-    <a href="#help" data-icon="❓">Help</a>
-    <a href="#changelog" data-icon="📋">Changelog</a>
-    <a href="#privacy" data-icon="🛡">Privacy Policy</a>
-    <a href="#welcome" data-icon="👋">Welcome</a>
+    <a href="#settings" data-icon="⚙" data-testid="ws-nav-settings">Settings</a>
+    <a href="#help" data-icon="❓" data-testid="ws-nav-help">Help</a>
+    <a href="#changelog" data-icon="📋" data-testid="ws-nav-changelog">Changelog</a>
+    <a href="#privacy" data-icon="🛡" data-testid="ws-nav-privacy">Privacy Policy</a>
+    <a href="#welcome" data-icon="👋" data-testid="ws-nav-welcome">Welcome</a>
     </div>
-    <p class="nav-empty" id="workspaceSearchEmpty" role="status" hidden>No tools found.</p>
+    <p class="nav-empty" id="workspaceSearchEmpty" data-testid="workspace-search-empty" role="status" hidden>No tools found.</p>
     </nav>
   </aside>
   <main>
-    <section id="workspaceHome">
+    <section id="workspaceHome" data-testid="workspace-home">
       <div class="home-inner">
       <p class="home-eyebrow">Your testing toolkit</p>
       <h1>QAKit Workspace</h1>
       <p class="home-intro">A little more room for the tools you use every day. Choose a tool below or from the sidebar.</p>
-      <div class="home-note" id="homeNote"><span class="home-note-mark" aria-hidden="true">i</span><span id="homeNoteText">Select a target page above for page-specific tools. Interactive tools and screenshots bring that page to the foreground. Switching tools, or changing the target in a page-specific tool, clears unsaved input.</span></div>
-      <div id="homeDirectory"></div>
+      <div class="home-note" id="homeNote" data-testid="ws-home-note"><span class="home-note-mark" aria-hidden="true">i</span><span id="homeNoteText" data-testid="ws-home-note-text">Select a target page above for page-specific tools. Interactive tools and screenshots bring that page to the foreground. Switching tools, or changing the target in a page-specific tool, clears unsaved input.</span></div>
+      <div id="homeDirectory" data-testid="ws-home-directory"></div>
       </div>
     </section>
-    <iframe id="workspacePage" title="QAKit tool" hidden></iframe>
+    <iframe id="workspacePage" data-testid="workspace-page" title="QAKit tool" hidden></iframe>
   </main>
 </div>
 <script src="workspace.js"></script>

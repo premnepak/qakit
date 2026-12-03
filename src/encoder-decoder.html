@@ -92,81 +92,81 @@
 </style>
 </head>
 <body id="encoder-decoder">
-<header>
+<header data-testid="ed-header">
   <strong>Encoder / Decoder</strong>
   <nav class="tabs" aria-label="Encoding utilities">
-    <button class="util-subtab active" data-sub="jwt">JWT</button>
-    <button class="util-subtab" data-sub="url">URL</button>
-    <button class="util-subtab" data-sub="base64">Base64</button>
+    <button class="util-subtab active" data-sub="jwt" data-testid="util-subtab-jwt">JWT</button>
+    <button class="util-subtab" data-sub="url" data-testid="util-subtab-url">URL</button>
+    <button class="util-subtab" data-sub="base64" data-testid="util-subtab-base64">Base64</button>
   </nav>
 </header>
 <main>
-  <section class="util-sub active" id="utilsub-jwt">
+  <section class="util-sub active" id="utilsub-jwt" data-testid="utilsub-jwt">
     <div class="ed-shell">
       <div class="ed-split">
         <div class="ed-card jwt-section">
           <div class="epoch-section-title">Decode JWT</div>
-          <textarea class="net-textarea" id="jwtInput" aria-label="JWT token" placeholder="Paste JWT token here…"></textarea>
+          <textarea class="net-textarea" id="jwtInput" data-testid="jwt-input" aria-label="JWT token" placeholder="Paste JWT token here…"></textarea>
           <div class="actions">
-            <button class="btn-accent" id="jwtDecodeBtn">▶ Decode</button>
-            <button class="btn-ghost" id="jwtCopyBtn">⎘ Copy JSON</button>
+            <button class="btn-accent" id="jwtDecodeBtn" data-testid="jwt-decode-btn">▶ Decode</button>
+            <button class="btn-ghost" id="jwtCopyBtn" data-testid="jwt-copy-btn">⎘ Copy JSON</button>
           </div>
-          <div id="jwtDecodeOut"></div>
+          <div id="jwtDecodeOut" data-testid="jwt-decode-out"></div>
         </div>
         <div class="ed-card jwt-section">
           <div class="epoch-section-title">Encode JWT (unsigned)</div>
           <label class="net-label" for="jwtHdrInput">Header JSON</label>
-          <textarea class="net-textarea" id="jwtHdrInput">{"alg":"HS256","typ":"JWT"}</textarea>
+          <textarea class="net-textarea" id="jwtHdrInput" data-testid="jwt-hdr-input">{"alg":"HS256","typ":"JWT"}</textarea>
           <label class="net-label" for="jwtPayInput">Payload JSON</label>
-          <textarea class="net-textarea" id="jwtPayInput" placeholder='{"sub":"user123","iat":1700000000}'></textarea>
+          <textarea class="net-textarea" id="jwtPayInput" data-testid="jwt-pay-input" placeholder='{"sub":"user123","iat":1700000000}'></textarea>
           <div class="actions">
-            <button class="btn-accent" id="jwtEncodeBtn">▶ Encode</button>
-            <button class="btn-ghost" id="jwtEnCopyBtn">⎘ Copy Token</button>
+            <button class="btn-accent" id="jwtEncodeBtn" data-testid="jwt-encode-btn">▶ Encode</button>
+            <button class="btn-ghost" id="jwtEnCopyBtn" data-testid="jwt-en-copy-btn">⎘ Copy Token</button>
           </div>
-          <div id="jwtEncodeOut"></div>
+          <div id="jwtEncodeOut" data-testid="jwt-encode-out"></div>
         </div>
       </div>
     </div>
   </section>
-  <section class="util-sub" id="utilsub-url">
+  <section class="util-sub" id="utilsub-url" data-testid="utilsub-url">
     <div class="ed-shell">
       <div class="ed-split">
         <div class="ed-card">
           <div class="epoch-section-title">Input</div>
-          <textarea class="net-textarea io-textarea" id="urlInput" aria-label="URL input" placeholder="Enter URL or text to encode/decode…"></textarea>
+          <textarea class="net-textarea io-textarea" id="urlInput" data-testid="url-input" aria-label="URL input" placeholder="Enter URL or text to encode/decode…"></textarea>
           <div class="actions">
-            <button class="btn-accent" id="urlEncodeBtn">encodeURIComponent</button>
-            <button class="btn-ghost" id="urlDecodeBtn">Decode</button>
-            <button class="btn-ghost" id="urlFullEncBtn">encodeURI</button>
+            <button class="btn-accent" id="urlEncodeBtn" data-testid="url-encode-btn">encodeURIComponent</button>
+            <button class="btn-ghost" id="urlDecodeBtn" data-testid="url-decode-btn">Decode</button>
+            <button class="btn-ghost" id="urlFullEncBtn" data-testid="url-full-enc-btn">encodeURI</button>
           </div>
         </div>
         <div class="ed-card">
           <div class="epoch-section-title">Output</div>
-          <textarea class="net-textarea io-textarea" id="urlOutput" aria-label="URL output" readonly></textarea>
+          <textarea class="net-textarea io-textarea" id="urlOutput" data-testid="url-output" aria-label="URL output" readonly></textarea>
           <div class="actions">
-            <button class="btn-ghost" id="urlCopyBtn">⎘ Copy Output</button>
+            <button class="btn-ghost" id="urlCopyBtn" data-testid="url-copy-btn">⎘ Copy Output</button>
           </div>
         </div>
       </div>
     </div>
   </section>
-  <section class="util-sub" id="utilsub-base64">
+  <section class="util-sub" id="utilsub-base64" data-testid="utilsub-base64">
     <div class="ed-shell">
       <div class="ed-split">
         <div class="ed-card">
           <div class="epoch-section-title">Input</div>
-          <textarea class="net-textarea io-textarea" id="b64Input" aria-label="Base64 input" placeholder="Enter text to encode or Base64 to decode…"></textarea>
+          <textarea class="net-textarea io-textarea" id="b64Input" data-testid="b64-input" aria-label="Base64 input" placeholder="Enter text to encode or Base64 to decode…"></textarea>
           <div class="actions">
-            <button class="btn-accent" id="b64EncodeBtn">Encode → Base64</button>
-            <button class="btn-ghost" id="b64DecodeBtn">Decode ← Base64</button>
-            <button class="btn-ghost" id="b64UrlEncBtn">URL-safe Base64</button>
+            <button class="btn-accent" id="b64EncodeBtn" data-testid="b64-encode-btn">Encode → Base64</button>
+            <button class="btn-ghost" id="b64DecodeBtn" data-testid="b64-decode-btn">Decode ← Base64</button>
+            <button class="btn-ghost" id="b64UrlEncBtn" data-testid="b64-url-enc-btn">URL-safe Base64</button>
           </div>
         </div>
         <div class="ed-card">
           <div class="epoch-section-title">Output</div>
-          <textarea class="net-textarea io-textarea" id="b64Output" aria-label="Base64 output" readonly></textarea>
+          <textarea class="net-textarea io-textarea" id="b64Output" data-testid="b64-output" aria-label="Base64 output" readonly></textarea>
           <div class="actions">
-            <button class="btn-ghost" id="b64CopyBtn">⎘ Copy Output</button>
+            <button class="btn-ghost" id="b64CopyBtn" data-testid="b64-copy-btn">⎘ Copy Output</button>
           </div>
         </div>
       </div>

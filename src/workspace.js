@@ -143,6 +143,7 @@ document.querySelectorAll('nav .nav-group').forEach(group => {
     const card = document.createElement('a');
     card.className = 'home-card';
     card.href = link.getAttribute('href');
+    card.dataset.testid = 'ws-home-card-' + key;
     const icon = document.createElement('span');
     icon.className = 'card-icon';
     if (ICON_TONES[key]) icon.dataset.tone = ICON_TONES[key];

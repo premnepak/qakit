@@ -8,25 +8,25 @@ const { BasePage } = require('./base-page');
 class PageAuditPage extends BasePage {
   constructor(page) {
     super(page);
-    this.runBtn = page.locator('#auditRunBtn');
-    this.clearBtn = page.locator('#auditClearBtn');
-    this.exportBtn = page.locator('#auditExportBtn');
-    this.exportMenu = page.locator('#auditExportMenu');
+    this.runBtn = page.getByTestId('audit-run-btn');
+    this.clearBtn = page.getByTestId('audit-clear-btn');
+    this.exportBtn = page.getByTestId('audit-export-btn');
+    this.exportMenu = page.getByTestId('audit-export-menu');
     
     // Status and results
-    this.scanStatus = page.locator('#auditScanStatus');
-    this.spinner = page.locator('#auditSpinner');
-    this.content = page.locator('#auditContent');
-    this.a11yContent = page.locator('#auditA11yContent');
+    this.scanStatus = page.getByTestId('audit-scan-status');
+    this.spinner = page.getByTestId('audit-spinner');
+    this.content = page.getByTestId('audit-content');
+    this.a11yContent = page.getByTestId('audit-a11y-content');
     
     // History
-    this.historyContent = page.locator('#auditHistoryContent');
+    this.historyContent = page.getByTestId('audit-history-content');
     
     // Subtabs
-    this.subtab = (sub) => page.locator(`[data-auditsub="${sub}"]`);
+    this.subtab = (sub) => page.getByTestId(`audit-subtab-${sub}`);
     
     // Export options
-    this.exportOption = (format) => page.locator(`[data-export-format="${format}"]`);
+    this.exportOption = (format) => page.getByTestId(`audit-export-${format}`);
   }
 
   /**

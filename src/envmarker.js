@@ -63,56 +63,57 @@ async function renderEnvMarkerPanel() {
     wrapper.className = 'env-row' + (env._expanded ? ' expanded' : '');
     wrapper.draggable = true;
     wrapper.dataset.idx = idx;
+    wrapper.dataset.testid = 'env-row';
     wrapper.style.cssText = 'border:1px solid var(--border);border-radius:5px;margin-bottom:5px;background:var(--card);overflow:hidden';
 
     const positionLabel = (positionOptionsFor(env.variant).find(p => p[0] === env.position) || [env.position, env.position])[1];
 
     wrapper.innerHTML =
       // ── Collapsed row ─────────────────────────────────────────────────
-      '<div class="env-row-header" style="display:flex;align-items:center;gap:7px;padding:7px 9px;cursor:pointer;user-select:none">' +
+      '<div class="env-row-header" data-testid="env-row-header" style="display:flex;align-items:center;gap:7px;padding:7px 9px;cursor:pointer;user-select:none">' +
         '<span class="env-drag" style="color:var(--muted);cursor:grab;font-size:12px;flex-shrink:0;padding:0 2px" title="Drag to reorder">⠿</span>' +
-        '<input type="checkbox" class="env-enabled" ' + (env.enabled ? 'checked' : '') + ' style="accent-color:var(--accent);cursor:pointer;flex-shrink:0" />' +
+        '<input type="checkbox" class="env-enabled" data-testid="env-enabled" ' + (env.enabled ? 'checked' : '') + ' style="accent-color:var(--accent);cursor:pointer;flex-shrink:0" />' +
         '<span style="flex-shrink:0;font-size:11px;font-weight:700;color:var(--text);min-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escHtml(env.name) + '</span>' +
         '<span style="flex:1;font-size:9.5px;color:var(--muted);font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0" title="' + escHtml(env.pattern) + '">' + escHtml(env.pattern) + '</span>' +
         '<span style="display:inline-block;width:16px;height:16px;border-radius:3px;border:1px solid var(--border);background:' + env.color + ';opacity:' + (opacityVal/100) + ';flex-shrink:0" title="Color"></span>' +
         '<span class="env-row-toggle" style="color:var(--muted);font-size:11px;flex-shrink:0;width:12px;text-align:center">' + (env._expanded ? '▾' : '▸') + '</span>' +
-        '<button class="btn-ghost env-delete" style="padding:2px 5px;font-size:9px;color:var(--warn);border-color:var(--warn);flex-shrink:0" title="Delete" aria-label="Delete environment">' +
+        '<button class="btn-ghost env-delete" data-testid="env-delete" style="padding:2px 5px;font-size:9px;color:var(--warn);border-color:var(--warn);flex-shrink:0" title="Delete" aria-label="Delete environment">' +
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>' +
         '</button>' +
       '</div>' +
       // ── Expanded editor ───────────────────────────────────────────────
-      '<div class="env-row-body" style="display:' + (env._expanded ? 'block' : 'none') + ';padding:8px 10px;background:var(--surface);border-top:1px solid var(--border)">' +
+      '<div class="env-row-body" data-testid="env-row-body" style="display:' + (env._expanded ? 'block' : 'none') + ';padding:8px 10px;background:var(--surface);border-top:1px solid var(--border)">' +
         '<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:5px;margin-bottom:5px">' +
           '<label style="font-size:8.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px">Name' +
-            '<input type="text" class="env-name net-input" value="' + escHtml(env.name) + '" style="font-size:10px;padding:4px 6px">' +
+            '<input type="text" class="env-name net-input" data-testid="env-name-input" value="' + escHtml(env.name) + '" style="font-size:10px;padding:4px 6px">' +
           '</label>' +
           '<label style="font-size:8.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px"><span>URL pattern (host or <code>regex:</code>)</span>' +
-            '<input type="text" class="env-pattern net-input" value="' + escHtml(env.pattern) + '" placeholder="*.staging.example.com or regex:uat" style="font-size:10px;padding:4px 6px;font-family:monospace">' +
+            '<input type="text" class="env-pattern net-input" data-testid="env-pattern-input" value="' + escHtml(env.pattern) + '" placeholder="*.staging.example.com or regex:uat" style="font-size:10px;padding:4px 6px;font-family:monospace">' +
           '</label>' +
         '</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1.2fr 1fr 1fr;gap:5px;margin-bottom:6px">' +
           '<label style="font-size:8.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px">Variant' +
-            '<select class="env-variant net-select" style="font-size:10px;padding:3px 4px">' +
+            '<select class="env-variant net-select" data-testid="env-variant-select" style="font-size:10px;padding:3px 4px">' +
               ['bar','pill','ribbon'].map(v => '<option value="' + v + '"' + (env.variant === v ? ' selected' : '') + '>' + v + '</option>').join('') +
             '</select>' +
           '</label>' +
           '<label style="font-size:8.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px">Position' +
-            '<select class="env-position net-select" style="font-size:10px;padding:3px 4px">' +
+            '<select class="env-position net-select" data-testid="env-position-select" style="font-size:10px;padding:3px 4px">' +
               positionOptionsFor(env.variant).map(([v, label]) => '<option value="' + v + '"' + (env.position === v ? ' selected' : '') + '>' + label + '</option>').join('') +
             '</select>' +
           '</label>' +
           '<label style="font-size:8.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px">Size' +
-            '<select class="env-fontsize net-select" style="font-size:10px;padding:3px 4px">' +
+            '<select class="env-fontsize net-select" data-testid="env-fontsize-select" style="font-size:10px;padding:3px 4px">' +
               ['auto','small','large'].map(s => '<option value="' + s + '"' + (env.fontSize === s ? ' selected' : '') + '>' + s + '</option>').join('') +
             '</select>' +
           '</label>' +
           '<label style="font-size:8.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px">Color' +
-            '<input type="color" class="env-color" value="' + env.color + '" style="width:100%;height:24px;padding:0;border:1px solid var(--border);border-radius:3px;cursor:pointer">' +
+            '<input type="color" class="env-color" data-testid="env-color-input" value="' + env.color + '" style="width:100%;height:24px;padding:0;border:1px solid var(--border);border-radius:3px;cursor:pointer">' +
           '</label>' +
         '</div>' +
         '<label style="font-size:8.5px;color:var(--muted);display:flex;align-items:center;gap:8px">' +
           '<span style="flex-shrink:0">Opacity</span>' +
-          '<input type="range" min="20" max="100" step="5" class="env-opacity" value="' + opacityVal + '" style="flex:1;accent-color:var(--accent);cursor:pointer">' +
+          '<input type="range" min="20" max="100" step="5" class="env-opacity" data-testid="env-opacity-input" value="' + opacityVal + '" style="flex:1;accent-color:var(--accent);cursor:pointer">' +
           '<span class="env-opacity-val" style="font-family:monospace;width:32px;text-align:right;color:var(--text);font-weight:700">' + opacityVal + '%</span>' +
         '</label>' +
       '</div>';

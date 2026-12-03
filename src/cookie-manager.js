@@ -63,20 +63,20 @@ function renderCookies(cookies, errorMsg) {
     const valPreview = cookie.value.length > 60 ? cookie.value.slice(0, 60) + '…' : cookie.value;
 
     card.innerHTML =
-      '<div class="ls-card-header ck-toggle-header" style="cursor:pointer;display:flex;align-items:center;gap:6px">' +
+      '<div class="ls-card-header ck-toggle-header" data-testid="ck-toggle-header" style="cursor:pointer;display:flex;align-items:center;gap:6px">' +
         '<span class="ls-row-toggle" style="font-size:9px;color:var(--muted);flex-shrink:0">▸</span>' +
         '<span class="ls-key" style="color:#ff9f43;flex:1">' + cookie.name + '</span>' +
         '<span class="ck-preview" style="font-size:8.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:80px">' + valPreview + '</span>' +
         '<div class="ls-card-actions" style="flex-shrink:0">' +
-          '<button class="ls-btn ls-btn-load ck-edit" data-name="' + encodeURIComponent(cookie.name) + '" title="Edit cookie" aria-label="Edit cookie">' +
+          '<button class="ls-btn ls-btn-load ck-edit" data-testid="ck-edit-btn" data-name="' + encodeURIComponent(cookie.name) + '" title="Edit cookie" aria-label="Edit cookie">' +
             '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>' +
           '</button>' +
-          '<button class="ls-btn ls-btn-delete ck-delete" data-name="' + encodeURIComponent(cookie.name) + '" title="Delete cookie" aria-label="Delete cookie">' +
+          '<button class="ls-btn ls-btn-delete ck-delete" data-testid="ck-delete-btn" data-name="' + encodeURIComponent(cookie.name) + '" title="Delete cookie" aria-label="Delete cookie">' +
             '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>' +
           '</button>' +
         '</div>' +
       '</div>' +
-      '<div class="ck-details" style="display:none;padding:6px 10px;">' +
+      '<div class="ck-details" data-testid="ck-details" style="display:none;padding:6px 10px;">' +
         '<table class="ls-parsed-table">' +
           '<tr><td class="td-key">value</td><td class="td-val" style="word-break:break-all">' + cookie.value + '</td></tr>' +
           '<tr><td class="td-key">domain</td><td class="td-val">' + cookie.domain + '</td></tr>' +

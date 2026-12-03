@@ -25,23 +25,23 @@ async function createBlockRule(popup, pattern, group) {
 
 test('opens Network Rules in the workspace with shared rules', async ({ popup, popupPage, context }) => {
   await openRulesPanel(popup);
-  const launcher = popupPage.locator('#rulesOpenWindowBtn');
+  const launcher = popupPage.getByTestId('rules-open-window-btn');
   await expect(launcher).toHaveText('↗ Open in Workspace');
   const launcherBox = await launcher.boundingBox();
-  const headingBox = await popupPage.locator('#rulesComposerBlock span').first().boundingBox();
+  const headingBox = await popupPage.getByTestId('rules-composer-block').locator('span').first().boundingBox();
   expect(launcherBox.y).toBeLessThan(headingBox.y + headingBox.height);
   const [page] = await Promise.all([
     context.waitForEvent('page'),
     launcher.click(),
   ]);
   await expect(page).toHaveURL(/workspace\.html.*#rules$/);
-  const frame = page.frameLocator('#workspacePage');
-  await expect(frame.locator('#rulesOpenWindowBtn')).toBeHidden();
-  await frame.locator('.rules-workspace-type[data-workspace-rule-type="cancel-request"]').click();
-  await frame.locator('#workspaceRule_name').fill('Workspace block rule');
-  await frame.locator('#workspaceRule_urlPattern').fill('*://example.com/workspace-rule/*');
-  await frame.locator('#rulesWorkspaceForm button[type="submit"]').click();
-  await expect(frame.locator('#rulesWorkspaceMessage')).toHaveText('Rule saved and enabled.');
+  const frame = page.frameLocator('[data-testid="workspace-page"]');
+  await expect(frame.getByTestId('rules-open-window-btn')).toBeHidden();
+  await frame.getByTestId('rules-workspace-type-cancel-request').click();
+  await frame.getByTestId('workspace-rule-name').fill('Workspace block rule');
+  await frame.getByTestId('workspace-rule-urlPattern').fill('*://example.com/workspace-rule/*');
+  await frame.getByTestId('rules-workspace-save-btn').click();
+  await expect(frame.getByTestId('rules-workspace-message')).toHaveText('Rule saved and enabled.');
   await popup.rulesRefresh.click();
   await expect(popup.rulesListEntries.filter({ hasText: 'workspace-rule' }).first()).toBeVisible();
   await page.close();
@@ -244,8 +244,8 @@ for (const ruleCount of [2, 20]) {
 
     // Expanded creation controls must not trap the rules below the footer.
     await popup.ruleType('modify-header').click();
-    await popupPage.locator('#rulesBuilderHeaders summary').click();
-    const scrollArea = popupPage.locator('#panel-rules > .net-panel');
+    await popupPage.getByTestId('rules-builder-headers').locator('summary').click();
+    const scrollArea = popupPage.getByTestId('panel-rules').locator('> .net-panel');
     await scrollArea.evaluate(el => { el.scrollTop = 0; });
     const bounds = await scrollArea.boundingBox();
     if (!bounds) throw new Error('Rules panel has no visible scroll area');
@@ -263,14 +263,14 @@ for (const ruleCount of [2, 20]) {
     });
     await expect.poll(lastRuleFullyVisible).toBe(true);
     await expect(lastRule).toContainText(`name=Scroll rule ${ruleCount - 1}`);
-    await lastRule.locator('.rules-select').check();
+    await lastRule.getByTestId('rules-select').check();
     await expect(popup.rulesSelectedCount).toHaveText(/selected=1/);
     await popup.rulesDisableSelected.scrollIntoViewIfNeeded();
     await expect(popup.rulesDisableSelected).toBeInViewport();
-    await lastRule.locator('.rules-edit').click();
-    await expect(popupPage.locator('#rulesEditModal')).toBeVisible();
-    await expect(popupPage.locator('#rulesEditPattern')).toHaveValue(`*://example.com/scroll-${ruleCount - 1}/*`);
-    await popupPage.locator('#rulesEditCancelBtn').click();
+    await lastRule.getByTestId('rules-edit').click();
+    await expect(popupPage.getByTestId('rules-edit-modal')).toBeVisible();
+    await expect(popupPage.getByTestId('rules-edit-pattern')).toHaveValue(`*://example.com/scroll-${ruleCount - 1}/*`);
+    await popupPage.getByTestId('rules-edit-cancel-btn').click();
 
     await popup.rulesManageSummary.click();
     await expect(popup.rulesList).toBeHidden();
@@ -379,12 +379,12 @@ test('block and redirect rules affect requests and respect rule controls', async
 
     await createBlockRule(popup, `${origin}/blocked`, 'traffic');
     await popup.ruleType('redirect-request').click();
-    await popupPage.locator('#rulesRedirectPattern').fill(`${origin}/original`);
-    await popupPage.locator('#rulesQuickRedirectUrl').fill(`${origin}/destination`);
-    await popupPage.locator('#rulesBuilderRedirect summary').click();
-    await popupPage.locator('#rulesRedirectGroupId').fill('traffic');
+    await popupPage.getByTestId('rules-redirect-pattern').fill(`${origin}/original`);
+    await popupPage.getByTestId('rules-quick-redirect-url').fill(`${origin}/destination`);
+    await popupPage.getByTestId('rules-builder-redirect').locator('summary').click();
+    await popupPage.getByTestId('rules-redirect-group-id').fill('traffic');
     await popup.rulesQuickCreate.click();
-    await expect(popupPage.locator('#rulesRedirectPattern')).toHaveValue('');
+    await expect(popupPage.getByTestId('rules-redirect-pattern')).toHaveValue('');
 
     const api = async (action, data = {}) => {
       const result = await popupPage.evaluate(({ action, data }) => chrome.runtime.sendMessage({ action, ...data }), { action, data });

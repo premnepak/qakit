@@ -876,22 +876,23 @@ function renderLSCards(ls, tabId, currentUrl) {
     const info = ls[key];
     const row = document.createElement('div');
     row.className = 'ls-row';
+    row.dataset.testid = 'ls-row';
     row.dataset.key = key;
     row.dataset.preview = String(info?.raw ?? '');
 
     row.innerHTML =
-      '<div class="ls-row-header">' +
+      '<div class="ls-row-header" data-testid="ls-row-header">' +
         '<span class="ls-row-toggle">▸</span>' +
         '<span class="ls-row-key">' + escapeHtml(key) + '</span>' +
         '<span class="ls-row-meta">' + previewFor(info) + '</span>' +
-        '<button class="ls-row-action ls-btn-load" title="Reload" aria-label="Reload key">' +
+        '<button class="ls-row-action ls-btn-load" data-testid="ls-row-load" title="Reload" aria-label="Reload key">' +
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>' +
         '</button>' +
-        '<button class="ls-row-action ls-btn-delete" title="Delete" aria-label="Delete key">' +
+        '<button class="ls-row-action ls-btn-delete" data-testid="ls-row-delete" title="Delete" aria-label="Delete key">' +
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>' +
         '</button>' +
       '</div>' +
-      '<div class="ls-row-body"></div>';
+      '<div class="ls-row-body" data-testid="ls-row-body"></div>';
 
     // Lazy-render body on first expand
     let bodyRendered = false;
@@ -1038,9 +1039,10 @@ function ensurePanelNav(panelEl, tabId) {
   if (!nav) {
     nav = document.createElement('div');
     nav.className = 'panel-nav';
+    nav.dataset.testid = 'panel-nav-' + tabId;
     nav.innerHTML =
-      '<button class="panel-nav-back" id="panelBackBtn-'+tabId+'">← Home</button>' +
-      '<span class="panel-nav-title" id="panelNavTitle-'+tabId+'">'+label+'</span>';
+      '<button class="panel-nav-back" id="panelBackBtn-'+tabId+'" data-testid="panel-back-btn-'+tabId+'">← Home</button>' +
+      '<span class="panel-nav-title" id="panelNavTitle-'+tabId+'" data-testid="panel-nav-title-'+tabId+'">'+label+'</span>';
     panelEl.insertBefore(nav, panelEl.firstChild);
     nav.querySelector('.panel-nav-back').addEventListener('click', () => switchToTab('home'));
   }
@@ -1647,7 +1649,8 @@ const WORKSPACE_RULE_TYPES = {
 
 function workspaceRuleFieldMarkup(field) {
   const id = 'workspaceRule_' + field.key;
-  const common = `id="${id}" name="${field.key}"`;
+  const testId = 'workspace-rule-' + field.key;
+  const common = `id="${id}" name="${field.key}" data-testid="${testId}"`;
   let control;
   if (field.type === 'select') {
     const options = field.options.map(([value, label]) =>
@@ -1667,7 +1670,7 @@ function workspaceRuleFieldMarkup(field) {
 function initWorkspaceScriptEditor(fields) {
   const container = document.createElement('div');
   container.className = 'rules-workspace-field wide';
-  container.innerHTML = '<div id="workspaceScriptBlocks"></div><button type="button" id="workspaceAddScript">+ Insert custom script</button>' +
+  container.innerHTML = '<div id="workspaceScriptBlocks" data-testid="workspace-script-blocks"></div><button type="button" id="workspaceAddScript" data-testid="workspace-add-script">+ Insert custom script</button>' +
     '<p class="help">Enter custom code without script/style tags, or supply a trusted HTTP(S) URL. Relative URLs resolve against the matching page. URL loads follow page security policies and may send cookies or referrer information to the source server. Scripts run with access to the page. Blocks run in order within each insertion phase; use window for shared values.</p>';
   fields.querySelector('.rules-workspace-field-grid').appendChild(container);
   const list = container.querySelector('#workspaceScriptBlocks');
@@ -1676,18 +1679,19 @@ function initWorkspaceScriptEditor(fields) {
     const id = 'workspaceScript' + nextId++;
     const block = document.createElement('section');
     block.className = 'workspace-script-block';
+    block.dataset.testid = 'workspace-script-block';
     block.innerHTML = `<div class="workspace-script-options">
-      <label>Language<select data-script-language><option value="javascript">JavaScript</option><option value="css">CSS</option></select></label>
-      <label>Code source<select data-script-source><option value="code">Custom code</option><option value="url">URL</option></select></label>
-      <label>Insert<select data-script-timing><option value="document_idle">After page load</option><option value="document_start">As soon as possible</option></select></label>
-      </div><label class="workspace-script-source" data-script-url-field hidden>Source URL<input data-script-url type="text" placeholder="https://example.com/script.js or /assets/script.js" spellcheck="false"></label>
+      <label>Language<select data-script-language data-testid="workspace-script-language"><option value="javascript">JavaScript</option><option value="css">CSS</option></select></label>
+      <label>Code source<select data-script-source data-testid="workspace-script-source"><option value="code">Custom code</option><option value="url">URL</option></select></label>
+      <label>Insert<select data-script-timing data-testid="workspace-script-timing"><option value="document_idle">After page load</option><option value="document_start">As soon as possible</option></select></label>
+      </div><label class="workspace-script-source" data-script-url-field hidden>Source URL<input data-script-url data-testid="workspace-script-url" type="text" placeholder="https://example.com/script.js or /assets/script.js" spellcheck="false"></label>
       <div class="workspace-script-toolbar">
-      <button type="button" data-script-action="copy">Copy code</button>
-      <button type="button" data-script-action="format">Pretty print</button>
-      <button type="button" data-script-action="expand" aria-expanded="false">Expand</button>
-      <button type="button" data-script-action="remove">Remove</button>
-      </div><label for="${id}" data-script-code-label>Code</label><textarea id="${id}" data-script-code spellcheck="false"></textarea>
-      <div class="workspace-script-footer"><span data-script-count>0 characters</span><span data-script-status role="status" aria-live="polite"></span></div>`;
+      <button type="button" data-script-action="copy" data-testid="workspace-script-copy">Copy code</button>
+      <button type="button" data-script-action="format" data-testid="workspace-script-format">Pretty print</button>
+      <button type="button" data-script-action="expand" data-testid="workspace-script-expand" aria-expanded="false">Expand</button>
+      <button type="button" data-script-action="remove" data-testid="workspace-script-remove">Remove</button>
+      </div><label for="${id}" data-script-code-label>Code</label><textarea id="${id}" data-script-code data-testid="workspace-script-code" spellcheck="false"></textarea>
+      <div class="workspace-script-footer"><span data-script-count data-testid="workspace-script-count">0 characters</span><span data-script-status data-testid="workspace-script-status" role="status" aria-live="polite"></span></div>`;
     const editor = block.querySelector('textarea');
     const language = block.querySelector('[data-script-language]');
     const source = block.querySelector('[data-script-source]');
@@ -1781,7 +1785,7 @@ function renderWorkspaceRuleForm(type) {
   const requestTypes = [['all', 'All requests'], ['xhr', 'Fetch / XHR'], ['doc', 'Documents'], ['script', 'Scripts'], ['image', 'Images']];
   const matchFields = [
     ...(definition.matchType ? [] : [{ key: 'matchType', label: 'Match type', type: 'select', value: matchType, options: matchOptions }]),
-    { key: 'urlPattern', label: definition.patternLabel || 'URL pattern', value: '*://*/*', placeholder: definition.patternPlaceholder || '*://example.com/api/*', required: true, wide: true, help: type === 'insert-scripts' ? 'Use Chrome match-pattern syntax, for example *://example.com/*.' : '' },
+    { key: 'urlPattern', label: definition.patternLabel || 'URL pattern', placeholder: definition.patternPlaceholder || '*://example.com/api/*', required: true, wide: true, help: type === 'insert-scripts' ? 'Use Chrome match-pattern syntax, for example *://example.com/*.' : '' },
     ...(type === 'insert-scripts' ? [] : [{ key: 'requestType', label: 'Request type', type: 'select', value: definition.requestType, options: requestTypes }]),
   ];
   const detailFields = [
@@ -1796,12 +1800,12 @@ function renderWorkspaceRuleForm(type) {
     '<div class="rules-ws-stage">' +
       '<div class="rules-ws-stage-head">' +
         '<span class="rules-ws-stage-title">1 · If Request Matches</span>' +
-        '<button type="button" class="btn-ghost rules-ws-test-toggle" id="rulesTestToggleBtn">Test URL</button>' +
+        '<button type="button" class="btn-ghost rules-ws-test-toggle" id="rulesTestToggleBtn" data-testid="rules-test-toggle-btn">Test URL</button>' +
       '</div>' +
       '<div class="rules-workspace-match-row' + matchColClass + '">' + matchFields.map(workspaceRuleFieldMarkup).join('') + '</div>' +
-      '<div class="rules-pattern-tester" id="rulesPatternTester" hidden>' +
-        '<input type="url" id="workspaceRuleTestUrl" placeholder="Paste sample URL to test match (e.g. https://example.com/api/v1)" aria-label="Test sample URL">' +
-        '<span class="rules-pattern-badge" id="workspaceRuleTestResult">Enter URL to test</span>' +
+      '<div class="rules-pattern-tester" id="rulesPatternTester" data-testid="rules-pattern-tester" hidden>' +
+        '<input type="url" id="workspaceRuleTestUrl" data-testid="workspace-rule-test-url" placeholder="Paste sample URL to test match (e.g. https://example.com/api/v1)" aria-label="Test sample URL">' +
+        '<span class="rules-pattern-badge" id="workspaceRuleTestResult" data-testid="workspace-rule-test-result">Enter URL to test</span>' +
       '</div>' +
     '</div>' +
     '<div class="rules-ws-stage" style="margin-top:8px">' +
@@ -2679,14 +2683,14 @@ async function refreshUnifiedRulesPanel() {
       const hitCount = Number(r.metadata?.diagnostics?.hitCount || 0);
       const selected = selectedIds.has(String(r.id || ''));
       return (
-        '<div style="padding:8px 10px;border-bottom:1px solid var(--border)">' +
+        '<div data-testid="rules-list-item" style="padding:8px 10px;border-bottom:1px solid var(--border)">' +
           '<div style="display:flex;align-items:center;gap:6px">' +
-            '<input type="checkbox" class="rules-select" data-rule-id="' + id + '" ' + (selected ? 'checked' : '') + ' title="Select rule" />' +
+            '<input type="checkbox" class="rules-select" data-testid="rules-select" data-rule-id="' + id + '" ' + (selected ? 'checked' : '') + ' title="Select rule" />' +
             '<span style="font-size:9.5px;font-weight:700;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + summary + '</span>' +
-            '<button class="btn-ghost rules-toggle" data-rule-id="' + id + '" data-enabled="' + (enabled ? '1' : '0') + '" style="padding:2px 7px;font-size:8.5px">' + (enabled ? 'Disable' : 'Enable') + '</button>' +
-            '<button class="btn-ghost rules-edit" data-rule-id="' + id + '" style="padding:2px 7px;font-size:8.5px">Edit</button>' +
-            '<button class="btn-ghost rules-clone" data-rule-id="' + id + '" style="padding:2px 7px;font-size:8.5px">Duplicate</button>' +
-            '<button class="btn-ghost rules-delete" data-rule-id="' + id + '" style="padding:2px 7px;font-size:8.5px;color:var(--warn)">Delete</button>' +
+            '<button class="btn-ghost rules-toggle" data-testid="rules-toggle" data-rule-id="' + id + '" data-enabled="' + (enabled ? '1' : '0') + '" style="padding:2px 7px;font-size:8.5px">' + (enabled ? 'Disable' : 'Enable') + '</button>' +
+            '<button class="btn-ghost rules-edit" data-testid="rules-edit" data-rule-id="' + id + '" style="padding:2px 7px;font-size:8.5px">Edit</button>' +
+            '<button class="btn-ghost rules-clone" data-testid="rules-clone" data-rule-id="' + id + '" style="padding:2px 7px;font-size:8.5px">Duplicate</button>' +
+            '<button class="btn-ghost rules-delete" data-testid="rules-delete" data-rule-id="' + id + '" style="padding:2px 7px;font-size:8.5px;color:var(--warn)">Delete</button>' +
           '</div>' +
           '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:4px;font-size:8px;color:var(--muted)">' +
             '<span>name=' + name + '</span>' +

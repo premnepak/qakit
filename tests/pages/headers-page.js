@@ -8,26 +8,26 @@ const { BasePage } = require('./base-page');
 class HeadersPage extends BasePage {
   constructor(page) {
     super(page);
-    this.addBtn = page.locator('#hdrAddBtn');
-    this.clearAllBtn = page.locator('#hdrClearAllBtn');
+    this.addBtn = page.getByTestId('hdr-add-btn');
+    this.clearAllBtn = page.getByTestId('hdr-clear-all-btn');
     
     // Modal
-    this.modal = page.locator('#hdrModal');
-    this.modalTitle = page.locator('#hdrModalTitle');
-    this.modalSave = page.locator('#hdrModalSave');
-    this.modalCancel = page.locator('#hdrModalCancel');
+    this.modal = page.getByTestId('hdr-modal');
+    this.modalTitle = page.getByTestId('hdr-modal-title');
+    this.modalSave = page.getByTestId('hdr-modal-save');
+    this.modalCancel = page.getByTestId('hdr-modal-cancel');
     
     // Form fields
-    this.urlFilter = page.locator('#hdrUrlFilter');
-    this.operation = page.locator('#hdrOp');
-    this.headerName = page.locator('#hdrHeaderName');
-    this.headerValue = page.locator('#hdrHeaderValue');
-    this.valueRow = page.locator('#hdrValueRow');
+    this.urlFilter = page.getByTestId('hdr-url-filter');
+    this.operation = page.getByTestId('hdr-op');
+    this.headerName = page.getByTestId('hdr-header-name');
+    this.headerValue = page.getByTestId('hdr-header-value');
+    this.valueRow = page.getByTestId('hdr-value-row');
     
     // Rule list
-    this.ruleList = page.locator('#hdrRuleList');
-    this.ruleCard = page.locator('.net-rule-card');
-    this.ruleToggle = page.locator('.net-rule-toggle');
+    this.ruleList = page.getByTestId('hdr-rule-list');
+    this.ruleCard = page.getByTestId('hdr-rule-card');
+    this.ruleToggle = page.getByTestId('hdr-rule-toggle');
   }
 
   /**

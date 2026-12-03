@@ -98,7 +98,7 @@ async function runPageAudit(scope) {
     if (hdr) hdr.style.display = 'none';
     const auditEl = document.getElementById('auditContent');
     if (auditEl) auditEl.innerHTML =
-      '<div class="empty"><div class="empty-icon">⟳</div><div class="empty-text" id="auditScanStatus">Scanning page…</div></div>';
+      '<div class="empty"><div class="empty-icon">⟳</div><div class="empty-text" id="auditScanStatus" data-testid="audit-scan-status">Scanning page…</div></div>';
   } else {
     // Targeted re-scan: show spinner inside the relevant sub-panel
     const panelId = scope === 'perf'     ? 'auditPerfContent'
@@ -107,7 +107,7 @@ async function runPageAudit(scope) {
     if (panelId) {
       const el = document.getElementById(panelId);
       if (el) el.innerHTML =
-        '<div class="empty"><div class="empty-icon">⟳</div><div class="empty-text" id="auditScanStatus">Scanning ' + scope + '…</div></div>';
+        '<div class="empty"><div class="empty-icon">⟳</div><div class="empty-text" id="auditScanStatus" data-testid="audit-scan-status">Scanning ' + scope + '…</div></div>';
     }
   }
 
@@ -2241,7 +2241,7 @@ window.initPageAudit = function() {
     const histEl = document.getElementById('auditHistoryContent');
     if (histEl) histEl.style.display = 'none';
     document.getElementById('auditContent').innerHTML =
-      '<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text" id="auditScanStatus">Click "Run" to scan this page</div></div>';
+      '<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text" id="auditScanStatus" data-testid="audit-scan-status">Click "Run" to scan this page</div></div>';
     showLsToast('Audit cleared');
   });
 

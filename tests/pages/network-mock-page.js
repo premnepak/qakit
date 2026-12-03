@@ -9,31 +9,31 @@ class NetworkMockPage extends BasePage {
   constructor(page) {
     super(page);
     // Add button and modal
-    this.addBtn = page.locator('#netAddBtn');
-    this.modalOverlay = page.locator('#netModalOverlay');
-    this.modalTitle = page.locator('#netModalTitle');
-    this.modalSave = page.locator('#netModalSave');
-    this.modalCancel = page.locator('#netModalCancel');
+    this.addBtn = page.getByTestId('net-add-btn');
+    this.modalOverlay = page.getByTestId('net-modal-overlay');
+    this.modalTitle = page.getByTestId('net-modal-title');
+    this.modalSave = page.getByTestId('net-modal-save');
+    this.modalCancel = page.getByTestId('net-modal-cancel');
     
     // Form fields
-    this.ruleName = page.locator('#netRuleName');
-    this.pattern = page.locator('#netPattern');
-    this.matchType = page.locator('#netMatchType');
-    this.status = page.locator('#netStatus');
-    this.bodyPaste = page.locator('#netBodyPaste');
+    this.ruleName = page.getByTestId('net-rule-name');
+    this.pattern = page.getByTestId('net-pattern');
+    this.matchType = page.getByTestId('net-match-type');
+    this.status = page.getByTestId('net-status');
+    this.bodyPaste = page.getByTestId('net-body-paste');
     
     // Rule list
-    this.ruleCard = page.locator('.net-rule-card');
-    this.ruleNameElement = page.locator('.net-rule-name');
-    this.rulePattern = page.locator('.net-rule-pattern');
-    this.ruleToggle = page.locator('.net-rule-toggle');
-    this.ruleBtnEdit = page.locator('.net-rule-btn.edit');
-    this.ruleBtnDel = page.locator('.net-rule-btn.del');
+    this.ruleCard = page.getByTestId('net-rule-card');
+    this.ruleNameElement = page.getByTestId('net-rule-card-name');
+    this.rulePattern = page.getByTestId('net-rule-pattern');
+    this.ruleToggle = page.getByTestId('net-rule-toggle');
+    this.ruleBtnEdit = page.getByTestId('net-rule-edit');
+    this.ruleBtnDel = page.getByTestId('net-rule-del');
     
     // Status and empty state
-    this.status = page.locator('#netStatus');
-    this.statusLabel = page.locator('#netStatusLabel');
-    this.empty = page.locator('#netEmpty');
+    this.status = page.getByTestId('net-status');
+    this.statusLabel = page.getByTestId('net-status-label');
+    this.empty = page.getByTestId('net-empty');
   }
 
   /**

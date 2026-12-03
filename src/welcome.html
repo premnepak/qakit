@@ -74,10 +74,10 @@ h1{font-size:30px;font-weight:800;color:#e6edf3;margin-bottom:8px;line-height:1.
     <p>QAKit needs permission to save screenshots to your computer. <strong>Nothing is uploaded or shared</strong> — files go only to your local machine.</p>
   </div>
   <div class="sticky-actions">
-    <button class="btn-enable" id="enableBtn">Enable Screenshot Saving</button>
-    <button class="btn-skip" id="skipBtn">Skip for now</button>
+    <button class="btn-enable" id="enableBtn" data-testid="welcome-enable-btn">Enable Screenshot Saving</button>
+    <button class="btn-skip" id="skipBtn" data-testid="welcome-skip-btn">Skip for now</button>
   </div>
-  <div class="status" id="status"></div>
+  <div class="status" id="status" data-testid="welcome-status"></div>
 </div>
 <script src="welcome.js"></script>
 </body>

@@ -430,47 +430,47 @@
 </head>
 <body>
 
-<header class="qd-header">
+<header class="qd-header" data-testid="qd-header">
   <div class="qd-logo">
     <span class="qd-logo-badge">QK</span>
     <span>JSON Viewer</span>
   </div>
   <div class="qd-modes">
-    <div class="qd-mode active" data-mode="text">Data</div>
-    <div class="qd-mode" data-mode="tree">Tree View</div>
+    <div class="qd-mode active" data-mode="text" data-testid="qd-mode-text">Data</div>
+    <div class="qd-mode" data-mode="tree" data-testid="qd-mode-tree">Tree View</div>
   </div>
-  <span class="qd-version"></span>
+  <span class="qd-version" data-testid="qd-version"></span>
 </header>
 
 <!-- ─── TREE MODE ─── -->
-<section class="qd-mode-pane qd-mode-tree" data-mode-pane="tree" style="display:none;flex:1;min-height:0;flex-direction:column">
+<section class="qd-mode-pane qd-mode-tree" data-mode-pane="tree" data-testid="qd-pane-tree" style="display:none;flex:1;min-height:0;flex-direction:column">
   <div class="qd-toolbar">
-    <button class="qd-btn" id="qdTreeExpandAll" title="Expand all nodes">⊞ Expand all</button>
-    <button class="qd-btn" id="qdTreeCollapseAll" title="Collapse all nodes">⊟ Collapse all</button>
+    <button class="qd-btn" id="qdTreeExpandAll" data-testid="qd-tree-expand-all" title="Expand all nodes">⊞ Expand all</button>
+    <button class="qd-btn" id="qdTreeCollapseAll" data-testid="qd-tree-collapse-all" title="Collapse all nodes">⊟ Collapse all</button>
     <span class="qd-divider"></span>
-    <button class="qd-btn" id="qdTreeSortKeys" title="Sort object keys alphabetically">Sort keys</button>
-    <button class="qd-btn" id="qdTreeCopy" title="Copy formatted JSON">⎘ Copy</button>
-    <button class="qd-btn" id="qdTreeDownload" title="Download as .json">⬇ Download</button>
+    <button class="qd-btn" id="qdTreeSortKeys" data-testid="qd-tree-sort-keys" title="Sort object keys alphabetically">Sort keys</button>
+    <button class="qd-btn" id="qdTreeCopy" data-testid="qd-tree-copy" title="Copy formatted JSON">⎘ Copy</button>
+    <button class="qd-btn" id="qdTreeDownload" data-testid="qd-tree-download" title="Download as .json">⬇ Download</button>
     <span class="qd-divider"></span>
-    <input class="qd-input" id="qdTreeFilter" placeholder="🔍 Search keys/values…" style="min-width:160px;max-width:220px" />
-    <button class="qd-btn" id="qdTreeSearchPrev" title="Previous match">↑</button>
-    <button class="qd-btn" id="qdTreeSearchNext" title="Next match">↓</button>
-    <span class="qd-status idle" id="qdTreeStatus" style="margin-left:auto">Empty</span>
+    <input class="qd-input" id="qdTreeFilter" data-testid="qd-tree-filter" placeholder="🔍 Search keys/values…" style="min-width:160px;max-width:220px" />
+    <button class="qd-btn" id="qdTreeSearchPrev" data-testid="qd-tree-search-prev" title="Previous match">↑</button>
+    <button class="qd-btn" id="qdTreeSearchNext" data-testid="qd-tree-search-next" title="Next match">↓</button>
+    <span class="qd-status idle" id="qdTreeStatus" data-testid="qd-tree-status" style="margin-left:auto">Empty</span>
   </div>
   <div class="qd-body">
-    <div class="qd-tree-pane" id="qdTreePane" style="flex: 1 1 0">
-      <div class="qd-tree-crumb" id="qdTreeCrumb">—</div>
-      <div class="qd-tree-content" id="qdTreeContent">
+    <div class="qd-tree-pane" id="qdTreePane" data-testid="qd-tree-pane" style="flex: 1 1 0">
+      <div class="qd-tree-crumb" id="qdTreeCrumb" data-testid="qd-tree-crumb">—</div>
+      <div class="qd-tree-content" id="qdTreeContent" data-testid="qd-tree-content">
         <div class="qd-empty"><div class="qd-empty-icon">{ }</div>Paste JSON in the <strong>Data</strong> tab to view it here</div>
       </div>
     </div>
-    <div class="qd-splitter" id="qdSplitter"></div>
-    <div class="qd-detail-pane" id="qdDetailPane" style="flex: 1 1 0">
+    <div class="qd-splitter" id="qdSplitter" data-testid="qd-splitter"></div>
+    <div class="qd-detail-pane" id="qdDetailPane" data-testid="qd-detail-pane" style="flex: 1 1 0">
       <div class="qd-detail-header">
         <div>Name</div>
         <div>Value</div>
       </div>
-      <div class="qd-detail-content" id="qdDetailContent">
+      <div class="qd-detail-content" id="qdDetailContent" data-testid="qd-detail-content">
         <div class="qd-empty">Select a node to see its fields</div>
       </div>
     </div>
@@ -478,26 +478,26 @@
 </section>
 
 <!-- ─── TEXT MODE ─── -->
-<section class="qd-mode-pane qd-mode-text" data-mode-pane="text" style="flex:1;min-height:0;flex-direction:column;display:flex">
+<section class="qd-mode-pane qd-mode-text" data-mode-pane="text" data-testid="qd-pane-text" style="flex:1;min-height:0;flex-direction:column;display:flex">
   <div class="qd-toolbar">
-    <button class="qd-btn" id="qdTextPaste">📋 Paste</button>
-    <button class="qd-btn qd-btn-primary" id="qdTextFormat">Format</button>
-    <button class="qd-btn" id="qdTextMinify">Minify</button>
-    <button class="qd-btn" id="qdTextSortKeys">Sort keys</button>
+    <button class="qd-btn" id="qdTextPaste" data-testid="qd-text-paste">📋 Paste</button>
+    <button class="qd-btn qd-btn-primary" id="qdTextFormat" data-testid="qd-text-format">Format</button>
+    <button class="qd-btn" id="qdTextMinify" data-testid="qd-text-minify">Minify</button>
+    <button class="qd-btn" id="qdTextSortKeys" data-testid="qd-text-sort-keys">Sort keys</button>
     <span class="qd-divider"></span>
-    <button class="qd-btn" id="qdTextEscape">Escape</button>
-    <button class="qd-btn" id="qdTextUnescape">Unescape</button>
+    <button class="qd-btn" id="qdTextEscape" data-testid="qd-text-escape">Escape</button>
+    <button class="qd-btn" id="qdTextUnescape" data-testid="qd-text-unescape">Unescape</button>
     <span class="qd-divider"></span>
-    <button class="qd-btn" id="qdTextCopy">⎘ Copy</button>
-    <button class="qd-btn" id="qdTextDownload">⬇</button>
-    <button class="qd-btn" id="qdTextClear">Clear</button>
-    <span class="qd-status idle" id="qdTextStatus" style="margin-left:auto">Empty</span>
+    <button class="qd-btn" id="qdTextCopy" data-testid="qd-text-copy">⎘ Copy</button>
+    <button class="qd-btn" id="qdTextDownload" data-testid="qd-text-download">⬇</button>
+    <button class="qd-btn" id="qdTextClear" data-testid="qd-text-clear">Clear</button>
+    <span class="qd-status idle" id="qdTextStatus" data-testid="qd-text-status" style="margin-left:auto">Empty</span>
   </div>
   <div class="qd-text-wrap">
-    <div class="qd-line-numbers" id="qdTextLineNos"></div>
+    <div class="qd-line-numbers" id="qdTextLineNos" data-testid="qd-text-line-nos"></div>
     <div class="qd-text-stack">
-      <pre class="qd-text-overlay" id="qdTextOverlay"></pre>
-      <textarea class="qd-text-area" id="qdTextArea" spellcheck="false" placeholder="Paste JSON here — switch to Tree View tab to explore it"></textarea>
+      <pre class="qd-text-overlay" id="qdTextOverlay" data-testid="qd-text-overlay"></pre>
+      <textarea class="qd-text-area" id="qdTextArea" data-testid="qd-text-area" spellcheck="false" placeholder="Paste JSON here — switch to Tree View tab to explore it"></textarea>
     </div>
   </div>
 </section>

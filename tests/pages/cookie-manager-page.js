@@ -8,25 +8,25 @@ const { BasePage } = require('./base-page');
 class CookieManagerPage extends BasePage {
   constructor(page) {
     super(page);
-    this.addBtn = page.locator('#cookieAddBtn');
-    this.refreshBtn = page.locator('#cookieRefreshBtn');
-    this.search = page.locator('#cookieSearch');
-    this.toggleAllBtn = page.locator('#cookieToggleAllBtn');
-    this.count = page.locator('#cookieCount');
-    this.list = page.locator('#cookieList');
-    this.editOverlay = page.locator('#cookieEditOverlay');
-    this.modalTitle = page.locator('#ckModalTitle');
+    this.addBtn = page.getByTestId('cookie-add-btn');
+    this.refreshBtn = page.getByTestId('cookie-refresh-btn');
+    this.search = page.getByTestId('cookie-search');
+    this.toggleAllBtn = page.getByTestId('cookie-toggle-all-btn');
+    this.count = page.getByTestId('cookie-count');
+    this.list = page.getByTestId('cookie-list');
+    this.editOverlay = page.getByTestId('cookie-edit-overlay');
+    this.modalTitle = page.getByTestId('ck-modal-title');
     
     // Edit modal fields
-    this.editName = page.locator('#ckEditName');
-    this.editValue = page.locator('#ckEditValue');
-    this.editDomain = page.locator('#ckEditDomain');
-    this.editPath = page.locator('#ckEditPath');
-    this.editCancel = page.locator('#ckEditCancel');
+    this.editName = page.getByTestId('ck-edit-name');
+    this.editValue = page.getByTestId('ck-edit-value');
+    this.editDomain = page.getByTestId('ck-edit-domain');
+    this.editPath = page.getByTestId('ck-edit-path');
+    this.editCancel = page.getByTestId('ck-edit-cancel');
     
     // Cookie card elements
-    this.cookieCard = page.locator('.ck-details');
-    this.cookieCardLabel = page.locator('.ck-details summary');
+    this.cookieCard = page.getByTestId('ck-details');
+    this.cookieCardLabel = page.getByTestId('ck-details').locator('summary');
   }
 
   /**

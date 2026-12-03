@@ -8,12 +8,12 @@ const { BasePage } = require('./base-page');
 class GeolocationPage extends BasePage {
   constructor(page) {
     super(page);
-    this.lat = page.locator('#geoLat');
-    this.lng = page.locator('#geoLng');
-    this.accuracy = page.locator('#geoAccuracy');
-    this.presetSelect = page.locator('#geoPresetSelect');
-    this.applyBtn = page.locator('#geoApplyBtn');
-    this.clearBtn = page.locator('#geoClearBtn');
+    this.lat = page.getByTestId('geo-lat');
+    this.lng = page.getByTestId('geo-lng');
+    this.accuracy = page.getByTestId('geo-accuracy');
+    this.presetSelect = page.getByTestId('geo-preset-select');
+    this.applyBtn = page.getByTestId('geo-apply-btn');
+    this.clearBtn = page.getByTestId('geo-clear-btn');
   }
 
   /**

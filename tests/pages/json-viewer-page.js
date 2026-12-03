@@ -10,27 +10,27 @@ class JsonViewerPage extends BasePage {
   /** @param {import('@playwright/test').Page} page */
   constructor(page) {
     super(page);
-    this.textArea = page.locator('#qdTextArea');
-    this.textStatus = page.locator('#qdTextStatus');
-    this.textPane = page.locator('[data-mode-pane="text"]');
-    this.treeContent = page.locator('#qdTreeContent');
-    this.treeEmpty = page.locator('#qdTreeContent .qd-empty');
+    this.textArea = page.getByTestId('qd-text-area');
+    this.textStatus = page.getByTestId('qd-text-status');
+    this.textPane = page.getByTestId('qd-pane-text');
+    this.treeContent = page.getByTestId('qd-tree-content');
+    this.treeEmpty = page.getByTestId('qd-tree-content').locator('.qd-empty');
     this.treeRows = page.locator('.qd-tree-row');
     this.matchingTreeRows = page.locator('.qd-tree-row.match');
-    this.detailContent = page.locator('#qdDetailContent');
-    this.treeFilter = page.locator('#qdTreeFilter');
-    this.treeStatus = page.locator('#qdTreeStatus');
-    this.expandAll = page.locator('#qdTreeExpandAll');
-    this.collapseAll = page.locator('#qdTreeCollapseAll');
-    this.treeCopy = page.locator('#qdTreeCopy');
-    this.searchPrevious = page.locator('#qdTreeSearchPrev');
-    this.searchNext = page.locator('#qdTreeSearchNext');
-    this.format = page.locator('#qdTextFormat');
-    this.minify = page.locator('#qdTextMinify');
-    this.clear = page.locator('#qdTextClear');
+    this.detailContent = page.getByTestId('qd-detail-content');
+    this.treeFilter = page.getByTestId('qd-tree-filter');
+    this.treeStatus = page.getByTestId('qd-tree-status');
+    this.expandAll = page.getByTestId('qd-tree-expand-all');
+    this.collapseAll = page.getByTestId('qd-tree-collapse-all');
+    this.treeCopy = page.getByTestId('qd-tree-copy');
+    this.searchPrevious = page.getByTestId('qd-tree-search-prev');
+    this.searchNext = page.getByTestId('qd-tree-search-next');
+    this.format = page.getByTestId('qd-text-format');
+    this.minify = page.getByTestId('qd-text-minify');
+    this.clear = page.getByTestId('qd-text-clear');
   }
 
-  mode(name) { return this.page.locator(`.qd-mode[data-mode="${name}"]`); }
+  mode(name) { return this.page.getByTestId(`qd-mode-${name}`); }
 
   async pasteJson(json) {
     await this.mode('text').click();

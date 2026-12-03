@@ -5,7 +5,7 @@ const http = require('http');
 async function openWorkspace(popupPage, context) {
   const [workspace] = await Promise.all([
     context.waitForEvent('page'),
-    popupPage.locator('#openWorkspaceBtn').click(),
+    popupPage.getByTestId('open-workspace-btn').click(),
   ]);
   await expect(workspace).toHaveURL(/workspace\.html/);
   return workspace;
@@ -30,17 +30,17 @@ test('workspace launcher fits in the popup header without pushing down tools', a
   await popupPage.setViewportSize({ width: 420, height: 600 });
   await popupPage.evaluate(() => document.fonts.ready);
   const header = await popupPage.locator('.header').boundingBox();
-  const launcher = await popupPage.locator('#openWorkspaceBtn').boundingBox();
-  const settings = await popupPage.locator('#settingsBtn').boundingBox();
-  const strip = await popupPage.locator('#homeStatusStrip').boundingBox();
+  const launcher = await popupPage.getByTestId('open-workspace-btn').boundingBox();
+  const settings = await popupPage.getByTestId('settings-btn').boundingBox();
+  const strip = await popupPage.getByTestId('home-status-strip').boundingBox();
   const scroll = await popupPage.locator('.home-scroll').boundingBox();
-  const help = await popupPage.locator('[data-action="open-help"]').boundingBox();
+  const help = await popupPage.getByTestId('home-tile-open-help').boundingBox();
   expect(header.height).toBeLessThanOrEqual(50);
   expect(launcher.x + launcher.width).toBeLessThanOrEqual(settings.x);
   expect(strip.y).toBeCloseTo(header.y + header.height, 0);
   expect(help.y).toBeLessThanOrEqual(scroll.y + scroll.height - 20);
-  await popupPage.locator('[data-action="open-help"]').scrollIntoViewIfNeeded();
-  await expect(popupPage.locator('[data-action="open-help"]')).toBeInViewport({ ratio: 0.99 });
+  await popupPage.getByTestId('home-tile-open-help').scrollIntoViewIfNeeded();
+  await expect(popupPage.getByTestId('home-tile-open-help')).toBeInViewport({ ratio: 0.99 });
   await openWorkspace(popupPage, context);
 });
 
@@ -59,17 +59,17 @@ test('workspace lists all destinations and keeps header links accessible', async
     await expect(card.locator('.card-icon')).toHaveAttribute('aria-hidden', 'true');
     await expect(card.locator('.card-icon svg')).toBeVisible();
   }
-  await page.locator('#homeDirectory a[href="#json"]').click();
-  await expect(page.frameLocator('#workspacePage').locator('#qdTextArea')).toBeVisible();
+  await page.getByTestId('ws-home-card-json').click();
+  await expect(page.frameLocator('[data-testid="workspace-page"]').getByTestId('qd-text-area')).toBeVisible();
   await page.evaluate(() => { location.hash = 'home'; });
-  await expect(page.locator('#workspaceHome')).toBeVisible();
+  await expect(page.getByTestId('workspace-home')).toBeVisible();
   await page.setViewportSize({ width: 320, height: 700 });
-  const info = page.locator('.workspace-header .workspace-info');
+  const info = page.getByTestId('workspace-info');
   await expect(info).toBeInViewport();
   await expect(info).toContainText('Built with passion for QAs & developers — by Prem Nepak');
   await expect(info.getByRole('link', { name: 'Feedback' })).toHaveAttribute('href', 'mailto:qakit.extension@gmail.com');
   await expect(info.getByRole('link', { name: 'Help' })).toHaveAttribute('href', '#help');
-  const target = await page.locator('#targetTab').boundingBox();
+  const target = await page.getByTestId('target-tab').boundingBox();
   const infoBox = await info.boundingBox();
   expect(infoBox.y).toBeGreaterThanOrEqual(target.y + target.height);
   expect(infoBox.x + infoBox.width).toBeLessThanOrEqual(320);
@@ -122,6 +122,7 @@ test('workspace search and narrow-screen menu keep tools accessible', async ({ p
   for (const [type, selector] of Object.entries(editorByType)) {
     await frame.locator(`.rules-workspace-type[data-workspace-rule-type="${type}"]`).click();
     await expect(frame.locator(selector)).toBeVisible();
+    await expect(frame.locator('#workspaceRule_urlPattern')).toHaveValue('');
     const description = await frame.locator('#workspaceRule_description').boundingBox();
     expect(description.height).toBeLessThanOrEqual(40);
   }
@@ -175,41 +176,41 @@ test('workspace panel activation keeps narrow-screen tools immediately in bounds
   const page = await openWorkspace(popupPage, context);
   await page.getByRole('navigation').getByRole('link', { name: 'Settings', exact: true }).click();
   await page.setViewportSize({ width: 320, height: 700 });
-  const frame = page.frameLocator('#workspacePage');
-  await expect(frame.locator('#settingOpenRulesBtn')).toBeVisible();
-  await frame.locator('#panel-rules').evaluate(panel => {
+  const frame = page.frameLocator('[data-testid="workspace-page"]');
+  await expect(frame.getByTestId('setting-open-rules-btn')).toBeVisible();
+  await frame.getByTestId('panel-rules').evaluate(panel => {
     // Expose unintended slide-ins reliably, regardless of test-runner speed.
     panel.style.transitionDuration = '2s';
   });
-  await frame.locator('#settingOpenRulesBtn').click();
-  await expect(frame.locator('#panel-rules')).toHaveClass(/active/);
-  const shell = frame.locator('#rulesWorkspaceShell');
+  await frame.getByTestId('setting-open-rules-btn').click();
+  await expect(frame.getByTestId('panel-rules')).toHaveClass(/active/);
+  const shell = frame.getByTestId('rules-workspace-shell');
   await expect(shell).toBeVisible();
-  const panel = frame.locator('#panel-rules > .net-panel');
+  const panel = frame.getByTestId('panel-rules').locator('> .net-panel');
   expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
 test('workspace navigates between standalone tools and documentation', async ({ popupPage, context }) => {
   const page = await openWorkspace(popupPage, context);
-  const frame = page.frameLocator('#workspacePage');
+  const frame = page.frameLocator('[data-testid="workspace-page"]');
   await expect(page.getByRole('heading', { name: 'QAKit Workspace' })).toBeVisible();
   await page.evaluate(() => chrome.storage.local.set({ qakit_last_active_tab: 'utils' }));
   await page.getByRole('navigation').getByRole('link', { name: 'JSON Viewer' }).click();
-  await expect(frame.locator('#qdTextArea')).toBeVisible();
+  await expect(frame.getByTestId('qd-text-area')).toBeVisible();
   await page.getByRole('link', { name: 'Encoder / Decoder' }).click();
-  await frame.locator('.util-subtab[data-sub="url"]').click();
-  await frame.locator('#urlInput').fill('hello world');
-  await frame.locator('#urlEncodeBtn').click();
-  await expect(frame.locator('#urlOutput')).toHaveValue('hello%20world');
+  await frame.getByTestId('util-subtab-url').click();
+  await frame.getByTestId('url-input').fill('hello world');
+  await frame.getByTestId('url-encode-btn').click();
+  await expect(frame.getByTestId('url-output')).toHaveValue('hello%20world');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole('link', { name: 'Network Rules' }).click();
-  await expect(frame.locator('#rulesStatus')).toHaveText(/\d+ rules · \d+ shown/);
-  await frame.locator('.rules-workspace-type[data-workspace-rule-type="cancel-request"]').click();
-  await frame.locator('#workspaceRule_name').fill('Workspace block rule');
-  await frame.locator('#workspaceRule_urlPattern').fill('*://example.com/workspace-rule/*');
-  await frame.locator('#rulesWorkspaceForm button[type="submit"]').click();
-  await expect(frame.locator('#rulesWorkspaceMessage')).toHaveText('Rule saved and enabled.');
-  await expect(frame.locator('#rulesList')).toContainText('workspace-rule');
+  await expect(frame.getByTestId('rules-status')).toHaveText(/\d+ rules · \d+ shown/);
+  await frame.getByTestId('rules-workspace-type-cancel-request').click();
+  await frame.getByTestId('workspace-rule-name').fill('Workspace block rule');
+  await frame.getByTestId('workspace-rule-urlPattern').fill('*://example.com/workspace-rule/*');
+  await frame.getByTestId('rules-workspace-save-btn').click();
+  await expect(frame.getByTestId('rules-workspace-message')).toHaveText('Rule saved and enabled.');
+  await expect(frame.getByTestId('rules-list')).toContainText('workspace-rule');
   await page.getByRole('link', { name: 'Text Compare' }).click();
   await expect(frame.locator('body')).toContainText('Text Compare');
   await page.getByRole('navigation').getByRole('link', { name: 'Help', exact: true }).click();
@@ -242,14 +243,14 @@ test('User-Agent presets and custom values are saved as request headers', async 
     await expect(preset.locator('option')).toHaveText([
       'Choose a preset', 'Android Phone', 'Android Tablet', 'Apple iPhone', 'Apple iPad', 'Windows Phone',
     ]);
+    await frame.locator('#workspaceRule_urlPattern').fill(`${origin}/device`);
+    await frame.locator('#workspaceRule_matchType').selectOption('exact');
     await save.click();
     await expect(frame.locator('#rulesWorkspaceMessage')).toHaveText('Choose a User-Agent preset.');
     await preset.selectOption('iphone');
     const iphone = await agent.inputValue();
     expect(iphone).toContain('iPhone');
     await expect(agent).toHaveAttribute('readonly', '');
-    await frame.locator('#workspaceRule_urlPattern').fill(`${origin}/device`);
-    await frame.locator('#workspaceRule_matchType').selectOption('exact');
     await save.click();
     await expect(frame.locator('#rulesWorkspaceMessage')).toHaveText('Rule saved and enabled.');
     expect(await target.evaluate(async url => (await fetch(url)).text(), `${origin}/device`)).toBe(iphone);
@@ -393,6 +394,7 @@ test('Insert Scripts loads user URL sources in order and reports loading failure
     await first.locator('[data-script-language]').selectOption('javascript');
     await first.locator('[data-script-source]').selectOption('url');
     const save = frame.locator('#rulesWorkspaceForm button[type="submit"]');
+    await frame.locator('#workspaceRule_urlPattern').fill('http://127.0.0.1/*');
     for (const invalid of ['', 'javascript:alert(1)', 'data:text/javascript,alert(1)', 'https://user:password@example.com/script.js']) {
       await first.locator('[data-script-url]').fill(invalid);
       await save.click();
