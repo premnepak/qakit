@@ -615,12 +615,97 @@ async function recordUnifiedRuleHit(ruleType, ruleName, url) {
   } catch (_) {}
 }
 
-// In-memory markup image store — no quota limits unlike chrome.storage.session.
-// Keyed by id; entries auto-delete after 5 min. Survives only while the SW is alive,
-// but that's fine: markup.html opens immediately after OPEN_IN_EDITOR fires.
+// In-memory + IndexedDB markup image store — no 10 MB session-storage quota
+// limits and survives MV3 service-worker restarts. Entries expire after 30 min.
 const _markupImages = new Map();
-// Firefox lacks chrome.storage.session; fall back to local (same 5-min TTL cleanup applies)
+// Firefox lacks chrome.storage.session; fall back to local (same TTL cleanup applies)
 const _sessionStorage = chrome.storage.session ?? chrome.storage.local;
+const MARKUP_TTL_MS = 30 * 60 * 1000;
+
+function openMarkupDb() {
+  return new Promise((resolve, reject) => {
+    try {
+      const req = indexedDB.open('qakit_markup_db', 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('images')) {
+          db.createObjectStore('images', { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    } catch (e) {
+      reject(e);
+    }
+  });
+}
+
+async function idbPutMarkupImage(id, entry) {
+  try {
+    const db = await openMarkupDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('images', 'readwrite');
+      const store = tx.objectStore('images');
+      store.put({ id, ...entry, createdAt: Date.now() });
+      // Prune expired entries (> 30 min) on write
+      const cutoff = Date.now() - MARKUP_TTL_MS;
+      const cur = store.openCursor();
+      cur.onsuccess = (ev) => {
+        const cursor = ev.target.result;
+        if (!cursor) return;
+        if (cursor.value && cursor.value.createdAt && cursor.value.createdAt < cutoff) {
+          cursor.delete();
+        }
+        cursor.continue();
+      };
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); reject(tx.error); };
+    });
+  } catch (_) {}
+}
+
+async function idbGetMarkupImage(id) {
+  try {
+    const db = await openMarkupDb();
+    return await new Promise((resolve) => {
+      const tx = db.transaction('images', 'readonly');
+      const req = tx.objectStore('images').get(id);
+      req.onsuccess = () => {
+        db.close();
+        const val = req.result;
+        resolve(val ? { dataUrl: val.dataUrl, prefix: val.prefix } : null);
+      };
+      req.onerror = () => { db.close(); resolve(null); };
+    });
+  } catch (_) {
+    return null;
+  }
+}
+
+function storeMarkupImage(id, dataUrl, prefix) {
+  const entry = { dataUrl, prefix: prefix || 'qakit-screenshot' };
+  _markupImages.set(id, entry);
+  setTimeout(() => _markupImages.delete(id), MARKUP_TTL_MS);
+  const idbPromise = idbPutMarkupImage(id, entry);
+  _sessionStorage.set({ [id]: entry })
+    .then(() => setTimeout(() => _sessionStorage.remove(id).catch(() => {}), MARKUP_TTL_MS))
+    .catch(() => {});
+  return idbPromise;
+}
+
+async function loadMarkupImage(id) {
+  if (!id) return null;
+  const memEntry = _markupImages.get(id);
+  if (memEntry) return memEntry;
+  const idbEntry = await idbGetMarkupImage(id);
+  if (idbEntry) return idbEntry;
+  try {
+    const result = await _sessionStorage.get(id);
+    return result[id] || null;
+  } catch (_) {
+    return null;
+  }
+}
 
 // ── Per-category event caps ────────────────────────────────────────────────
 // High-frequency categories are capped low so they don't crowd out signal.
@@ -1751,9 +1836,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 
   // Open screenshot in QAKit Markup editor (in-extension annotation page).
-  // Image is stored in chrome.storage.session so it survives service-worker
-  // restarts (Chrome aggressively terminates idle SW in production). The markup
-  // tab retrieves it via FETCH_MARKUP_IMAGE on load and the entry is deleted.
+  // Image is stored in memory + IndexedDB (+ best-effort session storage) so
+  // large full-page screenshots survive MV3 service-worker restarts and reloads.
   if (msg.action === 'OPEN_IN_EDITOR') {
     const { dataUrl, prefix, id: existingId } = msg;
 
@@ -1770,37 +1854,19 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       sendResponse({ ok: false });
       return;
     }
-    // Store in memory first (no quota), then best-effort session storage.
     const id = 'mk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-    const entry = { dataUrl, prefix: prefix || 'qakit-screenshot' };
-    _markupImages.set(id, entry);
-    setTimeout(() => _markupImages.delete(id), 5 * 60 * 1000);
-    _sessionStorage.set({ [id]: entry })
-      .then(() => setTimeout(() => _sessionStorage.remove(id).catch(() => {}), 5 * 60 * 1000))
-      .catch(() => {});
-    const url = chrome.runtime.getURL('markup.html') + '?id=' + encodeURIComponent(id);
-    chrome.tabs.create({ url });
-    sendResponse({ ok: true });
-    return;
+    storeMarkupImage(id, dataUrl, prefix).then(() => {
+      const url = chrome.runtime.getURL('markup.html') + '?id=' + encodeURIComponent(id);
+      chrome.tabs.create({ url });
+      sendResponse({ ok: true });
+    });
+    return true;
   }
 
-  // Markup page asks for its image. One-shot: the entry is removed after read.
+  // Markup page asks for its image. Entries persist until TTL so reloads work.
   if (msg.action === 'FETCH_MARKUP_IMAGE') {
-    const id = msg.id;
-    // In-memory store is checked first — no quota issues even for large screenshots.
-    const memEntry = _markupImages.get(id);
-    if (memEntry) {
-      _markupImages.delete(id);
-      sendResponse({ ok: true, entry: memEntry });
-      return;
-    }
-    // Fallback to session storage (covers SW-restart case for smaller images).
-    _sessionStorage.get(id)
-      .then(result => {
-        const entry = result[id] || null;
-        if (entry) _sessionStorage.remove(id);
-        sendResponse({ ok: !!entry, entry });
-      })
+    loadMarkupImage(msg.id)
+      .then(entry => sendResponse({ ok: !!entry, entry }))
       .catch(() => sendResponse({ ok: false, entry: null }));
     return true;
   }
@@ -1909,16 +1975,9 @@ async function injectScreenshotToast(tabId, pngDataUrl, label, downloadPrefix) {
     }
 
     // Pre-store the image so the toast's Markup button only dispatches a small ID.
-    // This avoids routing the full (potentially multi-MB) data URL through the
-    // CustomEvent → content-script → sendMessage chain, which can silently fail
-    // for full-page screenshots that exceed chrome.storage.session quota.
+    // Stored in memory + IndexedDB so large full-page screenshots survive MV3 SW restarts.
     const markupId = 'mk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-    _markupImages.set(markupId, { dataUrl: pngDataUrl, prefix: downloadPrefix });
-    setTimeout(() => _markupImages.delete(markupId), 5 * 60 * 1000);
-    // Best-effort session storage for SW-restart resilience (quota may reject large images)
-    _sessionStorage.set({ [markupId]: { dataUrl: pngDataUrl, prefix: downloadPrefix } })
-      .then(() => setTimeout(() => _sessionStorage.remove(markupId).catch(() => {}), 5 * 60 * 1000))
-      .catch(() => {});
+    await storeMarkupImage(markupId, pngDataUrl, downloadPrefix);
 
     await chrome.scripting.executeScript({
       target: { tabId },

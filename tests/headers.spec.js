@@ -80,7 +80,7 @@ test.describe('Headers Modifier — rule management', () => {
   test('delete removes the rule immediately (single click)', async ({ popup, popupPage }) => {
     await createHeaderRule(popup, { header: 'X-Delete-Me' });
     await expect(popup.hdrRuleListNetRuleCard).toHaveCount(1);
-    await popup.netRuleBtnDel.click();
+    await popupPage.getByTestId('hdr-rule-del').click();
     await expect(popup.hdrRuleListNetRuleCard).toHaveCount(0);
   });
 
@@ -95,7 +95,7 @@ test.describe('Headers Modifier — rule management', () => {
 
   test('edit rule opens modal pre-populated with existing values', async ({ popup, popupPage }) => {
     await createHeaderRule(popup, { header: 'X-Editable', value: 'original', urlFilter: '*foo.com*' });
-    await popup.netRuleBtnEdit.click();
+    await popupPage.getByTestId('hdr-rule-edit').click();
     await expect(popup.hdrModal).toBeVisible();
     await expect(popup.hdrModalTitle).toHaveText('Edit Header Rule');
     await expect(popup.hdrHeaderName).toHaveValue('X-Editable');
@@ -106,7 +106,7 @@ test.describe('Headers Modifier — rule management', () => {
 
   test('editing and saving a rule updates the card', async ({ popup, popupPage }) => {
     await createHeaderRule(popup, { header: 'X-Before', value: 'v1' });
-    await popup.netRuleBtnEdit.click();
+    await popupPage.getByTestId('hdr-rule-edit').click();
     await popup.hdrHeaderName.fill( 'X-After');
     await popup.hdrHeaderValue.fill( 'v2');
     await popup.hdrModalSave.click();

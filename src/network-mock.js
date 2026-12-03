@@ -128,6 +128,7 @@ function renderNetRules() {
     const card = document.createElement('div');
     card.className = 'net-rule-card';
     card.id = 'rule-' + rule.id;
+    card.dataset.testid = 'net-rule-card';
 
     const bodyPreview = typeof rule.responseBody === 'string'
       ? rule.responseBody.slice(0, 120) + (rule.responseBody.length > 120 ? '…' : '')
@@ -135,16 +136,16 @@ function renderNetRules() {
 
     card.innerHTML =
       '<div class="net-rule-header">' +
-        '<button class="net-rule-toggle ' + (rule.active ? 'on' : '') + '" title="Enable/disable"></button>' +
-        '<span class="net-rule-name">' + rule.name + '</span>' +
-        '<span class="net-rule-match-type">' + rule.matchType + '</span>' +
-        '<span class="net-rule-pattern">' + rule.pattern + '</span>' +
+        '<button class="net-rule-toggle ' + (rule.active ? 'on' : '') + '" data-testid="net-rule-toggle" title="Enable/disable"></button>' +
+        '<span class="net-rule-name" data-testid="net-rule-card-name">' + rule.name + '</span>' +
+        '<span class="net-rule-match-type" data-testid="net-rule-match-type">' + rule.matchType + '</span>' +
+        '<span class="net-rule-pattern" data-testid="net-rule-pattern">' + rule.pattern + '</span>' +
         '<div class="net-rule-actions">' +
-          '<button class="net-rule-btn edit">✏</button>' +
-          '<button class="net-rule-btn del">🗑</button>' +
+          '<button class="net-rule-btn edit" data-testid="net-rule-edit">✏</button>' +
+          '<button class="net-rule-btn del" data-testid="net-rule-del">🗑</button>' +
         '</div>' +
       '</div>' +
-      '<div class="net-rule-body">' + bodyPreview + '</div>';
+      '<div class="net-rule-body" data-testid="net-rule-body">' + bodyPreview + '</div>';
 
     // Toggle active
     card.querySelector('.net-rule-toggle').addEventListener('click', async () => {

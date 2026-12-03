@@ -8,9 +8,9 @@ const { BasePage } = require('./base-page');
 class ConsolePage extends BasePage {
   constructor(page) {
     super(page);
-    this.clearBtn = page.locator('#consoleClearBtn');
-    this.refreshBtn = page.locator('#consoleRefreshBtn');
-    this.content = page.locator('#auditContent');
+    this.clearBtn = page.getByTestId('console-clear-btn');
+    this.refreshBtn = page.getByTestId('console-refresh-btn');
+    this.content = page.getByTestId('audit-content');
     this.messageList = page.locator('.console-message');
   }
 

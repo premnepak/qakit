@@ -10,14 +10,14 @@ class MarkupPage extends BasePage {
   /** @param {import('@playwright/test').Page} page */
   constructor(page) {
     super(page);
-    this.canvas = page.locator('#mkCanvas');
-    this.color = page.locator('#mkColor');
-    this.size = page.locator('#mkSize');
-    this.sizeValue = page.locator('#mkSizeVal');
+    this.canvas = page.getByTestId('mk-canvas');
+    this.color = page.getByTestId('mk-color');
+    this.size = page.getByTestId('mk-size');
+    this.sizeValue = page.getByTestId('mk-size-val');
     this.body = page.locator('body');
   }
 
-  tool(name) { return this.page.locator(`.mk-tool[data-tool="${name}"]`); }
+  tool(name) { return this.page.getByTestId(`mk-tool-${name}`); }
   control(id) { return this.page.locator(`#${id}`); }
 
   async waitForImage() {

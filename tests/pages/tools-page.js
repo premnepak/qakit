@@ -8,11 +8,11 @@ const { BasePage } = require('./base-page');
 class ToolsPage extends BasePage {
   constructor(page) {
     super(page);
-    this.inspectBtn = page.locator('.home-tile[data-action="inspect"]');
-    this.regionBtn = page.locator('.home-tile[data-action="region"]');
+    this.inspectBtn = page.getByTestId('home-tile-inspect');
+    this.regionBtn = page.getByTestId('home-tile-region');
     this.rulerBtn = page.locator('.home-tile[data-action="ruler"]');
-    this.spacingBtn = page.locator('.home-tile[data-action="spacing"]');
-    this.annotateBtn = page.locator('.home-tile[data-action="annotate"]');
+    this.spacingBtn = page.getByTestId('home-tile-spacing');
+    this.annotateBtn = page.getByTestId('home-tile-annotate');
   }
 
   /**

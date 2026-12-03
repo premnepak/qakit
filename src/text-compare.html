@@ -172,62 +172,62 @@ body {
 </head>
 <body>
 
-<header class="tc-header">
+<header class="tc-header" data-testid="tc-header">
   <div class="tc-logo"><span class="tc-logo-badge">QK</span><span>Text Compare</span></div>
-  <span class="tc-version"></span>
+  <span class="tc-version" data-testid="tc-version"></span>
 </header>
 
-<div class="tc-toolbar">
-  <label class="tc-toggle"><input type="checkbox" id="tcLive" checked> Live</label>
+<div class="tc-toolbar" data-testid="tc-toolbar">
+  <label class="tc-toggle"><input type="checkbox" id="tcLive" data-testid="tc-live" checked> Live</label>
   <span class="tc-divider"></span>
-  <label class="tc-toggle"><input type="checkbox" id="tcIgnoreWs"> Ignore whitespace</label>
-  <label class="tc-toggle"><input type="checkbox" id="tcIgnoreCase"> Ignore case</label>
-  <label class="tc-toggle"><input type="checkbox" id="tcWordHl" checked> Word highlight</label>
+  <label class="tc-toggle"><input type="checkbox" id="tcIgnoreWs" data-testid="tc-ignore-ws"> Ignore whitespace</label>
+  <label class="tc-toggle"><input type="checkbox" id="tcIgnoreCase" data-testid="tc-ignore-case"> Ignore case</label>
+  <label class="tc-toggle"><input type="checkbox" id="tcWordHl" data-testid="tc-word-hl" checked> Word highlight</label>
   <span class="tc-divider"></span>
-  <button class="tc-btn primary" id="tcCompare">▶ Compare</button>
-  <button class="tc-btn" id="tcSwap">⇄ Swap</button>
-  <button class="tc-btn" id="tcClear">Clear</button>
-  <span class="tc-stats" id="tcStats"></span>
+  <button class="tc-btn primary" id="tcCompare" data-testid="tc-compare">▶ Compare</button>
+  <button class="tc-btn" id="tcSwap" data-testid="tc-swap">⇄ Swap</button>
+  <button class="tc-btn" id="tcClear" data-testid="tc-clear">Clear</button>
+  <span class="tc-stats" id="tcStats" data-testid="tc-stats"></span>
 </div>
 
 <div class="tc-body">
-  <div class="tc-pane" id="tcLeftPane">
+  <div class="tc-pane" id="tcLeftPane" data-testid="tc-left-pane">
     <div class="tc-pane-header">Original <span style="opacity:.5;font-size:9px">(edit freely)</span></div>
     <div style="display:flex;flex:1;min-height:0;overflow:hidden">
-      <div class="tc-lines" id="tcLeftLines"></div>
-      <div class="tc-editor" id="tcLeftEditor">
-        <div class="tc-overlay" id="tcLeftOverlay"></div>
-        <textarea class="tc-textarea" id="tcLeft" spellcheck="false" placeholder="Paste original text here…"></textarea>
+      <div class="tc-lines" id="tcLeftLines" data-testid="tc-left-lines"></div>
+      <div class="tc-editor" id="tcLeftEditor" data-testid="tc-left-editor">
+        <div class="tc-overlay" id="tcLeftOverlay" data-testid="tc-left-overlay"></div>
+        <textarea class="tc-textarea" id="tcLeft" data-testid="tc-left" spellcheck="false" placeholder="Paste original text here…"></textarea>
       </div>
-      <div class="tc-actions tc-actions-right" id="tcLeftActions"></div>
+      <div class="tc-actions tc-actions-right" id="tcLeftActions" data-testid="tc-left-actions"></div>
     </div>
   </div>
-  <div class="tc-splitter" id="tcSplitter"></div>
-  <div class="tc-pane" id="tcRightPane">
+  <div class="tc-splitter" id="tcSplitter" data-testid="tc-splitter"></div>
+  <div class="tc-pane" id="tcRightPane" data-testid="tc-right-pane">
     <div class="tc-pane-header">Revised <span style="opacity:.5;font-size:9px">(edit freely)</span></div>
     <div style="display:flex;flex:1;min-height:0;overflow:hidden">
-      <div class="tc-actions tc-actions-left" id="tcRightActions"></div>
-      <div class="tc-lines" id="tcRightLines"></div>
-      <div class="tc-editor" id="tcRightEditor">
-        <div class="tc-overlay" id="tcRightOverlay"></div>
-        <textarea class="tc-textarea" id="tcRight" spellcheck="false" placeholder="Paste revised text here…"></textarea>
+      <div class="tc-actions tc-actions-left" id="tcRightActions" data-testid="tc-right-actions"></div>
+      <div class="tc-lines" id="tcRightLines" data-testid="tc-right-lines"></div>
+      <div class="tc-editor" id="tcRightEditor" data-testid="tc-right-editor">
+        <div class="tc-overlay" id="tcRightOverlay" data-testid="tc-right-overlay"></div>
+        <textarea class="tc-textarea" id="tcRight" data-testid="tc-right" spellcheck="false" placeholder="Paste revised text here…"></textarea>
       </div>
     </div>
   </div>
-  <div class="tc-minimap" id="tcMinimap"></div>
+  <div class="tc-minimap" id="tcMinimap" data-testid="tc-minimap"></div>
 </div>
 
 <!-- Multi-line selection action bar -->
-<div class="tc-select-bar" id="tcSelectBar">
-  <span id="tcSelectCount" style="color:rgba(255,255,255,.6);font-size:10px"></span>
-  <button class="tc-select-bar-btn" id="tcSelectCopyRight">→ Copy to right</button>
-  <button class="tc-select-bar-btn" id="tcSelectCopyLeft">← Copy to left</button>
-  <button style="background:none;border:none;color:rgba(255,255,255,.4);cursor:pointer;font-size:14px" id="tcSelectDismiss">×</button>
+<div class="tc-select-bar" id="tcSelectBar" data-testid="tc-select-bar">
+  <span id="tcSelectCount" data-testid="tc-select-count" style="color:rgba(255,255,255,.6);font-size:10px"></span>
+  <button class="tc-select-bar-btn" id="tcSelectCopyRight" data-testid="tc-select-copy-right">→ Copy to right</button>
+  <button class="tc-select-bar-btn" id="tcSelectCopyLeft" data-testid="tc-select-copy-left">← Copy to left</button>
+  <button style="background:none;border:none;color:rgba(255,255,255,.4);cursor:pointer;font-size:14px" id="tcSelectDismiss" data-testid="tc-select-dismiss">×</button>
 </div>
 
-<div class="tc-jumpstrip" id="tcJumpStrip">
+<div class="tc-jumpstrip" id="tcJumpStrip" data-testid="tc-jump-strip">
   <span style="font-weight:600;color:#555;margin-right:4px">Changes:</span>
-  <span id="tcJumps"></span>
+  <span id="tcJumps" data-testid="tc-jumps"></span>
 </div>
 
 <script src="text-compare.js"></script>

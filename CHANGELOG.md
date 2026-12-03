@@ -18,11 +18,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Insert Scripts editor** — compose JavaScript/CSS blocks from custom code or explicitly user-configured HTTP(S) URLs, with relative URL support, per-block insertion timing, example placeholders, copy, pretty print, expand/collapse, removal, and character counts. URL blocks show a read-only tag preview and load in order within each insertion phase, subject to page security policies.
 
 ### Changed
+- **Extension Popup UI** — aligned popup tool panels (`Page Tools`, `Page Audit`, `Analytics`, `Cookies`, `Storage`, `Environment Marker`, `Geolocation`, `Network Mock`, `Headers`, `Settings`, and `Network Rules`) with the workspace visual redesign (card layouts, SVG icon badges, pill counters, dashed screenshot stage, and compact `420×600` spacing) while keeping multi-column workspace grids single-column in the popup.
+- **Storage panel** — updated the popup panel header from `Local Storage` to `Storage` to match the home tile, tab bar, and workspace header.
 - **Network Rules layout** — compact shared form spacing and the resizable Description field, use more workspace width, and wrap sidebar labels without horizontal overflow.
 - **QAKit Workspace** — refreshed the full-tab layout with searchable navigation, an icon-labelled home directory, QAKit branding, header links, and roomier embedded panels. Compact popup launchers open the workspace directly to Network Rules or the selected encoder.
 - **Network Rules** — keep the popup composer compact and use the workspace for full rule-specific subpages, with the shared rules manager available below the editor.
 
 ### Fixed
+- **Storage (Extension Popup)** — restored visibility of the **Local Storage / Session Storage** sub-tab switcher (`#lsTypeLocal` / `#lsTypeSession`) in popup mode, which had been hidden inside `.pt-ws-only`.
 - **QAKit Workspace** — embedded panels no longer inherit the popup slide-in animation, keeping Network Rules navigation immediately accessible on narrow screens.
 
 ---

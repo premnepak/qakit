@@ -8,13 +8,13 @@ const { BasePage } = require('./base-page');
 class LocalStoragePage extends BasePage {
   constructor(page) {
     super(page);
-    this.addBtn = page.locator('#lsAddBtn');
-    this.refreshBtn = page.locator('#lsRefreshBtn');
-    this.search = page.locator('#lsSearch');
-    this.addOverlay = page.locator('#lsAddOverlay');
-    this.addModalTitle = page.locator('#lsAddModalTitle');
-    this.addCancel = page.locator('#lsAddCancel');
-    this.typeSession = page.locator('#lsTypeSession');
+    this.addBtn = page.getByTestId('ls-add-btn');
+    this.refreshBtn = page.getByTestId('ls-refresh-btn');
+    this.search = page.getByTestId('ls-search');
+    this.addOverlay = page.getByTestId('ls-add-overlay');
+    this.addModalTitle = page.getByTestId('ls-add-modal-title');
+    this.addCancel = page.getByTestId('ls-add-cancel');
+    this.typeSession = page.getByTestId('ls-type-session');
   }
 
   /**

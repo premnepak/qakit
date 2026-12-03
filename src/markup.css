@@ -26,6 +26,14 @@ html, body {
 }
 .mk-actions { display: flex; align-items: center; gap: 6px; }
 .mk-sep { width: 1px; height: 22px; background: rgba(255,255,255,.12); margin: 0 4px; }
+.mk-zoom-group { display: flex; align-items: center; gap: 3px; }
+.mk-btn-icon { padding: 6px 9px; min-width: 28px; }
+.mk-zoom-val { padding: 6px 8px; min-width: 50px; font-variant-numeric: tabular-nums; }
+#mkZoomFit.active {
+  background: rgba(0,229,160,.15);
+  color: #00e5a0;
+  border-color: rgba(0,229,160,.45);
+}
 
 .mk-btn {
   background: rgba(255,255,255,.06);
@@ -134,6 +142,7 @@ html, body {
   box-shadow: 0 4px 24px rgba(0,0,0,.6);
   cursor: crosshair;
   display: block;
+  margin: auto;
 }
 .mk-canvas-wrap.tool-select #mkCanvas { cursor: default; }
 .mk-canvas-wrap.tool-pen #mkCanvas { cursor: crosshair; }

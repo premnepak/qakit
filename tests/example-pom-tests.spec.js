@@ -358,7 +358,7 @@ test.describe('Example: Error Handling', () => {
     const networkMock = pageObjects.createNetworkMockPage(popupPage);
     
     // Don't complete the form, just close
-    await networkMock.page.locator('#netAddBtn').click();
+    await networkMock.page.getByTestId('net-add-btn').click();
     expect(await networkMock.isModalVisible()).toBe(true);
     
     await networkMock.closeModal();
@@ -406,7 +406,7 @@ test.describe('Example: Gradual Migration', () => {
   test('old style with direct locator access still works', async ({ popup, popupPage }) => {
     // This style still works (backward compatible)
     await popup.homeTile('net').click();
-    await popupPage.locator('#netAddBtn').click();
+    await popupPage.getByTestId('net-add-btn').click();
     
     // But it's not recommended
   });

@@ -8,15 +8,15 @@ const { BasePage } = require('./base-page');
 class EnvironmentMarkerPage extends BasePage {
   constructor(page) {
     super(page);
-    this.addBtn = page.locator('#envmarkerAddBtn');
-    this.resetBtn = page.locator('#envmarkerResetBtn');
-    this.list = page.locator('#envmarkerList');
+    this.addBtn = page.getByTestId('envmarker-add-btn');
+    this.resetBtn = page.getByTestId('envmarker-reset-btn');
+    this.list = page.getByTestId('envmarker-list');
     
     // Env variable rows
-    this.envRow = page.locator('.env-row');
-    this.envRowHeader = page.locator('.env-row-header');
-    this.envEnabled = page.locator('.env-enabled');
-    this.envDelete = page.locator('.env-delete');
+    this.envRow = page.getByTestId('env-row');
+    this.envRowHeader = page.getByTestId('env-row-header');
+    this.envEnabled = page.getByTestId('env-enabled');
+    this.envDelete = page.getByTestId('env-delete');
   }
 
   /**

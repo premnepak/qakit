@@ -11,17 +11,17 @@ class TextComparePage extends BasePage {
   /** @param {import('@playwright/test').Page} page */
   constructor(page) {
     super(page);
-    this.left = page.locator('#tcLeft');
-    this.right = page.locator('#tcRight');
-    this.compareButton = page.locator('#tcCompare');
-    this.compareAction = page.locator('#tcCompare, [data-action="compare"]').first();
-    this.stats = page.locator('#tcStats');
-    this.leftOverlay = page.locator('#tcLeftOverlay');
-    this.swap = page.locator('#tcSwap');
-    this.clear = page.locator('#tcClear');
-    this.ignoreWhitespace = page.locator('#tcIgnoreWs');
-    this.minimap = page.locator('#tcMinimap');
-    this.jumpStrip = page.locator('#tcJumpStrip');
+    this.left = page.getByTestId('tc-left');
+    this.right = page.getByTestId('tc-right');
+    this.compareButton = page.getByTestId('tc-compare');
+    this.compareAction = page.locator('[data-testid="tc-compare"], [data-action="compare"]').first();
+    this.stats = page.getByTestId('tc-stats');
+    this.leftOverlay = page.getByTestId('tc-left-overlay');
+    this.swap = page.getByTestId('tc-swap');
+    this.clear = page.getByTestId('tc-clear');
+    this.ignoreWhitespace = page.getByTestId('tc-ignore-ws');
+    this.minimap = page.getByTestId('tc-minimap');
+    this.jumpStrip = page.getByTestId('tc-jump-strip');
   }
 
   async compare(left, right) {

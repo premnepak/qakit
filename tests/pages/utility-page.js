@@ -9,39 +9,39 @@ class UtilityPage extends BasePage {
   constructor(page) {
     super(page);
     // Base64 tools
-    this.b64Input = page.locator('#b64Input');
-    this.b64Output = page.locator('#b64Output');
-    this.b64EncodeBtn = page.locator('#b64EncodeBtn');
-    this.b64DecodeBtn = page.locator('#b64DecodeBtn');
-    this.b64UrlEncBtn = page.locator('#b64UrlEncBtn');
+    this.b64Input = page.getByTestId('b64-input');
+    this.b64Output = page.getByTestId('b64-output');
+    this.b64EncodeBtn = page.getByTestId('b64-encode-btn');
+    this.b64DecodeBtn = page.getByTestId('b64-decode-btn');
+    this.b64UrlEncBtn = page.getByTestId('b64-url-enc-btn');
     
     // URL encoding
-    this.urlInput = page.locator('#urlInput');
-    this.urlOutput = page.locator('#urlOutput');
-    this.urlEncodeBtn = page.locator('#urlEncodeBtn');
-    this.urlDecodeBtn = page.locator('#urlDecodeBtn');
-    this.urlFullEncBtn = page.locator('#urlFullEncBtn');
+    this.urlInput = page.getByTestId('url-input');
+    this.urlOutput = page.getByTestId('url-output');
+    this.urlEncodeBtn = page.getByTestId('url-encode-btn');
+    this.urlDecodeBtn = page.getByTestId('url-decode-btn');
+    this.urlFullEncBtn = page.getByTestId('url-full-enc-btn');
     
     // JWT tools
-    this.jwtInput = page.locator('#jwtInput');
-    this.jwtDecodeOut = page.locator('#jwtDecodeOut');
-    this.jwtEncodeOut = page.locator('#jwtEncodeOut');
-    this.jwtDecodeBtn = page.locator('#jwtDecodeBtn');
-    this.jwtEncodeBtn = page.locator('#jwtEncodeBtn');
-    this.jwtPayInput = page.locator('#jwtPayInput');
+    this.jwtInput = page.getByTestId('jwt-input');
+    this.jwtDecodeOut = page.getByTestId('jwt-decode-out');
+    this.jwtEncodeOut = page.getByTestId('jwt-encode-out');
+    this.jwtDecodeBtn = page.getByTestId('jwt-decode-btn');
+    this.jwtEncodeBtn = page.getByTestId('jwt-encode-btn');
+    this.jwtPayInput = page.getByTestId('jwt-pay-input');
     
     // Time tools
-    this.epochInput = page.locator('#epochInput');
-    this.epochNowBtn = page.locator('#epochNowBtn');
-    this.epochUnit = page.locator('#epochUnit');
-    this.humanDateInput = page.locator('#humanDateInput');
-    this.humanNowBtn = page.locator('#humanNowBtn');
+    this.epochInput = page.getByTestId('epoch-input');
+    this.epochNowBtn = page.getByTestId('epoch-now-btn');
+    this.epochUnit = page.getByTestId('epoch-unit');
+    this.humanDateInput = page.getByTestId('human-date-input');
+    this.humanNowBtn = page.getByTestId('human-now-btn');
     
     // Timezone conversion
-    this.tzFrom = page.locator('#tzFrom');
-    this.tzTo = page.locator('#tzTo');
-    this.tzSwapBtn = page.locator('#tzSwapBtn');
-    this.tzConvertBtn = page.locator('#tzConvertBtn');
+    this.tzFrom = page.getByTestId('tz-from');
+    this.tzTo = page.getByTestId('tz-to');
+    this.tzSwapBtn = page.getByTestId('tz-swap-btn');
+    this.tzConvertBtn = page.getByTestId('tz-convert-btn');
   }
 
   /**
