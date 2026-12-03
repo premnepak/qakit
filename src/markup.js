@@ -19,6 +19,10 @@
   const copyBtn     = document.getElementById('mkCopy');
   const saveBtn     = document.getElementById('mkSave');
   const doneBtn     = document.getElementById('mkDone');
+  const zoomOutBtn  = document.getElementById('mkZoomOut');
+  const zoomValBtn  = document.getElementById('mkZoomVal');
+  const zoomInBtn   = document.getElementById('mkZoomIn');
+  const zoomFitBtn  = document.getElementById('mkZoomFit');
   const toolBtns    = document.querySelectorAll('.mk-tool');
 
   // ── State ────────────────────────────────────────────────────────────
@@ -37,6 +41,10 @@
   let selectedIdx  = null;       // index into shapes[] or null
   let dragState    = null;       // { mode:'move'|'handle', handleIdx, startP, origShape }
 
+  // Zoom state ('fit' scales down oversized images to fit .mk-canvas-wrap)
+  let zoomMode  = 'fit';
+  let zoomScale = 1;
+
   // Per-tool size defaults: size slider snaps to this when switching tools.
   // User can override by moving the slider; the overridden value is remembered
   // per-tool for the session.
@@ -45,6 +53,35 @@
 
   const HIGHLIGHT_ALPHA = 0.35;
   const HANDLE_R = 5;            // resize handle radius (canvas px)
+
+  // ── Zoom / Fit helpers ──────────────────────────────────────────────
+  function computeFitScale() {
+    if (!canvas.width || !canvas.height) return 1;
+    const availW = Math.max(120, wrap.clientWidth - 40);
+    const availH = Math.max(120, wrap.clientHeight - 40);
+    return Math.max(0.1, Math.min(1, availW / canvas.width, availH / canvas.height));
+  }
+
+  function applyZoom() {
+    if (!canvas.width || !canvas.height) return;
+    if (zoomMode === 'fit') zoomScale = computeFitScale();
+    canvas.style.width = Math.max(1, Math.round(canvas.width * zoomScale)) + 'px';
+    canvas.style.height = Math.max(1, Math.round(canvas.height * zoomScale)) + 'px';
+    if (zoomValBtn) zoomValBtn.textContent = Math.round(zoomScale * 100) + '%';
+    if (zoomFitBtn) zoomFitBtn.classList.toggle('active', zoomMode === 'fit');
+  }
+
+  function stepZoom(delta) {
+    zoomMode = 'manual';
+    zoomScale = Math.min(3, Math.max(0.1, Math.round((zoomScale + delta) * 100) / 100));
+    applyZoom();
+  }
+
+  zoomOutBtn?.addEventListener('click', () => stepZoom(zoomScale <= 0.5 ? -0.1 : -0.15));
+  zoomInBtn?.addEventListener('click',  () => stepZoom(zoomScale < 0.5  ?  0.1 :  0.15));
+  zoomValBtn?.addEventListener('click', () => { zoomMode = 'manual'; zoomScale = 1; applyZoom(); });
+  zoomFitBtn?.addEventListener('click', () => { zoomMode = 'fit'; applyZoom(); });
+  window.addEventListener('resize', () => { if (zoomMode === 'fit') applyZoom(); });
 
   // ── Status helper ────────────────────────────────────────────────────
   let statusTimer = null;
@@ -82,6 +119,40 @@
   // ── Size input live label ────────────────────────────────────────────
   sizeEl.addEventListener('input', () => { sizeValEl.textContent = sizeEl.value; });
 
+  // ── Direct IndexedDB fallback (same extension origin, no IPC size limit) ──
+  function idbGetMarkupImage(id) {
+    return new Promise((resolve) => {
+      try {
+        const req = indexedDB.open('qakit_markup_db', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('images')) {
+            db.createObjectStore('images', { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => {
+          const db = req.result;
+          try {
+            const tx = db.transaction('images', 'readonly');
+            const getReq = tx.objectStore('images').get(id);
+            getReq.onsuccess = () => {
+              db.close();
+              const val = getReq.result;
+              resolve(val && val.dataUrl ? { dataUrl: val.dataUrl, prefix: val.prefix } : null);
+            };
+            getReq.onerror = () => { db.close(); resolve(null); };
+          } catch (_) {
+            db.close();
+            resolve(null);
+          }
+        };
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
   // ── Load screenshot from background service worker ──────────────────
   async function loadFromStorage() {
     const params = new URLSearchParams(location.search);
@@ -91,12 +162,20 @@
       return;
     }
     try {
-      const res = await chrome.runtime.sendMessage({ action: 'FETCH_MARKUP_IMAGE', id: storageKey });
-      if (!res || !res.ok || !res.entry || !res.entry.dataUrl) {
+      let entry = null;
+      try {
+        const res = await chrome.runtime.sendMessage({ action: 'FETCH_MARKUP_IMAGE', id: storageKey });
+        if (res && res.ok && res.entry && res.entry.dataUrl) {
+          entry = res.entry;
+        }
+      } catch (_) {}
+      if (!entry) {
+        entry = await idbGetMarkupImage(storageKey);
+      }
+      if (!entry || !entry.dataUrl) {
         showStatus('Screenshot not found (may have expired)');
         return;
       }
-      const entry = res.entry;
       prefix = entry.prefix || prefix;
 
       const img = new Image();
@@ -104,6 +183,7 @@
         baseImage = img;
         canvas.width = img.naturalWidth;
         canvas.height = img.naturalHeight;
+        applyZoom();
         render();
         document.title = `QAKit Markup — ${img.naturalWidth}×${img.naturalHeight}`;
         showStatus('Loaded');
@@ -695,6 +775,7 @@
       baseImage = newImg;
       canvas.width = w;
       canvas.height = h;
+      applyZoom();
       shapes = [];           // cropping bakes annotations into the base
       history.push(snapshot);
       redoStack = [];
@@ -761,6 +842,7 @@
         prevBase: baseImage, prevW: canvas.width, prevH: canvas.height, prevShapes: shapes.slice(),
       };
       baseImage = op.prevBase; canvas.width = op.prevW; canvas.height = op.prevH;
+      applyZoom();
       shapes = op.prevShapes.slice(); selectedIdx = null;
       redoStack.push(current);
       updateUndoRedo(); render(); return;
@@ -788,6 +870,7 @@
         prevBase: baseImage, prevW: canvas.width, prevH: canvas.height, prevShapes: shapes.slice(),
       };
       baseImage = op.prevBase; canvas.width = op.prevW; canvas.height = op.prevH;
+      applyZoom();
       shapes = op.prevShapes.slice(); selectedIdx = null;
       history.push(undoEntry);
     }
