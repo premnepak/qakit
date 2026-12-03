@@ -25,6 +25,9 @@ test.describe('Tool panel smoke', () => {
   test('Storage (LS) panel renders with search + refresh', async ({ popup, popupPage }) => {
     await popup.homeTile('ls').click();
     await expect(popup.panel('ls')).toHaveClass(/active/);
+    await expect(popup.panel('ls').locator('.panel-nav-title')).toHaveText('Storage');
+    await expect(popup.lsTypeLocal).toBeVisible();
+    await expect(popup.lsTypeSession).toBeVisible();
     await expect(popup.lsSearch).toBeVisible();
     await expect(popup.lsAddBtn).toBeVisible();
     await expect(popup.lsRefreshBtn).toBeVisible();
