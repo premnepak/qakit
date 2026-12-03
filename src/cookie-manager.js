@@ -68,8 +68,12 @@ function renderCookies(cookies, errorMsg) {
         '<span class="ls-key" style="color:#ff9f43;flex:1">' + cookie.name + '</span>' +
         '<span class="ck-preview" style="font-size:8.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:80px">' + valPreview + '</span>' +
         '<div class="ls-card-actions" style="flex-shrink:0">' +
-          '<button class="ls-btn ls-btn-load ck-edit" data-name="' + encodeURIComponent(cookie.name) + '">✏</button>' +
-          '<button class="ls-btn ls-btn-delete ck-delete" data-name="' + encodeURIComponent(cookie.name) + '">🗑</button>' +
+          '<button class="ls-btn ls-btn-load ck-edit" data-name="' + encodeURIComponent(cookie.name) + '" title="Edit cookie" aria-label="Edit cookie">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>' +
+          '</button>' +
+          '<button class="ls-btn ls-btn-delete ck-delete" data-name="' + encodeURIComponent(cookie.name) + '" title="Delete cookie" aria-label="Delete cookie">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>' +
+          '</button>' +
         '</div>' +
       '</div>' +
       '<div class="ck-details" style="display:none;padding:6px 10px;">' +
@@ -100,10 +104,15 @@ function renderCookies(cookies, errorMsg) {
     const delBtn = card.querySelector('.ck-delete');
     delBtn.addEventListener('click', async () => {
       if (delBtn.dataset.confirm !== '1') {
+        if (!delBtn.dataset.origHtml) delBtn.dataset.origHtml = delBtn.innerHTML;
         delBtn.dataset.confirm = '1';
-        delBtn.textContent = '⚠ Sure?';
+        delBtn.textContent = 'Confirm?';
         delBtn.style.color = 'var(--warn)';
-        setTimeout(() => { delBtn.dataset.confirm = '0'; delBtn.textContent = '🗑 Delete'; delBtn.style.color = ''; }, 3000);
+        setTimeout(() => {
+          delBtn.dataset.confirm = '0';
+          if (delBtn.dataset.origHtml) delBtn.innerHTML = delBtn.dataset.origHtml;
+          delBtn.style.color = '';
+        }, 3000);
         return;
       }
       const tab = await getCookieTab();

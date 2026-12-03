@@ -1775,22 +1775,79 @@ function renderWorkspaceRuleForm(type) {
     ? [['wildcard', 'Chrome match pattern']]
     : [['wildcard', 'Wildcard'], ['contains', 'Contains'], ['exact', 'Equals'], ['regex', 'Regular expression']];
   const requestTypes = [['all', 'All requests'], ['xhr', 'Fetch / XHR'], ['doc', 'Documents'], ['script', 'Scripts'], ['image', 'Images']];
-  const commonFields = [
+  const matchFields = [
+    ...(definition.matchType ? [] : [{ key: 'matchType', label: 'Match type', type: 'select', value: matchType, options: matchOptions }]),
+    { key: 'urlPattern', label: definition.patternLabel || 'URL pattern', value: '*://*/*', placeholder: definition.patternPlaceholder || '*://example.com/api/*', required: true, wide: true, help: type === 'insert-scripts' ? 'Use Chrome match-pattern syntax, for example *://example.com/*.' : '' },
+    ...(type === 'insert-scripts' ? [] : [{ key: 'requestType', label: 'Request type', type: 'select', value: definition.requestType, options: requestTypes }]),
+  ];
+  const detailFields = [
     { key: 'name', label: 'Rule name', value: definition.title + ' rule', required: true },
     { key: 'description', label: 'Description (optional)', type: 'textarea', placeholder: 'What should this rule help you test?' },
-    { key: 'urlPattern', label: definition.patternLabel || 'When request URL matches', value: '*://*/*', placeholder: definition.patternPlaceholder || '*://example.com/api/*', required: true, wide: true, help: type === 'insert-scripts' ? 'Use Chrome match-pattern syntax, for example *://example.com/*.' : '' },
-    ...(definition.matchType ? [] : [{ key: 'matchType', label: 'Match type', type: 'select', value: matchType, options: matchOptions }]),
-    ...(type === 'insert-scripts' ? [] : [{ key: 'requestType', label: 'Request type', type: 'select', value: definition.requestType, options: requestTypes }]),
     { key: 'groupId', label: 'Rule group', value: 'default' },
     { key: 'priority', label: 'Priority', type: 'number', value: '100', min: '1', max: '9999' },
   ];
   const specificFields = definition.fields.map(workspaceRuleFieldMarkup).join('');
+  const matchColClass = matchFields.length === 1 ? ' cols-1' : matchFields.length === 2 ? ' cols-2' : '';
   fields.innerHTML =
-    '<div class="rules-workspace-field-grid">' +
-      commonFields.map(workspaceRuleFieldMarkup).join('') +
-      '<h2 class="rules-workspace-section-title">Rule action</h2>' +
-      specificFields +
+    '<div class="rules-ws-stage">' +
+      '<div class="rules-ws-stage-head">' +
+        '<span class="rules-ws-stage-title">1 · If Request Matches</span>' +
+        '<button type="button" class="btn-ghost rules-ws-test-toggle" id="rulesTestToggleBtn">Test URL</button>' +
+      '</div>' +
+      '<div class="rules-workspace-match-row' + matchColClass + '">' + matchFields.map(workspaceRuleFieldMarkup).join('') + '</div>' +
+      '<div class="rules-pattern-tester" id="rulesPatternTester" hidden>' +
+        '<input type="url" id="workspaceRuleTestUrl" placeholder="Paste sample URL to test match (e.g. https://example.com/api/v1)" aria-label="Test sample URL">' +
+        '<span class="rules-pattern-badge" id="workspaceRuleTestResult">Enter URL to test</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="rules-ws-stage" style="margin-top:8px">' +
+      '<div class="rules-ws-stage-head"><span class="rules-ws-stage-title">2 · Then Apply Action</span></div>' +
+      '<div class="rules-workspace-field-grid">' + specificFields + '</div>' +
+    '</div>' +
+    '<div class="rules-ws-stage" style="margin-top:8px">' +
+      '<div class="rules-ws-stage-head"><span class="rules-ws-stage-title">3 · Rule Details</span></div>' +
+      '<div class="rules-workspace-details-row">' + detailFields.map(workspaceRuleFieldMarkup).join('') + '</div>' +
     '</div>';
+
+  const tester = fields.querySelector('#rulesPatternTester');
+  const testToggle = fields.querySelector('#rulesTestToggleBtn');
+  if (tester && testToggle) {
+    const patternInput = fields.querySelector('#workspaceRule_urlPattern');
+    const matchSelect = fields.querySelector('#workspaceRule_matchType');
+    const sampleInput = tester.querySelector('#workspaceRuleTestUrl');
+    const badge = tester.querySelector('#workspaceRuleTestResult');
+    testToggle.addEventListener('click', () => {
+      tester.hidden = !tester.hidden;
+      if (!tester.hidden) sampleInput.focus();
+    });
+    const updateMatchPreview = () => {
+      const sample = sampleInput.value.trim();
+      const pattern = (patternInput?.value || '').trim();
+      if (!sample) {
+        badge.className = 'rules-pattern-badge';
+        badge.textContent = 'Enter URL to test';
+        return;
+      }
+      const mode = matchSelect ? matchSelect.value : matchType;
+      let matched = false;
+      try {
+        if (mode === 'contains') matched = sample.includes(pattern);
+        else if (mode === 'exact') matched = sample === pattern;
+        else if (mode === 'regex') matched = new RegExp(pattern).test(sample);
+        else {
+          const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+          matched = new RegExp('^' + escaped + '$').test(sample);
+        }
+      } catch (_) {
+        matched = false;
+      }
+      badge.className = 'rules-pattern-badge ' + (matched ? 'match' : 'nomatch');
+      badge.textContent = matched ? 'Matches' : 'No match';
+    };
+    patternInput?.addEventListener('input', updateMatchPreview);
+    matchSelect?.addEventListener('change', updateMatchPreview);
+    sampleInput.addEventListener('input', updateMatchPreview);
+  }
 
   if (type === 'insert-scripts') initWorkspaceScriptEditor(fields);
 
@@ -1969,6 +2026,13 @@ function initWorkspaceRulesUi() {
     button.addEventListener('click', () => renderWorkspaceRuleForm(button.dataset.workspaceRuleType));
   });
   form.addEventListener('submit', saveWorkspaceRule);
+  document.getElementById('rulesHeaderSaveBtn')?.addEventListener('click', () => {
+    form.requestSubmit();
+  });
+  document.getElementById('rulesJumpBtn')?.addEventListener('click', () => {
+    manager.open = true;
+    mount.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   const requestedType = new URLSearchParams(location.search).get('ruleType');
   renderWorkspaceRuleForm(WORKSPACE_RULE_TYPES[requestedType] ? requestedType : 'redirect-request');
 }
