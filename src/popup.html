@@ -3568,6 +3568,548 @@
     body.workspace-panel .rules-workspace-field.wide,
     body.workspace-panel .rules-workspace-section-title { grid-column: 1; }
   }
+
+  /* ── Extension Popup UI Redesign (aligned with Workspace, 420×600) ── */
+  body:not(.workspace-panel) .btn-accent,
+  body:not(.workspace-panel) .btn-ghost {
+    border-radius: 7px;
+  }
+  body:not(.workspace-panel) .net-input,
+  body:not(.workspace-panel) .net-select,
+  body:not(.workspace-panel) .net-textarea,
+  body:not(.workspace-panel) .search {
+    border-radius: 7px;
+  }
+  body:not(.workspace-panel) .net-modal {
+    border-radius: 12px;
+  }
+
+  /* Page Tools: Inspect / Spacing / Ruler / Annotate cards */
+  body:not(.workspace-panel) #ptsub-inspect .pt-inspect-scroll {
+    padding: 10px !important;
+    gap: 10px !important;
+    background: var(--bg);
+  }
+  body:not(.workspace-panel) #ptsub-inspect .pt-inspect-grid {
+    gap: 8px !important;
+  }
+  body:not(.workspace-panel) #ptsub-inspect .pt-tool-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    white-space: normal;
+    padding: 10px 11px !important;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    letter-spacing: normal;
+    box-shadow: 0 2px 8px rgba(17, 42, 48, .04);
+    transition: border-color .15s, box-shadow .15s, transform .15s, background-color .15s;
+  }
+  body:not(.workspace-panel) #ptsub-inspect .pt-tool-btn:hover {
+    border-color: var(--accent);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 6px 16px rgba(17, 42, 48, .08);
+    transform: translateY(-1px);
+  }
+  body:not(.workspace-panel) #ptsub-inspect .pt-tool-btn.active {
+    background: var(--accent-light);
+    border-color: var(--accent);
+    color: var(--text);
+    box-shadow: 0 0 0 2px rgba(11, 135, 99, .16);
+    animation: none;
+  }
+  body:not(.workspace-panel) #ptsub-inspect .pt-tool-btn > .pt-popup-only {
+    display: none;
+  }
+  body:not(.workspace-panel) #ptsub-inspect .pt-tool-btn > .pt-ws-only.pt-ws-card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+  }
+  body:not(.workspace-panel) #ptsub-inspect .pt-ws-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  body:not(.workspace-panel) #ptsub-inspect .pt-ws-card-icon {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    flex-shrink: 0;
+  }
+  body:not(.workspace-panel) #ptsub-inspect .pt-ws-card-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+  body:not(.workspace-panel) .pt-ws-card-icon.tone-emerald { background: #e4f6ee; color: #0b8763; }
+  body:not(.workspace-panel) .pt-ws-card-icon.tone-indigo  { background: #e0e7ff; color: #4f46e5; }
+  body:not(.workspace-panel) .pt-ws-card-icon.tone-amber   { background: #fef3c7; color: #d97706; }
+  body:not(.workspace-panel) .pt-ws-card-icon.tone-rose    { background: #ffe4e6; color: #e11d48; }
+  body.dark-theme:not(.workspace-panel) .pt-ws-card-icon.tone-emerald { background: rgba(40,185,139,.15); color: #3dd6a3; }
+  body.dark-theme:not(.workspace-panel) .pt-ws-card-icon.tone-indigo  { background: rgba(129,140,248,.15); color: #818cf8; }
+  body.dark-theme:not(.workspace-panel) .pt-ws-card-icon.tone-amber   { background: rgba(251,191,36,.15); color: #fbbf24; }
+  body.dark-theme:not(.workspace-panel) .pt-ws-card-icon.tone-rose    { background: rgba(251,113,133,.15); color: #fb7185; }
+  body:not(.workspace-panel) #ptsub-inspect .pt-ws-card-status {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 650;
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  body:not(.workspace-panel) #ptsub-inspect .pt-ws-card-status::after { content: 'Launch'; }
+  body:not(.workspace-panel) #ptsub-inspect .pt-tool-btn.active .pt-ws-card-status::after { content: 'Active'; }
+  body:not(.workspace-panel) #ptsub-inspect .pt-tool-btn.active .pt-ws-card-status {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  body:not(.workspace-panel) #ptsub-inspect .pt-ws-card-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.25;
+  }
+  body:not(.workspace-panel) #ptsub-inspect .pt-ws-card-desc {
+    font-size: 9.5px;
+    font-weight: 400;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  body:not(.workspace-panel) #ptsub-inspect .pt-popup-only {
+    border-radius: 9px !important;
+    background: var(--surface) !important;
+    padding: 8px 10px !important;
+    font-size: 9.5px !important;
+  }
+
+  /* Page Tools: Responsive tab */
+  body:not(.workspace-panel) #ptsub-responsive {
+    background: var(--bg);
+  }
+  body:not(.workspace-panel) #vpPresetList {
+    padding: 8px !important;
+    gap: 5px !important;
+  }
+  body:not(.workspace-panel) #vpPresetList .vp-item {
+    border-radius: 8px;
+    background: var(--surface);
+    padding: 7px 9px;
+  }
+  body:not(.workspace-panel) #vpPresetList .vp-item.vp-item-checked {
+    background: var(--accent-light);
+    border-color: var(--accent);
+  }
+
+  /* Page Tools: Screenshot & Markup tab */
+  body:not(.workspace-panel) #ptsub-screenshot {
+    background: var(--bg);
+  }
+  body:not(.workspace-panel) #ptsub-screenshot .pt-ss-stage {
+    margin: 8px;
+    padding: 12px !important;
+    border: 1.5px dashed var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  body:not(.workspace-panel) #ptsub-screenshot #ssCanvas {
+    border-radius: 7px !important;
+  }
+
+  /* Page Tools: Metadata tab & standalone panel */
+  body:not(.workspace-panel) #ptsub-meta,
+  body:not(.workspace-panel) #panel-meta {
+    background: var(--bg);
+  }
+  body:not(.workspace-panel) #metaContent,
+  body:not(.workspace-panel) #metaContent2 {
+    margin: 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  body:not(.workspace-panel) #metaContent .meta-section-title,
+  body:not(.workspace-panel) #metaContent2 .meta-section-title {
+    padding: 5px 10px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+  body:not(.workspace-panel) #metaContent .meta-row,
+  body:not(.workspace-panel) #metaContent2 .meta-row {
+    display: grid;
+    grid-template-columns: 115px minmax(0, 1fr);
+    gap: 8px;
+    padding: 5px 10px;
+    font-size: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  body:not(.workspace-panel) #metaContent .meta-row:last-child,
+  body:not(.workspace-panel) #metaContent2 .meta-row:last-child {
+    border-bottom: 0;
+  }
+
+  /* Page Audit panel */
+  body:not(.workspace-panel) #panel-audit.active {
+    background: var(--bg);
+  }
+  body:not(.workspace-panel) #auditSubTabBar {
+    background: var(--surface) !important;
+    border-bottom: 1px solid var(--border);
+    padding: 0 6px;
+    gap: 2px;
+  }
+  body:not(.workspace-panel) #auditSubTabBar .pt-subtab {
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    padding: 6px 4px;
+    font-weight: 600;
+  }
+  body:not(.workspace-panel) #auditSubTabBar .pt-subtab.active {
+    background: transparent;
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  body:not(.workspace-panel) #panel-audit > .ddl-panel {
+    margin: 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  body:not(.workspace-panel) #panel-audit .audit-chip {
+    border-radius: 8px;
+  }
+  body:not(.workspace-panel) #panel-audit .audit-section-title {
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    background: var(--card);
+  }
+  body:not(.workspace-panel) #panel-audit .audit-item:hover {
+    background: var(--card);
+  }
+
+  /* Analytics panel */
+  body:not(.workspace-panel) #panel-ddl {
+    background: var(--bg);
+  }
+  body:not(.workspace-panel) #ddlEventCount {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  body:not(.workspace-panel) #ddlEventCount:empty {
+    display: none;
+  }
+  body:not(.workspace-panel) #ddlList {
+    margin: 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+
+  /* Cookie Manager panel */
+  body:not(.workspace-panel) #panel-cookies {
+    background: var(--bg);
+  }
+  body:not(.workspace-panel) #cookieCount {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  body:not(.workspace-panel) #cookieCount:empty {
+    display: none;
+  }
+  body:not(.workspace-panel) #cookieList {
+    margin: 8px;
+    padding: 8px !important;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  body:not(.workspace-panel) #cookieList .ls-card {
+    margin-bottom: 6px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    overflow: hidden;
+  }
+  body:not(.workspace-panel) #cookieList .ls-card:last-child {
+    margin-bottom: 0;
+  }
+  body:not(.workspace-panel) #cookieList .ck-toggle-header {
+    padding: 7px 10px !important;
+    gap: 8px !important;
+  }
+  body:not(.workspace-panel) #cookieList .ls-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  body:not(.workspace-panel) #cookieList .ls-card-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 5px !important;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    transition: border-color .12s, background-color .12s, color .12s;
+  }
+  body:not(.workspace-panel) #cookieList .ls-card-actions .ck-edit {
+    background: #e0f2fe;
+    color: #0284c7;
+    border-color: #bae6fd;
+  }
+  body:not(.workspace-panel) #cookieList .ls-card-actions .ck-edit:hover {
+    background: #bae6fd;
+    border-color: #38bdf8;
+  }
+  body:not(.workspace-panel) #cookieList .ls-card-actions .ck-delete {
+    background: #ffe4e6;
+    color: #e11d48;
+    border-color: #fecdd3;
+  }
+  body:not(.workspace-panel) #cookieList .ls-card-actions .ck-delete:hover {
+    background: #fecdd3;
+    border-color: #fb7185;
+  }
+  body.dark-theme:not(.workspace-panel) #cookieList .ls-card-actions .ck-edit {
+    background: rgba(56, 189, 248, .14);
+    color: #38bdf8;
+    border-color: rgba(56, 189, 248, .28);
+  }
+  body.dark-theme:not(.workspace-panel) #cookieList .ls-card-actions .ck-delete {
+    background: rgba(251, 113, 133, .14);
+    color: #fb7185;
+    border-color: rgba(251, 113, 133, .28);
+  }
+  body:not(.workspace-panel) #cookieList .ck-details {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+
+  /* Storage panel */
+  body:not(.workspace-panel) #panel-ls {
+    background: var(--bg);
+  }
+  body:not(.workspace-panel) #panel-ls .pt-ls-title-wrap {
+    display: block;
+  }
+  body:not(.workspace-panel) #panel-ls .pt-ls-title-wrap > h2 {
+    display: none;
+  }
+  body:not(.workspace-panel) #panel-ls .pt-subtab-bar {
+    display: flex;
+    gap: 4px;
+    padding: 5px 8px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  body:not(.workspace-panel) #panel-ls .pt-subtab {
+    flex: 1;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  body:not(.workspace-panel) #lsCount {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  body:not(.workspace-panel) #lsContent {
+    margin: 8px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  body:not(.workspace-panel) #lsContent .ls-row {
+    margin-bottom: 6px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    overflow: hidden;
+  }
+  body:not(.workspace-panel) #lsContent .ls-row:last-child {
+    margin-bottom: 0;
+  }
+  body:not(.workspace-panel) #lsContent .ls-row-action,
+  body:not(.workspace-panel) #envmarkerList .env-delete {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 5px !important;
+    border-radius: 6px !important;
+    border: 1px solid transparent !important;
+    transition: border-color .12s, background-color .12s, color .12s;
+  }
+  body:not(.workspace-panel) #lsContent .ls-btn-load {
+    background: #e0f2fe;
+    color: #0284c7;
+    border-color: #bae6fd !important;
+  }
+  body:not(.workspace-panel) #lsContent .ls-btn-load:hover { background: #bae6fd; }
+  body:not(.workspace-panel) #lsContent .ls-btn-delete,
+  body:not(.workspace-panel) #envmarkerList .env-delete {
+    background: #ffe4e6 !important;
+    color: #e11d48 !important;
+    border-color: #fecdd3 !important;
+  }
+  body:not(.workspace-panel) #lsContent .ls-btn-delete:hover,
+  body:not(.workspace-panel) #envmarkerList .env-delete:hover { background: #fecdd3 !important; }
+  body.dark-theme:not(.workspace-panel) #lsContent .ls-btn-load {
+    background: rgba(56, 189, 248, .14);
+    color: #38bdf8;
+    border-color: rgba(56, 189, 248, .28) !important;
+  }
+  body.dark-theme:not(.workspace-panel) #lsContent .ls-btn-delete,
+  body.dark-theme:not(.workspace-panel) #envmarkerList .env-delete {
+    background: rgba(251, 113, 133, .14) !important;
+    color: #fb7185 !important;
+    border-color: rgba(251, 113, 133, .28) !important;
+  }
+
+  /* Environment Marker panel */
+  body:not(.workspace-panel) #panel-envmarker {
+    background: var(--bg);
+  }
+  body:not(.workspace-panel) #envmarkerList {
+    margin: 8px;
+    padding: 8px !important;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  body:not(.workspace-panel) #envmarkerList .env-row {
+    border-radius: 8px !important;
+    margin-bottom: 6px !important;
+    background: var(--bg) !important;
+  }
+  body:not(.workspace-panel) #envmarkerList .env-row:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  /* Geolocation panel */
+  body:not(.workspace-panel) #panel-geo {
+    background: var(--bg);
+  }
+  body:not(.workspace-panel) #panel-geo .pt-geo-card {
+    margin: 8px;
+    padding: 12px 14px !important;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  body:not(.workspace-panel) #panel-geo .pt-geo-note {
+    border-radius: 8px !important;
+  }
+
+  /* Network Mock panel (vertical stack for 420px) */
+  body:not(.workspace-panel) #panel-net {
+    background: var(--bg);
+  }
+  body:not(.workspace-panel) #panel-net > .net-panel {
+    gap: 8px;
+    padding: 8px;
+  }
+  body:not(.workspace-panel) #panel-net .net-toolbar {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+  }
+  body:not(.workspace-panel) #netRuleList {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  body:not(.workspace-panel) #panel-net .pt-net-log-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  body:not(.workspace-panel) #panel-net .net-log-header {
+    border-top: 0;
+    background: var(--card);
+  }
+
+  /* Headers Modifier panel */
+  body:not(.workspace-panel) #panel-headers {
+    background: var(--bg);
+  }
+  body:not(.workspace-panel) #hdrInfo {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  body:not(.workspace-panel) #hdrInfo:empty {
+    display: none;
+  }
+  body:not(.workspace-panel) #hdrRuleList {
+    margin: 8px;
+    padding: 8px !important;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+
+  /* Settings panel (1-column cards for 420px) */
+  body:not(.workspace-panel) #panel-settings {
+    background: var(--bg);
+  }
+  body:not(.workspace-panel) #panel-settings .setting-group:not(.pt-settings-theme),
+  body:not(.workspace-panel) #panel-settings .pt-settings-theme {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+  }
+  body:not(.workspace-panel) #panel-settings .pt-settings-footer {
+    padding: 8px 10px !important;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+  }
+
+  /* Network Rules panel (compact popup card polish) */
+  body:not(.workspace-panel) #panel-rules {
+    background: var(--bg);
+  }
+  body:not(.workspace-panel) #rulesComposerBlock,
+  body:not(.workspace-panel) #rulesManageSection {
+    border: 1px solid var(--border) !important;
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  body:not(.workspace-panel) #panel-rules .rules-type-tile {
+    border-radius: 7px;
+  }
 </style>
 </head>
 <body>

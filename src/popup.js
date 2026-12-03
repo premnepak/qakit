@@ -1020,7 +1020,7 @@ const PANEL_LABELS = {
   net:        'Network Mock',
   rules:      'Network Rules',
   headers:    'Headers Modifier',
-  ls:         'Local Storage',
+  ls:         'Storage',
   time:       'Time & Epoch',
   utils:      'Encode & Decode',
   cookies:    'Cookie Manager',
