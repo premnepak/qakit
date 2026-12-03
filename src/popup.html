@@ -1422,7 +1422,7 @@
   body.workspace-panel .net-input, body.workspace-panel .net-select,
   body.workspace-panel .net-textarea, body.workspace-panel button { font-size: 13px !important; }
   body.workspace-panel .panel-nav {
-    min-height: 62px; padding: 16px 24px;
+    min-height: 48px; padding: 10px 24px;
     background: var(--surface); border-bottom: 1px solid var(--border);
   }
   body.workspace-panel .panel-nav-title {
@@ -1579,6 +1579,849 @@
     body.workspace-panel #rulesBuilderHeaders > div:nth-of-type(3) {
       grid-template-columns: minmax(0, 1fr) !important;
     }
+  }
+  .pt-ws-only { display: none; }
+  body.workspace-panel .pt-ws-only { display: block; }
+  body.workspace-panel .pt-popup-only { display: none !important; }
+  body.workspace-panel #panel-pagetools {
+    background: var(--bg);
+  }
+  body.workspace-panel #panel-pagetools > .pt-subtab-bar {
+    display: none !important;
+  }
+  body.workspace-panel #ptsub-inspect .pt-inspect-scroll {
+    padding: 20px 28px !important;
+    gap: 14px !important;
+  }
+  body.workspace-panel .pt-ws-header {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  body.workspace-panel .pt-ws-eyebrow {
+    color: var(--accent);
+    font-size: 10.5px;
+    font-weight: 750;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  body.workspace-panel .pt-ws-header h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 750;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+  }
+  body.workspace-panel .pt-ws-header p {
+    margin: 0;
+    max-width: 640px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  body.workspace-panel .pt-inspect-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  body.workspace-panel #ptsub-inspect .pt-tool-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    white-space: normal;
+    padding: 14px 16px !important;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    letter-spacing: normal;
+    box-shadow: 0 2px 10px rgba(17, 42, 48, .04);
+    transition: border-color .15s, box-shadow .15s, transform .15s, background-color .15s;
+  }
+  body.workspace-panel #ptsub-inspect .pt-tool-btn:hover {
+    border-color: var(--accent);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 8px 22px rgba(17, 42, 48, .08);
+    transform: translateY(-1px);
+  }
+  body.workspace-panel #ptsub-inspect .pt-tool-btn.active {
+    background: var(--accent-light);
+    border-color: var(--accent);
+    color: var(--text);
+    box-shadow: 0 0 0 2px rgba(11, 135, 99, .18);
+    animation: none;
+  }
+  body.workspace-panel .pt-ws-card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 100%;
+  }
+  body.workspace-panel .pt-ws-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  body.workspace-panel .pt-ws-card-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    flex-shrink: 0;
+  }
+  body.workspace-panel .pt-ws-card-icon.tone-emerald { background: #e4f6ee; color: #0b8763; }
+  body.workspace-panel .pt-ws-card-icon.tone-indigo  { background: #e0e7ff; color: #4f46e5; }
+  body.workspace-panel .pt-ws-card-icon.tone-amber   { background: #fef3c7; color: #d97706; }
+  body.workspace-panel .pt-ws-card-icon.tone-rose    { background: #ffe4e6; color: #e11d48; }
+  body.dark-theme.workspace-panel .pt-ws-card-icon.tone-emerald { background: rgba(40,185,139,.15); color: #3dd6a3; }
+  body.dark-theme.workspace-panel .pt-ws-card-icon.tone-indigo  { background: rgba(129,140,248,.15); color: #818cf8; }
+  body.dark-theme.workspace-panel .pt-ws-card-icon.tone-amber   { background: rgba(251,191,36,.15); color: #fbbf24; }
+  body.dark-theme.workspace-panel .pt-ws-card-icon.tone-rose    { background: rgba(251,113,133,.15); color: #fb7185; }
+  body.workspace-panel .pt-ws-card-status {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 650;
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  body.workspace-panel .pt-ws-card-status::after { content: 'Launch'; }
+  body.workspace-panel #ptsub-inspect .pt-tool-btn.active .pt-ws-card-status::after { content: 'Active'; }
+  body.workspace-panel #ptsub-inspect .pt-tool-btn.active .pt-ws-card-status {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  body.workspace-panel .pt-ws-card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  body.workspace-panel .pt-ws-card-desc {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  body.workspace-panel .pt-ws-guide {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  body.workspace-panel .pt-ws-guide-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  body.workspace-panel .pt-ws-guide-item strong {
+    font-size: 12.5px;
+    color: var(--text);
+  }
+  body.workspace-panel .pt-ws-guide-item span {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  body.workspace-panel .pt-ws-guide kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--card);
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+  }
+  @media (max-width: 820px) {
+    body.workspace-panel #ptsub-responsive { grid-template-columns: minmax(0, 1fr); }
+    body.workspace-panel .pt-vp-toolbar { justify-content: flex-start; }
+  }
+  @media (max-width: 720px) {
+    body.workspace-panel #ptsub-inspect .pt-inspect-scroll { padding: 18px !important; }
+    body.workspace-panel .pt-inspect-grid,
+    body.workspace-panel .pt-ws-guide { grid-template-columns: minmax(0, 1fr) !important; }
+  }
+  /* Workspace Responsive tab */
+  body.workspace-panel #ptsub-responsive {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.6fr) minmax(260px, .85fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    gap: 14px 18px;
+    padding: 20px 28px;
+    overflow-y: auto;
+  }
+  body.workspace-panel #ptsub-responsive.pt-sub:not(.active) {
+    display: none !important;
+  }
+  body.workspace-panel .pt-vp-toolbar {
+    justify-content: flex-end;
+    align-self: center;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    gap: 10px !important;
+  }
+  body.workspace-panel .pt-vp-toolbar > span {
+    display: none;
+  }
+  body.workspace-panel #vpLaunchBtn {
+    padding: 10px 18px !important;
+    border-radius: 9px;
+    font-size: 13px !important;
+    font-weight: 650;
+    box-shadow: 0 2px 10px rgba(11, 135, 99, .18);
+  }
+  body.workspace-panel #vpPresetList {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 8px !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  body.workspace-panel #vpPresetList > div:not(.vp-item) {
+    grid-column: 1 / -1;
+    font-size: 12px !important;
+    text-align: left !important;
+    padding: 4px 2px !important;
+  }
+  body.workspace-panel #vpPresetList .vp-item {
+    padding: 10px 12px;
+    border-radius: 10px;
+    gap: 8px;
+    background: var(--surface);
+    box-shadow: 0 2px 8px rgba(17, 42, 48, .03);
+  }
+  body.workspace-panel #vpPresetList .vp-item.vp-item-checked {
+    background: var(--accent-light);
+    border-color: var(--accent);
+  }
+  body.workspace-panel #vpPresetList .vp-item input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+  body.workspace-panel #vpPresetList .vp-item input:not([type="checkbox"]) {
+    font-size: 13px !important;
+  }
+  body.workspace-panel #vpPresetList .vp-item input[type="number"] {
+    width: 54px !important;
+    padding: 2px 3px !important;
+  }
+  body.workspace-panel #vpPresetList .vp-item span {
+    font-size: 12.5px !important;
+  }
+  body.workspace-panel #vpPresetList .vp-item-del {
+    font-size: 12px !important;
+    padding: 3px 6px;
+  }
+  body.workspace-panel .pt-vp-add {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px;
+    background: var(--surface) !important;
+    box-shadow: 0 2px 10px rgba(17, 42, 48, .04);
+  }
+  body.workspace-panel .pt-vp-add > div:first-child {
+    font-size: 13.5px !important;
+    margin-bottom: 0 !important;
+  }
+  body.workspace-panel .pt-vp-add-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 8px !important;
+    align-items: center;
+  }
+  body.workspace-panel #vpNewName {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 36px;
+    padding: 7px 11px !important;
+    font-size: 13px !important;
+    border-radius: 8px;
+  }
+  body.workspace-panel #vpNewW,
+  body.workspace-panel #vpNewH {
+    width: 100% !important;
+    min-height: 36px;
+    padding: 7px 10px !important;
+    font-size: 13px !important;
+    border-radius: 8px;
+  }
+  body.workspace-panel #vpAddBtn {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 36px;
+    padding: 8px 14px !important;
+    border-radius: 8px;
+    font-size: 13px !important;
+    font-weight: 600;
+  }
+  body.workspace-panel .pt-vp-tip {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  /* Workspace Metadata tab */
+  body.workspace-panel #ptsub-meta {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 12px 16px;
+    padding: 18px 26px;
+  }
+  body.workspace-panel #ptsub-meta.pt-sub:not(.active) {
+    display: none !important;
+  }
+  body.workspace-panel .pt-meta-toolbar {
+    justify-content: flex-end;
+    align-self: center;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    gap: 8px !important;
+  }
+  body.workspace-panel .pt-meta-toolbar > span {
+    display: none;
+  }
+  body.workspace-panel #metaRefreshBtn,
+  body.workspace-panel #metaCopyBtn,
+  body.workspace-panel #metaExportBtn {
+    min-height: 34px;
+    padding: 6px 12px !important;
+    border-radius: 8px;
+    font-size: 12.5px !important;
+  }
+  body.workspace-panel #metaExportMenu {
+    min-width: 140px !important;
+    padding: 6px !important;
+    border-radius: 8px !important;
+  }
+  body.workspace-panel #metaExportMenu .audit-export-item {
+    padding: 7px 10px !important;
+    font-size: 12.5px !important;
+  }
+  body.workspace-panel #metaContent {
+    grid-column: 1 / -1;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--surface);
+  }
+  body.workspace-panel #metaContent > div[style*="text-align:center"] {
+    padding: 28px 16px !important;
+    font-size: 13px !important;
+  }
+  body.workspace-panel #metaContent .meta-section-title {
+    padding: 7px 14px;
+    font-size: 10.5px;
+    font-weight: 750;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+  body.workspace-panel #metaContent .meta-row {
+    display: grid;
+    grid-template-columns: 165px minmax(0, 1fr);
+    gap: 10px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    line-height: 1.38;
+    border-bottom: 1px solid var(--border);
+    transition: background-color .1s;
+  }
+  body.workspace-panel #metaContent .meta-row:hover {
+    background: var(--card);
+  }
+  body.workspace-panel #metaContent .meta-row:last-child {
+    border-bottom: 0;
+  }
+  body.workspace-panel #metaContent .meta-label {
+    font-weight: 600;
+    color: var(--muted);
+  }
+  body.workspace-panel #metaContent .meta-val {
+    color: var(--text);
+    word-break: break-word;
+  }
+  /* Workspace Page Audit panel */
+  .pt-audit-head { display: contents; }
+  body.workspace-panel #panel-audit > .panel-nav {
+    display: none !important;
+  }
+  body.workspace-panel #panel-audit.active {
+    display: flex !important;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 24px 16px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  body.workspace-panel .pt-audit-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    width: auto !important;
+    margin: 0 -24px;
+    padding: 10px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  body.workspace-panel .pt-audit-head .pt-ws-header {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+  body.workspace-panel .pt-audit-head .pt-ws-eyebrow {
+    display: none;
+  }
+  body.workspace-panel .pt-audit-head h2 {
+    display: block;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  body.workspace-panel .pt-audit-head p {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0;
+    white-space: normal;
+  }
+  body.workspace-panel #panel-audit .ls-toolbar {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    display: flex;
+    align-items: center;
+    gap: 6px !important;
+    flex-shrink: 0;
+  }
+  body.workspace-panel #panel-audit .ls-toolbar > span {
+    display: none;
+  }
+  body.workspace-panel #panel-audit .ls-toolbar .pt-ws-only {
+    display: inline;
+  }
+  body.workspace-panel #auditRunBtn {
+    min-height: 32px;
+    padding: 5px 14px !important;
+    border-radius: 7px;
+    font-size: 12.5px !important;
+    font-weight: 650;
+  }
+  body.workspace-panel #auditExportBtn,
+  body.workspace-panel #auditClearBtn {
+    min-height: 32px;
+    padding: 5px 11px !important;
+    border-radius: 7px;
+    font-size: 12px !important;
+    font-weight: 600;
+  }
+  body.workspace-panel #auditExportMenu {
+    min-width: 130px !important;
+    padding: 5px !important;
+    border-radius: 8px !important;
+  }
+  body.workspace-panel #auditExportMenu .audit-export-item {
+    padding: 6px 9px !important;
+    font-size: 12px !important;
+  }
+  body.workspace-panel #auditPageHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 4px 2px !important;
+    border: 0 !important;
+    background: transparent !important;
+    flex-shrink: 0;
+  }
+  body.workspace-panel #auditPageHeader .audit-page-title {
+    font-size: 12.5px;
+    font-weight: 650;
+    margin-right: 8px;
+  }
+  body.workspace-panel #auditPageHeader .audit-page-url {
+    font-size: 11.5px;
+    margin-top: 0;
+  }
+  body.workspace-panel #auditPageHeader .audit-page-ts {
+    font-size: 11.5px;
+    margin-top: 0;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  body.workspace-panel #auditSubTabBar {
+    gap: 14px;
+    padding: 0 2px;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    background: transparent !important;
+    flex-shrink: 0;
+  }
+  body.workspace-panel #auditSubTabBar .pt-subtab {
+    flex: 0 0 auto;
+    padding: 7px 4px;
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 12.5px !important;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  body.workspace-panel #auditSubTabBar .pt-subtab:hover:not(.active) {
+    background: transparent;
+    color: var(--text);
+  }
+  body.workspace-panel #auditSubTabBar .pt-subtab.active {
+    background: transparent;
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  body.workspace-panel #panel-audit > .ddl-panel {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  body.workspace-panel #panel-audit .empty {
+    padding: 42px 20px;
+  }
+  body.workspace-panel #panel-audit .empty-text {
+    font-size: 13.5px;
+  }
+  body.workspace-panel #panel-audit .audit-summary {
+    padding: 12px 14px;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  body.workspace-panel #panel-audit .audit-chip {
+    padding: 10px 14px;
+    border-radius: 9px;
+    min-width: 96px;
+  }
+  body.workspace-panel #panel-audit .audit-section-title {
+    padding: 8px 14px;
+    font-size: 11px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+  body.workspace-panel #panel-audit .audit-item {
+    padding: 8px 14px;
+    transition: background-color .1s;
+  }
+  body.workspace-panel #panel-audit .audit-item:hover {
+    background: var(--card);
+  }
+  body.workspace-panel #panel-audit .audit-item-label {
+    font-size: 12.5px !important;
+  }
+  body.workspace-panel #panel-audit .audit-item-url {
+    font-size: 11.5px;
+  }
+  body.workspace-panel #panel-audit .audit-ok-row {
+    padding: 10px 14px;
+    font-size: 12.5px;
+  }
+  body.workspace-panel #panel-audit .audit-note {
+    padding: 8px 14px;
+    font-size: 12px;
+  }
+  body.workspace-panel #panel-audit .audit-subrun-bar {
+    padding: 9px 14px;
+    font-size: 12.5px;
+    gap: 10px;
+  }
+  body.workspace-panel #panel-audit .audit-subrun-bar button {
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 12.5px;
+  }
+  @media (max-width: 820px) {
+    body.workspace-panel #ptsub-responsive,
+    body.workspace-panel #ptsub-meta { grid-template-columns: minmax(0, 1fr); }
+    body.workspace-panel .pt-vp-toolbar,
+    body.workspace-panel .pt-meta-toolbar,
+    body.workspace-panel #panel-audit > .ls-toolbar { justify-content: flex-start; }
+  }
+  /* Workspace Analytics panel */
+  .pt-ddl-head, .pt-ddl-filters { display: contents; }
+  body.workspace-panel #panel-ddl > .panel-nav {
+    display: none !important;
+  }
+  body.workspace-panel #panel-ddl.active {
+    display: flex !important;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 24px 16px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  body.workspace-panel .pt-ddl-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    width: auto !important;
+    margin: 0 -24px;
+    padding: 10px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  body.workspace-panel .pt-ddl-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  body.workspace-panel .pt-ddl-title-wrap h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  body.workspace-panel .pt-ddl-filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 420px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  body.workspace-panel .pt-ddl-row {
+    display: contents !important;
+  }
+  body.workspace-panel #searchInput {
+    flex: 1 1 220px;
+    max-width: 360px;
+    min-height: 32px;
+    padding: 6px 11px !important;
+    border-radius: 7px;
+    font-size: 12.5px !important;
+  }
+  body.workspace-panel #ddlPlatformFilter,
+  body.workspace-panel #ddlEventTypeFilter {
+    min-height: 32px;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+    padding: 5px 10px !important;
+    border-radius: 7px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    font-size: 12px !important;
+    background: var(--card) !important;
+  }
+  body.workspace-panel #ddlEventCount {
+    font-size: 11.5px !important;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  body.workspace-panel #ddlEventCount:empty {
+    display: none;
+  }
+  body.workspace-panel #ddlList {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--surface);
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: auto;
+  }
+  body.workspace-panel #ddlList > * {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  body.workspace-panel #ddlList .empty {
+    padding: 44px 20px;
+  }
+  body.workspace-panel #ddlList .empty-text {
+    font-size: 13.5px;
+  }
+  @media (max-width: 720px) {
+    body.workspace-panel #ptsub-responsive,
+    body.workspace-panel #ptsub-meta,
+    body.workspace-panel #ptsub-screenshot { padding: 18px; }
+    body.workspace-panel #vpPresetList { grid-template-columns: minmax(0, 1fr); }
+    body.workspace-panel #metaContent .meta-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  }
+  /* Workspace Screenshot & Markup tab */
+  .pt-ss-export { display: contents; }
+  body.workspace-panel #ptsub-screenshot {
+    padding: 20px 28px;
+    gap: 12px;
+    overflow-y: auto !important;
+  }
+  body.workspace-panel .pt-ss-actions {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  body.workspace-panel .pt-ss-actions > button {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    white-space: normal;
+    padding: 14px 16px !important;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    letter-spacing: normal;
+    box-shadow: 0 2px 10px rgba(17, 42, 48, .04);
+    transition: border-color .15s, box-shadow .15s, transform .15s;
+  }
+  body.workspace-panel .pt-ss-actions > button:hover {
+    border-color: var(--accent);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 8px 22px rgba(17, 42, 48, .08);
+    transform: translateY(-1px);
+  }
+  body.workspace-panel .pt-ws-card-icon.tone-blue { background: #e0f2fe; color: #0284c7; }
+  body.dark-theme.workspace-panel .pt-ws-card-icon.tone-blue { background: rgba(56,189,248,.15); color: #38bdf8; }
+  body.workspace-panel .pt-ss-kbd {
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    font-weight: 600;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  body.workspace-panel #ssAnnotateToolbar {
+    padding: 12px 16px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 11px;
+    background: var(--surface) !important;
+    gap: 10px !important;
+  }
+  body.workspace-panel #ssAnnotateToolbar > span {
+    font-size: 13px !important;
+  }
+  body.workspace-panel #ss-annotatePageBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 7px 14px !important;
+    border-radius: 8px;
+    font-size: 13px !important;
+    font-weight: 600;
+  }
+  body.workspace-panel #ssUndoBtn,
+  body.workspace-panel #ssClearAnnotBtn {
+    min-height: 36px;
+    padding: 7px 12px !important;
+    border-radius: 8px;
+    font-size: 13px !important;
+  }
+  body.workspace-panel .pt-ss-stage {
+    flex: 0 1 auto !important;
+    min-height: 120px !important;
+    max-height: calc(100vh - 380px);
+    padding: 18px !important;
+    border: 1.5px dashed var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 10px !important;
+  }
+  body.workspace-panel #ssStatus {
+    font-size: 13px !important;
+  }
+  body.workspace-panel #ssCanvas {
+    max-height: calc(100vh - 420px);
+    width: auto !important;
+    max-width: 100%;
+    border-radius: 8px !important;
+  }
+  body.workspace-panel .pt-ss-export {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--surface);
+  }
+  body.workspace-panel .pt-ss-export-label {
+    margin-right: auto;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  body.workspace-panel .pt-ss-export button {
+    min-height: 36px;
+    padding: 7px 14px !important;
+    border-radius: 8px;
+    font-size: 13px !important;
+  }
+  body.workspace-panel .pt-ss-export button .pt-ws-only {
+    display: inline;
+  }
+  @media (max-width: 820px) {
+    body.workspace-panel #ptsub-responsive { grid-template-columns: minmax(0, 1fr); }
+    body.workspace-panel .pt-vp-toolbar { justify-content: flex-start; }
+  }
+  @media (max-width: 720px) {
+    body.workspace-panel .pt-ss-actions { grid-template-columns: minmax(0, 1fr); }
+    body.workspace-panel .pt-ss-export { flex-wrap: wrap; justify-content: flex-start; }
   }
   body.workspace-panel ::-webkit-scrollbar { width: 8px; }
   body.workspace-panel .panel:not(#panel-rules) > :not(.panel-nav) {
@@ -1927,20 +2770,81 @@
 
   <!-- Inspect / Spacing / Ruler sub-panel -->
   <div class="pt-sub active" id="ptsub-inspect" style="flex-direction:column;flex:1;min-height:0;overflow:hidden">
-  <div style="padding:10px;gap:8px;overflow-y:auto;flex:1;display:flex;flex-direction:column;min-height:0">
+  <div class="pt-inspect-scroll" style="padding:10px;gap:8px;overflow-y:auto;flex:1;display:flex;flex-direction:column;min-height:0">
 
-    <!-- Tool buttons — same style, accent when active -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-      <button class="pt-tool-btn" id="pt-inspectBtn" title="Toggle Element Inspector — hover to see tag/class/ID/testid/selector/xpath" style="padding:10px 6px;font-size:9.5px">🔍 Element Inspector</button>
-      <button class="pt-tool-btn" id="pt-spacingBtn" title="Toggle Spacing Inspector — hover to see W×H, margin, padding, colours, font" style="padding:10px 6px;font-size:9.5px">📐 Spacing Inspector</button>
-      <button class="pt-tool-btn" id="pt-rulerBtn" title="Ruler — click to set start point, move to measure pixel distance"   style="padding:10px 6px;font-size:9.5px">📏 Ruler</button>
-      <button class="pt-tool-btn" id="pt-annotateBtn" title="Annotate Page — draw on the live page with pen, rect, arrow, text" style="padding:10px 6px;font-size:9.5px">✏ Annotate Page</button>
+    <div class="pt-ws-only pt-ws-header">
+      <span class="pt-ws-eyebrow">Page Tools</span>
+      <h2>Inspector &amp; Page Tools</h2>
+      <p>Activate live on-page inspection, spacing measurement, pixel ruler, or visual annotation on the selected target tab.</p>
     </div>
 
-    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:9px;color:var(--muted);line-height:1.5">
+    <!-- Tool buttons — same style, accent when active -->
+    <div class="pt-inspect-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      <button class="pt-tool-btn" id="pt-inspectBtn" title="Toggle Element Inspector — hover to see tag/class/ID/testid/selector/xpath" style="padding:10px 6px;font-size:9.5px">
+        <span class="pt-popup-only">🔍 Element Inspector</span>
+        <span class="pt-ws-only pt-ws-card">
+          <span class="pt-ws-card-top">
+            <span class="pt-ws-card-icon tone-emerald" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></span>
+            <span class="pt-ws-card-status"></span>
+          </span>
+          <span class="pt-ws-card-title">Element Inspector</span>
+          <span class="pt-ws-card-desc">Inspect DOM tags, classes, IDs, test IDs, CSS selectors, and XPath.</span>
+        </span>
+      </button>
+      <button class="pt-tool-btn" id="pt-spacingBtn" title="Toggle Spacing Inspector — hover to see W×H, margin, padding, colours, font" style="padding:10px 6px;font-size:9.5px">
+        <span class="pt-popup-only">📐 Spacing Inspector</span>
+        <span class="pt-ws-only pt-ws-card">
+          <span class="pt-ws-card-top">
+            <span class="pt-ws-card-icon tone-indigo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span>
+            <span class="pt-ws-card-status"></span>
+          </span>
+          <span class="pt-ws-card-title">Spacing Inspector</span>
+          <span class="pt-ws-card-desc">Measure box dimensions, margins, padding, typography, and colors.</span>
+        </span>
+      </button>
+      <button class="pt-tool-btn" id="pt-rulerBtn" title="Ruler — click to set start point, move to measure pixel distance" style="padding:10px 6px;font-size:9.5px">
+        <span class="pt-popup-only">📏 Ruler</span>
+        <span class="pt-ws-only pt-ws-card">
+          <span class="pt-ws-card-top">
+            <span class="pt-ws-card-icon tone-amber" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></svg></span>
+            <span class="pt-ws-card-status"></span>
+          </span>
+          <span class="pt-ws-card-title">Pixel Ruler</span>
+          <span class="pt-ws-card-desc">Click to set an origin point and measure live pixel distances across the page.</span>
+        </span>
+      </button>
+      <button class="pt-tool-btn" id="pt-annotateBtn" title="Annotate Page — draw on the live page with pen, rect, arrow, text" style="padding:10px 6px;font-size:9.5px">
+        <span class="pt-popup-only">✏ Annotate Page</span>
+        <span class="pt-ws-only pt-ws-card">
+          <span class="pt-ws-card-top">
+            <span class="pt-ws-card-icon tone-rose" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+            <span class="pt-ws-card-status"></span>
+          </span>
+          <span class="pt-ws-card-title">Annotate Page</span>
+          <span class="pt-ws-card-desc">Draw freehand, rectangles, arrows, and callout text directly on the live page.</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="pt-popup-only" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:9px;color:var(--muted);line-height:1.5">
       <strong style="color:var(--text)">Tip:</strong> Click a tool to activate it on the page. 
       <strong>Inspector</strong> — hover elements, click to pin &amp; copy values, Esc to exit. 
       <strong>Annotate</strong> — draws SVG over the page, 📸 to capture.
+    </div>
+
+    <div class="pt-ws-only pt-ws-guide">
+      <div class="pt-ws-guide-item">
+        <strong>Element &amp; Spacing</strong>
+        <span>Hover any element on the target tab, <kbd>Click</kbd> to pin the floating panel and copy selectors, and press <kbd>Esc</kbd> to exit.</span>
+      </div>
+      <div class="pt-ws-guide-item">
+        <strong>Pixel Ruler</strong>
+        <span><kbd>Click</kbd> to anchor the start point, move your cursor to measure width, height, and diagonal distance, then press <kbd>Esc</kbd>.</span>
+      </div>
+      <div class="pt-ws-guide-item">
+        <strong>Page Annotation</strong>
+        <span>Sketch callouts directly over the live DOM and click the toolbar camera icon to capture an annotated screenshot.</span>
+      </div>
     </div>
 
   </div>
@@ -1948,8 +2852,13 @@
 
   <!-- Responsive Viewer sub-panel -->
   <div class="pt-sub" id="ptsub-responsive" style="flex-direction:column;flex:1;min-height:0">
+    <div class="pt-ws-only pt-ws-header">
+      <span class="pt-ws-eyebrow">Responsive Preview</span>
+      <h2>Viewport Presets</h2>
+      <p>Choose up to 6 screen sizes, edit dimensions inline, or add custom viewports to preview side by side.</p>
+    </div>
     <!-- Top toolbar -->
-    <div style="padding:6px 8px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--surface);display:flex;gap:6px;align-items:center">
+    <div class="pt-vp-toolbar" style="padding:6px 8px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--surface);display:flex;gap:6px;align-items:center">
       <span style="font-size:9px;color:var(--muted);flex:1">Select up to 6 viewports, then launch</span>
       <button class="btn-accent" id="vpLaunchBtn" title="Launch responsive preview overlay — shows selected viewports side by side" style="padding:4px 10px;font-size:9px;white-space:nowrap">↗ Launch Preview</button>
     </div>
@@ -1958,20 +2867,26 @@
     <div id="vpPresetList" style="overflow-y:auto;flex:1;padding:6px;display:flex;flex-direction:column;gap:3px;min-height:0"></div>
 
     <!-- Add custom viewport -->
-    <div style="padding:6px 8px;border-top:1px solid var(--border);flex-shrink:0;background:var(--surface)">
+    <div class="pt-vp-add" style="padding:6px 8px;border-top:1px solid var(--border);flex-shrink:0;background:var(--surface)">
       <div style="font-size:9px;font-weight:700;color:var(--text);margin-bottom:4px">+ Add Custom Viewport</div>
-      <div style="display:flex;gap:4px;align-items:center">
+      <div class="pt-vp-add-row" style="display:flex;gap:4px;align-items:center">
         <input id="vpNewName" class="net-input" placeholder="Name" style="flex:1;padding:4px 6px;font-size:9px" />
         <input id="vpNewW" class="net-input" type="number" placeholder="W" style="width:55px;padding:4px 5px;font-size:9px" />
         <span style="font-size:9px;color:var(--muted)">×</span>
         <input id="vpNewH" class="net-input" type="number" placeholder="H" style="width:55px;padding:4px 5px;font-size:9px" />
         <button class="btn-accent" id="vpAddBtn" title="Add custom viewport to list" style="padding:4px 10px;font-size:9px">Add</button>
       </div>
+      <div class="pt-ws-only pt-vp-tip">Tip: Click any preset name or dimension to edit inline. Up to 6 viewports can be previewed side by side.</div>
     </div>
   </div>
 
   <!-- Screenshot sub-panel -->
   <div class="pt-sub" id="ptsub-screenshot" style="flex-direction:column;flex:1;min-height:0;overflow:hidden">
+    <div class="pt-ws-only pt-ws-header">
+      <span class="pt-ws-eyebrow">Capture &amp; Markup</span>
+      <h2>Screenshots &amp; Markup</h2>
+      <p>Capture the full page, a selected region, or a single element—or annotate directly on the live page.</p>
+    </div>
 
     <!-- Annotation toolbar — uses the full in-page annotation engine -->
     <div id="ssAnnotateToolbar" style="display:flex;gap:5px;align-items:center;padding:5px 8px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0">
@@ -1982,26 +2897,64 @@
     </div>
 
     <!-- Canvas area — scrollable, takes remaining space -->
-    <div style="flex:1;overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:5px;min-height:0">
+    <div class="pt-ss-stage" style="flex:1;overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:5px;min-height:0">
       <div id="ssStatus" style="font-size:9px;color:var(--muted)">Choose Full Page or Region capture. Annotate before or after capturing.</div>
       <div id="ssProgress" style="display:none;height:3px;background:var(--accent);border-radius:2px;animation:progressPulse 1s ease-in-out infinite"></div>
       <canvas id="ssCanvas" style="display:none;width:100%;border-radius:5px;border:1px solid var(--border);cursor:crosshair;touch-action:none;pointer-events:auto"></canvas>
     </div>
 
     <!-- Bottom action bar — flex-shrink:0 keeps it always visible -->
-    <div style="display:flex;gap:5px;padding:6px 8px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0">
-      <button class="btn-accent" id="ss-fullBtn"   title="Capture full page — Ctrl+Shift+F / Cmd+Shift+F" style="flex:1;font-size:9px;padding:6px 4px">📄 Full Page</button>
-      <button class="btn-ghost"  id="ss-regionBtn" title="Select a region to capture — Ctrl+Shift+Z / Cmd+Shift+Z" style="flex:1;font-size:9px;padding:6px 4px">⬚ Region</button>
-      <button class="btn-ghost workspace-element-capture" id="ss-elementBtn" title="Select an element to capture">Element</button>
-      <button class="btn-ghost"  id="ssCopyBtn"    title="Copy screenshot to clipboard" style="font-size:9px;padding:6px 8px">⎘</button>
-      <button class="btn-accent" id="ssSaveBtn"    title="Save screenshot as PNG"       style="font-size:9px;padding:6px 10px">⬇ Save</button>
-      <button class="btn-ghost"  id="ssClearBtn"   title="Clear screenshot canvas"      style="font-size:9px;padding:6px 7px">✕</button>
+    <div class="pt-ss-actions" style="display:flex;gap:5px;padding:6px 8px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0">
+      <button class="btn-accent" id="ss-fullBtn" title="Capture full page — Ctrl+Shift+F / Cmd+Shift+F" style="flex:1;font-size:9px;padding:6px 4px">
+        <span class="pt-popup-only">📄 Full Page</span>
+        <span class="pt-ws-only pt-ws-card">
+          <span class="pt-ws-card-top">
+            <span class="pt-ws-card-icon tone-emerald" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg></span>
+            <span class="pt-ss-kbd">Ctrl+Shift+F</span>
+          </span>
+          <span class="pt-ws-card-title">Full Page</span>
+          <span class="pt-ws-card-desc">Scroll and stitch the entire document into one PNG.</span>
+        </span>
+      </button>
+      <button class="btn-ghost" id="ss-regionBtn" title="Select a region to capture — Ctrl+Shift+Z / Cmd+Shift+Z" style="flex:1;font-size:9px;padding:6px 4px">
+        <span class="pt-popup-only">⬚ Region</span>
+        <span class="pt-ws-only pt-ws-card">
+          <span class="pt-ws-card-top">
+            <span class="pt-ws-card-icon tone-blue" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3a2 2 0 0 0-2 2v2m18-2a2 2 0 0 0-2-2h-2M3 17v2a2 2 0 0 0 2 2h2m10 0h2a2 2 0 0 0 2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg></span>
+            <span class="pt-ss-kbd">Ctrl+Shift+Z</span>
+          </span>
+          <span class="pt-ws-card-title">Region Capture</span>
+          <span class="pt-ws-card-desc">Drag to crop any custom area on the target page.</span>
+        </span>
+      </button>
+      <button class="btn-ghost workspace-element-capture" id="ss-elementBtn" title="Select an element to capture">
+        <span class="pt-popup-only">Element</span>
+        <span class="pt-ws-only pt-ws-card">
+          <span class="pt-ws-card-top">
+            <span class="pt-ws-card-icon tone-indigo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="3"/></svg></span>
+            <span class="pt-ss-kbd">Click</span>
+          </span>
+          <span class="pt-ws-card-title">Element Capture</span>
+          <span class="pt-ws-card-desc">Hover and click a specific DOM element to capture it.</span>
+        </span>
+      </button>
+      <div class="pt-ss-export">
+        <span class="pt-ws-only pt-ss-export-label">Export or clear the captured preview</span>
+        <button class="btn-ghost"  id="ssCopyBtn"    title="Copy screenshot to clipboard" style="font-size:9px;padding:6px 8px">⎘<span class="pt-ws-only" style="margin-left:5px">Copy</span></button>
+        <button class="btn-accent" id="ssSaveBtn"    title="Save screenshot as PNG"       style="font-size:9px;padding:6px 10px">⬇ Save</button>
+        <button class="btn-ghost"  id="ssClearBtn"   title="Clear screenshot canvas"      style="font-size:9px;padding:6px 7px">✕<span class="pt-ws-only" style="margin-left:5px">Clear</span></button>
+      </div>
     </div>
   </div>
 
   <!-- Metadata sub-panel -->
   <div class="pt-sub" id="ptsub-meta" style="flex-direction:column;flex:1;min-height:0">
-    <div style="padding:5px 8px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:6px;background:var(--surface)">
+    <div class="pt-ws-only pt-ws-header">
+      <span class="pt-ws-eyebrow">SEO &amp; Social</span>
+      <h2>Page Metadata</h2>
+      <p>Inspect Core SEO tags, Open Graph, Twitter Cards, JSON-LD blocks, headings, and document stats.</p>
+    </div>
+    <div class="pt-meta-toolbar" style="padding:5px 8px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:6px;background:var(--surface)">
       <span style="font-size:9px;color:var(--muted);flex:1">SEO meta tags, Open Graph, page stats</span>
       <button class="btn-accent" id="metaRefreshBtn" title="Load page metadata — SEO tags, OG, page stats" style="padding:4px 10px;font-size:9px">↻ Load</button>
       <button class="btn-ghost"  id="metaCopyBtn"   title="Copy all metadata as text" style="padding:4px 8px;font-size:9px" disabled>⎘</button>
@@ -2040,29 +2993,36 @@
 
 <!-- Analytics Panel -->
 <div class="panel" id="panel-ddl">
-  <!-- Row 1: Search + event type filter -->
-  <div style="padding:5px 8px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:5px;background:var(--surface)">
-    <input class="search" id="searchInput" placeholder="🔍 Search (comma-separated, e.g. wae, ddl)" value="" title="Multiple terms separated by commas/spaces (OR). Use +term for AND, -term to exclude." style="margin:0;flex:1;padding:4px 8px;height:auto;font-size:10px" />
-    <select id="ddlEventTypeFilter" style="font-family:'JetBrains Mono',monospace;font-size:9px;padding:3px 4px;border:1px solid var(--border);border-radius:5px;background:var(--card);color:var(--text);cursor:pointer;max-width:90px">
-      <option value="">All types</option>
-    </select>
-  </div>
-  <!-- Row 2: Platform filter + live tail + event count -->
-  <div style="padding:3px 8px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:5px;background:var(--card)">
-    <select id="ddlPlatformFilter" style="font-family:'JetBrains Mono',monospace;font-size:9px;padding:2px 4px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text);cursor:pointer;flex:1">
-      <option value="">All platforms</option>
-      <option value="GTM">GTM / dataLayer</option>
-      <option value="DDL">DDL / digitalDataLayer</option>
-      <option value="GA4">GA4</option>
-      <option value="click">Clicks</option>
-      <option value="Adobe">Adobe Analytics</option>
-      <option value="Adobe DL">Adobe DataLayer</option>
-      <option value="Tealium">Tealium</option>
-      <option value="Meta Pixel">Meta Pixel</option>
-      <option value="Floodlight">Floodlight</option>
-      <option value="Segment">Segment</option>
-    </select>
-    <span style="font-size:9px;color:var(--muted);flex-shrink:0" id="ddlEventCount"></span>
+  <div class="pt-ddl-head">
+    <div class="pt-ws-only pt-ddl-title-wrap">
+      <h2>Analytics</h2>
+    </div>
+    <div class="pt-ddl-filters">
+      <!-- Row 1: Search + event type filter -->
+      <div class="pt-ddl-row" style="padding:5px 8px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:5px;background:var(--surface)">
+        <input class="search" id="searchInput" placeholder="🔍 Search (comma-separated, e.g. wae, ddl)" value="" title="Multiple terms separated by commas/spaces (OR). Use +term for AND, -term to exclude." style="margin:0;flex:1;padding:4px 8px;height:auto;font-size:10px" />
+        <select id="ddlEventTypeFilter" style="font-family:'JetBrains Mono',monospace;font-size:9px;padding:3px 4px;border:1px solid var(--border);border-radius:5px;background:var(--card);color:var(--text);cursor:pointer;max-width:90px">
+          <option value="">All types</option>
+        </select>
+      </div>
+      <!-- Row 2: Platform filter + live tail + event count -->
+      <div class="pt-ddl-row" style="padding:3px 8px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:5px;background:var(--card)">
+        <select id="ddlPlatformFilter" style="font-family:'JetBrains Mono',monospace;font-size:9px;padding:2px 4px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text);cursor:pointer;flex:1">
+          <option value="">All platforms</option>
+          <option value="GTM">GTM / dataLayer</option>
+          <option value="DDL">DDL / digitalDataLayer</option>
+          <option value="GA4">GA4</option>
+          <option value="click">Clicks</option>
+          <option value="Adobe">Adobe Analytics</option>
+          <option value="Adobe DL">Adobe DataLayer</option>
+          <option value="Tealium">Tealium</option>
+          <option value="Meta Pixel">Meta Pixel</option>
+          <option value="Floodlight">Floodlight</option>
+          <option value="Segment">Segment</option>
+        </select>
+        <span style="font-size:9px;color:var(--muted);flex-shrink:0" id="ddlEventCount"></span>
+      </div>
+    </div>
   </div>
   <div class="ddl-panel" id="ddlList">
     <div class="empty">
@@ -2205,19 +3165,26 @@
 
 <!-- Page Audit Panel -->
 <div class="panel" id="panel-audit">
-  <!-- Toolbar -->
-  <div class="ls-toolbar" style="padding:6px 10px;border-bottom:1px solid var(--border);flex-shrink:0;gap:6px;">
-    <span style="font-size:9px;color:var(--muted);flex:1">Scan: Links · Images · Spelling · Perf · Security · A11y</span>
-    <button class="btn-accent"  id="auditRunBtn" title="Run full page audit — links, images, spelling, performance, security, accessibility"    style="padding:4px 10px;font-size:9px;">▶ Run</button>
-    <div style="position:relative;display:inline-block">
-      <button class="btn-ghost" id="auditExportBtn" title="Export audit results — text, JSON, or CSV" style="padding:4px 8px;font-size:9px;">⬇</button>
-      <div id="auditExportMenu" style="display:none;position:absolute;top:100%;right:0;background:var(--surface);border:1px solid var(--border);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.12);z-index:100;min-width:110px;padding:3px">
-        <div data-export-format="text" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">📄 Text</div>
-        <div data-export-format="json" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">{ } JSON</div>
-        <div data-export-format="csv"  style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">📊 CSV</div>
-      </div>
+  <div class="pt-audit-head">
+    <div class="pt-ws-only pt-ws-header">
+      <span class="pt-ws-eyebrow">Quality &amp; Compliance</span>
+      <h2>Page Audit</h2>
+      <p>Links · Images · Spelling · Performance · Security · Accessibility</p>
     </div>
-    <button class="btn-ghost"   id="auditClearBtn" title="Clear audit results"  style="padding:4px 8px;font-size:9px;">✕</button>
+    <!-- Toolbar -->
+    <div class="ls-toolbar" style="padding:6px 10px;border-bottom:1px solid var(--border);flex-shrink:0;gap:6px;">
+      <span style="font-size:9px;color:var(--muted);flex:1">Scan: Links · Images · Spelling · Perf · Security · A11y</span>
+      <button class="btn-accent"  id="auditRunBtn" title="Run full page audit — links, images, spelling, performance, security, accessibility"    style="padding:4px 10px;font-size:9px;">▶ Run<span class="pt-ws-only" style="margin-left:4px">Audit</span></button>
+      <div style="position:relative;display:inline-block">
+        <button class="btn-ghost" id="auditExportBtn" title="Export audit results — text, JSON, or CSV" style="padding:4px 8px;font-size:9px;">⬇<span class="pt-ws-only" style="margin-left:5px">Export</span></button>
+        <div id="auditExportMenu" style="display:none;position:absolute;top:100%;right:0;background:var(--surface);border:1px solid var(--border);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.12);z-index:100;min-width:110px;padding:3px">
+          <div data-export-format="text" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">📄 Text</div>
+          <div data-export-format="json" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">{ } JSON</div>
+          <div data-export-format="csv"  style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">📊 CSV</div>
+        </div>
+      </div>
+      <button class="btn-ghost"   id="auditClearBtn" title="Clear audit results"  style="padding:4px 8px;font-size:9px;">✕<span class="pt-ws-only" style="margin-left:5px">Clear</span></button>
+    </div>
   </div>
   <!-- Spinner -->
   <div id="auditSpinner" style="display:none;align-items:center;justify-content:center;padding:16px;gap:8px;color:var(--muted);font-size:10px;flex-shrink:0">
