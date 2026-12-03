@@ -57,7 +57,7 @@ test('workspace lists all destinations and keeps header links accessible', async
     const card = page.locator(`#homeDirectory a[href="${href}"]`);
     await expect(card).toHaveAccessibleName(await link.textContent());
     await expect(card.locator('.card-icon')).toHaveAttribute('aria-hidden', 'true');
-    await expect(card.locator('.card-icon')).not.toBeEmpty();
+    await expect(card.locator('.card-icon svg')).toBeVisible();
   }
   await page.locator('#homeDirectory a[href="#json"]').click();
   await expect(page.frameLocator('#workspacePage').locator('#qdTextArea')).toBeVisible();

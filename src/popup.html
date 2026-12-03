@@ -1581,6 +1581,12 @@
     }
   }
   body.workspace-panel ::-webkit-scrollbar { width: 8px; }
+  body.workspace-panel .panel:not(#panel-rules) > :not(.panel-nav) {
+    max-width: 1120px;
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+  }
   .workspace-element-capture { display: none; }
   body.workspace-panel .workspace-element-capture { display: block; }
   body.workspace-panel .rules-workspace-title { display: none !important; }

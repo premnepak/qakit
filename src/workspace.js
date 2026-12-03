@@ -13,14 +13,122 @@ const routes = {
   changelog: 'changelog.html', privacy: 'privacy-policy.html', welcome: 'welcome.html',
 };
 const target = document.getElementById('targetTab');
+const targetPicker = document.getElementById('targetPicker');
 const status = document.getElementById('targetStatus');
+const homeNoteText = document.getElementById('homeNoteText');
 const frame = document.getElementById('workspacePage');
 const home = document.getElementById('workspaceHome');
 const layout = document.querySelector('.layout');
 const menuButton = document.getElementById('workspaceMenuBtn');
 const search = document.getElementById('workspaceSearch');
+const searchKbd = document.querySelector('.nav-search-kbd');
 const searchEmpty = document.getElementById('workspaceSearchEmpty');
 let selectedId = new URLSearchParams(location.search).get('target') || '';
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const ICON_PATHS = {
+  home: ['M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+  inspect: ['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'M21 21l-4.35-4.35'],
+  screenshots: ['M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z', 'M12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z'],
+  viewports: ['M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z', 'M12 18h.01'],
+  metadata: ['M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z', 'M7 7h.01'],
+  audit: ['M9 11l3 3L22 4', 'M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'],
+  analytics: ['M13 2L3 14h9l-1 8 10-12h-9l1-8z'],
+  console: ['M4 17l6-6-6-6', 'M12 19h8'],
+  rules: ['M12 3v3m0 12v3M3 12h3m12 0h3', 'M7.5 7.5l2.1 2.1m4.8 4.8l2.1 2.1m0-9l-2.1 2.1m-4.8 4.8l-2.1 2.1'],
+  network: ['M17 1l4 4-4 4', 'M3 11V9a4 4 0 0 1 4-4h14', 'M7 23l-4-4 4-4', 'M21 13v2a4 4 0 0 1-4 4H3'],
+  headers: ['M4 6h16', 'M4 12h16', 'M4 18h10'],
+  cookies: ['M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5', 'M8.5 8.5h.01', 'M16 15.5h.01', 'M12 12h.01', 'M11 17h.01'],
+  storage: ['M4 6c0-1.66 3.58-3 8-3s8 1.34 8 3-3.58 3-8 3-8-1.34-8-3z', 'M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6', 'M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6'],
+  geolocation: ['M12 22s7-7.75 7-13a7 7 0 1 0-14 0c0 5.25 7 13 7 13z', 'M12 9m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0'],
+  environment: ['M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z', 'M4 22v-7'],
+  json: ['M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1', 'M16 3h1a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2 2 2 0 0 0-2 2v5a2 2 0 0 1-2 2h-1'],
+  encode: ['M5 11h14v10H5z', 'M8 11V7a4 4 0 1 1 8 0v4'],
+  compare: ['M16 3h5v5', 'M4 20L21 3', 'M21 16v5h-5', 'M15 15l6 6', 'M4 4l5 5'],
+  time: ['M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z', 'M12 6v6l4 2'],
+  settings: ['M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'],
+  help: ['M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z', 'M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3', 'M12 17h.01'],
+  changelog: ['M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2', 'M9 3h6v4H9z', 'M9 12h6', 'M9 16h4'],
+  privacy: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
+  welcome: ['M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z'],
+};
+
+const CARD_DESCRIPTIONS = {
+  inspect: 'Inspect elements, box model, and spacing',
+  screenshots: 'Capture regions, full pages, and markup',
+  viewports: 'Preview responsive breakpoints',
+  metadata: 'Inspect meta tags, Open Graph, and SEO',
+  audit: 'Run accessibility, link, and SEO checks',
+  analytics: 'Monitor GTM, GA4, and dataLayer events',
+  console: 'Capture page logs, warnings, and errors',
+  rules: 'Rewrite URLs, headers, responses, and scripts',
+  network: 'Mock Fetch and XMLHttpRequest payloads',
+  headers: 'Modify request and response headers',
+  cookies: 'Inspect, edit, and create site cookies',
+  storage: 'View and edit local and session storage',
+  geolocation: 'Override browser latitude and longitude',
+  environment: 'Display environment badges on pages',
+  json: 'Format, search, and diff JSON payloads',
+  encode: 'Decode JWTs, URLs, and Base64 strings',
+  compare: 'Compare text blocks side by side',
+  time: 'Convert timestamps, epochs, and timezones',
+  settings: 'Configure domains, theme, and defaults',
+  help: 'Browse guides and keyboard shortcuts',
+  changelog: 'Review recent releases and fixes',
+  privacy: 'Read QAKit local-only data guarantees',
+  welcome: 'Quick-start tour of QAKit features',
+};
+
+const ICON_TONES = {
+  inspect: 'emerald', screenshots: 'blue', viewports: 'indigo', metadata: 'amber',
+  audit: 'emerald', analytics: 'violet', console: 'rose',
+  rules: 'emerald', network: 'blue', headers: 'cyan', cookies: 'amber',
+  storage: 'violet', geolocation: 'rose', environment: 'orange',
+  json: 'indigo', encode: 'emerald', compare: 'blue', time: 'orange',
+  settings: 'slate', help: 'cyan', changelog: 'indigo', privacy: 'emerald', welcome: 'amber',
+};
+
+function createIconSvg(routeKey, size) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.8');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  (ICON_PATHS[routeKey] || ICON_PATHS.home).forEach(d => {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    svg.appendChild(path);
+  });
+  return svg;
+}
+
+function applyWorkspaceTheme(theme) {
+  document.body.classList.toggle('dark-theme', theme === 'dark');
+}
+
+chrome.storage?.local?.get('qa_tools_settings', data => {
+  applyWorkspaceTheme(data?.qa_tools_settings?.theme);
+});
+chrome.storage?.onChanged?.addListener((changes, area) => {
+  if (area === 'local' && changes.qa_tools_settings) {
+    applyWorkspaceTheme(changes.qa_tools_settings.newValue?.theme);
+  }
+});
+
+document.querySelectorAll('nav a').forEach(link => {
+  const key = (link.getAttribute('href') || '').slice(1) || 'home';
+  const iconWrap = document.createElement('span');
+  iconWrap.className = 'nav-icon';
+  if (ICON_TONES[key]) iconWrap.dataset.tone = ICON_TONES[key];
+  iconWrap.setAttribute('aria-hidden', 'true');
+  iconWrap.appendChild(createIconSvg(key, 15));
+  link.prepend(iconWrap);
+});
 
 document.querySelectorAll('nav .nav-group').forEach(group => {
   const title = group.querySelector('h2');
@@ -31,21 +139,33 @@ document.querySelectorAll('nav .nav-group').forEach(group => {
   const links = document.createElement('div');
   links.className = 'home-links';
   group.querySelectorAll('a').forEach(link => {
+    const key = (link.getAttribute('href') || '').slice(1);
     const card = document.createElement('a');
     card.className = 'home-card';
     card.href = link.getAttribute('href');
     const icon = document.createElement('span');
     icon.className = 'card-icon';
+    if (ICON_TONES[key]) icon.dataset.tone = ICON_TONES[key];
     icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = link.dataset.icon;
+    icon.appendChild(createIconSvg(key, 18));
+    const copy = document.createElement('span');
+    copy.className = 'card-copy';
     const label = document.createElement('span');
     label.className = 'card-label';
     label.textContent = link.textContent;
+    copy.appendChild(label);
+    if (CARD_DESCRIPTIONS[key]) {
+      const desc = document.createElement('span');
+      desc.className = 'card-desc';
+      desc.setAttribute('aria-hidden', 'true');
+      desc.textContent = CARD_DESCRIPTIONS[key];
+      copy.appendChild(desc);
+    }
     const arrow = document.createElement('span');
     arrow.className = 'card-arrow';
     arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = '↗';
-    card.append(icon, label, arrow);
+    arrow.textContent = '→';
+    card.append(icon, copy, arrow);
     links.appendChild(card);
   });
   document.getElementById('homeDirectory').append(heading, links);
@@ -69,13 +189,23 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && layout.classList.contains('nav-open')) {
     setMenuOpen(false);
     menuButton.focus();
+    return;
+  }
+  const activeTag = document.activeElement?.tagName;
+  const editing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag);
+  if (((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') || (event.key === '/' && !editing)) {
+    event.preventDefault();
+    if (window.matchMedia('(max-width: 760px)').matches) setMenuOpen(true);
+    search.focus();
+    search.select();
   }
 });
 window.matchMedia('(max-width: 760px)').addEventListener('change', event => {
   if (!event.matches) setMenuOpen(false);
 });
-search.addEventListener('input', () => {
+function applySearchFilter() {
   const query = search.value.trim().toLowerCase();
+  if (searchKbd) searchKbd.hidden = query.length > 0 || document.activeElement === search;
   let matches = 0;
   document.querySelectorAll('.nav-group').forEach(group => {
     let groupMatches = 0;
@@ -88,6 +218,15 @@ search.addEventListener('input', () => {
     matches += groupMatches;
   });
   searchEmpty.hidden = matches !== 0;
+}
+search.addEventListener('input', applySearchFilter);
+search.addEventListener('focus', () => { if (searchKbd) searchKbd.hidden = true; });
+search.addEventListener('blur', () => { if (searchKbd) searchKbd.hidden = search.value.trim().length > 0; });
+search.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && search.value && !layout.classList.contains('nav-open')) {
+    search.value = '';
+    applySearchFilter();
+  }
 });
 
 function routeUsesTarget() {
@@ -122,6 +261,18 @@ function showRoute() {
   frame.title = document.querySelector('nav a.active').textContent;
 }
 
+function updateTargetUi() {
+  const connected = Boolean(selectedId);
+  targetPicker?.classList.toggle('connected', connected);
+  status.textContent = connected ? '' : 'Select a web tab for page-specific tools.';
+  if (homeNoteText) {
+    const label = target.selectedOptions?.[0]?.textContent || '';
+    homeNoteText.textContent = connected
+      ? `Target connected: ${label}. Interactive tools and screenshots bring that page to the foreground.`
+      : 'Select a target page above for page-specific tools. Interactive tools and screenshots bring that page to the foreground. Switching tools, or changing the target in a page-specific tool, clears unsaved input.';
+  }
+}
+
 async function refreshTargets() {
   try {
     const previousId = selectedId;
@@ -131,7 +282,7 @@ async function refreshTargets() {
     webTabs.forEach(tab => target.add(new Option(tab.title || tab.url, String(tab.id))));
     if (!webTabs.some(tab => String(tab.id) === selectedId)) selectedId = '';
     target.value = selectedId;
-    status.textContent = selectedId ? '' : 'Select a web tab for page-specific tools.';
+    updateTargetUi();
     if (previousId && !selectedId && routeUsesTarget()) showRoute();
   } catch (error) {
     console.error('[QAKit] Could not list target tabs', error);
@@ -145,7 +296,7 @@ target.addEventListener('change', () => {
   if (selectedId) url.searchParams.set('target', selectedId);
   else url.searchParams.delete('target');
   history.replaceState(null, '', url);
-  status.textContent = selectedId ? '' : 'Select a web tab for page-specific tools.';
+  updateTargetUi();
   if (routeUsesTarget()) showRoute();
 });
 window.addEventListener('hashchange', showRoute);
