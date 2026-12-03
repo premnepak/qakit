@@ -112,6 +112,7 @@ class PopupPage extends BasePage {
     this.lsAddOverlay = page.locator("#lsAddOverlay");
     this.lsRefreshBtn = page.locator("#lsRefreshBtn");
     this.lsSearch = page.locator("#lsSearch");
+    this.lsTypeLocal = page.locator("#lsTypeLocal");
     this.lsTypeSession = page.locator("#lsTypeSession");
     this.netAddBtn = page.locator("#netAddBtn");
     this.netBodyPaste = page.locator("#netBodyPaste");
