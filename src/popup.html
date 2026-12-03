@@ -57,11 +57,24 @@
     height: 600px;
     background: var(--bg);
     color: var(--text);
-    font-family: 'JetBrains Mono', monospace;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
     font-size: 11px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
+  }
+  button, input, select,
+  .tab, .pt-subtab, .time-subtab, .util-subtab,
+  .net-input, .net-select, .search, .ls-btn,
+  .btn-accent, .btn-ghost, .pt-tool-btn,
+  .audit-page-title, .net-rule-name {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  code, pre, kbd,
+  .ls-key, .ck-preview, .audit-item-url,
+  .net-rule-pattern, .net-log-url {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
 
@@ -1412,7 +1425,39 @@
   body.rules-window #rulesEditModal button,
   body.rules-window #rulesEditModal label { font-size: 13px !important; }
   body.rules-window #rulesEditModal .net-modal { width: min(600px, 95vw) !important; max-height: 90vh; overflow-y: auto; }
-  body.workspace-panel { width: 100%; height: 100vh; }
+  body.workspace-panel {
+    width: 100%; height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.workspace-panel button,
+  body.workspace-panel input,
+  body.workspace-panel select,
+  body.workspace-panel .tab,
+  body.workspace-panel .pt-subtab,
+  body.workspace-panel .time-subtab,
+  body.workspace-panel .util-subtab,
+  body.workspace-panel .net-input,
+  body.workspace-panel .net-select,
+  body.workspace-panel .search,
+  body.workspace-panel .ls-btn,
+  body.workspace-panel .btn-accent,
+  body.workspace-panel .btn-ghost,
+  body.workspace-panel .audit-page-title,
+  body.workspace-panel .net-rule-name {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    letter-spacing: normal;
+  }
+  body.workspace-panel code,
+  body.workspace-panel pre,
+  body.workspace-panel kbd,
+  body.workspace-panel .ls-key,
+  body.workspace-panel .ck-preview,
+  body.workspace-panel .audit-item-url,
+  body.workspace-panel .net-rule-pattern,
+  body.workspace-panel .net-log-url {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  }
   body.workspace-panel > .header, body.workspace-panel > .feedback-footer,
   body.workspace-panel > #dlPermBanner,
   body.workspace-panel #panel-home, body.workspace-panel .panel-nav-back,
