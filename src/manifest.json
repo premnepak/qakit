@@ -18,7 +18,8 @@
     "contextMenus"
   ],
   "optional_permissions": [
-    "downloads"
+    "downloads",
+    "userScripts"
   ],
   "host_permissions": [
     "<all_urls>"

@@ -56,7 +56,7 @@ code{background:#f0f4f8;border-radius:3px;padding:2px 6px;font-family:monospace;
 
   <div class="tldr">
     <h3>🔒 Privacy summary</h3>
-    <p><strong>QAKit does not collect, transmit, or sell any personal data.</strong> All data the extension reads (cookies, localStorage, page content, analytics events, screenshots) stays on your device, in your browser. Nothing is sent to any external server, including ours. The extension has no analytics, no telemetry, no remote logging, and no user accounts.</p>
+    <p><strong>QAKit does not collect or sell personal data.</strong> Its built-in inspection and capture tools keep their data on your device. The extension has no analytics, telemetry, remote logging, or user accounts. If you enable an Insert Scripts rule using your own code or source URL, that code runs on matching pages and may access or transmit page data; only use code and URLs you trust.</p>
   </div>
 
   <h2><span class="h2-icon">📋</span> Overview</h2>
@@ -88,13 +88,14 @@ code{background:#f0f4f8;border-radius:3px;padding:2px 6px;font-family:monospace;
     <li><strong>Your operating system clipboard</strong> — only when you explicitly copy a screenshot or text via QAKit.</li>
     <li><strong>Your downloads folder</strong> — only when you explicitly save a screenshot or export data as a file.</li>
   </ul>
-  <p><strong>QAKit never transmits any of this data to remote servers, ours or anyone else's.</strong></p>
+  <p><strong>QAKit's built-in inspection and capture tools do not transmit this data to remote servers.</strong> User-authored or URL-loaded Insert Scripts code is controlled by you and can access or transmit page data according to its own behavior.</p>
 
   <h2><span class="h2-icon">🌐</span> Network requests made by the extension</h2>
   <p>QAKit's only outbound network requests, made on your behalf, are:</p>
   <ul>
     <li><strong>HEAD requests to URLs on the page you audit</strong> — when you run Page Audit, QAKit sends a HEAD request to each link on the page to check whether it returns a successful HTTP status (broken-link detection). These requests go directly from your browser to the destination URLs; QAKit does not relay them.</li>
-    <li><strong>That's it.</strong> No other outbound traffic. No telemetry. No analytics ping-back. No update check beyond what the Chrome Web Store itself does for all extensions.</li>
+    <li><strong>User-configured Insert Scripts URLs</strong> — if you explicitly save and enable a rule with a JavaScript or CSS source URL, matching pages load that resource directly from the server you chose. Relative URLs resolve against the matching page's base URL. These requests may reveal your IP address and normal browser request information, including cookies or referrers, to that server. QAKit does not supply remote code URLs or relay these resources. Loaded scripts run with access to the page and can make further requests; only use sources you trust.</li>
+    <li><strong>No provider telemetry.</strong> No analytics ping-back or update check beyond what the Chrome Web Store itself does for all extensions.</li>
   </ul>
 
   <h2><span class="h2-icon">🔐</span> Permissions explained</h2>
@@ -104,6 +105,7 @@ code{background:#f0f4f8;border-radius:3px;padding:2px 6px;font-family:monospace;
     <tr><th>Permission</th><th>Used for</th></tr>
     <tr><td><code>activeTab</code></td><td>Reading content of the currently active tab when you open the popup</td></tr>
     <tr><td><code>scripting</code></td><td>Injecting inspection / capture scripts into the active tab</td></tr>
+    <tr><td><code>userScripts</code> (optional)</td><td>Running user-configured Insert Scripts rules on matching pages, including loading explicitly chosen JavaScript/CSS source URLs</td></tr>
     <tr><td><code>storage</code></td><td>Saving your settings and rules to <code>chrome.storage.local</code></td></tr>
     <tr><td><code>tabs</code></td><td>Identifying the active tab and capturing its visible area for screenshots</td></tr>
     <tr><td><code>cookies</code></td><td>Listing / editing / deleting cookies via Cookie Manager</td></tr>
@@ -119,7 +121,7 @@ code{background:#f0f4f8;border-radius:3px;padding:2px 6px;font-family:monospace;
 
   <h2><span class="h2-icon">🚫</span> What QAKit does NOT do</h2>
   <ul>
-    <li>❌ Does not transmit any browsing or page data to remote servers</li>
+    <li>❌ Does not collect or transmit browsing or page data through its built-in inspection and capture tools; user-configured scripts can transmit data according to their own behavior</li>
     <li>❌ Does not include any analytics, telemetry, or usage tracking</li>
     <li>❌ Does not use cookies, fingerprinting, or any other tracking technology</li>
     <li>❌ Does not require user accounts, sign-in, or registration</li>

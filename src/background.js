@@ -15,6 +15,7 @@ const state = {
 const UNIFIED_RULES_KEY = 'qakit_unified_rules_v1';
 const UNIFIED_RULES_INFO_KEY = 'qakit_unified_rules_info_v1';
 const UNIFIED_RULES_SCHEMA_VERSION = 1;
+const USER_SCRIPT_RULE_PREFIX = 'qakit_user_rule_';
 
 const DEFAULT_UNIFIED_RULES_INFO = {
   schemaVersion: UNIFIED_RULES_SCHEMA_VERSION,
@@ -307,6 +308,9 @@ function conditionFromSource(source) {
   };
   if (src.matchType === 'regex') {
     condition.regexFilter = String(src.urlPattern || '.*');
+  } else if (src.matchType === 'exact') {
+    const literalUrl = String(src.urlPattern || '');
+    condition.regexFilter = '^' + literalUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$';
   } else {
     condition.urlFilter = String(src.urlPattern || '*');
   }
@@ -317,14 +321,17 @@ function dnrRuleFromUnified(rule, id) {
   const action = rule.action || {};
   const type = rule.type;
 
-  if (type === 'modify-header') {
-    if (!action.header) return null;
-    const headerOp = action.op === 'remove' ? 'remove' : action.op === 'add' ? 'append' : 'set';
-    const target = action.target || 'request';
+  if (type === 'modify-header' || type === 'user-agent') {
+    const header = type === 'user-agent' ? 'user-agent' : action.header;
+    if (!header) return null;
+    const headerOp = type === 'user-agent' ? 'set' : action.op === 'remove' ? 'remove' : action.op === 'add' ? 'append' : 'set';
+    const target = type === 'user-agent' ? 'request' : action.target || 'request';
     const headerPayload = {
-      header: String(action.header).toLowerCase(),
+      header: String(header).toLowerCase(),
       operation: headerOp,
-      ...(headerOp !== 'remove' && action.value ? { value: String(action.value) } : {}),
+      ...(headerOp !== 'remove' && (type === 'user-agent' ? action.userAgent : action.value)
+        ? { value: String(type === 'user-agent' ? action.userAgent : action.value) }
+        : {}),
     };
     const dnr = {
       id,
@@ -357,11 +364,41 @@ function dnrRuleFromUnified(rule, id) {
     };
   }
 
+  if (type === 'replace-string') {
+    const pattern = String(rule.source?.urlPattern || '');
+    if (!pattern || !action.replacement) return null;
+    const condition = conditionFromSource({ ...rule.source, matchType: 'regex' });
+    const regexSubstitution = String(action.replacement).replace(/\$(\d+)/g, '\\$1');
+    return {
+      id,
+      priority: Number.isFinite(rule.priority) ? rule.priority : 1,
+      action: { type: 'redirect', redirect: { regexSubstitution } },
+      condition,
+    };
+  }
+
+  if (type === 'query-param') {
+    const key = String(action.paramName || '');
+    if (!key) return null;
+    const transform = action.queryMode === 'remove'
+      ? { removeParams: [key] }
+      : { addOrReplaceParams: [{ key, value: String(action.paramValue || '') }] };
+    return {
+      id,
+      priority: Number.isFinite(rule.priority) ? rule.priority : 1,
+      action: { type: 'redirect', redirect: { transform: { queryTransform: transform } } },
+      condition: conditionFromSource(rule.source),
+    };
+  }
+
   return null;
 }
 
 async function applyDnrRules(addRules) {
-  if (!chrome.declarativeNetRequest?.updateDynamicRules) return;
+  if (!chrome.declarativeNetRequest?.updateDynamicRules) {
+    if ((addRules || []).length) throw new Error('Declarative Net Request is unavailable in this browser.');
+    return;
+  }
   try {
     const existing = await chrome.declarativeNetRequest.getDynamicRules();
     const removeIds = existing.map(r => r.id);
@@ -369,6 +406,17 @@ async function applyDnrRules(addRules) {
     console.log('[QAKit] DNR dynamic rules applied:', (addRules || []).length);
   } catch (e) {
     console.warn('[QAKit] Could not apply DNR rules:', e.message);
+    throw new Error('Could not apply network rules: ' + e.message);
+  }
+}
+
+async function saveAndApplyUnifiedRules(rules, infoPatch, previousRules, previousInfo) {
+  await saveUnifiedRules(rules, infoPatch);
+  try {
+    return await applyDnrRulesFromUnified();
+  } catch (error) {
+    await saveUnifiedRules(previousRules, previousInfo);
+    throw error;
   }
 }
 
@@ -383,6 +431,163 @@ async function applyDnrRulesFromUnified() {
     if (dnr) addRules.push(dnr);
   });
   await applyDnrRules(addRules);
+  let userScriptError = '';
+  try {
+    await syncUnifiedUserScripts(effective);
+  } catch (error) {
+    userScriptError = error.message || String(error);
+    console.warn('[QAKit] Could not sync Insert Scripts rules:', userScriptError);
+  }
+  await refreshUnifiedNetworkRulesInOpenTabs(effective);
+  return { userScriptError };
+}
+
+function isChromeMatchPattern(pattern) {
+  return /^(?:\*|https?):\/\/(?:\*|\*\.[a-z0-9.-]+|[a-z0-9.-]+)\/.*$/i.test(String(pattern || ''));
+}
+
+function loadUnifiedScriptUrl(sourceUrl, language) {
+  return new Promise((resolve, reject) => {
+    const url = new URL(sourceUrl, document.baseURI);
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) {
+      throw new Error('Insert Scripts only supports HTTP(S) source URLs without embedded credentials.');
+    }
+    const element = document.createElement(language === 'css' ? 'link' : 'script');
+    if (language === 'css') {
+      element.rel = 'stylesheet';
+      element.href = url.href;
+    } else {
+      element.async = false;
+      element.src = url.href;
+    }
+    element.addEventListener('load', () => resolve(), { once: true });
+    element.addEventListener('error', () => reject(new Error('Could not load Insert Scripts source: ' + url.href + '. Check the URL, page CSP, and mixed-content policy.')), { once: true });
+    const attach = () => {
+      const root = document.head || document.documentElement;
+      if (!root) return false;
+      root.appendChild(element);
+      return true;
+    };
+    if (!attach()) {
+      const observer = new MutationObserver(() => {
+        if (attach()) observer.disconnect();
+      });
+      observer.observe(document, { childList: true, subtree: true });
+    }
+  });
+}
+
+async function syncUnifiedUserScripts(rules) {
+  const scripts = (rules || []).filter(rule => rule.type === 'insert-scripts');
+  if (!scripts.length && !chrome.userScripts) return;
+  if (!chrome.userScripts) throw new Error('Enable the User Scripts permission and the Allow User Scripts setting in chrome://extensions.');
+
+  const registrations = scripts.map(rule => {
+    const matchPattern = String(rule.source?.urlPattern || '').trim();
+    if (rule.source?.matchType !== 'wildcard' || !isChromeMatchPattern(matchPattern)) {
+      throw new Error('Insert Scripts requires a Chrome match pattern such as *://example.com/*.');
+    }
+    const action = rule.action || {};
+    const blocks = Array.isArray(action.scripts) ? action.scripts : [
+      ...(action.javascript ? [{ language: 'javascript', code: String(action.javascript), runAt: action.runAt }] : []),
+      ...(action.css ? [{ language: 'css', code: String(action.css), runAt: action.runAt }] : []),
+    ];
+    if (!blocks.length) throw new Error('Insert Scripts requires JavaScript or CSS content.');
+    const js = [];
+    const hasUrl = blocks.some(block => block?.codeSource === 'url');
+    const phases = { document_start: [], document_idle: [] };
+    for (const block of blocks) {
+      if (!block || !['javascript', 'css'].includes(block.language) || !['code', 'url'].includes(block.codeSource || 'code')) {
+        throw new Error('Each script block requires a supported language and code source.');
+      }
+      if (block.runAt && !['document_start', 'document_idle'].includes(block.runAt)) {
+        throw new Error('Choose a supported script insertion time.');
+      }
+      let code = block.code;
+      if (block.codeSource === 'url') {
+        try {
+          if (typeof block.sourceUrl !== 'string' || !block.sourceUrl.trim()) throw new Error('empty');
+          const url = new URL(block.sourceUrl, 'https://example.invalid/');
+          if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error('scheme or credentials');
+        } catch { throw new Error('Insert Scripts requires an HTTP(S) or relative source URL without embedded credentials.'); }
+        code = 'await (' + loadUnifiedScriptUrl.toString() + ')(' + JSON.stringify(block.sourceUrl) + ', ' + JSON.stringify(block.language) + ');';
+      } else if (typeof code !== 'string' || !code.trim()) {
+        throw new Error('Each custom script block requires non-empty code.');
+      } else if (block.language === 'css') {
+        code = '(() => { const css = ' + JSON.stringify(code) +
+          '; const attach = () => { const root = document.head || document.documentElement; if (!root) return false; const style = document.createElement("style"); style.textContent = css; root.appendChild(style); return true; }; if (!attach()) { const observer = new MutationObserver((_, observer) => { if (attach()) observer.disconnect(); }); observer.observe(document, { childList: true, subtree: true }); } })();';
+      }
+      if (hasUrl) {
+        phases[block.runAt || 'document_start'].push('{\n' + code + '\n}');
+        continue;
+      }
+      if (Array.isArray(action.scripts) && block.runAt === 'document_idle') {
+        code = '(() => { const run = () => {\n' + code + '\n}; if (document.readyState === "complete") run(); else window.addEventListener("load", run, { once: true }); })();';
+      }
+      js.push({ code });
+    }
+    if (hasUrl) {
+      for (const [phase, snippets] of Object.entries(phases)) {
+        if (!snippets.length) continue;
+        let code = '(async () => {\n' + snippets.join('\n') +
+          '\n})().catch(error => console.error("[QAKit] Insert Scripts failed:", error));';
+        if (phase === 'document_idle') {
+          code = '(() => { const run = () => {\n' + code + '\n}; if (document.readyState === "complete") run(); else window.addEventListener("load", run, { once: true }); })();';
+        }
+        js.push({ code });
+      }
+    }
+    return {
+      id: USER_SCRIPT_RULE_PREFIX + String(rule.id).replace(/[^a-zA-Z0-9_-]/g, '_'),
+      matches: [matchPattern],
+      js,
+      runAt: !Array.isArray(action.scripts) && action.runAt === 'document_idle' ? 'document_idle' : 'document_start',
+      world: 'MAIN',
+    };
+  });
+
+  const existing = await chrome.userScripts.getScripts();
+  const managedIds = existing
+    .map(script => script.id)
+    .filter(id => id.startsWith(USER_SCRIPT_RULE_PREFIX));
+  if (managedIds.length) await chrome.userScripts.unregister({ ids: managedIds });
+  if (registrations.length) await chrome.userScripts.register(registrations);
+}
+
+async function refreshUnifiedNetworkRulesInOpenTabs(activeRules, tabIds) {
+  const rules = (activeRules || []).filter(rule => [
+    'mock-response',
+    'modify-request-body',
+    'modify-api-response',
+    'delay-request',
+  ].includes(rule.type));
+  const tabs = await chrome.tabs.query({});
+  await Promise.all(tabs
+    .filter(tab => tab.id && /^https?:/.test(tab.url || '') && (!tabIds || tabIds.includes(tab.id)))
+    .map(async tab => {
+      try {
+        await chrome.scripting.executeScript({
+          target: { tabId: tab.id },
+          world: 'MAIN',
+          func: nextRules => { window.__qUnifiedNetworkRules = nextRules; },
+          args: [rules],
+        });
+        await chrome.scripting.executeScript({
+          target: { tabId: tab.id },
+          world: 'MAIN',
+          files: ['network-interceptor.js'],
+        });
+      } catch (error) {
+        console.warn('[QAKit] Could not refresh network rules in tab ' + tab.id + ':', error.message);
+      }
+    }));
+}
+
+async function reInjectUnifiedNetworkRules(tabId) {
+  const rules = await getUnifiedRules();
+  const info = await getUnifiedRulesInfo();
+  const effective = rules.filter(rule => isRuleEffectivelyEnabled(rule, info));
+  await refreshUnifiedNetworkRulesInOpenTabs(effective, [tabId]);
 }
 
 async function recordUnifiedRuleHit(ruleType, ruleName, url) {
@@ -1145,9 +1350,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       await ensureUnifiedRulesMigrated();
       const currentRules = await getUnifiedRules();
       const info = await getUnifiedRulesInfo();
+      const previousInfo = { ...info, groupStates: { ...(info.groupStates || {}) } };
       info.paused = !!msg.paused;
-      await saveUnifiedRules(currentRules, info);
-      await applyDnrRulesFromUnified();
+      await saveAndApplyUnifiedRules(currentRules, info, currentRules, previousInfo);
       sendResponse({ ok: true, paused: info.paused });
     })().catch(e => sendResponse({ ok: false, error: e.message }));
     return true;
@@ -1160,9 +1365,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       const enabled = msg.enabled !== false;
       const currentRules = await getUnifiedRules();
       const info = await getUnifiedRulesInfo();
+      const previousInfo = { ...info, groupStates: { ...(info.groupStates || {}) } };
       info.groupStates = { ...(info.groupStates || {}), [groupId]: enabled };
-      await saveUnifiedRules(currentRules, info);
-      await applyDnrRulesFromUnified();
+      await saveAndApplyUnifiedRules(currentRules, info, currentRules, previousInfo);
       sendResponse({ ok: true, groupId, enabled });
     })().catch(e => sendResponse({ ok: false, error: e.message }));
     return true;
@@ -1172,6 +1377,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     (async () => {
       await ensureUnifiedRulesMigrated();
       const current = await getUnifiedRules();
+      const previousRules = current.map(rule => ({ ...rule }));
+      const previousInfo = await getUnifiedRulesInfo();
       const incoming = msg.rule || {};
       const idx = current.findIndex(r => r.id === incoming.id);
       if (idx >= 0) {
@@ -1179,9 +1386,17 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       } else {
         current.push(normalizeUnifiedRule(incoming));
       }
-      await saveUnifiedRules(current);
-      await applyDnrRulesFromUnified();
-      sendResponse({ ok: true, rules: current });
+      const effects = await saveAndApplyUnifiedRules(current, null, previousRules, previousInfo);
+      if (effects.userScriptError && incoming.type === 'insert-scripts' && incoming.enabled !== false) {
+        await saveAndApplyUnifiedRules(previousRules, previousInfo, current, await getUnifiedRulesInfo());
+        sendResponse({ ok: false, error: effects.userScriptError });
+        return;
+      }
+      sendResponse({
+        ok: true,
+        rules: current,
+        ...(effects.userScriptError ? { warning: effects.userScriptError } : {}),
+      });
     })().catch(e => sendResponse({ ok: false, error: e.message }));
     return true;
   }
@@ -1190,9 +1405,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     (async () => {
       await ensureUnifiedRulesMigrated();
       const current = await getUnifiedRules();
+      const previousInfo = await getUnifiedRulesInfo();
       const next = current.filter(r => r.id !== msg.id);
-      await saveUnifiedRules(next);
-      await applyDnrRulesFromUnified();
+      await saveAndApplyUnifiedRules(next, null, current, previousInfo);
       sendResponse({ ok: true, rules: next });
     })().catch(e => sendResponse({ ok: false, error: e.message }));
     return true;
@@ -1207,12 +1422,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         sendResponse({ ok: false, error: 'rule not found' });
         return;
       }
+      const previousRules = current.map(rule => ({ ...rule }));
+      const previousInfo = await getUnifiedRulesInfo();
       current[idx] = normalizeUnifiedRule({
         ...current[idx],
         enabled: msg.enabled !== undefined ? !!msg.enabled : !current[idx].enabled,
       }, current[idx]);
-      await saveUnifiedRules(current);
-      await applyDnrRulesFromUnified();
+      await saveAndApplyUnifiedRules(current, null, previousRules, previousInfo);
       sendResponse({ ok: true, rules: current });
     })().catch(e => sendResponse({ ok: false, error: e.message }));
     return true;
@@ -1245,6 +1461,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         return;
       }
       const imported = pack.rules.map(r => normalizeUnifiedRule(r));
+      const previousRules = await getUnifiedRules();
+      const previousInfo = await getUnifiedRulesInfo();
       let next = imported;
       if (strategy === 'merge') {
         const current = await getUnifiedRules();
@@ -1252,11 +1470,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         imported.forEach(r => byId.set(r.id, r));
         next = Array.from(byId.values());
       }
-      await saveUnifiedRules(next, {
+      await saveAndApplyUnifiedRules(next, {
         importedAt: nowIso(),
         importStrategy: strategy,
-      });
-      await applyDnrRulesFromUnified();
+      }, previousRules, previousInfo);
       sendResponse({ ok: true, rules: next });
     })().catch(e => sendResponse({ ok: false, error: e.message }));
     return true;
@@ -2128,7 +2345,9 @@ async function restoreHeaderRules() {
     }
     // Apply from unified store so all unified DNR-capable rule types coexist.
     await applyDnrRulesFromUnified();
-  } catch {}
+  } catch (error) {
+    console.warn('[QAKit] Could not restore network rules:', error.message);
+  }
 }
 
 // ── Domain matching using saved settings ─────────────────────────────────
@@ -2175,6 +2394,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   // Inject on page complete for allowed domains
   if (changeInfo.status === 'complete' && allowed) {
     reInjectNetworkMock(tabId);
+    reInjectUnifiedNetworkRules(tabId);
     injectConsoleShim(tabId);
     injectAnalyticsInterceptor(tabId);
   }

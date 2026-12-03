@@ -48,13 +48,14 @@ These tile case blocks in `popup.js` are **plain `switchToTab('pagetools')` + su
 
 These were all explicitly reverted in Issues 67/68/74 because they caused stuck green borders, misleading tile highlights on Home, and other surprising behaviour.
 
-### 7. No remote code execution
-QAKit ships zero remote code. All scripts are bundled. The Chrome Web Store privacy policy explicitly states this. Adding any `eval()`, `Function()`, dynamic script imports, or fetched-and-executed code would break that contract and fail review.
+### 7. Bundled implementation and user-configured scripts
+QAKit's own implementation and dependencies must remain bundled. Do not add `eval()`, `Function()`, provider-selected remote code, or runtime dependency downloads. Explicitly user-configured Insert Scripts rules may run custom JavaScript/CSS or load user-entered HTTP(S) source URLs into matching pages. This user-approved exception uses `chrome.userScripts` and page script/link elements, obeys page security policies, and must stay disclosed in the privacy and store documentation. Do not imply automatic Chrome Web Store approval.
 
 ### 8. No telemetry / analytics
 QAKit collects nothing. No fetch calls to first- or third-party servers other than:
 - HEAD requests during Page Audit (link checking — to URLs found on the audited page itself)
 - Browser-native chrome.* API calls
+- Explicitly user-configured Insert Scripts sources loaded by matching pages (and requests made by the user's code)
 
 Do not add any "ping home", "usage analytics", or "crash reporting" code. The privacy policy guarantees this.
 

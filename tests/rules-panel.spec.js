@@ -37,13 +37,185 @@ test('opens Network Rules in the workspace with shared rules', async ({ popup, p
   await expect(page).toHaveURL(/workspace\.html.*#rules$/);
   const frame = page.frameLocator('#workspacePage');
   await expect(frame.locator('#rulesOpenWindowBtn')).toBeHidden();
-  await frame.locator('.rules-type-tile[data-rules-type="cancel-request"]').click();
-  await frame.locator('#rulesBlockPattern').fill('*://example.com/workspace-rule/*');
-  await frame.locator('#rulesQuickCreateBtn').click();
-  await expect(frame.locator('#rulesBlockPattern')).toHaveValue('');
+  await frame.locator('.rules-workspace-type[data-workspace-rule-type="cancel-request"]').click();
+  await frame.locator('#workspaceRule_name').fill('Workspace block rule');
+  await frame.locator('#workspaceRule_urlPattern').fill('*://example.com/workspace-rule/*');
+  await frame.locator('#rulesWorkspaceForm button[type="submit"]').click();
+  await expect(frame.locator('#rulesWorkspaceMessage')).toHaveText('Rule saved and enabled.');
   await popup.rulesRefresh.click();
   await expect(popup.rulesListEntries.filter({ hasText: 'workspace-rule' }).first()).toBeVisible();
   await page.close();
+});
+
+test('workspace rules rewrite URLs and modify Fetch/XHR traffic', async ({ popupPage, context }) => {
+  const requests = [];
+  const server = http.createServer((req, res) => {
+    const chunks = [];
+    req.on('data', chunk => chunks.push(chunk));
+    req.on('end', () => {
+      requests.push({
+        url: req.url,
+        userAgent: req.headers['user-agent'],
+        body: Buffer.concat(chunks).toString(),
+      });
+      res.setHeader('content-type', req.url.startsWith('/response') ? 'text/plain' : 'application/json');
+      res.end(req.url.startsWith('/body')
+        ? Buffer.concat(chunks).toString()
+        : req.url.startsWith('/response') ? 'original-response' : req.url);
+    });
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const page = await context.newPage();
+
+  try {
+    await page.goto(origin);
+    await popupPage.evaluate(async origin => {
+      const base = {
+        enabled: true,
+        priority: 100,
+        groupId: 'workspace-integration',
+        source: { matchType: 'wildcard', requestType: 'all' },
+        metadata: { source: 'workspace-integration-test' },
+      };
+      const rules = [
+        {
+          ...base,
+          type: 'replace-string',
+          name: 'URL replacement integration',
+          source: { ...base.source, matchType: 'regex', urlPattern: `^${origin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/legacy/(.*)$` },
+          action: { replacement: `${origin}/rewritten/$1` },
+        },
+        {
+          ...base,
+          type: 'query-param',
+          name: 'Query parameter integration',
+          source: { ...base.source, urlPattern: `${origin}/query*` },
+          action: { queryMode: 'set', paramName: 'mode', paramValue: 'workspace' },
+        },
+        {
+          ...base,
+          type: 'user-agent',
+          name: 'User-Agent integration',
+          source: { ...base.source, urlPattern: `${origin}/agent*` },
+          action: { userAgent: 'QAKitQA/1.0' },
+        },
+        {
+          ...base,
+          type: 'cancel-request',
+          name: 'Exact URL integration',
+          source: { ...base.source, matchType: 'exact', urlPattern: `${origin}/exact-block` },
+          action: {},
+        },
+        {
+          ...base,
+          type: 'modify-request-body',
+          name: 'Request body integration',
+          source: { ...base.source, urlPattern: `${origin}/body*`, requestType: 'xhr' },
+          action: { body: 'rewritten-body' },
+        },
+        {
+          ...base,
+          type: 'modify-api-response',
+          name: 'API response integration',
+          source: { ...base.source, urlPattern: `${origin}/response*`, requestType: 'xhr' },
+          action: { responseStatus: 201, contentType: 'text/plain', responseBody: 'rewritten-response' },
+        },
+        {
+          ...base,
+          type: 'modify-api-response',
+          name: 'Local API response integration',
+          source: { ...base.source, urlPattern: `${origin}/local*`, requestType: 'xhr' },
+          action: { responseStatus: 202, contentType: 'application/json', responseBody: '{"local":true}', serveLocally: true },
+        },
+        {
+          ...base,
+          type: 'delay-request',
+          name: 'Delay integration',
+          source: { ...base.source, urlPattern: `${origin}/delay*`, requestType: 'xhr' },
+          action: { delayMs: 150 },
+        },
+      ];
+      const result = await chrome.runtime.sendMessage({
+        action: 'IMPORT_UNIFIED_RULES',
+        strategy: 'merge',
+        pack: { schema: 'qakit-unified-rules', rules },
+      });
+      if (!result?.ok) throw new Error(result?.error || 'Could not import integration rules');
+    }, origin);
+
+    await expect.poll(() => page.evaluate(() => window.__qNetInterceptorInstalled === true)).toBe(true);
+    const response = await page.evaluate(async url => (await fetch(url)).text(), `${origin}/legacy/item`);
+    expect(response).toBe('/rewritten/item');
+    const queryResponse = await page.evaluate(async url => (await fetch(url)).text(), `${origin}/query?keep=1`);
+    expect(queryResponse).toBe('/query?keep=1&mode=workspace');
+    const exactMatchResult = await page.evaluate(async origin => {
+      const exactBlocked = await fetch(origin + '/exact-block').then(() => false, () => true);
+      const queryVariant = await fetch(origin + '/exact-block?query=1').then(response => response.text());
+      return { exactBlocked, queryVariant };
+    }, origin);
+    expect(exactMatchResult).toEqual({ exactBlocked: true, queryVariant: '/exact-block?query=1' });
+    await page.evaluate(async url => fetch(url), `${origin}/agent`);
+    expect(requests.find(request => request.url === '/agent').userAgent).toBe('QAKitQA/1.0');
+
+    const fetchBody = await page.evaluate(async url => {
+      const response = await fetch(url, { method: 'POST', body: 'original-body' });
+      return { body: await response.text(), sent: response.status };
+    }, '/body');
+    expect(fetchBody.body).toBe('rewritten-body');
+    expect(requests.find(request => request.url === '/body').body).toBe('rewritten-body');
+
+    const xhrBody = await page.evaluate(url => new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', url);
+      xhr.onload = () => resolve(xhr.responseText);
+      xhr.onerror = reject;
+      xhr.send('original-xhr-body');
+    }), '/body');
+    expect(xhrBody).toBe('rewritten-body');
+    expect(requests.filter(request => request.url === '/body').at(-1).body).toBe('rewritten-body');
+
+    const fetchResponse = await page.evaluate(async url => {
+      const response = await fetch(url);
+      return { body: await response.text(), status: response.status, contentType: response.headers.get('content-type') };
+    }, `${origin}/response`);
+    expect(fetchResponse).toEqual({ body: 'rewritten-response', status: 201, contentType: 'text/plain' });
+
+    const xhrResponse = await page.evaluate(url => new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', url);
+      xhr.onload = () => resolve({ body: xhr.responseText, status: xhr.status, contentType: xhr.getResponseHeader('content-type') });
+      xhr.onerror = reject;
+      xhr.send();
+    }), `${origin}/response`);
+    expect(xhrResponse).toEqual({ body: 'rewritten-response', status: 201, contentType: 'text/plain' });
+
+    const localFetch = await page.evaluate(async url => {
+      const response = await fetch(url);
+      return { body: await response.text(), status: response.status };
+    }, '/local-fetch');
+    expect(localFetch).toEqual({ body: '{"local":true}', status: 202 });
+    const localXhr = await page.evaluate(url => new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', url);
+      xhr.onload = () => resolve({ body: xhr.responseText, status: xhr.status });
+      xhr.onerror = reject;
+      xhr.send();
+    }), '/local-xhr');
+    expect(localXhr).toEqual({ body: '{"local":true}', status: 202 });
+    expect(requests.some(request => request.url.startsWith('/local-'))).toBe(false);
+
+    const elapsed = await page.evaluate(async url => {
+      const start = performance.now();
+      await fetch(url);
+      return performance.now() - start;
+    }, '/delay');
+    expect(elapsed).toBeGreaterThanOrEqual(120);
+  } finally {
+    await page.close();
+    server.closeAllConnections();
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
 });
 
 for (const ruleCount of [2, 20]) {

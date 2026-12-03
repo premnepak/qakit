@@ -1519,6 +1519,460 @@ window.qakitUnifiedRulesApi = {
   setGroupState: async (groupId, enabled) => chrome.runtime.sendMessage({ action: 'SET_UNIFIED_GROUP_STATE', groupId, enabled }),
 };
 
+const USER_AGENT_PRESETS = {
+  device: [
+    { group: 'Android', options: [
+      ['android-phone', 'Android Phone', 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'],
+      ['android-tablet', 'Android Tablet', 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'],
+    ] },
+    { group: 'Apple', options: [
+      ['iphone', 'Apple iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'],
+      ['ipad', 'Apple iPad', 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'],
+    ] },
+    { group: 'Windows', options: [
+      ['windows-phone', 'Windows Phone', 'Mozilla/5.0 (Windows Phone 10.0; Android 6.0.1; Microsoft; Lumia 950) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/52.0.2743.116 Mobile Safari/537.36 Edge/15.14977'],
+    ] },
+  ],
+  browser: [
+    { group: 'Google Chrome', options: [
+      ['chrome-windows', 'Chrome on Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'],
+      ['chrome-mac', 'Chrome on Macintosh', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'],
+      ['chrome-linux', 'Chrome on Linux', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'],
+    ] },
+    { group: 'Mozilla Firefox', options: [
+      ['firefox-windows', 'Firefox on Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0'],
+      ['firefox-mac', 'Firefox on Macintosh', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:133.0) Gecko/20100101 Firefox/133.0'],
+      ['firefox-linux', 'Firefox on Linux', 'Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0'],
+    ] },
+  ],
+};
+
+const WORKSPACE_RULE_TYPES = {
+  'redirect-request': {
+    title: 'Redirect Request',
+    description: 'Map a matching request to a different destination URL.',
+    requestType: 'all',
+    fields: [
+      { key: 'redirectUrl', label: 'Redirect destination', placeholder: 'https://example.com/new-path', required: true, wide: true },
+    ],
+  },
+  'replace-string': {
+    title: 'Replace String',
+    description: 'Replace part of a matching request URL using a regular expression.',
+    requestType: 'all',
+    patternLabel: 'Request URL regular expression',
+    patternPlaceholder: 'https://api\\.example\\.com/v1/(.*)',
+    matchType: 'regex',
+    fields: [
+      { key: 'replacement', label: 'Replace with', placeholder: 'https://staging.example.com/$1', help: 'Use $1, $2, and so on for captured groups.', wide: true },
+    ],
+  },
+  'query-param': {
+    title: 'Query Param',
+    description: 'Add, replace, or remove a query parameter on matching requests.',
+    requestType: 'all',
+    fields: [
+      { key: 'queryMode', label: 'Action', type: 'select', value: 'set', options: [['set', 'Add or replace'], ['remove', 'Remove']] },
+      { key: 'paramName', label: 'Parameter name', placeholder: 'utm_source', required: true },
+      { key: 'paramValue', label: 'Parameter value', placeholder: 'qa-workspace', wide: true },
+    ],
+  },
+  'modify-request-body': {
+    title: 'Modify Request Body',
+    description: 'Override the body sent with matching POST, PUT, or PATCH requests.',
+    requestType: 'xhr',
+    fields: [
+      { key: 'body', label: 'Static replacement request body', type: 'textarea', placeholder: '{"testMode":true}', wide: true, help: 'The entered text replaces the full request body.' },
+    ],
+  },
+  'modify-api-response': {
+    title: 'Modify API Response',
+    description: 'Replace the body returned by matching Fetch and XMLHttpRequest calls.',
+    requestType: 'xhr',
+    fields: [
+      { key: 'responseStatus', label: 'Response status (optional)', type: 'number', placeholder: 'Keep original status', min: '200', max: '599' },
+      { key: 'contentType', label: 'Content type', value: 'application/json' },
+      { key: 'responseBody', label: 'Replacement response body', type: 'textarea', placeholder: '{"success":true}', wide: true },
+      { key: 'serveLocally', label: 'Serve without contacting the server', type: 'checkbox', wide: true },
+    ],
+  },
+  'modify-header': {
+    title: 'Modify Headers',
+    description: 'Set, append, or remove request and response headers.',
+    requestType: 'all',
+    fields: [
+      { key: 'header', label: 'Header name', placeholder: 'X-QAKit-Test', required: true },
+      { key: 'op', label: 'Operation', type: 'select', value: 'set', options: [['set', 'Set'], ['add', 'Append'], ['remove', 'Remove']] },
+      { key: 'target', label: 'Apply to', type: 'select', value: 'request', options: [['request', 'Request'], ['response', 'Response'], ['both', 'Request and response']] },
+      { key: 'value', label: 'Header value', placeholder: 'enabled', wide: true },
+    ],
+  },
+  'user-agent': {
+    title: 'User-Agent',
+    description: 'Set a User-Agent request header using a browser, device, or custom value.',
+    requestType: 'all',
+    fields: [
+      { key: 'userAgentMode', label: 'User-Agent type', type: 'select', value: 'custom', options: [['device', 'Device'], ['browser', 'Browser'], ['custom', 'Custom']] },
+      { key: 'userAgentPreset', label: 'User-Agent preset', type: 'select', options: [['', 'Choose a preset']] },
+      { key: 'userAgent', label: 'User-Agent value', type: 'textarea', placeholder: 'Mozilla/5.0 ...', required: true, wide: true, help: 'Changes the request header only; browser properties and User-Agent Client Hints are not changed. Presets are example versions.' },
+    ],
+  },
+  'insert-scripts': {
+    title: 'Insert Scripts',
+    description: 'Run custom JavaScript or CSS, or load a source URL, on matching pages.',
+    requestType: 'all',
+    patternLabel: 'Page match pattern',
+    patternPlaceholder: '*://example.com/*',
+    fields: [],
+  },
+  'cancel-request': {
+    title: 'Cancel Request',
+    description: 'Block matching requests before they reach their destination.',
+    requestType: 'all',
+    fields: [],
+  },
+  'delay-request': {
+    title: 'Delay Network Requests',
+    description: 'Add a delay before matching Fetch and XMLHttpRequest calls are sent.',
+    requestType: 'xhr',
+    fields: [
+      { key: 'delayMs', label: 'Delay (milliseconds)', type: 'number', value: '1000', min: '1', max: '5000', required: true, help: 'Fetch/XHR delays are capped at 5,000 ms.' },
+    ],
+  },
+};
+
+function workspaceRuleFieldMarkup(field) {
+  const id = 'workspaceRule_' + field.key;
+  const common = `id="${id}" name="${field.key}"`;
+  let control;
+  if (field.type === 'select') {
+    const options = field.options.map(([value, label]) =>
+      `<option value="${value}"${value === field.value ? ' selected' : ''}>${label}</option>`
+    ).join('');
+    control = `<select ${common}>${options}</select>`;
+  } else if (field.type === 'textarea') {
+    control = `<textarea ${common} placeholder="${field.placeholder || ''}"${field.required ? ' required' : ''}></textarea>`;
+  } else if (field.type === 'checkbox') {
+    control = `<input ${common} type="checkbox"${field.value ? ' checked' : ''}>`;
+  } else {
+    control = `<input ${common} type="${field.type || 'text'}" value="${field.value || ''}" placeholder="${field.placeholder || ''}"${field.min ? ` min="${field.min}"` : ''}${field.max ? ` max="${field.max}"` : ''}${field.required ? ' required' : ''}>`;
+  }
+  return `<div class="rules-workspace-field${field.wide ? ' wide' : ''}"><label for="${id}">${field.label}</label>${control}${field.help ? `<span class="help">${field.help}</span>` : ''}</div>`;
+}
+
+function initWorkspaceScriptEditor(fields) {
+  const container = document.createElement('div');
+  container.className = 'rules-workspace-field wide';
+  container.innerHTML = '<div id="workspaceScriptBlocks"></div><button type="button" id="workspaceAddScript">+ Insert custom script</button>' +
+    '<p class="help">Enter custom code without script/style tags, or supply a trusted HTTP(S) URL. Relative URLs resolve against the matching page. URL loads follow page security policies and may send cookies or referrer information to the source server. Scripts run with access to the page. Blocks run in order within each insertion phase; use window for shared values.</p>';
+  fields.querySelector('.rules-workspace-field-grid').appendChild(container);
+  const list = container.querySelector('#workspaceScriptBlocks');
+  let nextId = 0;
+  const addBlock = () => {
+    const id = 'workspaceScript' + nextId++;
+    const block = document.createElement('section');
+    block.className = 'workspace-script-block';
+    block.innerHTML = `<div class="workspace-script-options">
+      <label>Language<select data-script-language><option value="javascript">JavaScript</option><option value="css">CSS</option></select></label>
+      <label>Code source<select data-script-source><option value="code">Custom code</option><option value="url">URL</option></select></label>
+      <label>Insert<select data-script-timing><option value="document_idle">After page load</option><option value="document_start">As soon as possible</option></select></label>
+      </div><label class="workspace-script-source" data-script-url-field hidden>Source URL<input data-script-url type="text" placeholder="https://example.com/script.js or /assets/script.js" spellcheck="false"></label>
+      <div class="workspace-script-toolbar">
+      <button type="button" data-script-action="copy">Copy code</button>
+      <button type="button" data-script-action="format">Pretty print</button>
+      <button type="button" data-script-action="expand" aria-expanded="false">Expand</button>
+      <button type="button" data-script-action="remove">Remove</button>
+      </div><label for="${id}" data-script-code-label>Code</label><textarea id="${id}" data-script-code spellcheck="false"></textarea>
+      <div class="workspace-script-footer"><span data-script-count>0 characters</span><span data-script-status role="status" aria-live="polite"></span></div>`;
+    const editor = block.querySelector('textarea');
+    const language = block.querySelector('[data-script-language]');
+    const source = block.querySelector('[data-script-source]');
+    const sourceUrl = block.querySelector('[data-script-url]');
+    const status = block.querySelector('[data-script-status]');
+    let customCode = '';
+    let previousSource = source.value;
+    const updateCount = () => { block.querySelector('[data-script-count]').textContent = editor.value.length + ' characters'; };
+    const updateSource = () => {
+      if (previousSource === 'code') customCode = editor.value;
+      previousSource = source.value;
+      const isUrl = source.value === 'url';
+      const isCss = language.value === 'css';
+      block.querySelector('[data-script-url-field]').hidden = !isUrl;
+      sourceUrl.disabled = !isUrl;
+      sourceUrl.placeholder = isCss ? 'https://example.com/style.css or /assets/style.css' : 'https://example.com/script.js or /assets/script.js';
+      editor.readOnly = isUrl;
+      editor.placeholder = isCss
+        ? '/* Example CSS */\nbody {\n  outline: 2px solid #00a67d;\n}'
+        : '// Example JavaScript\nconsole.log("Hello from QAKit");';
+      editor.value = isUrl
+        ? isCss
+          ? `<link rel="stylesheet" href="${escapeHtml(sourceUrl.value.trim() || '{{styleURL}}')}">`
+          : `<script src="${escapeHtml(sourceUrl.value.trim() || '{{scriptURL}}')}" type="text/javascript"></script>`
+        : customCode;
+      block.querySelector('[data-script-code-label]').textContent = isUrl ? 'Code preview (read-only)' : 'Code';
+      block.querySelector('[data-script-action="format"]').disabled = isUrl;
+      status.textContent = '';
+      updateCount();
+    };
+    editor.addEventListener('input', () => { updateCount(); status.textContent = ''; });
+    language.addEventListener('change', updateSource);
+    source.addEventListener('change', updateSource);
+    sourceUrl.addEventListener('input', updateSource);
+    updateSource();
+    block.addEventListener('click', async event => {
+      const button = event.target.closest('button[data-script-action]');
+      if (!button) return;
+      const action = button.dataset.scriptAction;
+      if (action === 'remove') {
+        block.remove();
+      } else if (action === 'expand') {
+        const expanded = block.classList.toggle('expanded');
+        button.setAttribute('aria-expanded', String(expanded));
+        button.textContent = expanded ? 'Collapse' : 'Expand';
+      } else {
+        try {
+          if (action === 'copy') {
+            await navigator.clipboard.writeText(editor.value);
+            status.textContent = 'Code copied.';
+          } else if (action === 'format') {
+            const formatter = language.value === 'css' ? window.css_beautify : window.js_beautify;
+            if (typeof formatter !== 'function') throw new Error('The local code formatter could not be loaded.');
+            editor.value = formatter(editor.value, { indent_size: 2, end_with_newline: true });
+            updateCount();
+            status.textContent = 'Code formatted.';
+          }
+        } catch (error) {
+          status.textContent = 'Could not ' + (action === 'copy' ? 'copy' : 'format') + ' code: ' + error.message;
+        }
+      }
+    });
+    list.appendChild(block);
+  };
+  container.querySelector('#workspaceAddScript').addEventListener('click', addBlock);
+  addBlock();
+}
+
+function renderWorkspaceRuleForm(type) {
+  const definition = WORKSPACE_RULE_TYPES[type];
+  if (!definition) return;
+  const title = document.getElementById('rulesWorkspaceTitle');
+  const description = document.getElementById('rulesWorkspaceDescription');
+  const fields = document.getElementById('rulesWorkspaceFields');
+  const message = document.getElementById('rulesWorkspaceMessage');
+  if (!title || !description || !fields || !message) return;
+
+  title.textContent = definition.title;
+  description.textContent = definition.description;
+  message.textContent = '';
+  document.querySelectorAll('.rules-workspace-type').forEach(button => {
+    const active = button.dataset.workspaceRuleType === type;
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+
+  const matchType = definition.matchType || 'wildcard';
+  const matchOptions = type === 'insert-scripts'
+    ? [['wildcard', 'Chrome match pattern']]
+    : [['wildcard', 'Wildcard'], ['contains', 'Contains'], ['exact', 'Equals'], ['regex', 'Regular expression']];
+  const requestTypes = [['all', 'All requests'], ['xhr', 'Fetch / XHR'], ['doc', 'Documents'], ['script', 'Scripts'], ['image', 'Images']];
+  const commonFields = [
+    { key: 'name', label: 'Rule name', value: definition.title + ' rule', required: true },
+    { key: 'description', label: 'Description (optional)', type: 'textarea', placeholder: 'What should this rule help you test?' },
+    { key: 'urlPattern', label: definition.patternLabel || 'When request URL matches', value: '*://*/*', placeholder: definition.patternPlaceholder || '*://example.com/api/*', required: true, wide: true, help: type === 'insert-scripts' ? 'Use Chrome match-pattern syntax, for example *://example.com/*.' : '' },
+    ...(definition.matchType ? [] : [{ key: 'matchType', label: 'Match type', type: 'select', value: matchType, options: matchOptions }]),
+    ...(type === 'insert-scripts' ? [] : [{ key: 'requestType', label: 'Request type', type: 'select', value: definition.requestType, options: requestTypes }]),
+    { key: 'groupId', label: 'Rule group', value: 'default' },
+    { key: 'priority', label: 'Priority', type: 'number', value: '100', min: '1', max: '9999' },
+  ];
+  const specificFields = definition.fields.map(workspaceRuleFieldMarkup).join('');
+  fields.innerHTML =
+    '<div class="rules-workspace-field-grid">' +
+      commonFields.map(workspaceRuleFieldMarkup).join('') +
+      '<h2 class="rules-workspace-section-title">Rule action</h2>' +
+      specificFields +
+    '</div>';
+
+  if (type === 'insert-scripts') initWorkspaceScriptEditor(fields);
+
+  if (type === 'user-agent') {
+    const mode = fields.querySelector('#workspaceRule_userAgentMode');
+    const preset = fields.querySelector('#workspaceRule_userAgentPreset');
+    const agent = fields.querySelector('#workspaceRule_userAgent');
+    const presetField = preset.closest('.rules-workspace-field');
+    let customValue = agent.value;
+    let previousMode = mode.value;
+    mode.addEventListener('change', () => {
+      if (previousMode === 'custom') customValue = agent.value;
+      previousMode = mode.value;
+      const isCustom = mode.value === 'custom';
+      presetField.hidden = isCustom;
+      preset.disabled = isCustom;
+      preset.replaceChildren(new Option('Choose a preset', ''));
+      for (const group of USER_AGENT_PRESETS[mode.value] || []) {
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = group.group;
+        group.options.forEach(([id, label]) => optgroup.appendChild(new Option(label, id)));
+        preset.appendChild(optgroup);
+      }
+      agent.readOnly = !isCustom;
+      agent.value = isCustom ? customValue : '';
+    });
+    preset.addEventListener('change', () => {
+      const options = USER_AGENT_PRESETS[mode.value].flatMap(group => group.options);
+      agent.value = options.find(([id]) => id === preset.value)?.[2] || '';
+    });
+    mode.dispatchEvent(new Event('change'));
+  }
+
+  const url = new URL(location.href);
+  url.searchParams.set('ruleType', type);
+  history.replaceState(null, '', url);
+}
+
+async function requestUserScriptsAccess() {
+  if (!chrome.permissions || !chrome.userScripts) {
+    const granted = await chrome.permissions.request({ permissions: ['userScripts'] });
+    if (!granted || !chrome.userScripts) {
+      throw new Error('Enable the User Scripts permission and the Allow User Scripts setting on the QAKit details page in chrome://extensions.');
+    }
+  }
+  try {
+    await chrome.userScripts.getScripts();
+  } catch (error) {
+    throw new Error('Turn on Allow User Scripts for QAKit in chrome://extensions, then try again. ' + error.message);
+  }
+}
+
+async function saveWorkspaceRule(event) {
+  event.preventDefault();
+  const type = new URLSearchParams(location.search).get('ruleType') || 'redirect-request';
+  const definition = WORKSPACE_RULE_TYPES[type];
+  const form = document.getElementById('rulesWorkspaceForm');
+  const message = document.getElementById('rulesWorkspaceMessage');
+  const read = key => form.elements.namedItem(key)?.value?.trim() || '';
+  const fail = text => {
+    message.textContent = text;
+    message.style.color = 'var(--warn)';
+  };
+  const urlPattern = read('urlPattern');
+  const matchType = definition.matchType || read('matchType') || 'wildcard';
+  if (!read('name')) return fail('Enter a rule name.');
+  if (!urlPattern) return fail('Enter a URL pattern.');
+  if (matchType === 'regex') {
+    try { new RegExp(urlPattern); } catch { return fail('Enter a valid regular expression.'); }
+  }
+
+  const value = key => read(key);
+  let action = {};
+  if (type === 'redirect-request') {
+    const destination = value('redirectUrl');
+    try {
+      const parsed = new URL(destination);
+      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('scheme');
+    } catch { return fail('Enter a valid http or https redirect destination.'); }
+    action = { redirectUrl: destination };
+  } else if (type === 'replace-string') {
+    action = { replacement: value('replacement') };
+  } else if (type === 'query-param') {
+    if (!value('paramName')) return fail('Enter a query parameter name.');
+    const queryMode = value('queryMode') || 'set';
+    if (queryMode === 'set' && !value('paramValue')) return fail('Enter a value for the query parameter.');
+    action = { queryMode, paramName: value('paramName'), paramValue: value('paramValue') };
+  } else if (type === 'modify-request-body') {
+    action = { body: value('body') };
+  } else if (type === 'modify-api-response') {
+    const rawStatus = value('responseStatus');
+    const responseStatus = rawStatus ? Number(rawStatus) : null;
+    if (responseStatus !== null && (!Number.isInteger(responseStatus) || responseStatus < 200 || responseStatus > 599)) return fail('Enter a response status from 200 to 599 or leave it blank.');
+    action = {
+      ...(responseStatus === null ? {} : { responseStatus }),
+      contentType: value('contentType') || 'application/json',
+      responseBody: value('responseBody'),
+      serveLocally: form.elements.namedItem('serveLocally')?.checked === true,
+    };
+  } else if (type === 'modify-header') {
+    const header = value('header');
+    const op = value('op') || 'set';
+    if (!header) return fail('Enter a header name.');
+    if (op !== 'remove' && !value('value')) return fail('Enter a header value or choose Remove.');
+    action = { header, op, target: value('target') || 'request', value: value('value') };
+  } else if (type === 'user-agent') {
+    if (!value('userAgent')) return fail(value('userAgentMode') === 'custom' ? 'Enter a User-Agent value.' : 'Choose a User-Agent preset.');
+    action = { userAgent: value('userAgent') };
+  } else if (type === 'insert-scripts') {
+    const scripts = Array.from(form.querySelectorAll('.workspace-script-block'), block => ({
+      language: block.querySelector('[data-script-language]').value,
+      codeSource: block.querySelector('[data-script-source]').value,
+      ...(block.querySelector('[data-script-source]').value === 'url'
+        ? { sourceUrl: block.querySelector('[data-script-url]').value.trim() }
+        : { code: block.querySelector('[data-script-code]').value }),
+      runAt: block.querySelector('[data-script-timing]').value,
+    }));
+    if (!scripts.length) return fail('Add a script block before saving.');
+    for (const script of scripts) {
+      if (script.codeSource === 'url') {
+        try {
+          if (!script.sourceUrl) throw new Error('empty');
+          const parsed = new URL(script.sourceUrl, 'https://example.invalid/');
+          if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error('scheme or credentials');
+        } catch { return fail('Enter an HTTP(S) or relative source URL without embedded credentials.'); }
+      } else {
+        if (!script.code.trim()) return fail('Add code to every custom code block before saving.');
+        if (/^\s*<(?:script|style)\b/i.test(script.code)) return fail('Enter code only, without script or style tags.');
+      }
+    }
+    if (matchType !== 'wildcard' || !/^(?:\*|https?):\/\/(?:\*|\*\.[a-z0-9.-]+|[a-z0-9.-]+)\/.*$/i.test(urlPattern)) {
+      return fail('Use a valid Chrome match pattern, such as *://example.com/*.');
+    }
+    try { await requestUserScriptsAccess(); } catch (error) { return fail(error.message); }
+    action = { scripts };
+  } else if (type === 'delay-request') {
+    const delayMs = Number(value('delayMs'));
+    if (!Number.isInteger(delayMs) || delayMs < 1 || delayMs > 5000) return fail('Enter a delay from 1 to 5,000 milliseconds.');
+    action = { delayMs };
+  }
+
+  const rule = {
+    type,
+    name: value('name'),
+    enabled: true,
+    priority: Number(value('priority')) || 100,
+    groupId: value('groupId') || 'default',
+    source: {
+      urlPattern,
+      matchType,
+      requestType: type === 'insert-scripts' ? 'all' : value('requestType') || definition.requestType,
+    },
+    action,
+    metadata: { source: 'workspace-rules', description: value('description') },
+  };
+  message.textContent = 'Saving rule…';
+  message.style.color = 'var(--muted)';
+  const result = await window.qakitUnifiedRulesApi.upsert(rule);
+  if (!result?.ok) return fail(result?.error || 'Could not save this rule.');
+  message.textContent = 'Rule saved and enabled.';
+  message.style.color = 'var(--accent)';
+  refreshAllUnifiedRulesViews();
+}
+
+function initWorkspaceRulesUi() {
+  if (!isWorkspacePanel) return;
+  const shell = document.getElementById('rulesWorkspaceShell');
+  const form = document.getElementById('rulesWorkspaceForm');
+  const mount = document.getElementById('rulesManageMount');
+  const manager = document.getElementById('rulesManageSection');
+  if (!shell || !form || !mount || !manager) return;
+  shell.hidden = false;
+  mount.appendChild(manager);
+  manager.open = true;
+  document.querySelectorAll('.rules-workspace-type').forEach(button => {
+    button.addEventListener('click', () => renderWorkspaceRuleForm(button.dataset.workspaceRuleType));
+  });
+  form.addEventListener('submit', saveWorkspaceRule);
+  const requestedType = new URLSearchParams(location.search).get('ruleType');
+  renderWorkspaceRuleForm(WORKSPACE_RULE_TYPES[requestedType] ? requestedType : 'redirect-request');
+}
+
 function refreshAllUnifiedRulesViews() {
   refreshUnifiedRulesPanel();
 }
@@ -1532,6 +1986,11 @@ function unifiedRuleSearchText(rule) {
     rule.source?.matchType,
     rule.action?.header,
     rule.action?.redirectUrl,
+    rule.action?.replacement,
+    rule.action?.paramName,
+    rule.action?.userAgent,
+    rule.action?.responseBody,
+    rule.metadata?.description,
   ]
     .filter(Boolean)
     .map(v => String(v).toLowerCase());
@@ -1819,6 +2278,13 @@ function describeUnifiedRule(rule) {
     if (op === 'remove') return 'Remove ' + header + ' on ' + target + ' for ' + pattern;
     return (op === 'add' ? 'Add ' : 'Set ') + header + ' on ' + target + ' for ' + pattern;
   }
+  if (r.type === 'replace-string') return 'Replace URL text in ' + pattern;
+  if (r.type === 'query-param') return (action.queryMode === 'remove' ? 'Remove' : 'Set') + ' query parameter ' + (action.paramName || '') + ' on ' + pattern;
+  if (r.type === 'modify-request-body') return 'Override request body for ' + pattern;
+  if (r.type === 'modify-api-response') return 'Replace API response for ' + pattern;
+  if (r.type === 'user-agent') return 'Set User-Agent for ' + pattern;
+  if (r.type === 'insert-scripts') return 'Insert page scripts on ' + pattern;
+  if (r.type === 'delay-request') return 'Delay ' + pattern + ' by ' + (action.delayMs || 0) + ' ms';
   return String(r.name || 'Custom rule');
 }
 
@@ -1927,10 +2393,12 @@ function updateRulesEditTypeUI() {
   const type = document.getElementById('rulesEditType')?.value || 'cancel-request';
   const headerBlock = document.getElementById('rulesEditHeaderBlock');
   const redirectBlock = document.getElementById('rulesEditRedirectBlock');
+  const actionJsonBlock = document.getElementById('rulesEditActionJsonBlock');
   const valueRow = document.getElementById('rulesEditValueRow');
   const op = document.getElementById('rulesEditHeaderOp')?.value || 'set';
   if (headerBlock) headerBlock.style.display = type === 'modify-header' ? '' : 'none';
   if (redirectBlock) redirectBlock.style.display = type === 'redirect-request' ? '' : 'none';
+  if (actionJsonBlock) actionJsonBlock.style.display = ['modify-header', 'redirect-request', 'cancel-request'].includes(type) ? 'none' : '';
   if (valueRow) valueRow.style.display = (type === 'modify-header' && op !== 'remove') ? '' : 'none';
 }
 
@@ -1967,6 +2435,7 @@ function openRulesEditModal(ruleId) {
   setVal('rulesEditTarget', rule.action?.target || 'request');
   setVal('rulesEditValue', rule.action?.value || '');
   setVal('rulesEditRedirectUrl', rule.action?.redirectUrl || rule.action?.to || '');
+  setVal('rulesEditActionJson', JSON.stringify(rule.action || {}, null, 2));
 
   updateRulesEditTypeUI();
   if (modal) modal.style.display = 'flex';
@@ -2025,6 +2494,14 @@ async function saveRulesEditModal() {
       target,
       ...(op !== 'remove' ? { value } : {}),
     };
+  } else if (!['cancel-request', 'redirect-request'].includes(type)) {
+    try {
+      action = JSON.parse(document.getElementById('rulesEditActionJson')?.value || '{}');
+      if (!action || typeof action !== 'object' || Array.isArray(action)) throw new Error('Action must be an object');
+    } catch (error) {
+      showLsToast('Enter valid action JSON: ' + error.message, true);
+      return;
+    }
   }
 
   const rule = {
@@ -2375,6 +2852,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   setRulesQuickType(rulesQuickType?.value || 'cancel-request');
   setRulesQuickMatchType('wildcard');
   setRulesComposerOpen(true);
+  const rulesManageSection = document.getElementById('rulesManageSection');
+  if (isWorkspacePanel && rulesManageSection) rulesManageSection.open = true;
+  initWorkspaceRulesUi();
 
   if (settingOpenRulesBtn) settingOpenRulesBtn.addEventListener('click', () => switchToTab('rules'));
   if (rulesRefreshBtn) rulesRefreshBtn.addEventListener('click', refreshUnifiedRulesPanel);

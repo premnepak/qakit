@@ -32,6 +32,12 @@ The workspace navigation can be filtered by tool name and becomes a menu at narr
 
 The ordinary popup still uses the active tab. For messages sent by extension pages, the service worker honors an explicit target ID for page-script injection, spelling, and full-page capture; messages from content scripts retain their sender-tab targeting. Workspace panels do not change the popup's last-active-tab or consume pending popup actions.
 
+### Insert Scripts editor
+
+Workspace rules store ordered blocks in `action.scripts`, each with `language` (`javascript` or `css`), `codeSource` (`code` or `url`), `runAt`, and either `code` or `sourceUrl`. Missing `codeSource` means custom code for backwards compatibility. The background still accepts legacy `action.javascript`, `action.css`, and `action.runAt` rules. New blocks use `document_start` for "As soon as possible"; "After page load" blocks wait for the page's `load` event (or run immediately if loading is complete). Order is preserved within each insertion phase, without waiting for asynchronous work started by custom code.
+
+Scripts are registered through `chrome.userScripts` in the MAIN world. URL sources are explicitly user-configured, not QAKit-provided dependencies. HTTP(S) URLs and relative URLs (resolved against the matching page's base URI) load through page `script`/`link` elements and remain subject to page CSP and mixed-content restrictions. URL failures are reported in the page console and stop later blocks in that phase. Rules mixing URL and custom sources execute in asynchronous page-context functions to wait for each resource to load; use `window` to share values with other blocks or page scripts. Existing custom-only rules retain their execution behavior. The editor's pretty-print action uses the locally bundled, unmodified `js-beautify` 1.15.4 browser distributions (`js/lib/beautify.js` and `js/lib/beautify-css.js`) under `src/vendor/js-beautify/`, with their MIT license. No formatter code is fetched at runtime.
+
 ## Navigation pattern: Option 2 — Pure Launcher
 
 The popup is structured as a "launcher" rather than a tab strip:
@@ -137,8 +143,8 @@ Both flows end with the same browser-level toast (injected onto the page itself,
 
 QAKit requests broad permissions (`<all_urls>`, `debugger`, `cookies`, etc.) because it's a general-purpose tool that must work on whatever site the user is testing. The mitigation is:
 
-- **No remote code** — all scripts are bundled. Verified at build time.
-- **No persistent network calls** — only HEAD requests during Page Audit (link checking on the audited page).
+- **Bundled implementation** — QAKit's own tool scripts and dependencies are bundled. Insert Scripts can additionally load explicitly user-configured JS/CSS URLs into matching pages; no provider-selected remote code is supplied.
+- **No background telemetry calls** — network activity is limited to Page Audit link checks and explicitly user-configured script/style sources and user code.
 - **No telemetry** — zero analytics, zero "phone home", zero crash reporting.
 - **User control** — Settings → Allowed Domains restricts which domains QAKit activates on.
 - **Local storage only** — `chrome.storage.local`, never `chrome.storage.sync` (which would replicate user data to Google's servers).

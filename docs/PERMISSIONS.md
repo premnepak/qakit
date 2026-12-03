@@ -42,7 +42,10 @@ QAKit requests the following Chrome permissions. Each is used solely for the cor
 > QAKit is a general-purpose QA tool that must work on any website the user is testing. Host permission is required so that content scripts, inspection tools, screenshot capture, analytics monitoring, and network mocking function on all domains. Users can restrict which domains QAKit activates on via Settings → Allowed Domains.
 
 ### Remote code use
-> QAKit does not load or execute any remote code. All scripts are bundled in the extension package. The `scripting` permission is used to inject local extension scripts (Element Inspector, analytics interceptor, console capture, geolocation override) into the active tab at the user's request. No code is fetched from external servers.
+> QAKit's implementation and dependencies are bundled in the extension package. The optional Insert Scripts tool separately lets users author code or explicitly choose HTTP(S) JavaScript/CSS source URLs for their own testing rules. URL resources load directly into matching pages, subject to page security policies; QAKit does not supply remote script endpoints. This user-directed capability must be disclosed when completing store review declarations; it is not a blanket claim of store approval.
+
+### `userScripts` (optional)
+> Requested when a user saves an Insert Scripts rule. Registers the user's custom code and local URL-loading helper in the page's MAIN world. Chrome may also require enabling Allow User Scripts in the extension's details. User-configured source URLs can make network requests and run code with access to the matching page; users should only configure sources they trust.
 
 ### `scripting`
 > Required to inject QAKit's local inspection and capture scripts into the active tab when the user activates a tool. Scripts injected include: Element Inspector, Spacing Inspector, analytics event interceptor, console error capture shim, geolocation override, and screenshot region selector. All scripts are bundled locally in the extension — none are fetched remotely.
@@ -65,11 +68,12 @@ QAKit's data handling complies with Chrome Web Store developer programme policie
 - ✅ No data is sold or transferred to third parties
 - ✅ No data is used for purposes unrelated to the extension's single purpose
 - ✅ All data accessed (cookies, storage, page content) stays on the user's device
-- ✅ No remote code execution
+- ✅ No provider-selected remote implementation code; user-configured Insert Scripts sources are an explicit opt-in exception
 
 ## Network requests made by the extension
 
 The only outbound network requests QAKit makes on the user's behalf:
 
 - **HEAD requests during Page Audit** — to URLs found on the page being audited, for broken-link detection. These go directly from the browser to the destination URLs; QAKit does not relay or log them.
-- **No other outbound traffic.** No telemetry, no analytics, no update pings beyond what the Chrome Web Store performs for all extensions.
+- **User-configured Insert Scripts sources** — matching pages can load JavaScript/CSS from HTTP(S) URLs explicitly entered by the user. Source servers receive normal browser request information, potentially including cookies and referrers. User-authored or URL-loaded scripts can access and transmit page data according to their own behavior. QAKit does not relay these resources or add analytics.
+- **No telemetry or analytics endpoints.** No provider update pings beyond what the Chrome Web Store performs for all extensions.
