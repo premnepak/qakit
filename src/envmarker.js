@@ -76,7 +76,9 @@ async function renderEnvMarkerPanel() {
         '<span style="flex:1;font-size:9.5px;color:var(--muted);font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0" title="' + escHtml(env.pattern) + '">' + escHtml(env.pattern) + '</span>' +
         '<span style="display:inline-block;width:16px;height:16px;border-radius:3px;border:1px solid var(--border);background:' + env.color + ';opacity:' + (opacityVal/100) + ';flex-shrink:0" title="Color"></span>' +
         '<span class="env-row-toggle" style="color:var(--muted);font-size:11px;flex-shrink:0;width:12px;text-align:center">' + (env._expanded ? '▾' : '▸') + '</span>' +
-        '<button class="btn-ghost env-delete" style="padding:2px 5px;font-size:9px;color:var(--warn);border-color:var(--warn);flex-shrink:0" title="Delete">🗑</button>' +
+        '<button class="btn-ghost env-delete" style="padding:2px 5px;font-size:9px;color:var(--warn);border-color:var(--warn);flex-shrink:0" title="Delete" aria-label="Delete environment">' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>' +
+        '</button>' +
       '</div>' +
       // ── Expanded editor ───────────────────────────────────────────────
       '<div class="env-row-body" style="display:' + (env._expanded ? 'block' : 'none') + ';padding:8px 10px;background:var(--surface);border-top:1px solid var(--border)">' +
@@ -84,7 +86,7 @@ async function renderEnvMarkerPanel() {
           '<label style="font-size:8.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px">Name' +
             '<input type="text" class="env-name net-input" value="' + escHtml(env.name) + '" style="font-size:10px;padding:4px 6px">' +
           '</label>' +
-          '<label style="font-size:8.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px">URL pattern (host or <code>regex:</code>)' +
+          '<label style="font-size:8.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px"><span>URL pattern (host or <code>regex:</code>)</span>' +
             '<input type="text" class="env-pattern net-input" value="' + escHtml(env.pattern) + '" placeholder="*.staging.example.com or regex:uat" style="font-size:10px;padding:4px 6px;font-family:monospace">' +
           '</label>' +
         '</div>' +

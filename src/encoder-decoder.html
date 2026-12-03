@@ -6,58 +6,94 @@
 <title>QAKit · Encoder / Decoder</title>
 <style>
   :root {
-    --bg: #f5f5f3; --card: #fff; --border: #c7c5bd;
-    --accent: #0a6e51; --accent-light: #dff2eb;
-    --warn: #c0392b; --warn-light: #fce8e6;
-    --text: #1a1f2c; --muted: #596270;
+    --bg: #f4f7f6; --surface: #ffffff; --card: #f8faf9; --border: #dce6e3;
+    --accent: #0b8763; --accent-hover: #097052; --accent-light: #e4f6ee;
+    --warn: #d9383a; --warn-light: #fdecec;
+    --text: #152b31; --muted: #566e73;
   }
   *, *::before, *::after { box-sizing: border-box; }
   body {
     margin: 0; height: 100vh; display: flex; flex-direction: column;
-    font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font: 13.5px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
     color: var(--text); background: var(--bg);
   }
   header {
-    display: flex; align-items: center; flex-wrap: wrap; gap: 16px;
-    padding: 9px 16px; background: #1a1f2c; color: #fff;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    padding: 10px 24px; background: var(--surface); border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
   }
-  header strong { font-size: 14px; }
-  .tabs { display: flex; gap: 4px; }
+  header strong { font-size: 15px; font-weight: 700; color: var(--text); }
+  .tabs {
+    display: flex; gap: 4px; padding: 3px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 9px;
+  }
   .util-subtab {
-    padding: 6px 16px; border: 1px solid transparent; border-radius: 5px;
-    background: transparent; color: #c4c7cc; cursor: pointer; font-weight: 600;
+    padding: 6px 14px; border: 0; border-radius: 6px;
+    background: transparent; color: var(--muted); cursor: pointer;
+    font: inherit; font-size: 12.5px; font-weight: 600;
+    transition: background-color .12s, color .12s;
   }
-  .util-subtab:hover { color: #fff; }
-  .util-subtab.active { color: #00e5a0; border-color: #00e5a0; background: rgba(0,229,160,.15); }
-  main { flex: 1; min-height: 0; display: flex; }
+  .util-subtab:hover:not(.active) { color: var(--text); background: rgba(0, 0, 0, .04); }
+  .util-subtab.active { color: #fff; background: var(--accent); }
+  main { flex: 1; min-height: 0; display: flex; overflow: hidden; }
   .util-sub {
     display: none; flex: 1; min-height: 0; overflow: auto;
-    flex-direction: column; gap: 10px; padding: 16px;
+    flex-direction: column; gap: 14px; padding: 18px 24px;
   }
   .util-sub.active { display: flex; }
-  .epoch-section-title { color: var(--accent); font-weight: 700; font-size: 15px; }
-  .net-label { color: var(--muted); font-weight: 700; }
+  .ed-shell {
+    max-width: 1120px; width: 100%; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0;
+  }
+  .ed-split {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px; flex: 1; min-height: 0; align-items: stretch;
+  }
+  .ed-card {
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 16px 18px; border: 1px solid var(--border); border-radius: 11px;
+    background: var(--surface); box-shadow: 0 2px 10px rgba(17, 42, 48, .04);
+    min-width: 0; min-height: 0;
+  }
+  .epoch-section-title { color: var(--text); font-weight: 700; font-size: 14.5px; }
+  .net-label { color: var(--muted); font-weight: 650; font-size: 12px; }
   .net-textarea {
-    width: 100%; min-height: 100px; padding: 10px; resize: vertical;
-    border: 1px solid var(--border); border-radius: 5px; background: var(--card);
-    color: var(--text); font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+    width: 100%; min-height: 110px; padding: 10px 12px; resize: vertical;
+    border: 1px solid var(--border); border-radius: 8px; background: var(--bg);
+    color: var(--text); font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
   }
-  .io-textarea { flex: 1; }
-  .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .net-textarea:focus {
+    outline: 2px solid rgba(11, 135, 99, .22); border-color: var(--accent);
+  }
+  .io-textarea { flex: 1; min-height: 220px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .btn-accent, .btn-ghost {
-    padding: 7px 12px; border: 1px solid #6b6b6b; border-radius: 4px;
-    background: #fff; color: var(--text); cursor: pointer; font: inherit;
+    min-height: 32px; padding: 6px 13px; border-radius: 7px;
+    cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 600;
+    transition: background-color .12s, border-color .12s, color .12s;
   }
-  .btn-accent { background: #00e5a0; border-color: var(--accent); }
+  .btn-ghost {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+  .btn-accent {
+    border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  }
+  .btn-accent:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
   .jwt-section { display: flex; flex-direction: column; gap: 8px; }
-  .jwt-section + .jwt-section { border-top: 1px solid var(--border); padding-top: 12px; }
-  .jwt-section textarea { min-height: 120px; }
+  .jwt-section textarea { min-height: 108px; }
   pre { margin: 0; }
+  @media (max-width: 820px) {
+    .util-sub { padding: 14px 16px; }
+    .ed-split { grid-template-columns: minmax(0, 1fr); }
+    .io-textarea { min-height: 150px; }
+  }
 </style>
 </head>
 <body id="encoder-decoder">
 <header>
-  <strong>QAKit · Encoder / Decoder</strong>
+  <strong>Encoder / Decoder</strong>
   <nav class="tabs" aria-label="Encoding utilities">
     <button class="util-subtab active" data-sub="jwt">JWT</button>
     <button class="util-subtab" data-sub="url">URL</button>
@@ -66,53 +102,75 @@
 </header>
 <main>
   <section class="util-sub active" id="utilsub-jwt">
-    <div class="jwt-section">
-      <div class="epoch-section-title">Decode JWT</div>
-      <textarea class="net-textarea" id="jwtInput" aria-label="JWT token" placeholder="Paste JWT token here…"></textarea>
-      <div class="actions">
-        <button class="btn-accent" id="jwtDecodeBtn">▶ Decode</button>
-        <button class="btn-ghost" id="jwtCopyBtn">⎘ Copy JSON</button>
+    <div class="ed-shell">
+      <div class="ed-split">
+        <div class="ed-card jwt-section">
+          <div class="epoch-section-title">Decode JWT</div>
+          <textarea class="net-textarea" id="jwtInput" aria-label="JWT token" placeholder="Paste JWT token here…"></textarea>
+          <div class="actions">
+            <button class="btn-accent" id="jwtDecodeBtn">▶ Decode</button>
+            <button class="btn-ghost" id="jwtCopyBtn">⎘ Copy JSON</button>
+          </div>
+          <div id="jwtDecodeOut"></div>
+        </div>
+        <div class="ed-card jwt-section">
+          <div class="epoch-section-title">Encode JWT (unsigned)</div>
+          <label class="net-label" for="jwtHdrInput">Header JSON</label>
+          <textarea class="net-textarea" id="jwtHdrInput">{"alg":"HS256","typ":"JWT"}</textarea>
+          <label class="net-label" for="jwtPayInput">Payload JSON</label>
+          <textarea class="net-textarea" id="jwtPayInput" placeholder='{"sub":"user123","iat":1700000000}'></textarea>
+          <div class="actions">
+            <button class="btn-accent" id="jwtEncodeBtn">▶ Encode</button>
+            <button class="btn-ghost" id="jwtEnCopyBtn">⎘ Copy Token</button>
+          </div>
+          <div id="jwtEncodeOut"></div>
+        </div>
       </div>
-      <div id="jwtDecodeOut"></div>
-    </div>
-    <div class="jwt-section">
-      <div class="epoch-section-title">Encode JWT (unsigned)</div>
-      <label class="net-label" for="jwtHdrInput">Header JSON</label>
-      <textarea class="net-textarea" id="jwtHdrInput">{"alg":"HS256","typ":"JWT"}</textarea>
-      <label class="net-label" for="jwtPayInput">Payload JSON</label>
-      <textarea class="net-textarea" id="jwtPayInput" placeholder='{"sub":"user123","iat":1700000000}'></textarea>
-      <div class="actions">
-        <button class="btn-accent" id="jwtEncodeBtn">▶ Encode</button>
-        <button class="btn-ghost" id="jwtEnCopyBtn">⎘ Copy Token</button>
-      </div>
-      <div id="jwtEncodeOut"></div>
     </div>
   </section>
   <section class="util-sub" id="utilsub-url">
-    <div class="epoch-section-title">URL Encoder / Decoder</div>
-    <label class="net-label" for="urlInput">Input</label>
-    <textarea class="net-textarea io-textarea" id="urlInput" placeholder="Enter URL or text to encode/decode…"></textarea>
-    <div class="actions">
-      <button class="btn-accent" id="urlEncodeBtn">encodeURIComponent</button>
-      <button class="btn-ghost" id="urlDecodeBtn">Decode</button>
-      <button class="btn-ghost" id="urlFullEncBtn">encodeURI</button>
+    <div class="ed-shell">
+      <div class="ed-split">
+        <div class="ed-card">
+          <div class="epoch-section-title">Input</div>
+          <textarea class="net-textarea io-textarea" id="urlInput" aria-label="URL input" placeholder="Enter URL or text to encode/decode…"></textarea>
+          <div class="actions">
+            <button class="btn-accent" id="urlEncodeBtn">encodeURIComponent</button>
+            <button class="btn-ghost" id="urlDecodeBtn">Decode</button>
+            <button class="btn-ghost" id="urlFullEncBtn">encodeURI</button>
+          </div>
+        </div>
+        <div class="ed-card">
+          <div class="epoch-section-title">Output</div>
+          <textarea class="net-textarea io-textarea" id="urlOutput" aria-label="URL output" readonly></textarea>
+          <div class="actions">
+            <button class="btn-ghost" id="urlCopyBtn">⎘ Copy Output</button>
+          </div>
+        </div>
+      </div>
     </div>
-    <label class="net-label" for="urlOutput">Output</label>
-    <textarea class="net-textarea io-textarea" id="urlOutput" readonly></textarea>
-    <div><button class="btn-ghost" id="urlCopyBtn">⎘ Copy Output</button></div>
   </section>
   <section class="util-sub" id="utilsub-base64">
-    <div class="epoch-section-title">Base64 Encoder / Decoder</div>
-    <label class="net-label" for="b64Input">Input</label>
-    <textarea class="net-textarea io-textarea" id="b64Input" placeholder="Enter text to encode or Base64 to decode…"></textarea>
-    <div class="actions">
-      <button class="btn-accent" id="b64EncodeBtn">Encode → Base64</button>
-      <button class="btn-ghost" id="b64DecodeBtn">Decode ← Base64</button>
-      <button class="btn-ghost" id="b64UrlEncBtn">URL-safe Base64</button>
+    <div class="ed-shell">
+      <div class="ed-split">
+        <div class="ed-card">
+          <div class="epoch-section-title">Input</div>
+          <textarea class="net-textarea io-textarea" id="b64Input" aria-label="Base64 input" placeholder="Enter text to encode or Base64 to decode…"></textarea>
+          <div class="actions">
+            <button class="btn-accent" id="b64EncodeBtn">Encode → Base64</button>
+            <button class="btn-ghost" id="b64DecodeBtn">Decode ← Base64</button>
+            <button class="btn-ghost" id="b64UrlEncBtn">URL-safe Base64</button>
+          </div>
+        </div>
+        <div class="ed-card">
+          <div class="epoch-section-title">Output</div>
+          <textarea class="net-textarea io-textarea" id="b64Output" aria-label="Base64 output" readonly></textarea>
+          <div class="actions">
+            <button class="btn-ghost" id="b64CopyBtn">⎘ Copy Output</button>
+          </div>
+        </div>
+      </div>
     </div>
-    <label class="net-label" for="b64Output">Output</label>
-    <textarea class="net-textarea io-textarea" id="b64Output" readonly></textarea>
-    <div><button class="btn-ghost" id="b64CopyBtn">⎘ Copy Output</button></div>
   </section>
 </main>
 <script src="utils.js"></script>

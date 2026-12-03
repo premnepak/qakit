@@ -884,8 +884,12 @@ function renderLSCards(ls, tabId, currentUrl) {
         '<span class="ls-row-toggle">▸</span>' +
         '<span class="ls-row-key">' + escapeHtml(key) + '</span>' +
         '<span class="ls-row-meta">' + previewFor(info) + '</span>' +
-        '<button class="ls-row-action ls-btn-load" title="Reload">↻</button>' +
-        '<button class="ls-row-action ls-btn-delete" title="Delete">🗑</button>' +
+        '<button class="ls-row-action ls-btn-load" title="Reload" aria-label="Reload key">' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>' +
+        '</button>' +
+        '<button class="ls-row-action ls-btn-delete" title="Delete" aria-label="Delete key">' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>' +
+        '</button>' +
       '</div>' +
       '<div class="ls-row-body"></div>';
 
