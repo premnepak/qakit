@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+---
+
+## [2.0.0] — 2026-12-04
+
 ### Added
 - **QAKit Workspace** — open a full-tab workspace with navigation for tools and documentation, and select the web tab for page-specific tools.
 - **Element and Spacing Inspectors** — drag either floating panel by its title bar, pinned or unpinned, to uncover page elements. The chosen position stays within the viewport and is retained until the inspector exits.
@@ -27,6 +31,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 - **Storage (Extension Popup)** — restored visibility of the **Local Storage / Session Storage** sub-tab switcher (`#lsTypeLocal` / `#lsTypeSession`) in popup mode, which had been hidden inside `.pt-ws-only`.
 - **QAKit Workspace** — embedded panels no longer inherit the popup slide-in animation, keeping Network Rules navigation immediately accessible on narrow screens.
+
+### Acknowledgments
+- Thank you to **Jackson Ho** and **Mouy Loeung** for their feedback and encouragement.
 
 ---
 
@@ -216,6 +223,7 @@ Internal pre-release versions (0.0.x) are kept here for historical traceability,
 - **MINOR** — new feature added
 - **PATCH** — bug fix or doc update
 
+[2.0.0]: https://github.com/premnepak/qakit/releases/tag/v2.0.0
 [1.1.1]: https://github.com/premnepak/qakit/releases/tag/v1.1.1
 [1.1.0]: https://github.com/premnepak/qakit/releases/tag/v1.1.0
 [1.0.6]: https://github.com/premnepak/qakit/releases/tag/v1.0.6

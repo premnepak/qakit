@@ -63,7 +63,7 @@ See [`PERMISSIONS.md`](PERMISSIONS.md) for the complete set, formatted ready to 
 ## Notes for testers (Microsoft / certification team — under 2,000 chars)
 
 ```
-QAKit v1.0.0 — Certification Notes
+QAKit v2.0.0 — Certification Notes
 
 QAKit is a QA/developer toolkit providing inspection, screenshot capture, analytics monitoring, network mocking, page auditing, and session management for web testing.
 
@@ -126,7 +126,7 @@ Alternatively, you can use the raw GitHub URL:
 ## Post-submission
 
 After approval (typically 1-3 days):
-1. Tag the released commit: `git tag -a v1.0.0 -m "v1.0.0 Web Store release"` and push
+1. Tag the released commit: `git tag -a v2.0.0 -m "v2.0.0 Web Store release"` and push
 2. Create a GitHub Release with the zip
 3. Update README badge / Web Store install link
 4. Monitor user reviews and the developer dashboard for crash reports
