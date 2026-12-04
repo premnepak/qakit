@@ -3127,6 +3127,7 @@
   }
   /* Workspace Settings panel */
   .pt-settings-head { display: contents; }
+  .pt-settings-col { display: contents; }
   body.workspace-panel #panel-settings > .panel-nav {
     display: none !important;
   }
@@ -3177,12 +3178,18 @@
   }
   body.workspace-panel .pt-settings-grid {
     display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-flow: dense;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px !important;
     padding: 0 !important;
     align-content: start;
+    align-items: start;
     overflow-y: auto !important;
+  }
+  body.workspace-panel .pt-settings-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
   }
   body.workspace-panel #panel-settings .setting-group:not(.pt-settings-theme) {
     padding: 10px 12px;
@@ -3247,9 +3254,6 @@
     border-radius: 7px;
     font-size: 12px !important;
     font-weight: 600;
-  }
-  @media (max-width: 1040px) {
-    body.workspace-panel .pt-settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 700px) {
     body.workspace-panel .pt-settings-grid { grid-template-columns: minmax(0, 1fr); }
@@ -4239,7 +4243,7 @@
     <div class="home-section">
       <div class="home-section-label">SESSION &amp; ENVIRONMENT</div>
       <div class="home-grid">
-        <div class="home-tile" data-tab="envmarker" data-testid="home-tile-envmarker"><div class="home-tile-icon">🏷</div><div class="home-tile-name">Env Marker</div><div class="home-tile-hint" id="homeHintEnv">configure</div></div>
+        <div class="home-tile" data-tab="envmarker" data-testid="home-tile-envmarker"><div class="home-tile-icon">🚩</div><div class="home-tile-name">Env Marker</div><div class="home-tile-hint" id="homeHintEnv">configure</div></div>
         <div class="home-tile" data-tab="cookies" data-testid="home-tile-cookies"><div class="home-tile-icon">🍪</div><div class="home-tile-name">Cookies</div><div class="home-tile-hint" id="homeHintCookies2">—</div></div>
         <div class="home-tile" data-tab="ls" data-testid="home-tile-ls"><div class="home-tile-icon">🗄</div><div class="home-tile-name">Storage</div><div class="home-tile-hint" id="homeHintStorage">—</div></div>
         <div class="home-tile" data-tab="console" data-testid="home-tile-console"><div class="home-tile-icon">⌗</div><div class="home-tile-name">Console</div><div class="home-tile-hint" id="homeHintConsole">—</div></div>
@@ -5524,108 +5528,102 @@
       </div>
     </div>
 
-    <div class="setting-group">
-      <div class="setting-group-title">🌐 Allowed Domains</div>
-      <div class="setting-desc">Comma-separated patterns. Use * as wildcard. Leave blank or use * to work on all domains. e.g. *.example.com, *.mysite.com</div>
-      <input class="net-input" id="settingDomains" data-testid="setting-domains" placeholder="*" />
-      <div id="settingDomainsPreview" data-testid="setting-domains-preview" style="font-size:8.5px;color:var(--muted);margin-top:3px;font-family:monospace">✓ Matches all domains</div>
-    </div>
+    <div class="pt-settings-col">
+      <div class="setting-group">
+        <div class="setting-group-title">🌐 Allowed Domains</div>
+        <div class="setting-desc">Comma-separated patterns. Use * as wildcard. Leave blank or use * to work on all domains. e.g. *.example.com, *.mysite.com</div>
+        <input class="net-input" id="settingDomains" data-testid="setting-domains" placeholder="*" />
+        <div id="settingDomainsPreview" data-testid="setting-domains-preview" style="font-size:8.5px;color:var(--muted);margin-top:3px;font-family:monospace">✓ Matches all domains</div>
+      </div>
 
-    <div class="setting-group">
-      <div class="setting-group-title">📡 Analytics Providers</div>
-      <div class="setting-desc">Select which analytics platforms to intercept and show in the Analytics tab. WAE attributes are always captured automatically via click handler — not listed here.</div>
-      <div id="settingProviders" data-testid="setting-providers" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:4px">
-        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="gtm" data-testid="setting-provider-gtm" style="accent-color:var(--accent)"> <span>GTM / dataLayer</span></label>
-        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="ga4" data-testid="setting-provider-ga4" style="accent-color:var(--accent)"> <span>GA4 (gtag)</span></label>
-        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="ddl" data-testid="setting-provider-ddl" style="accent-color:var(--accent)"> <span>Digital DataLayer</span></label>
-        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="adobe" data-testid="setting-provider-adobe" style="accent-color:var(--accent)"> <span>Adobe Analytics</span></label>
-        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="adobedl" data-testid="setting-provider-adobedl" style="accent-color:var(--accent)"> <span>Adobe DataLayer (ACDL)</span></label>
-        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="tealium" data-testid="setting-provider-tealium" style="accent-color:var(--accent)"> <span>Tealium (utag)</span></label>
-        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="meta" data-testid="setting-provider-meta" style="accent-color:var(--accent)"> <span>Meta Pixel (fbq)</span></label>
-        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="floodlight" data-testid="setting-provider-floodlight" style="accent-color:var(--accent)"> <span>Floodlight / CM360</span></label>
-        <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="segment" data-testid="setting-provider-segment" style="accent-color:var(--accent)"> <span>Segment / analytics.js</span></label>
+      <div class="setting-group">
+        <div class="setting-group-title">📡 Analytics Providers</div>
+        <div class="setting-desc">Select which analytics platforms to intercept and show in the Analytics tab. WAE attributes are always captured automatically via click handler — not listed here.</div>
+        <div id="settingProviders" data-testid="setting-providers" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:4px">
+          <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="gtm" data-testid="setting-provider-gtm" style="accent-color:var(--accent)"> <span>GTM / dataLayer</span></label>
+          <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="ga4" data-testid="setting-provider-ga4" style="accent-color:var(--accent)"> <span>GA4 (gtag)</span></label>
+          <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="ddl" data-testid="setting-provider-ddl" style="accent-color:var(--accent)"> <span>Digital DataLayer</span></label>
+          <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="adobe" data-testid="setting-provider-adobe" style="accent-color:var(--accent)"> <span>Adobe Analytics</span></label>
+          <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="adobedl" data-testid="setting-provider-adobedl" style="accent-color:var(--accent)"> <span>Adobe DataLayer (ACDL)</span></label>
+          <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="tealium" data-testid="setting-provider-tealium" style="accent-color:var(--accent)"> <span>Tealium (utag)</span></label>
+          <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="meta" data-testid="setting-provider-meta" style="accent-color:var(--accent)"> <span>Meta Pixel (fbq)</span></label>
+          <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="floodlight" data-testid="setting-provider-floodlight" style="accent-color:var(--accent)"> <span>Floodlight / CM360</span></label>
+          <label class="setting-tab-row" style="gap:6px;cursor:pointer"><input type="checkbox" value="segment" data-testid="setting-provider-segment" style="accent-color:var(--accent)"> <span>Segment / analytics.js</span></label>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-group-title">🗄 Local Storage Keys</div>
+        <div class="setting-desc">Comma-separated keys to track. Leave blank to show all keys.</div>
+        <textarea class="net-textarea" id="settingLsKeys" data-testid="setting-ls-keys" rows="2" placeholder="dismissed_alerts,redirectPopupSelection"></textarea>
+        <div id="settingLsKeysPreview" data-testid="setting-ls-keys-preview" style="font-size:8.5px;color:var(--muted);margin-top:3px;font-family:monospace">✓ Showing all LS keys</div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-group-title">🍪 Cookie Filter</div>
+        <div class="setting-desc">Comma-separated cookie names to show. Leave blank to show all.</div>
+        <input class="net-input" id="settingCookieFilter" data-testid="setting-cookie-filter" placeholder="Leave blank for all cookies" />
+        <div id="settingCookieFilterPreview" data-testid="setting-cookie-filter-preview" style="font-size:8.5px;color:var(--muted);margin-top:3px;font-family:monospace">✓ Showing all cookies</div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-group-title">📤 Import / Export</div>
+        <div class="setting-desc">Share settings with your team, or back them up.</div>
+        <div style="display:flex;gap:6px;margin-top:4px">
+          <button class="btn-ghost" id="settingExportBtn" data-testid="setting-export-btn" style="flex:1;padding:5px 8px;font-size:9.5px">⬇ Export as JSON</button>
+          <button class="btn-ghost" id="settingImportBtn" data-testid="setting-import-btn" style="flex:1;padding:5px 8px;font-size:9.5px">⬆ Import JSON</button>
+          <input type="file" id="settingImportFile" data-testid="setting-import-file" accept="application/json,.json" style="display:none">
+        </div>
       </div>
     </div>
 
-
-    <div class="setting-group">
-      <div class="setting-group-title">🔍 Test Locator Attribute</div>
-      <div class="setting-desc">The attribute used for test IDs. Inspector will highlight this. Leave blank for auto-suggest.</div>
-      <input class="net-input" id="settingTestIdAttr" data-testid="setting-test-id-attr" placeholder="data-testid" />
-    </div>
-
-    <div class="setting-group">
-      <div class="setting-group-title">📋 Locator Output Style</div>
-      <div class="setting-desc">Format used when copying locators from the right-click menu and as the inspector badge default. The badge has a per-session toggle to switch on the fly.</div>
-      <select class="net-input" id="settingLocatorOutput" data-testid="setting-locator-output">
-        <option value="css">CSS Selector</option>
-        <option value="xpath">XPath</option>
-        <option value="playwright">Playwright (page.getBy* / page.locator)</option>
-        <option value="cypress">Cypress (cy.get / cy.xpath)</option>
-      </select>
-    </div>
-
-    <div class="setting-group">
-      <div class="setting-group-title">🗄 Local Storage Keys</div>
-      <div class="setting-desc">Comma-separated keys to track. Leave blank to show all keys.</div>
-      <textarea class="net-textarea" id="settingLsKeys" data-testid="setting-ls-keys" rows="2" placeholder="dismissed_alerts,redirectPopupSelection"></textarea>
-      <div id="settingLsKeysPreview" data-testid="setting-ls-keys-preview" style="font-size:8.5px;color:var(--muted);margin-top:3px;font-family:monospace">✓ Showing all LS keys</div>
-    </div>
-
-    <div class="setting-group">
-      <div class="setting-group-title">🗄 Session Storage Keys</div>
-      <div class="setting-desc">Comma-separated keys to track. Leave blank to show all keys.</div>
-      <textarea class="net-textarea" id="settingSsKeys" data-testid="setting-ss-keys" rows="2" placeholder="Leave blank for all session keys"></textarea>
-      <div id="settingSsKeysPreview" data-testid="setting-ss-keys-preview" style="font-size:8.5px;color:var(--muted);margin-top:3px;font-family:monospace">✓ Showing all SS keys</div>
-    </div>
-
-    <div class="setting-group">
-      <div class="setting-group-title">🍪 Cookie Filter</div>
-      <div class="setting-desc">Comma-separated cookie names to show. Leave blank to show all.</div>
-      <input class="net-input" id="settingCookieFilter" data-testid="setting-cookie-filter" placeholder="Leave blank for all cookies" />
-      <div id="settingCookieFilterPreview" data-testid="setting-cookie-filter-preview" style="font-size:8.5px;color:var(--muted);margin-top:3px;font-family:monospace">✓ Showing all cookies</div>
-    </div>
-
-    <div class="setting-group">
-      <div class="setting-group-title">🖥 Console Error Paths</div>
-      <div class="setting-desc">Comma-separated URL path prefixes. Console errors from these paths are captured. Defaults: /scripts/,/blocks/</div>
-      <input class="net-input" id="settingConsolePaths" data-testid="setting-console-paths" placeholder="/scripts/,/blocks/" />
-    </div>
-
-    <div class="setting-group">
-      <div class="setting-group-title">⌨ Keyboard Shortcuts</div>
-      <div class="setting-desc">Shortcuts work when the popup is focused.</div>
-      <div style="display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:9.5px;padding:4px 0">
-        <span style="color:var(--text)">Element Inspector</span>
-        <span style="color:var(--muted);font-family:monospace">⌘⇧Q / Ctrl⇧Q</span>
-        <span style="color:var(--text)">Spacing Inspector</span>
-        <span style="color:var(--muted);font-family:monospace">⌘⇧Y / Ctrl⇧Y</span>
-        <span style="color:var(--text)">Region Screenshot</span>
-        <span style="color:var(--muted);font-family:monospace">⌘⇧Z / Ctrl⇧Z</span>
-        <span style="color:var(--text)">Full-Page Screenshot</span>
-        <span style="color:var(--muted);font-family:monospace">⌘⇧F / Ctrl⇧F</span>
-        <span style="color:var(--text)">Toggle Recording</span>
-        <span style="color:var(--muted);font-family:monospace">Click REC toggle</span>
+    <div class="pt-settings-col">
+      <div class="setting-group">
+        <div class="setting-group-title">🔍 Test Locator Attribute</div>
+        <div class="setting-desc">The attribute used for test IDs. Inspector will highlight this. Leave blank for auto-suggest.</div>
+        <input class="net-input" id="settingTestIdAttr" data-testid="setting-test-id-attr" placeholder="data-testid" />
       </div>
-      <div style="font-size:8.5px;color:var(--muted);margin-top:4px">Additional actions are available via right-click → QAKit on any page.</div>
-    </div>
 
-    <div class="setting-group">
-      <div class="setting-group-title">📤 Import / Export</div>
-      <div class="setting-desc">Share settings with your team, or back them up.</div>
-      <div style="display:flex;gap:6px;margin-top:4px">
-        <button class="btn-ghost" id="settingExportBtn" data-testid="setting-export-btn" style="flex:1;padding:5px 8px;font-size:9.5px">⬇ Export as JSON</button>
-        <button class="btn-ghost" id="settingImportBtn" data-testid="setting-import-btn" style="flex:1;padding:5px 8px;font-size:9.5px">⬆ Import JSON</button>
-        <input type="file" id="settingImportFile" data-testid="setting-import-file" accept="application/json,.json" style="display:none">
+      <div class="setting-group">
+        <div class="setting-group-title">📋 Locator Output Style</div>
+        <div class="setting-desc">Format used when copying locators from the right-click menu and as the inspector badge default. The badge has a per-session toggle to switch on the fly.</div>
+        <select class="net-input" id="settingLocatorOutput" data-testid="setting-locator-output">
+          <option value="css">CSS Selector</option>
+          <option value="xpath">XPath</option>
+          <option value="playwright">Playwright (page.getBy* / page.locator)</option>
+          <option value="cypress">Cypress (cy.get / cy.xpath)</option>
+        </select>
       </div>
-    </div>
 
-    <div class="setting-group">
-      <div class="setting-group-title">🧩 Rules Management</div>
-      <div class="setting-desc">Rules are managed from the dedicated Rules tab for a clearer workflow.</div>
-      <div style="display:flex;gap:6px;align-items:center;margin-top:6px">
-        <button class="btn-ghost" id="settingOpenRulesBtn" data-testid="setting-open-rules-btn" style="padding:5px 8px;font-size:9.5px">Open Rules Tab</button>
-        <span style="font-size:8.5px;color:var(--muted)">Create, group, import/export, and edit rules there.</span>
+      <div class="setting-group">
+        <div class="setting-group-title">🗄 Session Storage Keys</div>
+        <div class="setting-desc">Comma-separated keys to track. Leave blank to show all keys.</div>
+        <textarea class="net-textarea" id="settingSsKeys" data-testid="setting-ss-keys" rows="2" placeholder="Leave blank for all session keys"></textarea>
+        <div id="settingSsKeysPreview" data-testid="setting-ss-keys-preview" style="font-size:8.5px;color:var(--muted);margin-top:3px;font-family:monospace">✓ Showing all SS keys</div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-group-title">🖥 Console Error Paths</div>
+        <div class="setting-desc">Comma-separated URL path prefixes. Console errors from these paths are captured. Defaults: /scripts/,/blocks/</div>
+        <input class="net-input" id="settingConsolePaths" data-testid="setting-console-paths" placeholder="/scripts/,/blocks/" />
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-group-title">⌨ Keyboard Shortcuts</div>
+        <div class="setting-desc">Shortcuts work when the popup is focused.</div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:9.5px;padding:4px 0">
+          <span style="color:var(--text)">Element Inspector</span>
+          <span style="color:var(--muted);font-family:monospace">⌘⇧Q / Ctrl⇧Q</span>
+          <span style="color:var(--text)">Spacing Inspector</span>
+          <span style="color:var(--muted);font-family:monospace">⌘⇧Y / Ctrl⇧Y</span>
+          <span style="color:var(--text)">Region Screenshot</span>
+          <span style="color:var(--muted);font-family:monospace">⌘⇧Z / Ctrl⇧Z</span>
+          <span style="color:var(--text)">Full-Page Screenshot</span>
+          <span style="color:var(--muted);font-family:monospace">⌘⇧F / Ctrl⇧F</span>
+          <span style="color:var(--text)">Toggle Recording</span>
+          <span style="color:var(--muted);font-family:monospace">Click REC toggle</span>
+        </div>
+        <div style="font-size:8.5px;color:var(--muted);margin-top:4px">Additional actions are available via right-click → QAKit on any page.</div>
       </div>
     </div>
 

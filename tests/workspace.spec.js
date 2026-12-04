@@ -177,12 +177,12 @@ test('workspace panel activation keeps narrow-screen tools immediately in bounds
   await page.getByRole('navigation').getByRole('link', { name: 'Settings', exact: true }).click();
   await page.setViewportSize({ width: 320, height: 700 });
   const frame = page.frameLocator('[data-testid="workspace-page"]');
-  await expect(frame.getByTestId('setting-open-rules-btn')).toBeVisible();
   await frame.getByTestId('panel-rules').evaluate(panel => {
     // Expose unintended slide-ins reliably, regardless of test-runner speed.
     panel.style.transitionDuration = '2s';
   });
-  await frame.getByTestId('setting-open-rules-btn').click();
+  await page.getByTestId('workspace-menu-btn').click();
+  await page.getByTestId('ws-nav-rules').click();
   await expect(frame.getByTestId('panel-rules')).toHaveClass(/active/);
   const shell = frame.getByTestId('rules-workspace-shell');
   await expect(shell).toBeVisible();

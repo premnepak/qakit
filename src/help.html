@@ -179,6 +179,15 @@ tr:nth-child(even) td{background:#fafcfb}
 
   <h3>Active tool highlights</h3>
   <p>When Inspect, Spacing, or Ruler is currently active on the page, its Home tile shows a green highlight border so you can see at a glance which tool is running.</p>
+
+  <h3>QAKit Workspace (Full-Tab Mode)</h3>
+  <p>Click <strong>Workspace ↗</strong> in the popup header (or <strong>Open in Workspace</strong> inside supported panels) to open QAKit in a full browser tab with a persistent sidebar:</p>
+  <ul>
+    <li><strong>Sidebar navigation</strong> — jump directly between Page Tools, Data &amp; Network, Session &amp; Environment, Utilities, and Documentation without reopening the popup.</li>
+    <li><strong>Quick search</strong> — press <kbd>/</kbd> or <kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd> in Workspace to filter tools by name or description.</li>
+    <li><strong>Target tab selector</strong> — choose which open browser tab page-specific tools (Inspect, Audit, Cookies, Storage, etc.) should target.</li>
+    <li><strong>Shared storage</strong> — saved rules, settings, and environment markers sync immediately between the popup and Workspace.</li>
+  </ul>
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════════════ INSPECT -->
@@ -415,13 +424,128 @@ tr:nth-child(even) td{background:#fafcfb}
   <p>Net Rules is a unified management interface for HTTP interception rules — combining Network Mock, Headers Modifier, blocking, and redirects under one schema. Create, organize, filter, and bulk-manage rules as groups. Import and export entire rule packs for team sharing.</p>
   <p>Open <strong>QAKit Workspace</strong> from Home to access tools and documentation in one browser tab. Select a target web tab for page-specific tools. Interactive tools and screenshots bring that tab to the foreground. Switching tools, or changing the target in a page-specific tool, clears unsaved input.</p>
 
-  <h3>Rule types</h3>
-  <ul>
-    <li><strong>Mock response</strong> — intercept a request and return a custom response (status, headers, body)</li>
-    <li><strong>Modify header</strong> — add, override, or remove request or response headers</li>
-    <li><strong>Cancel request</strong> — block a matching request entirely</li>
-    <li><strong>Redirect</strong> — send a matching request to a specified destination URL</li>
-  </ul>
+  <h3>Rule functionalities &amp; field examples</h3>
+  <p>In the popup, you can quickly create <strong>Modify Headers</strong>, <strong>Redirect</strong>, and <strong>Block</strong> rules (with one-click templates like <em>Add Authorization</em>, <em>Remove CSP</em>, <em>Prod → localhost</em>, and <em>Block tracking pixels</em>). Open <strong>↗ Open in Workspace</strong> for the full set of 10 rule functionalities:</p>
+
+  <h4>1. URL Rewrites</h4>
+  <table>
+    <tr><th>Rule Type</th><th>What it does</th><th>Fields &amp; Examples</th></tr>
+    <tr>
+      <td><strong>Redirect Request</strong></td>
+      <td>Maps matching requests to a different destination URL.</td>
+      <td>
+        <strong>Request URL pattern:</strong> <code>*://prod.example.com/api/*</code><br>
+        <strong>Match type:</strong> <code>wildcard</code> (or <code>contains</code>, <code>equals</code>, <code>regex</code>)<br>
+        <strong>Redirect destination:</strong> <code>http://localhost:3000/api/mock</code>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Replace String</strong></td>
+      <td>Rewrites matching parts of a URL using a regular expression and capture groups.</td>
+      <td>
+        <strong>Request URL regular expression:</strong> <code>https://api\.example\.com/v1/(.*)</code><br>
+        <strong>Replace with:</strong> <code>https://staging.example.com/v2/$1</code> (<code>$1</code>, <code>$2</code> insert captured groups)
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Query Param</strong></td>
+      <td>Adds, replaces, or removes a query parameter on matching requests.</td>
+      <td>
+        <strong>Request URL pattern:</strong> <code>*://*.example.com/search*</code><br>
+        <strong>Action:</strong> <code>Add or replace</code> or <code>Remove</code><br>
+        <strong>Parameter name:</strong> <code>utm_source</code><br>
+        <strong>Parameter value:</strong> <code>qa-workspace</code> (ignored when Action is <em>Remove</em>)
+      </td>
+    </tr>
+  </table>
+
+  <h4>2. API Mocking</h4>
+  <table>
+    <tr><th>Rule Type</th><th>What it does</th><th>Fields &amp; Examples</th></tr>
+    <tr>
+      <td><strong>Modify Request Body</strong></td>
+      <td>Overrides the payload sent with matching <code>POST</code>, <code>PUT</code>, or <code>PATCH</code> Fetch/XHR requests.</td>
+      <td>
+        <strong>Request URL pattern:</strong> <code>*/api/checkout*</code><br>
+        <strong>Static replacement request body:</strong> <code>{"testMode":true,"coupon":"QA50"}</code>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Modify API Response</strong></td>
+      <td>Replaces the response returned by matching Fetch and XMLHttpRequest calls.</td>
+      <td>
+        <strong>Request URL pattern:</strong> <code>*/api/user/profile*</code><br>
+        <strong>Response status (optional):</strong> <code>200</code> (or <code>500</code> to test error handling; leave blank to keep original)<br>
+        <strong>Content type:</strong> <code>application/json</code><br>
+        <strong>Replacement response body:</strong> <code>{"role":"admin","verified":true}</code><br>
+        <strong>Serve without contacting the server:</strong> Check to short-circuit the network call locally
+      </td>
+    </tr>
+  </table>
+
+  <h4>3. Headers</h4>
+  <table>
+    <tr><th>Rule Type</th><th>What it does</th><th>Fields &amp; Examples</th></tr>
+    <tr>
+      <td><strong>Modify Headers</strong></td>
+      <td>Sets, appends, or removes HTTP headers on requests, responses, or both.</td>
+      <td>
+        <strong>Request URL pattern:</strong> <code>*://api.example.com/*</code><br>
+        <strong>Header name:</strong> <code>Authorization</code> or <code>X-QAKit-Test</code><br>
+        <strong>Operation:</strong> <code>Set</code> (override), <code>Append</code> (add), or <code>Remove</code> (delete)<br>
+        <strong>Apply to:</strong> <code>Request</code>, <code>Response</code>, or <code>Request and response</code><br>
+        <strong>Header value:</strong> <code>Bearer test-token-123</code> (hidden for <em>Remove</em>)
+      </td>
+    </tr>
+    <tr>
+      <td><strong>User-Agent</strong></td>
+      <td>Overrides the <code>User-Agent</code> request header to emulate another browser or device.</td>
+      <td>
+        <strong>Request URL pattern:</strong> <code>*://*.example.com/*</code><br>
+        <strong>User-Agent type:</strong> <code>Device</code>, <code>Browser</code>, or <code>Custom</code><br>
+        <strong>User-Agent preset:</strong> Pick a sample preset or enter custom string<br>
+        <strong>User-Agent value:</strong> <code>Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)...</code>
+      </td>
+    </tr>
+  </table>
+
+  <h4>4. Others (Scripts, Blocking &amp; Latency)</h4>
+  <table>
+    <tr><th>Rule Type</th><th>What it does</th><th>Fields &amp; Examples</th></tr>
+    <tr>
+      <td><strong>Insert Scripts</strong></td>
+      <td>Runs custom JavaScript or CSS, or loads a script/stylesheet URL, on matching pages.</td>
+      <td>
+        <strong>Page match pattern:</strong> <code>*://example.com/*</code><br>
+        <strong>Script / style block:</strong> Paste JS or CSS (without <code>&lt;script&gt;</code>/<code>&lt;style&gt;</code> tags), or enter a trusted <code>https://...</code> URL; click <strong>+ Insert custom script</strong> to add multiple blocks in order
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Cancel Request</strong></td>
+      <td>Blocks matching requests before they reach the server (great for analytics/3rd-party scripts).</td>
+      <td>
+        <strong>Request URL pattern:</strong> <code>*://www.google-analytics.com/*</code><br>
+        <strong>Match type:</strong> <code>wildcard</code> (matches <code>*</code>)
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Delay Network Requests</strong></td>
+      <td>Adds an artificial delay before matching Fetch/XHR calls are sent to test loading spinners and timeouts.</td>
+      <td>
+        <strong>Request URL pattern:</strong> <code>*/api/search*</code><br>
+        <strong>Delay (milliseconds):</strong> <code>2500</code> (1–5,000 ms)
+      </td>
+    </tr>
+  </table>
+
+  <h3>Match types explained</h3>
+  <table>
+    <tr><th>Match Type</th><th>How it matches</th><th>Example pattern</th></tr>
+    <tr><td><code>wildcard</code></td><td>Uses <code>*</code> to match any characters</td><td><code>*://*.example.com/api/*</code></td></tr>
+    <tr><td><code>contains</code></td><td>Matches if the URL contains the substring anywhere</td><td><code>/api/v2/orders</code></td></tr>
+    <tr><td><code>equals</code></td><td>Matches the exact full URL only</td><td><code>https://example.com/config.json</code></td></tr>
+    <tr><td><code>regex</code></td><td>Matches using a JavaScript regular expression</td><td><code>^https://api\.example\.com/users/\d+$</code></td></tr>
+  </table>
 
   <h3>Creating a rule</h3>
   <ol class="steps">
@@ -626,13 +750,13 @@ tr:nth-child(even) td{background:#fafcfb}
   <p class="h2-sub">Environment markers, cookies, local storage, and console errors</p>
 
   <!-- Environment Marker -->
-  <h3>🏷 Environment Marker</h3>
+  <h3>🚩 Environment Marker</h3>
   <p>Display a persistent visual badge on the page so everyone looking at a screen share or screenshot can instantly see which environment they're viewing (e.g. Staging, UAT, Dev, QA).</p>
   <ul>
     <li><strong>Variants:</strong> Bar (full-width top or bottom), Pill (corner), Ribbon (diagonal corner flag)</li>
     <li><strong>Positions:</strong> Top, Bottom (Bar), or any of the four corners (Pill / Ribbon)</li>
     <li><strong>Customise:</strong> label text, background colour, text colour, opacity</li>
-    <li><strong>URL pattern matching:</strong> markers activate only on URLs matching a configured pattern</li>
+    <li><strong>URL pattern matching:</strong> markers activate on URLs matching any configured pattern (supports comma-separated hosts/URLs, wildcards like <code>*.staging.example.com</code>, or <code>regex:</code>)</li>
     <li><strong>Multiple markers:</strong> add as many as you need, drag to reorder</li>
     <li><strong>Hide temporarily:</strong> double-click the marker on the page to hide it for the current page load</li>
     <li><strong>Drag to reorder:</strong> drag the grip handle (⠿) to reorder markers in the list</li>
@@ -867,6 +991,10 @@ tr:nth-child(even) td{background:#fafcfb}
       <p>The attribute name used for test IDs on your application (e.g. <code>data-testid</code>, <code>data-qa</code>). The Element Inspector highlights this attribute in its output.</p>
     </div>
     <div class="card">
+      <div class="card-title">📋 Locator Output Style</div>
+      <p>Default output format for copied locators and the inspector badge: <strong>CSS Selector</strong>, <strong>XPath</strong>, <strong>Playwright</strong>, or <strong>Cypress</strong>.</p>
+    </div>
+    <div class="card">
       <div class="card-title">🗄 Local Storage Keys</div>
       <p>Comma-separated key names to track. Leave blank to show all keys. Useful if your application has many LS keys and you only care about a specific subset.</p>
     </div>
@@ -913,6 +1041,18 @@ tr:nth-child(even) td{background:#fafcfb}
   <div class="tip">All four shortcuts are active immediately after install — no configuration needed. You can reassign them at <code>chrome://extensions/shortcuts</code> if there are conflicts with other extensions.</div>
 
   <div class="tip">Shortcuts trigger the tool directly on the page without opening the QAKit popup. The result (screenshot) is delivered via a toast notification so you can continue working uninterrupted.</div>
+
+  <h3>In-Tool &amp; Workspace Shortcuts</h3>
+  <table>
+    <tr><th>Context</th><th>Shortcut</th><th>Action</th></tr>
+    <tr><td>Spacing Inspector</td><td><kbd>P</kbd></td><td>Pin / unpin the spacing overlay</td></tr>
+    <tr><td>Spacing Inspector</td><td><kbd>A</kbd></td><td>Toggle all visible page gaps on screen</td></tr>
+    <tr><td>Spacing Inspector</td><td>Hold <kbd>Alt</kbd></td><td>Measure distance between two elements</td></tr>
+    <tr><td>Ruler</td><td><kbd>Esc</kbd></td><td>Clear all locked measurement lines and exit</td></tr>
+    <tr><td>Markup Editor</td><td><kbd>V</kbd> <kbd>P</kbd> <kbd>R</kbd> <kbd>A</kbd> <kbd>H</kbd> <kbd>B</kbd> <kbd>N</kbd> <kbd>T</kbd> <kbd>C</kbd></td><td>Switch between Select, Pen, Rect, Arrow, Highlight, Blur, Number, Text, and Crop tools</td></tr>
+    <tr><td>Markup Editor</td><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd> / <kbd>Ctrl+S</kbd></td><td>Undo, Redo, and Save PNG</td></tr>
+    <tr><td>QAKit Workspace</td><td><kbd>/</kbd> or <kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd></td><td>Focus the sidebar tool search</td></tr>
+  </table>
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════════════ FOOTER -->

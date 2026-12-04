@@ -26,6 +26,100 @@ function escHtml(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+function normalizeEnvName(name) {
+  return String(name == null ? '' : name).trim().toLowerCase();
+}
+
+// Returns '' when valid, or a user-facing error message when blank or duplicate.
+function validateEnvName(name, envs, selfIdx) {
+  const norm = normalizeEnvName(name);
+  if (!norm) return 'Name is required';
+  const duplicate = envs.some((e, i) => i !== selfIdx && normalizeEnvName(e.name) === norm);
+  if (duplicate) return 'Name already exists';
+  return '';
+}
+
+function uniqueDefaultEnvName(envs) {
+  const base = '🏷 NEW ENV';
+  const existing = new Set(envs.map(e => normalizeEnvName(e.name)));
+  if (!existing.has(normalizeEnvName(base))) return base;
+  let n = 2;
+  while (existing.has(normalizeEnvName(base + ' ' + n))) n++;
+  return base + ' ' + n;
+}
+
+const ENV_COLOR_PALETTE = [
+  '#7c3aed', '#0891b2', '#db2777', '#d97706', '#0d9488',
+  '#4f46e5', '#be123c', '#0284c7', '#65a30d', '#9333ea',
+  '#ea580c', '#2563eb', '#dc2626', '#16a34a',
+];
+
+function hslToHex(h, s, l) {
+  s /= 100;
+  l /= 100;
+  const k = n => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))))
+    .toString(16).padStart(2, '0');
+  return '#' + f(0) + f(8) + f(4);
+}
+
+function hexToRgb(hex) {
+  let h = String(hex || '').replace('#', '').trim();
+  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  if (h.length !== 6) return null;
+  const n = parseInt(h, 16);
+  if (Number.isNaN(n)) return null;
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function minColorDistance(hex, usedList) {
+  const rgb = hexToRgb(hex);
+  if (!rgb || !usedList.length) return Infinity;
+  let min = Infinity;
+  for (const u of usedList) {
+    const urgb = hexToRgb(u);
+    if (!urgb) continue;
+    const d = Math.hypot(rgb[0] - urgb[0], rgb[1] - urgb[1], rgb[2] - urgb[2]);
+    if (d < min) min = d;
+  }
+  return min;
+}
+
+// Pick a random high-contrast color (with white text) that is distinct from all existing colors.
+function pickRandomEnvColor(envs) {
+  const usedList = (envs || []).map(e => String(e.color || '').toLowerCase()).filter(Boolean);
+  const used = new Set(usedList);
+  const available = ENV_COLOR_PALETTE.filter(c => !used.has(c));
+  if (available.length) {
+    const distinct = available.filter(c => minColorDistance(c, usedList) >= 60);
+    const pool = distinct.length ? distinct : available;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  // All palette colors are used: sample random HSL candidates and pick the most distinct unused one.
+  let best = null;
+  let bestDist = -1;
+  for (let i = 0; i < 40; i++) {
+    const h = Math.floor(Math.random() * 360);
+    const s = 65 + Math.floor(Math.random() * 21);
+    const l = 38 + Math.floor(Math.random() * 15);
+    const candidate = hslToHex(h, s, l);
+    if (used.has(candidate)) continue;
+    const dist = minColorDistance(candidate, usedList);
+    if (dist > bestDist) {
+      bestDist = dist;
+      best = candidate;
+    }
+  }
+  if (best) return best;
+  // Deterministic fallback guaranteed not to collide with used colors
+  for (let h = 0; h < 360; h += 7) {
+    const candidate = hslToHex(h, 75, 45);
+    if (!used.has(candidate)) return candidate;
+  }
+  return '#6b7280';
+}
+
 // Position options per variant. Bar → only top/bottom. Pill/ribbon → only corners.
 function positionOptionsFor(variant) {
   if (variant === 'bar') {
@@ -73,7 +167,7 @@ async function renderEnvMarkerPanel() {
       '<div class="env-row-header" data-testid="env-row-header" style="display:flex;align-items:center;gap:7px;padding:7px 9px;cursor:pointer;user-select:none">' +
         '<span class="env-drag" style="color:var(--muted);cursor:grab;font-size:12px;flex-shrink:0;padding:0 2px" title="Drag to reorder">⠿</span>' +
         '<input type="checkbox" class="env-enabled" data-testid="env-enabled" ' + (env.enabled ? 'checked' : '') + ' style="accent-color:var(--accent);cursor:pointer;flex-shrink:0" />' +
-        '<span style="flex-shrink:0;font-size:11px;font-weight:700;color:var(--text);min-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escHtml(env.name) + '</span>' +
+        '<span class="env-row-name" style="flex-shrink:0;font-size:11px;font-weight:700;color:var(--text);min-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escHtml(env.name) + '</span>' +
         '<span style="flex:1;font-size:9.5px;color:var(--muted);font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0" title="' + escHtml(env.pattern) + '">' + escHtml(env.pattern) + '</span>' +
         '<span style="display:inline-block;width:16px;height:16px;border-radius:3px;border:1px solid var(--border);background:' + env.color + ';opacity:' + (opacityVal/100) + ';flex-shrink:0" title="Color"></span>' +
         '<span class="env-row-toggle" style="color:var(--muted);font-size:11px;flex-shrink:0;width:12px;text-align:center">' + (env._expanded ? '▾' : '▸') + '</span>' +
@@ -84,11 +178,12 @@ async function renderEnvMarkerPanel() {
       // ── Expanded editor ───────────────────────────────────────────────
       '<div class="env-row-body" data-testid="env-row-body" style="display:' + (env._expanded ? 'block' : 'none') + ';padding:8px 10px;background:var(--surface);border-top:1px solid var(--border)">' +
         '<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:5px;margin-bottom:5px">' +
-          '<label style="font-size:8.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px">Name' +
-            '<input type="text" class="env-name net-input" data-testid="env-name-input" value="' + escHtml(env.name) + '" style="font-size:10px;padding:4px 6px">' +
+          '<label style="font-size:8.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px"><span>Name <span style="color:var(--warn)">*</span></span>' +
+            '<input type="text" class="env-name net-input" data-testid="env-name-input" value="' + escHtml(env.name) + '" required style="font-size:10px;padding:4px 6px">' +
+            '<span class="env-name-error" data-testid="env-name-error" style="display:none;font-size:8px;color:var(--warn);line-height:1.2"></span>' +
           '</label>' +
-          '<label style="font-size:8.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px"><span>URL pattern (host or <code>regex:</code>)</span>' +
-            '<input type="text" class="env-pattern net-input" data-testid="env-pattern-input" value="' + escHtml(env.pattern) + '" placeholder="*.staging.example.com or regex:uat" style="font-size:10px;padding:4px 6px;font-family:monospace">' +
+          '<label style="font-size:8.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px"><span>URL patterns (comma-separated, host or <code>regex:</code>)</span>' +
+            '<input type="text" class="env-pattern net-input" data-testid="env-pattern-input" value="' + escHtml(env.pattern) + '" placeholder="*.staging.example.com, *.qa.example.com or regex:uat" style="font-size:10px;padding:4px 6px;font-family:monospace">' +
           '</label>' +
         '</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1.2fr 1fr 1fr;gap:5px;margin-bottom:6px">' +
@@ -132,12 +227,35 @@ async function renderEnvMarkerPanel() {
       wrapper.classList.toggle('expanded', env._expanded);
     });
 
+    const headerNameEl = wrapper.querySelector('.env-row-name');
+    const nameInput = wrapper.querySelector('.env-name');
+    const nameErrorEl = wrapper.querySelector('.env-name-error');
+
+    const applyNameValidation = (err) => {
+      if (nameErrorEl) {
+        nameErrorEl.textContent = err;
+        nameErrorEl.style.display = err ? 'block' : 'none';
+      }
+      if (nameInput) {
+        nameInput.style.borderColor = err ? 'var(--warn)' : '';
+      }
+    };
+
     const refresh = async () => {
       const current = await loadEnvs();
       const target = current[idx];
       if (!target) return;
+      const rawName = nameInput ? nameInput.value : target.name;
+      const nameErr = validateEnvName(rawName, current, idx);
+      applyNameValidation(nameErr);
+
       target.enabled  = wrapper.querySelector('.env-enabled').checked;
-      target.name     = wrapper.querySelector('.env-name').value;
+      if (!nameErr) {
+        target.name = rawName.trim();
+        if (nameInput && nameInput.value !== target.name) nameInput.value = target.name;
+        if (headerNameEl) headerNameEl.textContent = target.name;
+        env.name = target.name;
+      }
       target.pattern  = wrapper.querySelector('.env-pattern').value;
       const newVariant = wrapper.querySelector('.env-variant').value;
       const oldVariant = target.variant;
@@ -155,6 +273,15 @@ async function renderEnvMarkerPanel() {
         renderEnvMarkerPanel();
       }
     };
+
+    nameInput?.addEventListener('input', () => {
+      const err = validateEnvName(nameInput.value, envs, idx);
+      applyNameValidation(err);
+      if (!err) {
+        if (headerNameEl) headerNameEl.textContent = nameInput.value;
+        env.name = nameInput.value;
+      }
+    });
 
     wrapper.querySelector('.env-enabled').addEventListener('change', refresh);
     ['.env-name', '.env-pattern', '.env-variant', '.env-position', '.env-fontsize', '.env-color'].forEach(sel => {
@@ -177,8 +304,7 @@ async function renderEnvMarkerPanel() {
     // ── Drag & drop reorder ─────────────────────────────────────────────
     // Guard: don't initiate drag when user interacts with form controls (Fix 66)
     wrapper.addEventListener('mousedown', (e) => {
-      const tag = e.target.tagName;
-      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'BUTTON') {
+      if (e.target.closest('input, select, textarea, button')) {
         wrapper.draggable = false;
       } else {
         wrapper.draggable = true;
@@ -222,9 +348,9 @@ window.initEnvMarker = function() {
     const envs = await loadEnvs();
     const newEnv = {
       id: 'env-' + Date.now(),
-      name: '🏷 NEW ENV',
+      name: uniqueDefaultEnvName(envs),
       pattern: '',
-      color: '#6b7280',
+      color: pickRandomEnvColor(envs),
       textColor: '#ffffff',
       fontSize: 'auto',
       position: 'top',

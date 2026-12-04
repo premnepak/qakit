@@ -3,6 +3,34 @@
 
 let geoAttachedTabId = null;
 let geoActive = false;
+let geoDetachListenerAttached = false;
+
+function attachGeoDetachListener() {
+  if (geoDetachListenerAttached || !chrome.debugger?.onDetach) return;
+  geoDetachListenerAttached = true;
+  chrome.debugger.onDetach.addListener((source) => {
+    if (source.tabId === geoAttachedTabId) {
+      geoAttachedTabId = null;
+      geoActive = false;
+      clearGeoState();
+      showGeoStatus('Debugger detached', 'idle');
+    }
+  });
+}
+
+async function ensureDebuggerPermission() {
+  if (chrome.debugger) {
+    attachGeoDetachListener();
+    return true;
+  }
+  if (!chrome.permissions?.request) return false;
+  const granted = await chrome.permissions.request({ permissions: ['debugger'] });
+  if (granted && chrome.debugger) {
+    attachGeoDetachListener();
+    return true;
+  }
+  return false;
+}
 
 const GEO_PRESETS = [
   // ── Oceania ──────────────────────────────────────────────────────────────
@@ -114,6 +142,12 @@ async function applyGeolocation(lat, lng, accuracy, label) {
   const tab = await getGeoTab();
   if (!tab) { showGeoStatus('No active tab', 'error'); return; }
 
+  const hasDebugger = await ensureDebuggerPermission();
+  if (!hasDebugger) {
+    showGeoStatus('Debugger permission is required to override geolocation', 'error');
+    return;
+  }
+
   try {
     // Fix 11: Cancel any existing override first. If we're already attached
     // to this tab, clear the override before setting the new one so there's
@@ -193,7 +227,13 @@ function showGeoStatus(msg, type) {
 }
 
 window.initGeolocation = function() {
-  if (!chrome.debugger) {
+  const manifest = chrome.runtime?.getManifest?.() || {};
+  const supportsDebugger = Boolean(
+    chrome.debugger ||
+    manifest.permissions?.includes('debugger') ||
+    manifest.optional_permissions?.includes('debugger')
+  );
+  if (!supportsDebugger) {
     document.querySelectorAll('[data-tab="geo"]').forEach(el => el.style.display = 'none');
     const statusEl = document.getElementById('geoStatusMsg');
     if (statusEl) {
@@ -251,13 +291,6 @@ window.initGeolocation = function() {
     }
   })();
 
-  // Cleanup on tab change via debugger detach listener
-  chrome.debugger?.onDetach.addListener((source) => {
-    if (source.tabId === geoAttachedTabId) {
-      geoAttachedTabId = null;
-      geoActive = false;
-      clearGeoState();
-      showGeoStatus('Debugger detached', 'idle');
-    }
-  });
+  // Cleanup on tab change via debugger detach listener (if already granted)
+  attachGeoDetachListener();
 };

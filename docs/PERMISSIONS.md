@@ -10,13 +10,19 @@ QAKit requests the following Chrome permissions. Each is used solely for the cor
 | `scripting` | Injecting local extension scripts into the active tab |
 | `storage` | Persisting user settings and rules locally |
 | `tabs` | Identifying active tab, capturing visible area, opening tool tabs |
-| `cookies` | Cookie Manager feature |
-| `debugger` | Computed style + box model retrieval for inspectors |
-| `declarativeNetRequest` | Network Mock feature |
+| `cookies` | Cookie Manager and Page Audit cookie security checks |
+| `declarativeNetRequest` | Network Mock and Headers Modifier features |
 | `declarativeNetRequestWithHostAccess` | Network Mock + Headers Modifier across user-chosen domains |
-| `windows` | Opening JSON Viewer / Text Compare / Help in new tabs |
 | `contextMenus` | Right-click shortcuts |
 | `<all_urls>` host permission | Working on any site the user is testing |
+
+### Optional permissions (requested only when used)
+
+| Permission | Used for |
+|---|---|
+| `downloads` | Saving captured screenshots and annotated images to disk |
+| `userScripts` | Registering user-authored Insert Scripts rules in the page's MAIN world |
+| `debugger` | Geolocation Override via Chrome DevTools Protocol (`Emulation.setGeolocationOverride`) |
 
 ## Detailed justifications (paste into Web Store submission)
 
@@ -29,8 +35,11 @@ QAKit requests the following Chrome permissions. Each is used solely for the cor
 ### `cookies`
 > Required for the Cookie Manager feature, which lets users view, edit, and delete cookies for the domain they are testing. Only reads cookies for the active tab's domain. No cookies are transmitted externally.
 
-### `debugger`
-> Used by the Element Inspector and Spacing Inspector to retrieve computed styles, box model metrics, and accessibility properties for the element the user hovers over. Only attaches to the active tab while the inspection tool is running.
+### `debugger` (optional)
+> Requested only when the user applies a Geolocation Override. Uses Chrome DevTools Protocol (`Emulation.setGeolocationOverride`) to spoof `navigator.geolocation` on the active tab while testing, and detaches when cleared.
+
+### `downloads` (optional)
+> Requested only when the user saves a screenshot, annotated image, or exported file to disk (`chrome.downloads.download` with `saveAs`).
 
 ### `declarativeNetRequest`
 > Required for the Network Mock feature, which lets users create rules to intercept HTTP requests and return custom responses (mock JSON, status codes, redirects, or blocks). Rules are user-defined and stored locally.
