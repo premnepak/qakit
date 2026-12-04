@@ -32,6 +32,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Storage (Extension Popup)** — restored visibility of the **Local Storage / Session Storage** sub-tab switcher (`#lsTypeLocal` / `#lsTypeSession`) in popup mode, which had been hidden inside `.pt-ws-only`.
 - **QAKit Workspace** — embedded panels no longer inherit the popup slide-in animation, keeping Network Rules navigation immediately accessible on narrow screens.
 
+### Acknowledgments
+- Thank you to **Jackson Ho** and **Mouy Loeung** for their feedback and encouragement.
+
 ---
 
 ## [1.1.1] — 2026-11-29
