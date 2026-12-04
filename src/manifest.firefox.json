@@ -13,7 +13,6 @@
     "cookies",
     "declarativeNetRequest",
     "declarativeNetRequestWithHostAccess",
-    "windows",
     "contextMenus"
   ],
   "optional_permissions": [

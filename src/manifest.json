@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "QAKit",
   "version": "1.1.1",
-  "description": "QAKit \u00e2\u20ac\u201d All-in-one toolkit for QA engineers & developers: inspect, capture, audit, mock requests, manage cookies & storage.",
+  "description": "QAKit — All-in-one toolkit for QA engineers & developers: inspect, capture, audit, mock requests, manage cookies & storage.",
   "author": "Prem Nepak",
   "homepage_url": "https://github.com/premnepak/qakit",
   "permissions": [
@@ -11,15 +11,14 @@
     "storage",
     "tabs",
     "cookies",
-    "debugger",
     "declarativeNetRequest",
     "declarativeNetRequestWithHostAccess",
-    "windows",
     "contextMenus"
   ],
   "optional_permissions": [
     "downloads",
-    "userScripts"
+    "userScripts",
+    "debugger"
   ],
   "host_permissions": [
     "<all_urls>"
