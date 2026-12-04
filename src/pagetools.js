@@ -366,8 +366,13 @@ window.initPageTools = function () {
       if (!result?.strips) { setStatus('Capture failed: ' + (result?.error || 'unknown'), true); return; }
 
       const { strips, totalHeight, viewportWidth, viewportHeight, dpr } = result;
-      const W = Math.round(viewportWidth * dpr);
-      const H = Math.round(totalHeight   * dpr);
+      const rawW = Math.max(1, Math.round(viewportWidth * dpr));
+      const rawH = Math.max(1, Math.round(totalHeight   * dpr));
+      const MAX_DIM = 16384;
+      const MAX_AREA = 100_000_000;
+      const scale = Math.min(1, MAX_DIM / rawW, MAX_DIM / rawH, Math.sqrt(MAX_AREA / (rawW * rawH)));
+      const W = Math.max(1, Math.round(rawW * scale));
+      const H = Math.max(1, Math.round(rawH * scale));
       const c = ensureCanvas(W, H);
       if (!c) return;
       setStatus('Stitching ' + strips.length + ' strips…');
@@ -383,7 +388,7 @@ window.initPageTools = function () {
             if (canvas) {
               canvas.toBlob(async blob => {
                 try {
-                  await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                  if (blob) await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
                 } catch(_) { /* clipboard write failed — continue to toast */ }
                 const dataUrl = canvas.toDataURL('image/png');
                 showScreenshotToast(dataUrl, 'Full page ' + W + '×' + H + 'px captured');
@@ -397,10 +402,14 @@ window.initPageTools = function () {
         const strip = strips[i++];
         const img   = new Image();
         img.onload  = () => {
-          const destY = Math.round(strip.scrollY * dpr);
+          const destY = Math.round(strip.scrollY * dpr * scale);
           const rem   = H - destY;
-          const srcH  = Math.min(img.height, rem);
-          c.drawImage(img, 0, 0, img.width, srcH, 0, destY, img.width, srcH);
+          if (rem > 0) {
+            const srcH  = Math.min(img.height, Math.round(rem / scale));
+            const destH = Math.min(rem, Math.round(srcH * scale));
+            const destW = Math.min(W, Math.round(img.width * scale));
+            c.drawImage(img, 0, 0, img.width, srcH, 0, destY, destW, destH);
+          }
           setStatus('Stitching ' + i + '/' + strips.length + '…');
           next();
         };
@@ -528,13 +537,35 @@ window.initPageTools = function () {
         }
       });
     });
-    document.getElementById('ssEditBtn').addEventListener('click', () => {
-      chrome.runtime.sendMessage({
-        action: 'OPEN_IN_EDITOR',
-        dataUrl,
-        prefix: 'qakit-screenshot',
-      }).catch(() => {});
+    document.getElementById('ssEditBtn').addEventListener('click', async () => {
       toast.remove();
+      const id = 'mk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      let stored = false;
+      try {
+        await new Promise((resolve, reject) => {
+          const req = indexedDB.open('qakit_markup_db', 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('images')) {
+              db.createObjectStore('images', { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => {
+            const db = req.result;
+            const tx = db.transaction('images', 'readwrite');
+            tx.objectStore('images').put({ id, dataUrl, prefix: 'qakit-screenshot', createdAt: Date.now() });
+            tx.oncomplete = () => { db.close(); resolve(); };
+            tx.onerror = () => { db.close(); reject(tx.error); };
+          };
+          req.onerror = () => reject(req.error);
+        });
+        stored = true;
+      } catch (_) {}
+      chrome.runtime.sendMessage(
+        stored
+          ? { action: 'OPEN_IN_EDITOR', id }
+          : { action: 'OPEN_IN_EDITOR', dataUrl, prefix: 'qakit-screenshot' }
+      ).catch(() => {});
     });
     document.getElementById('ssDismissBtn').addEventListener('click', () => toast.remove());
 

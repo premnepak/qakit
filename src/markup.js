@@ -55,25 +55,35 @@
   const HANDLE_R = 5;            // resize handle radius (canvas px)
 
   // ── Zoom / Fit helpers ──────────────────────────────────────────────
+  // Screenshots are captured in physical device pixels (viewport * dpr), so
+  // 100% (zoomScale = 1) maps to 1 CSS pixel per dpr image pixels (actual screen size).
+  function getDpr() {
+    return window.devicePixelRatio || 1;
+  }
+
   function computeFitScale() {
     if (!canvas.width || !canvas.height) return 1;
+    const dpr = getDpr();
+    const baseW = canvas.width / dpr;
+    const baseH = canvas.height / dpr;
     const availW = Math.max(120, wrap.clientWidth - 40);
     const availH = Math.max(120, wrap.clientHeight - 40);
-    return Math.max(0.1, Math.min(1, availW / canvas.width, availH / canvas.height));
+    return Math.max(0.01, Math.min(1, availW / baseW, availH / baseH));
   }
 
   function applyZoom() {
     if (!canvas.width || !canvas.height) return;
+    const dpr = getDpr();
     if (zoomMode === 'fit') zoomScale = computeFitScale();
-    canvas.style.width = Math.max(1, Math.round(canvas.width * zoomScale)) + 'px';
-    canvas.style.height = Math.max(1, Math.round(canvas.height * zoomScale)) + 'px';
+    canvas.style.width = Math.max(1, Math.round((canvas.width / dpr) * zoomScale)) + 'px';
+    canvas.style.height = Math.max(1, Math.round((canvas.height / dpr) * zoomScale)) + 'px';
     if (zoomValBtn) zoomValBtn.textContent = Math.round(zoomScale * 100) + '%';
     if (zoomFitBtn) zoomFitBtn.classList.toggle('active', zoomMode === 'fit');
   }
 
   function stepZoom(delta) {
     zoomMode = 'manual';
-    zoomScale = Math.min(3, Math.max(0.1, Math.round((zoomScale + delta) * 100) / 100));
+    zoomScale = Math.min(3, Math.max(0.02, Math.round((zoomScale + delta) * 100) / 100));
     applyZoom();
   }
 
@@ -85,11 +95,13 @@
 
   // ── Status helper ────────────────────────────────────────────────────
   let statusTimer = null;
-  function showStatus(msg) {
+  function showStatus(msg, persistent = false) {
     statusEl.textContent = msg;
     statusEl.classList.add('show');
     clearTimeout(statusTimer);
-    statusTimer = setTimeout(() => statusEl.classList.remove('show'), 1600);
+    if (!persistent) {
+      statusTimer = setTimeout(() => statusEl.classList.remove('show'), 1600);
+    }
   }
 
   // ── Tool selection ───────────────────────────────────────────────────
@@ -119,6 +131,8 @@
   // ── Size input live label ────────────────────────────────────────────
   sizeEl.addEventListener('input', () => { sizeValEl.textContent = sizeEl.value; });
 
+  const MARKUP_TTL_MS = 30 * 60 * 1000;
+
   // ── Direct IndexedDB fallback (same extension origin, no IPC size limit) ──
   function idbGetMarkupImage(id) {
     return new Promise((resolve) => {
@@ -133,11 +147,18 @@
         req.onsuccess = () => {
           const db = req.result;
           try {
-            const tx = db.transaction('images', 'readonly');
-            const getReq = tx.objectStore('images').get(id);
+            const tx = db.transaction('images', 'readwrite');
+            const store = tx.objectStore('images');
+            const getReq = store.get(id);
             getReq.onsuccess = () => {
-              db.close();
               const val = getReq.result;
+              if (val && val.createdAt && Date.now() - val.createdAt > MARKUP_TTL_MS) {
+                try { store.delete(id); } catch (_) {}
+                db.close();
+                resolve(null);
+                return;
+              }
+              db.close();
               resolve(val && val.dataUrl ? { dataUrl: val.dataUrl, prefix: val.prefix } : null);
             };
             getReq.onerror = () => { db.close(); resolve(null); };
@@ -158,22 +179,48 @@
     const params = new URLSearchParams(location.search);
     storageKey = params.get('id');
     if (!storageKey) {
-      showStatus('No screenshot id provided');
+      showStatus('No screenshot id provided', true);
       return;
     }
     try {
       let entry = null;
       try {
         const res = await chrome.runtime.sendMessage({ action: 'FETCH_MARKUP_IMAGE', id: storageKey });
-        if (res && res.ok && res.entry && res.entry.dataUrl) {
+        if (res && res.ok && res.chunked && res.totalLength > 0) {
+          const CHUNK_SIZE = 2 * 1024 * 1024;
+          const parts = [];
+          for (let offset = 0; offset < res.totalLength; offset += CHUNK_SIZE) {
+            const cRes = await chrome.runtime.sendMessage({
+              action: 'FETCH_MARKUP_CHUNK',
+              id: storageKey,
+              offset,
+              length: CHUNK_SIZE,
+            });
+            if (!cRes || !cRes.ok || typeof cRes.chunk !== 'string') {
+              throw new Error('Chunk fetch failed at offset ' + offset);
+            }
+            parts.push(cRes.chunk);
+          }
+          entry = { dataUrl: parts.join(''), prefix: res.prefix };
+        } else if (res && res.ok && res.entry && res.entry.dataUrl) {
           entry = res.entry;
         }
-      } catch (_) {}
+      } catch (e) {
+        console.warn('[QAKit Markup] FETCH_MARKUP_IMAGE failed:', e?.message || e);
+      }
       if (!entry) {
         entry = await idbGetMarkupImage(storageKey);
       }
-      if (!entry || !entry.dataUrl) {
-        showStatus('Screenshot not found (may have expired)');
+      if (!entry) {
+        try {
+          const store = chrome.storage.session ?? chrome.storage.local;
+          const res = await store.get(storageKey);
+          if (res && res[storageKey] && res[storageKey].dataUrl) entry = res[storageKey];
+        } catch (_) {}
+      }
+      if (!entry || !entry.dataUrl || entry.dataUrl === 'data:,') {
+        console.error('[QAKit Markup] Screenshot not found or empty for id:', storageKey);
+        showStatus('Screenshot not found (may have expired)', true);
         return;
       }
       prefix = entry.prefix || prefix;
@@ -188,11 +235,14 @@
         document.title = `QAKit Markup — ${img.naturalWidth}×${img.naturalHeight}`;
         showStatus('Loaded');
       };
-      img.onerror = () => showStatus('Failed to load image');
+      img.onerror = () => {
+        console.error('[QAKit Markup] Failed to decode image, length:', entry.dataUrl.length, 'prefix:', entry.dataUrl.slice(0, 64));
+        showStatus('Failed to load image', true);
+      };
       img.src = entry.dataUrl;
     } catch (e) {
       console.error('[QAKit Markup] load failed:', e);
-      showStatus('Load error: ' + e.message);
+      showStatus('Load error: ' + e.message, true);
     }
   }
 

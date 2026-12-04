@@ -661,18 +661,27 @@ async function idbPutMarkupImage(id, entry) {
       tx.oncomplete = () => { db.close(); resolve(); };
       tx.onerror = () => { db.close(); reject(tx.error); };
     });
-  } catch (_) {}
+  } catch (e) {
+    console.warn('[QAKit] idbPutMarkupImage failed:', e?.message || e);
+  }
 }
 
 async function idbGetMarkupImage(id) {
   try {
     const db = await openMarkupDb();
     return await new Promise((resolve) => {
-      const tx = db.transaction('images', 'readonly');
-      const req = tx.objectStore('images').get(id);
+      const tx = db.transaction('images', 'readwrite');
+      const store = tx.objectStore('images');
+      const req = store.get(id);
       req.onsuccess = () => {
-        db.close();
         const val = req.result;
+        if (val && val.createdAt && Date.now() - val.createdAt > MARKUP_TTL_MS) {
+          try { store.delete(id); } catch (_) {}
+          db.close();
+          resolve(null);
+          return;
+        }
+        db.close();
         resolve(val ? { dataUrl: val.dataUrl, prefix: val.prefix } : null);
       };
       req.onerror = () => { db.close(); resolve(null); };
@@ -1864,11 +1873,41 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 
   // Markup page asks for its image. Entries persist until TTL so reloads work.
+  // Large images (>2 MB) are transferred in chunks to avoid Chrome IPC message limits.
   if (msg.action === 'FETCH_MARKUP_IMAGE') {
     loadMarkupImage(msg.id)
-      .then(entry => sendResponse({ ok: !!entry, entry }))
+      .then(entry => {
+        if (!entry || !entry.dataUrl) {
+          sendResponse({ ok: false, entry: null });
+          return;
+        }
+        const CHUNK_THRESHOLD = 2 * 1024 * 1024;
+        if (entry.dataUrl.length > CHUNK_THRESHOLD) {
+          _markupImages.set(msg.id, entry);
+          sendResponse({
+            ok: true,
+            chunked: true,
+            totalLength: entry.dataUrl.length,
+            prefix: entry.prefix || 'qakit-screenshot',
+          });
+          return;
+        }
+        sendResponse({ ok: true, entry });
+      })
       .catch(() => sendResponse({ ok: false, entry: null }));
     return true;
+  }
+
+  if (msg.action === 'FETCH_MARKUP_CHUNK') {
+    const entry = _markupImages.get(msg.id);
+    if (!entry || !entry.dataUrl) {
+      sendResponse({ ok: false, chunk: null });
+      return;
+    }
+    const offset = Math.max(0, msg.offset | 0);
+    const length = Math.max(1, msg.length | 0);
+    sendResponse({ ok: true, chunk: entry.dataUrl.slice(offset, offset + length) });
+    return;
   }
 
   // Save screenshot — always prompt for save location (saveAs: true) so the
@@ -2127,19 +2166,27 @@ async function processFullPageCapture(tabId, captureResult) {
       console.warn('[QAKit] processFullPageCapture: no strips to stitch');
       return;
     }
-    const W = Math.round(viewportWidth * dpr);
-    const H = Math.round(totalHeight   * dpr);
-    const oc = new OffscreenCanvas(Math.max(1, W), Math.max(1, H));
+    const rawW = Math.max(1, Math.round(viewportWidth * dpr));
+    const rawH = Math.max(1, Math.round(totalHeight   * dpr));
+    const MAX_DIM = 16384;
+    const MAX_AREA = 100_000_000;
+    const scale = Math.min(1, MAX_DIM / rawW, MAX_DIM / rawH, Math.sqrt(MAX_AREA / (rawW * rawH)));
+    const W = Math.max(1, Math.round(rawW * scale));
+    const H = Math.max(1, Math.round(rawH * scale));
+    const oc = new OffscreenCanvas(W, H);
     const octx = oc.getContext('2d');
 
     for (const strip of strips) {
       const resp = await fetch(strip.dataUrl);
       const blob = await resp.blob();
       const bmp  = await createImageBitmap(blob);
-      const destY = Math.round(strip.scrollY * dpr);
+      const destY = Math.round(strip.scrollY * dpr * scale);
       const rem   = H - destY;
-      const srcH  = Math.min(bmp.height, rem);
-      octx.drawImage(bmp, 0, 0, bmp.width, srcH, 0, destY, bmp.width, srcH);
+      if (rem <= 0) continue;
+      const srcH  = Math.min(bmp.height, Math.round(rem / scale));
+      const destH = Math.min(rem, Math.round(srcH * scale));
+      const destW = Math.min(W, Math.round(bmp.width * scale));
+      octx.drawImage(bmp, 0, 0, bmp.width, srcH, 0, destY, destW, destH);
     }
 
     const outBlob = await oc.convertToBlob({ type: 'image/png' });
@@ -2149,6 +2196,10 @@ async function processFullPageCapture(tabId, captureResult) {
       reader.onerror  = () => reject(new Error('FileReader failed'));
       reader.readAsDataURL(outBlob);
     });
+    if (!pngDataUrl || pngDataUrl === 'data:,') {
+      console.warn('[QAKit] processFullPageCapture: produced empty image');
+      return;
+    }
     chrome.runtime.sendMessage({ action: 'DELIVER_CROPPED_SCREENSHOT', dataUrl: pngDataUrl }).catch(() => {});
     await injectScreenshotToast(tabId, pngDataUrl, 'Full page captured', 'qakit-fullpage');
   } catch (e) {
@@ -2486,24 +2537,36 @@ async function injectEnvMarker(tabId, url) {
   } catch (_) {}
 }
 
+// Split comma-separated patterns while preserving commas inside regex {m,n} quantifiers.
+function splitEnvPatterns(patternStr) {
+  return String(patternStr || '')
+    .split(/,\s*(?![^{]*\})/)
+    .map(p => p.trim())
+    .filter(Boolean);
+}
+
+function matchesEnvPattern(pattern, url) {
+  try {
+    if (pattern.startsWith('regex:')) {
+      const re = new RegExp(pattern.slice(6));
+      return re.test(url);
+    }
+    // Simple wildcard match against hostname or URL
+    const hostname = new URL(url).hostname;
+    // Convert * to .* and anchor, then test against hostname AND full URL
+    const re = new RegExp('^' + pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$');
+    return re.test(hostname) || re.test(url);
+  } catch (_) {
+    return false;
+  }
+}
+
 function findMatchingEnv(envs, url) {
   for (const env of envs) {
     if (!env.enabled) continue;
-    if (!env.pattern) continue;
-    const pattern = env.pattern.trim();
-    if (!pattern) continue;
-    try {
-      if (pattern.startsWith('regex:')) {
-        const re = new RegExp(pattern.slice(6));
-        if (re.test(url)) return env;
-      } else {
-        // Simple wildcard match against hostname or URL
-        const hostname = new URL(url).hostname;
-        // Convert * to .* and anchor, then test against hostname AND full URL
-        const re = new RegExp('^' + pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$');
-        if (re.test(hostname) || re.test(url)) return env;
-      }
-    } catch (_) {}
+    const patterns = splitEnvPatterns(env.pattern);
+    if (!patterns.length) continue;
+    if (patterns.some(p => matchesEnvPattern(p, url))) return env;
   }
   return null;
 }

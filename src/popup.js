@@ -2873,8 +2873,6 @@ async function cloneUnifiedRule(ruleId) {
 document.addEventListener('DOMContentLoaded', async () => {
   bindRulesPanelDelegatedActions();
 
-  const settingOpenRulesBtn = document.getElementById('settingOpenRulesBtn');
-
   const rulesRefreshBtn = document.getElementById('rulesRefreshBtn');
   const rulesPauseBtn = document.getElementById('rulesPauseBtn');
   const rulesExportBtn = document.getElementById('rulesExportBtn');
@@ -2928,7 +2926,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (isWorkspacePanel && rulesManageSection) rulesManageSection.open = true;
   initWorkspaceRulesUi();
 
-  if (settingOpenRulesBtn) settingOpenRulesBtn.addEventListener('click', () => switchToTab('rules'));
   if (rulesRefreshBtn) rulesRefreshBtn.addEventListener('click', refreshUnifiedRulesPanel);
 
   if (rulesPauseBtn) {
