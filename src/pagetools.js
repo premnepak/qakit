@@ -694,16 +694,215 @@ window.initPageTools = function () {
 
   // Last-loaded metadata payload — used by Copy + Export buttons
   let _lastMetadata = null;
+  let _metaFilterQuery = '';
+
+  function escMeta(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function safeImgSrc(url) {
+    const s = String(url || '').trim();
+    if (/^https?:\/\//i.test(s) || /^data:image\/(png|jpeg|jpg|gif|webp);base64,/i.test(s)) {
+      return s;
+    }
+    return '';
+  }
+
+  function copyMetaVal(text, btn) {
+    if (!text) return;
+    navigator.clipboard?.writeText(text).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    });
+    if (btn) {
+      const orig = btn.textContent;
+      btn.textContent = 'Copied';
+      btn.style.color = 'var(--accent)';
+      btn.style.borderColor = 'var(--accent)';
+      btn.style.opacity = '1';
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.style.color = '';
+        btn.style.borderColor = '';
+        btn.style.opacity = '';
+      }, 1200);
+    }
+  }
+
+  function renderMetadataView() {
+    const mc = document.getElementById('metaContent');
+    const mc2 = document.getElementById('metaContent2');
+    if (!_lastMetadata) return;
+    const d = _lastMetadata;
+    const q = (_metaFilterQuery || '').trim().toLowerCase();
+
+    function matchesMeta(lbl, val) {
+      if (!q) return true;
+      return String(lbl).toLowerCase().includes(q) || String(val).toLowerCase().includes(q);
+    }
+
+    function mr(lbl, val, warn, toneClass) {
+      if (val === null || val === undefined || val === '') return '';
+      const strVal = String(val);
+      if (!matchesMeta(lbl, strVal)) return '';
+      const len = strVal.length;
+      const lt = warn
+        ? '<span class="meta-len-pill ' + (len > warn ? 'meta-len-warn' : 'meta-len-ok') + '">' + len + '/' + warn + '</span>'
+        : '';
+      const valCls = /^https?:\/\//i.test(strVal) ? 'meta-val meta-val-url' : 'meta-val';
+      return '<div class="meta-row ' + (toneClass || '') + '">' +
+        '<span class="meta-label">' + escMeta(lbl) + '</span>' +
+        '<span class="' + valCls + '">' + escMeta(strVal) + lt + '</span>' +
+        '<button type="button" class="meta-row-copy" data-copy-val="' + escMeta(strVal) + '" title="Copy value">Copy</button>' +
+      '</div>';
+    }
+
+    let h = '';
+
+    // SERP & Social Previews (shown when not actively filtering)
+    if (!q) {
+      let hostname = '';
+      try { hostname = new URL(d.url).hostname; } catch (_) {}
+      const titleLen = (d.title || '').length;
+      const descLen = (d.desc || '').length;
+      const ogImg = safeImgSrc(d.ogImage || d.og?.image);
+
+      h += '<div class="meta-previews">';
+      h += '<div class="meta-preview-card">' +
+        '<div class="meta-preview-eyebrow"><span>Google Search</span>' +
+          '<span>' +
+            '<span class="meta-len-pill ' + (titleLen > 60 ? 'meta-len-warn' : 'meta-len-ok') + '">T ' + titleLen + '/60</span>' +
+            (descLen ? '<span class="meta-len-pill ' + (descLen > 160 ? 'meta-len-warn' : 'meta-len-ok') + '">D ' + descLen + '/160</span>' : '') +
+          '</span>' +
+        '</div>' +
+        '<div class="meta-serp-url" title="' + escMeta(d.url || hostname) + '">' + escMeta(d.url || hostname) + '</div>' +
+        '<div class="meta-serp-title" title="' + escMeta(d.title || '') + '">' + escMeta(d.title || 'Untitled page') + '</div>' +
+        '<div class="meta-serp-desc">' + escMeta(d.desc || 'No meta description found.') + '</div>' +
+      '</div>';
+
+      const ogTitle = d.ogTitle || d.og?.title || d.title || '';
+      const ogDesc = d.og?.description || d.desc || '';
+      if (ogImg || Object.keys(d.og || {}).length) {
+        h += '<div class="meta-preview-card">' +
+          '<div class="meta-preview-eyebrow"><span>Open Graph / Social</span>' +
+            '<span class="meta-count-pill">' + Object.keys(d.og || {}).length + ' OG</span>' +
+          '</div>' +
+          '<div class="meta-og-body">' +
+            (ogImg ? '<img class="meta-og-img" src="' + escMeta(ogImg) + '" alt="Open Graph preview" />' : '') +
+            '<div class="meta-og-copy">' +
+              '<div class="meta-serp-url">' + escMeta(hostname) + '</div>' +
+              '<div class="meta-serp-title" style="color:var(--text)" title="' + escMeta(ogTitle) + '">' + escMeta(ogTitle) + '</div>' +
+              '<div class="meta-serp-desc">' + escMeta(ogDesc) + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }
+      h += '</div>';
+
+      h += '<div class="meta-stats-strip">' +
+        '<div class="meta-stat-tile" data-tone="blue"><span class="meta-stat-num">' + escMeta(d.links ?? 0) + '</span><span class="meta-stat-lbl">Links</span></div>' +
+        '<div class="meta-stat-tile" data-tone="emerald"><span class="meta-stat-num">' + escMeta(d.images ?? 0) + '</span><span class="meta-stat-lbl">Images</span></div>' +
+        '<div class="meta-stat-tile" data-tone="amber"><span class="meta-stat-num">' + escMeta(d.scripts ?? 0) + '</span><span class="meta-stat-lbl">Scripts</span></div>' +
+        '<div class="meta-stat-tile" data-tone="violet"><span class="meta-stat-num">' + escMeta((d.h1s || []).length) + '</span><span class="meta-stat-lbl">H1 Tags</span></div>' +
+      '</div>';
+    }
+
+    const coreRows =
+      mr('Title', d.title, 60, 'meta-tone-seo') +
+      mr('Description', d.desc, 160, 'meta-tone-seo') +
+      mr('Canonical', d.canonical, 0, 'meta-tone-seo') +
+      mr('Robots', d.robots, 0, 'meta-tone-seo') +
+      mr('Keywords', d.keywords, 0, 'meta-tone-seo') +
+      mr('Author', d.author, 0, 'meta-tone-seo') +
+      mr('Charset', d.charset, 0, 'meta-tone-seo') +
+      mr('Lang', d.lang, 0, 'meta-tone-seo') +
+      mr('Viewport', d.viewport, 0, 'meta-tone-seo');
+    if (coreRows) {
+      h += '<div class="meta-section-title meta-tone-seo"><span>Core SEO</span></div>' + coreRows;
+    }
+
+    const ogKeys = Object.keys(d.og || {});
+    const ogRows = ogKeys.map(k => mr('og:' + k, d.og[k], 0, 'meta-tone-og')).join('');
+    if (ogRows) {
+      h += '<div class="meta-section-title meta-tone-og"><span>Open Graph</span><span class="meta-count-pill">' + ogKeys.length + '</span></div>' + ogRows;
+    }
+
+    const twKeys = Object.keys(d.twitter || {});
+    const twRows = twKeys.map(k => mr('twitter:' + k, d.twitter[k], 0, 'meta-tone-tw')).join('');
+    if (twRows) {
+      h += '<div class="meta-section-title meta-tone-tw"><span>Twitter Card</span><span class="meta-count-pill">' + twKeys.length + '</span></div>' + twRows;
+    }
+
+    const h1Rows = (d.h1s || []).map((v, i) => mr('H1 #' + (i + 1), v, 0, 'meta-tone-h1')).join('');
+    if (h1Rows) {
+      h += '<div class="meta-section-title meta-tone-h1"><span>Headings (H1)</span><span class="meta-count-pill">' + d.h1s.length + '</span></div>' + h1Rows;
+    }
+
+    if (d.jsonLd && d.jsonLd.length) {
+      const ldRows = d.jsonLd.map((item, i) => {
+        const type = item['@type'] || 'Schema';
+        const pretty = JSON.stringify(item, null, 2);
+        if (!matchesMeta(type, pretty)) return '';
+        return '<div class="meta-row meta-tone-ld">' +
+          '<span class="meta-label">#' + (i + 1) + ' ' + escMeta(type) + '</span>' +
+          '<div class="meta-val"><details><summary style="cursor:pointer;font-weight:600;color:var(--meta-tone)">View JSON-LD (' + pretty.length + ' chars)</summary><pre class="meta-jsonld-pre">' + escMeta(pretty) + '</pre></details></div>' +
+          '<button type="button" class="meta-row-copy" data-copy-val="' + escMeta(pretty) + '" title="Copy JSON-LD">Copy</button>' +
+        '</div>';
+      }).join('');
+      if (ldRows) {
+        h += '<div class="meta-section-title meta-tone-ld"><span>Structured Data (JSON-LD)</span><span class="meta-count-pill">' + d.jsonLd.length + '</span></div>' + ldRows;
+      }
+    }
+
+    if (d.allMeta?.length) {
+      const allRows = d.allMeta.map(m => mr(m.name, m.content, 0, 'meta-tone-all')).join('');
+      if (allRows) {
+        h += '<div class="meta-section-title meta-tone-all"><span>All Meta Tags</span><span class="meta-count-pill">' + d.allMeta.length + '</span></div>' + allRows;
+      }
+    }
+
+    const finalHtml = h || '<div class="meta-empty-card"><div style="font-size:12.5px;font-weight:600;color:var(--text)">No matching metadata tags</div></div>';
+    if (mc) mc.innerHTML = finalHtml;
+    if (mc2) mc2.innerHTML = finalHtml;
+  }
+
+  document.getElementById('metaSearchInput')?.addEventListener('input', e => {
+    _metaFilterQuery = e.target.value || '';
+    renderMetadataView();
+  });
+
+  [document.getElementById('metaContent'), document.getElementById('metaContent2')].forEach(container => {
+    container?.addEventListener('click', e => {
+      const btn = e.target.closest('.meta-row-copy');
+      if (!btn) return;
+      e.stopPropagation();
+      copyMetaVal(btn.getAttribute('data-copy-val') || '', btn);
+    });
+  });
 
   async function loadMetadata() {
     // Write to both metaContent (Page Kit sub-tab) and metaContent2 (standalone panel)
     const mc  = document.getElementById('metaContent');
     const mc2 = document.getElementById('metaContent2');
-    const loading = '<div style="padding:12px;color:var(--muted);font-size:10px">Loading…</div>';
+    const loading = '<div class="meta-empty-card"><div style="font-size:12.5px;font-weight:600;color:var(--text)">Loading page metadata…</div></div>';
     if (mc)  mc.innerHTML  = loading;
     if (mc2) mc2.innerHTML = loading;
     const tab = await getActiveTab();
-    if (!tab?.id) return;
+    if (!tab?.id) {
+      const noTab = '<div class="meta-empty-card"><div style="font-size:12.5px;font-weight:600;color:var(--muted)">Select a target web page above, then click Load.</div></div>';
+      if (mc) mc.innerHTML = noTab;
+      if (mc2) mc2.innerHTML = noTab;
+      return;
+    }
     try {
       const res = await chrome.scripting.executeScript({
         target: { tabId: tab.id },
@@ -743,7 +942,7 @@ window.initPageTools = function () {
       });
       const d = res?.[0]?.result;
       if (!d) {
-        const err = '<div style="padding:12px;color:var(--warn);font-size:10px">Could not read metadata</div>';
+        const err = '<div class="meta-empty-card"><div style="font-size:12.5px;font-weight:600;color:var(--warn)">Could not read metadata from this page.</div></div>';
         if (mc)  mc.innerHTML  = err;
         if (mc2) mc2.innerHTML = err;
         return;
@@ -754,45 +953,9 @@ window.initPageTools = function () {
       document.getElementById('metaExportBtn')?.removeAttribute('disabled');
       document.getElementById('metaCopyBtn2')?.removeAttribute('disabled');
       document.getElementById('metaExportBtn2')?.removeAttribute('disabled');
-
-      function mr(lbl, val, warn) {
-        if (!val) return '';
-        const len = String(val).length;
-        const lt  = warn ? ' <span style="color:' + (len > warn ? 'var(--warn)' : 'var(--accent)') + '">(' + len + ')</span>' : '';
-        return '<div class="meta-row"><span class="meta-label">' + lbl + '</span><span class="meta-val">' + String(val).slice(0,200) + lt + '</span></div>';
-      }
-      let h = '<div class="meta-section-title">📄 Core SEO</div>' +
-        mr('Title', d.title, 60) + mr('Description', d.desc, 160) +
-        mr('Keywords', d.keywords) + mr('Author', d.author) +
-        mr('Canonical', d.canonical) + mr('Robots', d.robots) + mr('Charset', d.charset) +
-        mr('Lang', d.lang) + mr('Viewport', d.viewport);
-      // Open Graph — show full set
-      const ogKeys = Object.keys(d.og || {});
-      if (ogKeys.length) {
-        h += '<div class="meta-section-title">🔗 Open Graph (' + ogKeys.length + ')</div>';
-        ogKeys.forEach(k => { h += mr('og:' + k, d.og[k]); });
-      }
-      // Twitter
-      const twKeys = Object.keys(d.twitter || {});
-      if (twKeys.length) {
-        h += '<div class="meta-section-title">🐦 Twitter (' + twKeys.length + ')</div>';
-        twKeys.forEach(k => { h += mr('twitter:' + k, d.twitter[k]); });
-      }
-      if (d.h1s?.length) { h += '<div class="meta-section-title">📝 H1</div>'; d.h1s.forEach(v => { h += mr('H1', v); }); }
-      if (d.jsonLd && d.jsonLd.length) {
-        h += '<div class="meta-section-title">🔷 JSON-LD (' + d.jsonLd.length + ')</div>';
-        d.jsonLd.forEach((item, i) => {
-          const type = (item['@type'] || 'unknown');
-          h += mr('#' + (i+1) + ' ' + type, JSON.stringify(item).slice(0, 80) + '…');
-        });
-      }
-      h += '<div class="meta-section-title">📊 Stats</div>' + mr('Links', d.links) + mr('Images', d.images) + mr('Scripts', d.scripts);
-      if (d.allMeta?.length) { h += '<div class="meta-section-title">🏷 All Meta</div>'; d.allMeta.forEach(m => { h += mr(m.name, m.content); }); }
-      const finalHtml = h || '<div style="padding:12px;color:var(--muted);font-size:10px">No metadata found</div>';
-      if (mc)  mc.innerHTML  = finalHtml;
-      if (mc2) mc2.innerHTML = finalHtml;
+      renderMetadataView();
     } catch(e) {
-      const errHtml = '<div style="padding:12px;color:var(--warn);font-size:10px">Error: ' + e.message + '</div>';
+      const errHtml = '<div class="meta-empty-card"><div style="font-size:12.5px;font-weight:600;color:var(--warn)">Error: ' + escMeta(e.message) + '</div></div>';
       if (mc)  mc.innerHTML  = errHtml;
       if (mc2) mc2.innerHTML = errHtml;
     }
@@ -907,4 +1070,7 @@ window.initPageTools = function () {
 
   // ── Init ──────────────────────────────────────────────────────────────────
   loadViewports().then(renderViewportList);
+  if (window.qakitWorkspacePanel && new URLSearchParams(location.search).get('sub') === 'meta') {
+    loadMetadata();
+  }
 };

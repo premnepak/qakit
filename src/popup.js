@@ -58,7 +58,11 @@ let searchQuery   = '';
 let searchParsed  = { include: [], exclude: [], mode: 'or' };  // Fix 26 — parsed criteria
 let platformQuery = ''; // platform filter from ddlPlatformFilter dropdown
 let eventTypeQuery = ''; // event type filter from ddlEventTypeFilter dropdown
+let showAllTabs = true; // workspace analytics: true = show all tabs by default on load
 let isAllowedTab = false;
+let targetTabId = isWorkspacePanel
+  ? (Number(new URLSearchParams(location.search).get('target')) || null)
+  : null;
 
 let activeTab  = 'pagetools';
 
@@ -67,6 +71,7 @@ const ANALYTICS_FILTER_KEYS = {
   search: 'qakit_analytics_search',
   platform: 'qakit_analytics_platform',
   eventType: 'qakit_analytics_eventtype',
+  allTabs: 'qakit_analytics_all_tabs',
 };
 
 // Persist analytics filter state
@@ -75,6 +80,7 @@ function persistAnalyticsFilters() {
     [ANALYTICS_FILTER_KEYS.search]: searchQuery,
     [ANALYTICS_FILTER_KEYS.platform]: platformQuery,
     [ANALYTICS_FILTER_KEYS.eventType]: eventTypeQuery,
+    [ANALYTICS_FILTER_KEYS.allTabs]: showAllTabs,
   }).catch(() => {});
 }
 
@@ -85,11 +91,15 @@ async function restoreAnalyticsFilters() {
       ANALYTICS_FILTER_KEYS.search,
       ANALYTICS_FILTER_KEYS.platform,
       ANALYTICS_FILTER_KEYS.eventType,
+      ANALYTICS_FILTER_KEYS.allTabs,
     ]);
     // Only use saved filter, do not use settings.analyticsFilter
     searchQuery = s[ANALYTICS_FILTER_KEYS.search] || '';
     platformQuery = s[ANALYTICS_FILTER_KEYS.platform] || '';
     eventTypeQuery = s[ANALYTICS_FILTER_KEYS.eventType] || '';
+    showAllTabs = s[ANALYTICS_FILTER_KEYS.allTabs] !== undefined
+      ? Boolean(s[ANALYTICS_FILTER_KEYS.allTabs])
+      : true;
     searchParsed = parseSearchQuery(searchQuery);
     // Update UI controls if present
     const searchBox = document.getElementById('searchInput');
@@ -98,6 +108,8 @@ async function restoreAnalyticsFilters() {
     if (platformFilter) platformFilter.value = platformQuery;
     const eventTypeFilter = document.getElementById('ddlEventTypeFilter');
     if (eventTypeFilter) eventTypeFilter.value = eventTypeQuery;
+    const allTabsToggle = document.getElementById('ddlAllTabsToggle');
+    if (allTabsToggle) allTabsToggle.checked = showAllTabs;
   } catch (_) {}
 }
 
@@ -124,6 +136,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (eventTypeFilter) {
     eventTypeFilter.addEventListener('change', (e) => {
       eventTypeQuery = e.target.value || '';
+      persistAnalyticsFilters();
+      renderDDL();
+    });
+  }
+  const allTabsToggle = document.getElementById('ddlAllTabsToggle');
+  if (allTabsToggle) {
+    allTabsToggle.addEventListener('change', (e) => {
+      showAllTabs = Boolean(e.target.checked);
       persistAnalyticsFilters();
       renderDDL();
     });
@@ -231,11 +251,72 @@ function cleanEventData(data) {
   return out;
 }
 
-// HTML-escaped JSON for <pre> display inside the UI.
+function normalizeJsonForDisplay(val, depth) {
+  if (depth > 4) return val;
+  if (typeof val === 'string') {
+    const s = val.trim();
+    if ((s.startsWith('{') && s.endsWith('}')) || (s.startsWith('[') && s.endsWith(']'))) {
+      try {
+        return normalizeJsonForDisplay(JSON.parse(s), depth + 1);
+      } catch { /* keep raw string */ }
+    }
+    return val;
+  }
+  if (Array.isArray(val)) return val.map(item => normalizeJsonForDisplay(item, depth + 1));
+  if (val && typeof val === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(val)) {
+      out[k] = normalizeJsonForDisplay(v, depth + 1);
+    }
+    return out;
+  }
+  return val;
+}
+
+function highlightJsonHtml(jsonStr) {
+  const tokenRe = /("(?:\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*"(?:\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?|[{}\[\]]|,)/g;
+  let out = '';
+  let lastIdx = 0;
+  let m;
+  while ((m = tokenRe.exec(jsonStr)) !== null) {
+    if (m.index > lastIdx) {
+      out += escapeHtml(jsonStr.slice(lastIdx, m.index));
+    }
+    const tok = m[0];
+    if (tok.startsWith('"')) {
+      if (tok.endsWith(':')) {
+        const colonIdx = tok.lastIndexOf(':');
+        out += '<span class="ddl-json-k">' + escapeHtml(tok.slice(0, colonIdx)) + '</span>' +
+               '<span class="ddl-json-punct">' + escapeHtml(tok.slice(colonIdx)) + '</span>';
+      } else {
+        out += '<span class="ddl-json-s">' + escapeHtml(tok) + '</span>';
+      }
+    } else if (tok === 'true') {
+      out += '<span class="ddl-json-bt">true</span>';
+    } else if (tok === 'false') {
+      out += '<span class="ddl-json-bf">false</span>';
+    } else if (tok === 'null') {
+      out += '<span class="ddl-json-null">null</span>';
+    } else if (tok === '{' || tok === '}' || tok === '[' || tok === ']') {
+      out += '<span class="ddl-json-brace">' + tok + '</span>';
+    } else if (tok === ',') {
+      out += '<span class="ddl-json-punct">,</span>';
+    } else {
+      out += '<span class="ddl-json-n">' + escapeHtml(tok) + '</span>';
+    }
+    lastIdx = tokenRe.lastIndex;
+  }
+  if (lastIdx < jsonStr.length) {
+    out += escapeHtml(jsonStr.slice(lastIdx));
+  }
+  return out;
+}
+
+// HTML-escaped, syntax-highlighted JSON for <pre> display inside the UI.
 function fmtFullJSON(data) {
   if (!data) return '{}';
-  const cleaned = cleanEventData(data);
-  return escapeHtml(JSON.stringify(cleaned, null, 2));
+  const cleaned = normalizeJsonForDisplay(cleanEventData(data), 0);
+  return highlightJsonHtml(JSON.stringify(cleaned, null, 2));
 }
 
 // Raw JSON for clipboard / export — NOT HTML-escaped.
@@ -279,9 +360,17 @@ function enabledProviderSet() {
   return new Set(providers);
 }
 
+function getScopedAnalyticsEvents() {
+  if (isWorkspacePanel && !showAllTabs && targetTabId) {
+    return allEvents.filter(e => e.tabId === targetTabId);
+  }
+  return allEvents;
+}
+
 function updateStats() {
   const providerSet = enabledProviderSet();
-  const filtered = allEvents.filter(e => {
+  const scoped = getScopedAnalyticsEvents();
+  const filtered = scoped.filter(e => {
     if (!matchesSearchCriteria(e, searchParsed)) return false;
     if (platformQuery  && e.category !== platformQuery)  return false;
     if (eventTypeQuery && e.event    !== eventTypeQuery) return false;
@@ -291,11 +380,11 @@ function updateStats() {
   });
   const total      = filtered.length;
   const clickCount = filtered.filter(e => e.category === 'click').length;
-  const errCount   = allEvents.filter(e => e.category === 'error' || e.category === 'console_error').length;
-  const mockCount  = allEvents.filter(e => e.category === 'mock_intercept').length;
+  const errCount   = scoped.filter(e => e.category === 'error' || e.category === 'console_error').length;
+  const mockCount  = scoped.filter(e => e.category === 'mock_intercept').length;
 
   // Total visible events — what renderDDL would show with current provider set + no extra filters
-  const providerTotal = allEvents.filter(e => {
+  const providerTotal = scoped.filter(e => {
     const p = CATEGORY_TO_PROVIDER[e.category];
     return !p || providerSet.has(p);
   }).length;
@@ -343,21 +432,32 @@ function updateStatus() {
   if (!isAllowedTab) {
     dot.className = 'dot inactive';
     if (badge) { badge.className = 'status-badge inactive'; badge.textContent = 'INACTIVE'; }
-    if (toggle) { toggle.classList.add('paused'); toggle.title = 'Recording disabled — domain not allowed in settings'; }
+    if (toggle) { toggle.classList.toggle('paused', paused); toggle.title = 'Domain not in scope — click to pause/resume global recording'; }
     if (recLabel) recLabel.textContent = 'OFF';
-    if (pauseBtn) { pauseBtn.disabled = true; pauseBtn.style.opacity = '.4'; }
   } else if (paused) {
     dot.className = 'dot paused';
     if (badge) { badge.className = 'status-badge paused'; badge.textContent = 'PAUSED'; }
     if (toggle) { toggle.classList.add('paused'); toggle.title = 'Recording paused — click to resume'; }
     if (recLabel) recLabel.textContent = 'REC';
-    if (pauseBtn) pauseBtn.textContent = '▶ Resume';
   } else {
     dot.className = 'dot';
     if (badge) { badge.className = 'status-badge'; badge.textContent = 'RECORDING'; }
     if (toggle) { toggle.classList.remove('paused'); toggle.title = 'Recording ON — click to pause'; }
     if (recLabel) recLabel.textContent = 'REC';
-    if (pauseBtn) pauseBtn.textContent = '⏸ Pause';
+  }
+  if (pauseBtn) {
+    pauseBtn.disabled = false;
+    pauseBtn.style.opacity = '';
+    const lbl = pauseBtn.querySelector('.ddl-btn-label') || pauseBtn;
+    lbl.textContent = paused ? 'Resume' : 'Pause';
+    pauseBtn.classList.toggle('btn-accent', paused);
+    pauseBtn.classList.toggle('btn-ghost', !paused);
+    const svg = pauseBtn.querySelector('svg');
+    if (svg) {
+      svg.innerHTML = paused
+        ? '<polygon points="6 4 20 12 6 20 6 4"/>'
+        : '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+    }
   }
   // Refresh Home panel to reflect current recording state
   updateHomePanel();
@@ -376,11 +476,13 @@ async function renderDDL() {
   const list = document.getElementById('ddlList');
   list.innerHTML = '';
 
+  const scoped = getScopedAnalyticsEvents();
+
   // Populate event type dropdown with unique event names from current events
   const typeSelect = document.getElementById('ddlEventTypeFilter');
   if (typeSelect) {
     const currentType = typeSelect.value;
-    const types = [...new Set(allEvents.map(e => e.event).filter(Boolean))].sort();
+    const types = [...new Set(scoped.map(e => e.event).filter(Boolean))].sort();
     typeSelect.innerHTML = '<option value="">All types</option>' +
       types.map(t => '<option value="' + escapeHtml(t) + '"' + (t === currentType ? ' selected' : '') + '>' + escapeHtml(t) + '</option>').join('');
   }
@@ -389,7 +491,7 @@ async function renderDDL() {
   // (CATEGORY_TO_PROVIDER and enabledProviderSet() are defined at module scope)
   const providerSet = enabledProviderSet();
 
-  const filtered = allEvents.filter(e => {
+  const filtered = scoped.filter(e => {
     if (!matchesSearchCriteria(e, searchParsed)) return false;
     if (platformQuery && e.category !== platformQuery) return false;
     if (eventTypeQuery && e.event !== eventTypeQuery) return false;
@@ -403,7 +505,11 @@ async function renderDDL() {
   updateStats();
 
   if (filtered.length === 0) {
-    list.innerHTML = '<div class="empty"><div class="empty-icon">◎</div><div class="empty-text">No analytics events yet</div></div>';
+    list.innerHTML =
+      '<div class="empty">' +
+        '<div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20v-6m6 6V10M6 20v-3"/><circle cx="12" cy="8" r="2"/><circle cx="18" cy="5" r="1.5"/><circle cx="6" cy="12" r="1.5"/></svg></div>' +
+        '<div class="empty-text">No matching analytics events<br><span class="empty-sub">Browse the page or adjust your search and platform filters.</span></div>' +
+      '</div>';
     return;
   }
 
@@ -464,27 +570,38 @@ async function renderDDL() {
     }
 
     const preview = previewStr
-      ? '<span style="color:#a0a0c4">' + escapeHtml(previewStr.slice(0, 100)) + '</span>'
-      : '<span style="color:#555570">—</span>';
+      ? '<span class="ddl-preview-text">' + escapeHtml(previewStr.slice(0, 120)) + '</span>'
+      : '<span class="ddl-preview-empty">—</span>';
 
     // Category label badge
     const catBadge = evt.category
-      ? '<span style="font-size:8px;padding:1px 5px;border-radius:3px;background:' + color + '22;color:' + color + ';font-weight:700;margin-left:6px">' + escapeHtml(evt.category) + '</span>'
+      ? '<span class="ddl-cat-badge" style="background:' + color + '1f;color:' + color + '">' + escapeHtml(evt.category) + '</span>'
       : '';
 
     const div = document.createElement('div');
     div.className = 'ddl-entry';
-    div.style.borderLeftColor = color + '99';
+    div.style.borderLeftColor = color;
     div.innerHTML =
       '<div class="ddl-header">' +
-        '<span class="ddl-event-name" style="color:' + color + '">' + escapeHtml(evt.event || '—') + '</span>' +
-        catBadge +
-        '<div style="display:flex;gap:4px;align-items:center">' +
-          '<button class="ddl-copy-btn" title="Copy event JSON" style="font-size:9px;padding:1px 7px;border-radius:3px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .12s">⎘ Copy</button>' +
-          '<span class="ddl-toggle">▼ expand</span>' +
+        '<div class="ddl-header-left">' +
+          '<span class="ddl-event-name" style="color:' + color + '">' + escapeHtml(evt.event || '—') + '</span>' +
+          catBadge +
+        '</div>' +
+        '<div class="ddl-header-actions">' +
+          '<button type="button" class="ddl-action-btn ddl-copy-btn" title="Copy event JSON">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+            '<span class="ddl-btn-lbl">Copy</span>' +
+          '</button>' +
+          '<button type="button" class="ddl-action-btn ddl-toggle" title="Expand or collapse event payload">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+            '<span class="ddl-btn-lbl">Expand</span>' +
+          '</button>' +
         '</div>' +
       '</div>' +
-      '<div class="ddl-meta">#' + escapeHtml(evt.seq) + ' · ' + fmtTime(evt.timestamp) + ' · ' + escapeHtml((evt.url || '').split('/').slice(0, 4).join('/')) + '</div>' +
+      '<div class="ddl-meta">' +
+        '<span class="ddl-meta-prefix">#' + escapeHtml(evt.seq) + ' · ' + fmtTime(evt.timestamp) + ' ·</span>' +
+        '<span class="ddl-meta-url" title="' + escapeHtml(evt.url || '') + '">' + escapeHtml((evt.url || '').split('/').slice(0, 4).join('/')) + '</span>' +
+      '</div>' +
       '<div class="ddl-preview-row">' + (preview || '—') + '</div>' +
       '<pre class="ddl-full" style="display:none">' + fullStr + '</pre>';
 
@@ -498,9 +615,10 @@ async function renderDDL() {
         ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
         document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
       });
-      const orig = copyBtn.textContent;
-      copyBtn.textContent = '✓ Copied'; copyBtn.style.color = 'var(--accent)'; copyBtn.style.borderColor = 'var(--accent)';
-      setTimeout(() => { copyBtn.textContent = orig; copyBtn.style.color = ''; copyBtn.style.borderColor = ''; }, 1400);
+      const lbl = copyBtn.querySelector('.ddl-btn-lbl') || copyBtn;
+      const orig = lbl.textContent;
+      lbl.textContent = 'Copied'; copyBtn.style.color = 'var(--accent)'; copyBtn.style.borderColor = 'var(--accent)';
+      setTimeout(() => { lbl.textContent = orig; copyBtn.style.color = ''; copyBtn.style.borderColor = ''; }, 1400);
     });
 
     // Click anywhere on row to expand/collapse (item 6)
@@ -509,10 +627,12 @@ async function renderDDL() {
       const full    = div.querySelector('.ddl-full');
       const prevRow = div.querySelector('.ddl-preview-row');
       const toggle  = div.querySelector('.ddl-toggle');
+      const tLbl    = toggle.querySelector('.ddl-btn-lbl') || toggle;
       const isOpen  = full.style.display !== 'none';
       full.style.display    = isOpen ? 'none'  : 'block';
       prevRow.style.display = isOpen ? 'block' : 'none';
-      toggle.textContent    = isOpen ? '▼ expand' : '▲ collapse';
+      toggle.classList.toggle('is-open', !isOpen);
+      tLbl.textContent      = isOpen ? 'Expand' : 'Collapse';
     }
 
     div.addEventListener('click', toggleExpand);
@@ -1174,6 +1294,7 @@ async function restoreLastTab() {
 }
 async function checkCurrentTab() {
   const tab = await window.qakitGetTargetTab();
+  targetTabId = tab?.id || (isWorkspacePanel ? (Number(new URLSearchParams(location.search).get('target')) || null) : null);
   if (!tab?.url) { isAllowedTab = false; updateStatus(); updateFooterVisibility(); return; }
 
   // Always load latest settings before domain check — fixes race where
@@ -4465,49 +4586,47 @@ if (typeof render === 'function') {
 }
 
 // ── Controls ──────────────────────────────────────────────────────────────────
-document.getElementById('pauseBtn')?.addEventListener('click', async () => {
-  if (!isAllowedTab) return;
-  const tab = await window.qakitGetTargetTab();
-  if (!tab?.id) { showToast('Select an available web tab'); return; }
+async function toggleAnalyticsPaused() {
   paused = !paused;
-  chrome.tabs.sendMessage(tab.id, { action: paused ? 'PAUSE' : 'RESUME' });
+  chrome.runtime.sendMessage({ action: 'STATUS', paused }).catch(() => {});
+  const tab = await window.qakitGetTargetTab();
+  if (tab?.id) {
+    chrome.tabs.sendMessage(tab.id, { action: paused ? 'PAUSE' : 'RESUME' }).catch(() => {});
+  }
   updateStatus();
-});
+  showToast(paused ? 'Analytics recording paused' : 'Analytics recording resumed');
+}
+
+document.getElementById('pauseBtn')?.addEventListener('click', toggleAnalyticsPaused);
 
 // New header recording toggle (iOS-style switch) — same behaviour as pauseBtn
-document.getElementById('recToggle')?.addEventListener('click', async () => {
-  if (!isAllowedTab) return;
-  const tab = await window.qakitGetTargetTab();
-  if (!tab?.id) { showToast('Select an available web tab'); return; }
-  paused = !paused;
-  chrome.tabs.sendMessage(tab.id, { action: paused ? 'PAUSE' : 'RESUME' });
-  updateStatus();
-});
+document.getElementById('recToggle')?.addEventListener('click', toggleAnalyticsPaused);
 
 document.getElementById('clearBtn').addEventListener('click', () => {
   const btn = document.getElementById('clearBtn');
+  const lbl = btn.querySelector('span') || btn;
   if (btn.dataset.confirming !== 'true') {
     btn.dataset.confirming = 'true';
-    btn.textContent = '⚠ Confirm Clear?';
+    lbl.textContent = 'Confirm Clear?';
     btn.style.background = 'var(--warn)';
     btn.style.color = '#fff';
     setTimeout(() => {
       btn.dataset.confirming = 'false';
-      btn.textContent = '🗑 Clear Log';
+      lbl.textContent = 'Clear Log';
       btn.style.background = '';
       btn.style.color = '';
     }, 3000);
     return;
   }
   btn.dataset.confirming = 'false';
-  btn.textContent = '🗑 Clear Log';
+  lbl.textContent = 'Clear Log';
   btn.style.background = '';
   btn.style.color = '';
   allEvents = [];
   chrome.runtime.sendMessage({ action: 'CLEAR_ALL' });
   window.qakitGetTargetTab().then(tab => {
     const matchFnClear = window.domainsMatchUrl || ((u) => u && u.startsWith('http'));
-    if (tab?.url && matchFnClear(tab.url)) chrome.tabs.sendMessage(tab.id, { action: 'CLEAR' });
+    if (tab?.url && matchFnClear(tab.url)) chrome.tabs.sendMessage(tab.id, { action: 'CLEAR' }).catch(() => {});
   });
   render();
   showToast('Log cleared');
@@ -4517,7 +4636,7 @@ document.getElementById('exportBtn').addEventListener('click', () => {
   // Produce a clean export: one array of { event, timestamp, category, url, data }
   // with all QAKit-internal bookkeeping stripped out (no _raw, _replayed,
   // seq counters, tab IDs, etc.)
-  const cleanEvents = allEvents.map(e => {
+  const cleanEvents = getScopedAnalyticsEvents().map(e => {
     const out = {
       event:     e.event,
       timestamp: e.timestamp,

@@ -1507,6 +1507,7 @@ initBackground();
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.action === 'EVENT') {
+    if (state.paused) return;
     const evt = { ...msg.payload, tabId: sender.tab?.id };
     state.events.push(evt);
     if (evt.category) enforceCategoryCap(state.events, evt.category);

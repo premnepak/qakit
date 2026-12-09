@@ -612,69 +612,195 @@
   .panel.active { display: flex; }
 
   /* ── Analytics (DDL) panel ── */
-  .ddl-panel { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 3px; }
+  .ddl-panel { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
 
   .ddl-entry {
-    padding: 8px 10px;
-    background: var(--card);
-    border-radius: 6px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-left: 3px solid var(--border);
-    border: 1px solid transparent;
-    border-left-width: 3px;
-    transition: border-color .12s, background .12s;
+    border-radius: 9px;
+    transition: border-color .14s, background-color .14s, box-shadow .14s;
     cursor: pointer;
-    animation: fadeIn .18s ease-out;
+    animation: fadeIn .16s ease-out;
   }
-  .ddl-entry:hover { background: #f0f4f8; border-color: var(--border); }
+  .ddl-entry:hover {
+    background: var(--card);
+    border-color: var(--accent);
+    box-shadow: 0 2px 8px rgba(17, 42, 48, .05);
+  }
+  body.dark-theme .ddl-entry:hover {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+  }
 
   @keyframes fadeIn {
-    from { opacity:0; transform:translateY(-4px); }
-    to   { opacity:1; transform:translateY(0); }
+    from { opacity: 0; transform: translateY(-3px); }
+    to   { opacity: 1; transform: translateY(0); }
   }
 
-  .ddl-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
-  .ddl-event-name { font-weight: 700; font-size: 13px; }
-  .ddl-toggle {
-    font-size: 10px; color: var(--muted); cursor: pointer;
-    user-select: none; flex-shrink: 0; margin-left: 8px;
-    padding: 1px 5px; border-radius: 3px; border: 1px solid var(--border);
-    transition: all .12s;
+  .ddl-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .ddl-header-left { display: flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap; }
+  .ddl-header-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .ddl-event-name { font-weight: 700; font-size: 12.5px; letter-spacing: -.01em; word-break: break-word; }
+  .ddl-cat-badge {
+    font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+    letter-spacing: .02em; white-space: nowrap;
   }
-  .ddl-toggle:hover { color: var(--accent); border-color: var(--accent); }
-  .ddl-meta { color: var(--muted); font-size: 11px; margin-bottom: 3px; }
-  .ddl-preview-row { color: #4b5563; font-size: 11px; line-height: 1.5; }
+  .ddl-action-btn {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0; line-height: 1;
+    color: var(--muted); cursor: pointer;
+    user-select: none; flex-shrink: 0;
+    height: 26px; padding: 0 9px; border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: border-color .12s, color .12s, background-color .12s;
+  }
+  .ddl-action-btn svg {
+    width: 12px; height: 12px; flex-shrink: 0;
+    stroke: currentColor; fill: none; stroke-width: 1.9;
+    stroke-linecap: round; stroke-linejoin: round;
+    transition: transform .15s ease;
+  }
+  .ddl-action-btn:hover {
+    color: var(--accent); border-color: var(--accent); background: var(--accent-light);
+  }
+  .ddl-toggle.is-open {
+    color: var(--accent); border-color: var(--accent); background: var(--accent-light);
+  }
+  .ddl-toggle.is-open svg {
+    transform: rotate(180deg);
+  }
+  .ddl-search-wrap {
+    position: relative; flex: 1 1 200px; display: flex; align-items: center; min-width: 0;
+  }
+  .ddl-search-wrap svg {
+    position: absolute; left: 9px; width: 13px; height: 13px;
+    color: var(--muted); pointer-events: none;
+    stroke: currentColor; fill: none; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .ddl-search-wrap .search {
+    padding-left: 28px !important; width: 100%; height: 32px;
+  }
+  .ddl-select {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 12px; font-weight: 600; height: 32px; padding: 0 10px;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: var(--card); color: var(--text); cursor: pointer;
+    transition: border-color .12s, box-shadow .12s;
+  }
+  .ddl-select:hover, .ddl-select:focus {
+    border-color: var(--accent); outline: none;
+  }
+  .ddl-scope-toggle {
+    height: 32px; padding: 0 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--card);
+    color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px;
+    cursor: pointer; user-select: none; white-space: nowrap;
+    transition: border-color .12s, background-color .12s;
+  }
+  body.workspace-panel .ddl-scope-toggle.pt-ws-only { display: inline-flex; }
+  .ddl-scope-toggle:hover { border-color: var(--accent); }
+  .ddl-scope-toggle input { accent-color: var(--accent); margin: 0; cursor: pointer; }
+  .ddl-filter-row {
+    padding: 6px 10px; border-bottom: 1px solid var(--border);
+    flex-shrink: 0; display: flex; align-items: center; gap: 7px;
+    background: var(--surface);
+  }
+  .ddl-filter-row-sub {
+    padding: 5px 10px; background: var(--card);
+  }
+  .ddl-meta {
+    color: var(--muted); font-size: 11px; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden;
+  }
+  .ddl-meta-prefix { flex-shrink: 0; white-space: nowrap; }
+  .ddl-meta-url {
+    min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ddl-preview-row {
+    color: var(--text); font-size: 11.5px; line-height: 1.45;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ddl-preview-text { color: var(--text); opacity: .82; }
+  .ddl-preview-empty { color: var(--muted); opacity: .65; }
   .ddl-full {
-    color: #374151; font-size: 11px; line-height: 1.6;
-    white-space: pre-wrap; word-break: break-all;
-    margin-top: 6px; padding: 8px;
-    background: #f1f5f9; border-radius: 4px; border: 1px solid var(--border);
+    color: var(--text); font-size: 11.5px; line-height: 1.55;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: pre-wrap; overflow-wrap: break-word; word-break: normal;
+    margin-top: 8px; padding: 10px 12px;
+    background: var(--card); border-radius: 8px; border: 1px solid var(--border);
+    max-height: 360px; overflow: auto;
   }
+  .ddl-json-k     { color: #0284c7; font-weight: 600; }
+  .ddl-json-s     { color: #059669; }
+  .ddl-json-n     { color: #d97706; font-weight: 600; }
+  .ddl-json-bt    { color: #0d9488; font-weight: 700; }
+  .ddl-json-bf    { color: #e11d48; font-weight: 700; }
+  .ddl-json-null  { color: #c026d3; font-weight: 600; font-style: italic; }
+  .ddl-json-brace { color: #6366f1; font-weight: 700; }
+  .ddl-json-punct { color: #64748b; }
+  body.dark-theme .ddl-json-k     { color: #60a5fa; }
+  body.dark-theme .ddl-json-s     { color: #34d399; }
+  body.dark-theme .ddl-json-n     { color: #fbbf24; }
+  body.dark-theme .ddl-json-bt    { color: #2dd4bf; }
+  body.dark-theme .ddl-json-bf    { color: #fb7185; }
+  body.dark-theme .ddl-json-null  { color: #f472b6; }
+  body.dark-theme .ddl-json-brace { color: #818cf8; }
+  body.dark-theme .ddl-json-punct { color: #94a3b8; }
 
   /* Empty state */
   .empty {
     flex: 1; display: flex; flex-direction: column;
     align-items: center; justify-content: center;
-    gap: 6px; color: var(--muted);
+    gap: 8px; color: var(--muted); padding: 28px 16px;
   }
-  .empty-icon { font-size: 28px; opacity: .3; }
-  .empty-text { font-size: 12px; text-align: center; line-height: 1.6; }
+  .empty-icon {
+    width: 40px; height: 40px; border-radius: 11px;
+    background: var(--accent-light); color: var(--accent);
+    display: grid; place-items: center;
+  }
+  .empty-icon svg {
+    width: 20px; height: 20px; stroke: currentColor; fill: none;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .empty-text { font-size: 12.5px; text-align: center; line-height: 1.55; color: var(--text); font-weight: 600; }
+  .empty-sub { font-size: 11.5px; color: var(--muted); font-weight: 400; }
 
   /* ── Footer (Analytics tab only) ── */
   .footer {
-    display: flex; gap: 6px; padding: 8px 12px;
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
     background: var(--surface); border-top: 1px solid var(--border);
     position: relative; z-index: 1;
   }
   .footer.hidden { display: none; }
+  .footer button {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 12px; font-weight: 600; letter-spacing: 0;
+    min-height: 31px; padding: 5px 13px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    box-shadow: 0 1px 2px rgba(17, 42, 48, .04);
+  }
+  .footer button svg {
+    width: 13px; height: 13px; flex-shrink: 0;
+    stroke: currentColor; fill: none; stroke-width: 1.9;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .footer #clearBtn { margin-left: auto; }
 
   .search {
     flex: 1;
-    background: var(--card); border: 1px solid var(--border); border-radius: 6px;
-    color: var(--text); font-family: 'JetBrains Mono', monospace;
-    font-size: 10px; padding: 6px 10px; outline: none;
-    transition: border-color .12s;
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 12px; padding: 6px 10px; outline: none;
+    transition: border-color .14s, box-shadow .14s;
   }
-  .search:focus { border-color: var(--accent); }
+  .search:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(11, 135, 99, .15); }
 
   button {
     font-family: 'JetBrains Mono', monospace;
@@ -1381,10 +1507,149 @@
   #ssAnnotateToolbar { display: none; gap: 6px; align-items: center; flex-wrap: wrap; padding: 6px 0; }
 
   /* Metadata */
-  .meta-row { display: flex; gap: 8px; padding: 4px 10px; border-bottom: 1px solid var(--border); font-size: 9.5px; }
-  .meta-label { color: var(--muted); font-weight: 700; min-width: 90px; flex-shrink: 0; font-size: 9px; text-transform: uppercase; letter-spacing: .04em; padding-top: 1px; }
-  .meta-val { color: var(--text); word-break: break-word; flex: 1; line-height: 1.4; }
-  .meta-section-title { font-size: 9px; font-weight: 800; color: var(--accent); padding: 6px 10px 3px; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--border); background: var(--card); }
+  .meta-toolbar-search {
+    position: relative; flex: 1 1 160px; display: flex; align-items: center; min-width: 0;
+  }
+  .meta-toolbar-search svg {
+    position: absolute; left: 9px; width: 13px; height: 13px; color: var(--muted);
+    pointer-events: none; stroke: currentColor; fill: none; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .meta-toolbar-search input {
+    width: 100%; height: 30px; padding: 0 10px 0 28px;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: var(--card); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 12px; outline: none; transition: border-color .14s;
+  }
+  .meta-toolbar-search input:focus { border-color: var(--accent); }
+  .pt-meta-toolbar button, .meta-toolbar-standalone button {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 12px; font-weight: 600; letter-spacing: 0;
+    height: 30px; padding: 0 11px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .pt-meta-toolbar button svg, .meta-toolbar-standalone button svg {
+    width: 13px; height: 13px; flex-shrink: 0; stroke: currentColor; fill: none;
+    stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .meta-previews {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--bg);
+  }
+  .meta-preview-card {
+    padding: 8px 11px; border: 1px solid var(--border); border-radius: 9px;
+    background: var(--surface); display: flex; flex-direction: column; gap: 3px; min-width: 0;
+  }
+  .meta-preview-eyebrow {
+    font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .meta-serp-url { font-size: 10.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta-serp-title {
+    font-size: 12.5px; font-weight: 600; color: #1a0dab; line-height: 1.3;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  body.dark-theme .meta-serp-title { color: #8ab4f8; }
+  .meta-serp-desc {
+    font-size: 11px; color: var(--text); opacity: .82; line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .meta-og-body {
+    display: flex; align-items: center; gap: 9px; min-width: 0; margin-top: 2px;
+  }
+  .meta-og-copy {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;
+  }
+  .meta-og-img {
+    width: 48px; height: 48px; flex-shrink: 0; object-fit: cover; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--card);
+  }
+  .meta-stats-strip {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px; padding: 7px 12px; border-bottom: 1px solid var(--border); background: var(--surface);
+  }
+  .meta-stat-tile {
+    padding: 4px 9px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 7px;
+    background: var(--card); display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
+  }
+  .meta-stat-tile[data-tone="blue"]   { border-left-color: #0284c7; }
+  .meta-stat-tile[data-tone="emerald"]{ border-left-color: #059669; }
+  .meta-stat-tile[data-tone="amber"]  { border-left-color: #d97706; }
+  .meta-stat-tile[data-tone="violet"] { border-left-color: #7c3aed; }
+  .meta-stat-num { font-size: 13px; font-weight: 750; color: var(--text); line-height: 1.1; }
+  .meta-stat-lbl { font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .meta-section-title {
+    font-size: 10px; font-weight: 750; color: var(--meta-tone, var(--accent)); padding: 5px 12px;
+    letter-spacing: .07em; text-transform: uppercase;
+    border-bottom: 1px solid var(--border); background: var(--card);
+    border-left: 3px solid var(--meta-tone, var(--accent));
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .meta-tone-seo { --meta-tone: #059669; }
+  .meta-tone-og  { --meta-tone: #0284c7; }
+  .meta-tone-tw  { --meta-tone: #6366f1; }
+  .meta-tone-h1  { --meta-tone: #d97706; }
+  .meta-tone-ld  { --meta-tone: #7c3aed; }
+  .meta-tone-all { --meta-tone: #0d9488; }
+  body.dark-theme .meta-tone-seo { --meta-tone: #34d399; }
+  body.dark-theme .meta-tone-og  { --meta-tone: #38bdf8; }
+  body.dark-theme .meta-tone-tw  { --meta-tone: #818cf8; }
+  body.dark-theme .meta-tone-h1  { --meta-tone: #fbbf24; }
+  body.dark-theme .meta-tone-ld  { --meta-tone: #a78bfa; }
+  body.dark-theme .meta-tone-all { --meta-tone: #2dd4bf; }
+  .meta-count-pill {
+    font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+  }
+  .meta-row {
+    display: grid; grid-template-columns: 120px minmax(0, 1fr) auto;
+    align-items: center; gap: 8px; padding: 4px 12px;
+    border-bottom: 1px solid var(--border); border-left: 3px solid var(--meta-tone, transparent);
+    font-size: 11.5px; line-height: 1.32;
+    transition: background-color .1s;
+  }
+  .meta-row:hover { background: var(--card); }
+  .meta-label {
+    color: var(--meta-tone, var(--muted)); font-weight: 650; font-size: 11px;
+    word-break: break-word;
+  }
+  .meta-val { color: var(--text); word-break: break-word; line-height: 1.32; }
+  .meta-val-url { color: #0284c7; }
+  body.dark-theme .meta-val-url { color: #60a5fa; }
+  .meta-len-pill {
+    display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px;
+    font-size: 10px; font-weight: 700; vertical-align: middle;
+  }
+  .meta-len-ok   { background: var(--accent-light); color: var(--accent); }
+  .meta-len-warn { background: var(--warn-light); color: var(--warn); }
+  .meta-row-copy {
+    opacity: 0; font-family: inherit; font-size: 10.5px; font-weight: 600;
+    padding: 2px 7px; border-radius: 5px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted); cursor: pointer;
+    transition: opacity .12s, color .12s, border-color .12s;
+  }
+  .meta-row:hover .meta-row-copy, .meta-row-copy:focus-visible { opacity: 1; }
+  .meta-row-copy:hover { color: var(--accent); border-color: var(--accent); }
+  .meta-jsonld-pre {
+    margin: 6px 0 0; padding: 8px 10px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--card);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; line-height: 1.45; white-space: pre-wrap; word-break: break-word;
+    max-height: 220px; overflow: auto;
+  }
+  .meta-empty-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; padding: 36px 18px; text-align: center; color: var(--muted);
+  }
+  .meta-empty-icon {
+    width: 38px; height: 38px; border-radius: 10px; background: var(--accent-light);
+    color: var(--accent); display: grid; place-items: center;
+  }
+  .meta-empty-icon svg {
+    width: 19px; height: 19px; stroke: currentColor; fill: none;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
 
   /* ── Keep JetBrains Mono for code/data contexts ── */
   .net-input, .net-textarea, .net-select, .search,
@@ -1963,6 +2228,9 @@
     border-top: 1px solid var(--border);
   }
   /* Workspace Metadata tab */
+  body.workspace-panel #panel-pagetools > .panel-nav {
+    display: none !important;
+  }
   body.workspace-panel #ptsub-meta {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -2012,24 +2280,20 @@
     font-size: 13px !important;
   }
   body.workspace-panel #metaContent .meta-section-title {
-    padding: 7px 14px;
-    font-size: 10.5px;
+    padding: 5px 14px;
+    font-size: 10px;
     font-weight: 750;
     letter-spacing: .07em;
     text-transform: uppercase;
-    color: var(--muted);
     background: var(--card);
     border-bottom: 1px solid var(--border);
   }
   body.workspace-panel #metaContent .meta-row {
-    display: grid;
-    grid-template-columns: 165px minmax(0, 1fr);
+    grid-template-columns: 165px minmax(0, 1fr) auto;
     gap: 10px;
-    padding: 6px 14px;
-    font-size: 12.5px;
-    line-height: 1.38;
-    border-bottom: 1px solid var(--border);
-    transition: background-color .1s;
+    padding: 4px 14px;
+    font-size: 12px;
+    line-height: 1.32;
   }
   body.workspace-panel #metaContent .meta-row:hover {
     background: var(--card);
@@ -2313,12 +2577,14 @@
   body.workspace-panel .pt-ddl-row {
     display: contents !important;
   }
-  body.workspace-panel #searchInput {
+  body.workspace-panel .ddl-search-wrap {
     flex: 1 1 220px;
     max-width: 360px;
+  }
+  body.workspace-panel #searchInput {
     min-height: 32px;
-    padding: 6px 11px !important;
-    border-radius: 7px;
+    padding: 6px 11px 6px 28px !important;
+    border-radius: 8px;
     font-size: 12.5px !important;
   }
   body.workspace-panel #ddlPlatformFilter,
@@ -2345,13 +2611,18 @@
   }
   body.workspace-panel #ddlList {
     border: 1px solid var(--border);
-    border-radius: 11px;
+    border-radius: 12px;
     background: var(--surface);
+    padding: 12px;
+    gap: 8px;
     flex: 1;
     min-width: 0;
     min-height: 0;
     overflow-x: auto;
     overflow-y: auto;
+  }
+  body.workspace-panel #analyticsFooter {
+    padding: 10px 24px;
   }
   body.workspace-panel #ddlList > * {
     max-width: 100%;
@@ -5139,42 +5410,52 @@
     <div class="pt-ws-only pt-ws-header">
       <span class="pt-ws-eyebrow">SEO &amp; Social</span>
       <h2>Page Metadata</h2>
-      <p>Inspect Core SEO tags, Open Graph, Twitter Cards, JSON-LD blocks, headings, and document stats.</p>
+      <p>Inspect Core SEO tags, SERP &amp; Open Graph previews, Twitter Cards, JSON-LD blocks, and page stats.</p>
     </div>
-    <div class="pt-meta-toolbar" style="padding:5px 8px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:6px;background:var(--surface)">
-      <span style="font-size:9px;color:var(--muted);flex:1">SEO meta tags, Open Graph, page stats</span>
-      <button class="btn-accent" id="metaRefreshBtn" data-testid="meta-refresh-btn" title="Load page metadata — SEO tags, OG, page stats" style="padding:4px 10px;font-size:9px">↻ Load</button>
-      <button class="btn-ghost"  id="metaCopyBtn" data-testid="meta-copy-btn" title="Copy all metadata as text" style="padding:4px 8px;font-size:9px" disabled>⎘</button>
+    <div class="pt-meta-toolbar" style="padding:7px 10px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:6px;background:var(--surface);flex-wrap:wrap">
+      <div class="meta-toolbar-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="metaSearchInput" data-testid="meta-search-input" type="text" placeholder="Filter tags (e.g. og:, canonical, robots)…" />
+      </div>
+      <button class="btn-accent" id="metaRefreshBtn" data-testid="meta-refresh-btn" title="Load page metadata — SEO tags, OG, page stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>Load</span></button>
+      <button class="btn-ghost"  id="metaCopyBtn" data-testid="meta-copy-btn" title="Copy all metadata as text" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
       <div style="position:relative;display:inline-block">
-        <button class="btn-ghost" id="metaExportBtn" data-testid="meta-export-btn" title="Export metadata" style="padding:4px 8px;font-size:9px" disabled>⬇</button>
-        <div id="metaExportMenu" data-testid="meta-export-menu" style="display:none;position:absolute;top:100%;right:0;background:var(--surface);border:1px solid var(--border);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.12);z-index:100;min-width:110px;padding:3px">
-          <div data-meta-format="text" data-testid="meta-export-text" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">📄 Text</div>
-          <div data-meta-format="json" data-testid="meta-export-json" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">{ } JSON</div>
+        <button class="btn-ghost" id="metaExportBtn" data-testid="meta-export-btn" title="Export metadata" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Export</span></button>
+        <div id="metaExportMenu" data-testid="meta-export-menu" style="display:none;position:absolute;top:100%;right:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.14);z-index:100;min-width:120px;padding:4px">
+          <div data-meta-format="text" data-testid="meta-export-text" style="padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;border-radius:6px" class="audit-export-item">Text (.txt)</div>
+          <div data-meta-format="json" data-testid="meta-export-json" style="padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;border-radius:6px" class="audit-export-item">JSON (.json)</div>
         </div>
       </div>
     </div>
     <div id="metaContent" data-testid="meta-content" style="overflow-y:auto;flex:1">
-      <div style="padding:16px;text-align:center;color:var(--muted);font-size:10px">Click ↻ Load to read page metadata</div>
+      <div class="meta-empty-card">
+        <div class="meta-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1"/></svg></div>
+        <div style="font-size:12.5px;font-weight:600;color:var(--text)">Click Load to inspect page metadata</div>
+        <div style="font-size:11.5px;color:var(--muted)">Reads SEO tags, SERP &amp; Open Graph previews, JSON-LD, and page stats.</div>
+      </div>
     </div>
   </div>
 </div>
 
 <!-- Page Metadata Panel — standalone (Fix 51) -->
 <div class="panel" id="panel-meta" data-testid="panel-meta">
-  <div style="padding:5px 8px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:6px;background:var(--surface)">
-    <span style="font-size:9px;color:var(--muted);flex:1">SEO meta tags, Open Graph, page stats</span>
-    <button class="btn-accent" id="metaRefreshBtn2" data-testid="meta-refresh-btn-2" title="Load page metadata" style="padding:4px 10px;font-size:9px">↻ Load</button>
-    <button class="btn-ghost"  id="metaCopyBtn2" data-testid="meta-copy-btn-2" title="Copy all metadata as text" style="padding:4px 8px;font-size:9px" disabled>⎘</button>
+  <div class="meta-toolbar-standalone" style="padding:7px 10px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:6px;background:var(--surface)">
+    <span style="font-size:12px;font-weight:600;color:var(--muted);flex:1">SEO meta tags, Open Graph &amp; stats</span>
+    <button class="btn-accent" id="metaRefreshBtn2" data-testid="meta-refresh-btn-2" title="Load page metadata"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>Load</span></button>
+    <button class="btn-ghost"  id="metaCopyBtn2" data-testid="meta-copy-btn-2" title="Copy all metadata as text" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
     <div style="position:relative;display:inline-block">
-      <button class="btn-ghost" id="metaExportBtn2" data-testid="meta-export-btn-2" title="Export metadata" style="padding:4px 8px;font-size:9px" disabled>⬇</button>
-      <div id="metaExportMenu2" data-testid="meta-export-menu-2" style="display:none;position:absolute;top:100%;right:0;background:var(--surface);border:1px solid var(--border);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.12);z-index:100;min-width:110px;padding:3px">
-        <div data-meta-format2="text" data-testid="meta-export-text-2" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">📄 Text</div>
-        <div data-meta-format2="json" data-testid="meta-export-json-2" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">{ } JSON</div>
+      <button class="btn-ghost" id="metaExportBtn2" data-testid="meta-export-btn-2" title="Export metadata" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Export</span></button>
+      <div id="metaExportMenu2" data-testid="meta-export-menu-2" style="display:none;position:absolute;top:100%;right:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.14);z-index:100;min-width:120px;padding:4px">
+        <div data-meta-format2="text" data-testid="meta-export-text-2" style="padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;border-radius:6px" class="audit-export-item">Text (.txt)</div>
+        <div data-meta-format2="json" data-testid="meta-export-json-2" style="padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;border-radius:6px" class="audit-export-item">JSON (.json)</div>
       </div>
     </div>
   </div>
   <div id="metaContent2" data-testid="meta-content-2" style="overflow-y:auto;flex:1">
-    <div style="padding:16px;text-align:center;color:var(--muted);font-size:10px">Loading metadata…</div>
+    <div class="meta-empty-card">
+      <div class="meta-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1"/></svg></div>
+      <div style="font-size:12.5px;font-weight:600;color:var(--text)">Loading metadata…</div>
+    </div>
   </div>
 </div>
 
@@ -5186,15 +5467,18 @@
     </div>
     <div class="pt-ddl-filters">
       <!-- Row 1: Search + event type filter -->
-      <div class="pt-ddl-row" style="padding:5px 8px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:5px;background:var(--surface)">
-        <input class="search" id="searchInput" data-testid="ddl-search-input" placeholder="🔍 Search (comma-separated, e.g. wae, ddl)" value="" title="Multiple terms separated by commas/spaces (OR). Use +term for AND, -term to exclude." style="margin:0;flex:1;padding:4px 8px;height:auto;font-size:10px" />
-        <select id="ddlEventTypeFilter" data-testid="ddl-event-type-filter" style="font-family:'JetBrains Mono',monospace;font-size:9px;padding:3px 4px;border:1px solid var(--border);border-radius:5px;background:var(--card);color:var(--text);cursor:pointer;max-width:90px">
+      <div class="pt-ddl-row ddl-filter-row">
+        <div class="ddl-search-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input class="search" id="searchInput" data-testid="ddl-search-input" placeholder="Search events (comma-separated, +required, -exclude)…" value="" title="Multiple terms separated by commas/spaces (OR). Use +term for AND, -term to exclude." />
+        </div>
+        <select class="ddl-select" id="ddlEventTypeFilter" data-testid="ddl-event-type-filter" style="max-width:140px">
           <option value="">All types</option>
         </select>
       </div>
-      <!-- Row 2: Platform filter + live tail + event count -->
-      <div class="pt-ddl-row" style="padding:3px 8px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:5px;background:var(--card)">
-        <select id="ddlPlatformFilter" data-testid="ddl-platform-filter" style="font-family:'JetBrains Mono',monospace;font-size:9px;padding:2px 4px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text);cursor:pointer;flex:1">
+      <!-- Row 2: Platform filter + event count -->
+      <div class="pt-ddl-row ddl-filter-row ddl-filter-row-sub">
+        <select class="ddl-select" id="ddlPlatformFilter" data-testid="ddl-platform-filter" style="flex:1;background:var(--surface)">
           <option value="">All platforms</option>
           <option value="GTM">GTM / dataLayer</option>
           <option value="DDL">DDL / digitalDataLayer</option>
@@ -5207,14 +5491,18 @@
           <option value="Floodlight">Floodlight</option>
           <option value="Segment">Segment</option>
         </select>
-        <span style="font-size:9px;color:var(--muted);flex-shrink:0" id="ddlEventCount" data-testid="ddl-event-count"></span>
+        <label class="ddl-scope-toggle pt-ws-only" id="ddlAllTabsWrap" title="Show events from all browser tabs instead of only the selected target page">
+          <input type="checkbox" id="ddlAllTabsToggle" data-testid="ddl-all-tabs-toggle" checked />
+          <span>All tabs</span>
+        </label>
+        <span style="font-size:11px;font-weight:600;color:var(--muted);flex-shrink:0" id="ddlEventCount" data-testid="ddl-event-count"></span>
       </div>
     </div>
   </div>
   <div class="ddl-panel" id="ddlList" data-testid="ddl-list">
     <div class="empty">
-      <div class="empty-icon">📊</div>
-      <div class="empty-text">Browse the page to record events.<br><span style="font-size:11px;opacity:.6">Analytics events will appear here automatically.</span></div>
+      <div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20v-6m6 6V10M6 20v-3"/><circle cx="12" cy="8" r="2"/><circle cx="18" cy="5" r="1.5"/><circle cx="6" cy="12" r="1.5"/></svg></div>
+      <div class="empty-text">Browse the page to record events<br><span class="empty-sub">GTM, GA4, Adobe, Segment, and dataLayer events appear here automatically.</span></div>
     </div>
   </div>
 </div>
@@ -6344,9 +6632,9 @@
 </div><!-- end .panel-area -->
 
 <div class="footer" id="analyticsFooter" data-testid="analytics-footer">
-  <button class="btn-ghost" id="pauseBtn" data-testid="pause-btn" title="Pause/resume analytics recording">⏸ Pause</button>
-  <button class="btn-ghost" id="exportBtn" data-testid="export-btn" title="Export all recorded analytics events as JSON">⬇ Export</button>
-  <button class="btn-warn" id="clearBtn" data-testid="clear-btn" title="Clear all recorded analytics events">🗑 Clear Log</button>
+  <button class="btn-ghost" id="pauseBtn" data-testid="pause-btn" title="Pause or resume analytics recording"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><span class="ddl-btn-label">Pause</span></button>
+  <button class="btn-ghost" id="exportBtn" data-testid="export-btn" title="Export all recorded analytics events as JSON"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Export JSON</span></button>
+  <button class="btn-warn" id="clearBtn" data-testid="clear-btn" title="Clear all recorded analytics events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><span>Clear Log</span></button>
 </div>
 
 <!-- Feedback footer -->

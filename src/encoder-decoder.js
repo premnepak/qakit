@@ -298,7 +298,44 @@
     jwtVisualizer.hidden = false;
   }
 
-  function buildJwtBlock(label, contentText, colorCss, copyValue) {
+  function appendHighlightedJson(pre, jsonStr) {
+    const tokenRe = /("(?:\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*"(?:\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?|[{}\[\]]|,)/g;
+    let lastIdx = 0;
+    let m;
+    while ((m = tokenRe.exec(jsonStr)) !== null) {
+      if (m.index > lastIdx) {
+        pre.appendChild(document.createTextNode(jsonStr.slice(lastIdx, m.index)));
+      }
+      const tok = m[0];
+      if (tok.startsWith('"')) {
+        if (tok.endsWith(':')) {
+          const colonIdx = tok.lastIndexOf(':');
+          pre.appendChild(el('span', 'ed-json-k', tok.slice(0, colonIdx)));
+          pre.appendChild(el('span', 'ed-json-punct', tok.slice(colonIdx)));
+        } else {
+          pre.appendChild(el('span', 'ed-json-s', tok));
+        }
+      } else if (tok === 'true') {
+        pre.appendChild(el('span', 'ed-json-bt', 'true'));
+      } else if (tok === 'false') {
+        pre.appendChild(el('span', 'ed-json-bf', 'false'));
+      } else if (tok === 'null') {
+        pre.appendChild(el('span', 'ed-json-null', 'null'));
+      } else if (tok === '{' || tok === '}' || tok === '[' || tok === ']') {
+        pre.appendChild(el('span', 'ed-json-brace', tok));
+      } else if (tok === ',') {
+        pre.appendChild(el('span', 'ed-json-punct', ','));
+      } else {
+        pre.appendChild(el('span', 'ed-json-n', tok));
+      }
+      lastIdx = tokenRe.lastIndex;
+    }
+    if (lastIdx < jsonStr.length) {
+      pre.appendChild(document.createTextNode(jsonStr.slice(lastIdx)));
+    }
+  }
+
+  function buildJwtBlock(label, contentText, colorCss, copyValue, isJson) {
     const block = el('div', 'jwt-block');
     const head = el('div', 'jwt-block-head');
     const title = el('span', '', label);
@@ -310,7 +347,9 @@
       btn.addEventListener('click', () => copyText(copyValue, btn));
       head.appendChild(btn);
     }
-    const body = el('pre', 'jwt-block-body', contentText);
+    const body = el('pre', 'jwt-block-body');
+    if (isJson) appendHighlightedJson(body, contentText);
+    else body.textContent = contentText;
     block.appendChild(head);
     block.appendChild(body);
     return block;
@@ -421,10 +460,10 @@
     const hdrJson = JSON.stringify(r.header, null, 2);
     const payJson = JSON.stringify(r.payload, null, 2);
     const grid = el('div', 'jwt-blocks-grid');
-    grid.appendChild(buildJwtBlock('HEADER', hdrJson, 'var(--info)', hdrJson));
-    grid.appendChild(buildJwtBlock('PAYLOAD', payJson, 'var(--accent)', payJson));
+    grid.appendChild(buildJwtBlock('HEADER', hdrJson, 'var(--info)', hdrJson, true));
+    grid.appendChild(buildJwtBlock('PAYLOAD', payJson, 'var(--accent)', payJson, true));
     jwtDecodeOut.appendChild(grid);
-    jwtDecodeOut.appendChild(buildJwtBlock('SIGNATURE', r.signature, 'var(--violet)', r.signature));
+    jwtDecodeOut.appendChild(buildJwtBlock('SIGNATURE', r.signature, 'var(--violet)', r.signature, false));
     updateJwtSigStatus(r);
   }
 

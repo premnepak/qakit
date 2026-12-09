@@ -22,6 +22,9 @@ test.describe('Encoder / Decoder Workbench', () => {
     await page.getByTestId('jwt-decode-btn').click();
 
     await expect(page.getByTestId('jwt-decode-out')).toContainText('user123');
+    await expect(page.locator('#jwtDecodeOut .ed-json-k').first()).toBeVisible();
+    await expect(page.locator('#jwtDecodeOut .ed-json-s').first()).toBeVisible();
+    await expect(page.locator('#jwtDecodeOut .ed-json-n').first()).toBeVisible();
     await expect(page.locator('#jwtVisualizer')).toBeVisible();
     const blocks = page.locator('#jwtDecodeOut .jwt-block');
     await expect(blocks).toHaveCount(3);
@@ -84,6 +87,9 @@ test.describe('Encoder / Decoder Workbench', () => {
     await page.locator('#edDetectSwitchBtn').click();
     await expect(page.getByTestId('utilsub-jwt')).toBeVisible();
     await expect(page.getByTestId('jwt-decode-out')).toContainText('user123');
+    await expect(page.locator('#jwtDecodeOut .ed-json-k').first()).toBeVisible();
+    await expect(page.locator('#jwtDecodeOut .ed-json-s').first()).toBeVisible();
+    await expect(page.locator('#jwtDecodeOut .ed-json-n').first()).toBeVisible();
 
     // Copy button keeps its SVG icon while showing Copied feedback
     const copyBtn = page.getByTestId('jwt-copy-btn');

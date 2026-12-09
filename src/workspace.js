@@ -35,6 +35,9 @@ const RULE_TYPES = [
 ];
 const STORAGE_TYPES = ['local', 'session'];
 let selectedId = new URLSearchParams(location.search).get('target') || '';
+try {
+  chrome.storage?.local?.set({ qakit_analytics_all_tabs: true });
+} catch (_) {}
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ICON_PATHS = {
@@ -424,12 +427,15 @@ async function refreshTargets() {
   }
 }
 
-target.addEventListener('change', () => {
+target.addEventListener('change', async () => {
   selectedId = target.value;
   const url = new URL(location.href);
   if (selectedId) url.searchParams.set('target', selectedId);
   else url.searchParams.delete('target');
   history.replaceState(null, '', url);
+  try {
+    await chrome.storage?.local?.set({ qakit_analytics_all_tabs: !selectedId });
+  } catch (_) {}
   updateTargetUi();
   if (routeUsesTarget()) showRoute();
 });
