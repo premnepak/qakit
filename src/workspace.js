@@ -483,4 +483,5 @@ chrome.tabs.onUpdated.addListener(async (tabId, change) => {
   }
 });
 chrome.tabs.onCreated.addListener(refreshTargets);
-refreshTargets().then(showRoute);
+showRoute();
+refreshTargets();

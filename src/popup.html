@@ -1812,6 +1812,7 @@
   body.rules-window #rulesEditModal button,
   body.rules-window #rulesEditModal label { font-size: 13px !important; }
   body.rules-window #rulesEditModal .net-modal { width: min(600px, 95vw) !important; max-height: 90vh; overflow-y: auto; }
+  html.workspace-panel body,
   body.workspace-panel {
     width: 100%; height: 100vh;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -1845,6 +1846,10 @@
   body.workspace-panel .net-log-url {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
   }
+  html.workspace-panel body > .header, html.workspace-panel body > .feedback-footer,
+  html.workspace-panel body > #dlPermBanner,
+  html.workspace-panel #panel-home, html.workspace-panel .panel-nav-back,
+  html.workspace-panel #rulesOpenWindowBtn, html.workspace-panel #openUtilsTabBtn,
   body.workspace-panel > .header, body.workspace-panel > .feedback-footer,
   body.workspace-panel > #dlPermBanner,
   body.workspace-panel #panel-home, body.workspace-panel .panel-nav-back,
@@ -5200,6 +5205,7 @@
     border-radius: 7px;
   }
 </style>
+<script src="workspace-target.js"></script>
 </head>
 <body>
 
@@ -6794,7 +6800,6 @@
   <a href="mailto:qakit.extension@gmail.com" class="feedback-link" data-testid="feedback-link-email">Feedback</a><span class="feedback-sep">·</span><a href="privacy-policy.html" target="_blank" class="feedback-link" data-testid="feedback-link-privacy">Privacy</a><span class="feedback-sep">·</span><a href="help.html" target="_blank" class="feedback-link" data-testid="feedback-link-help">Help</a>
 </div>
 
-<script src="workspace-target.js"></script>
 <script src="pagetools.js"></script>
 <script src="network-mock.js"></script>
 <script src="settings.js"></script>
