@@ -101,4 +101,19 @@ test.describe('Page Metadata UI', () => {
     await expect(content).toContainText('Twitter Card');
     await expect(content).not.toContainText('Google Search');
   });
+
+  test('aligns row Copy button on the right in extension popup mode', async ({ page }) => {
+    await page.setViewportSize({ width: 420, height: 600 });
+    await page.goto(`${POPUP_URL}`);
+    await page.getByTestId('home-tile-metadata').click();
+
+    const firstRow = page.getByTestId('meta-content-2').locator('.meta-row').first();
+    await expect(firstRow).toBeVisible();
+    const rowBox = await firstRow.boundingBox();
+    const copyBox = await firstRow.locator('.meta-row-copy').boundingBox();
+    expect(rowBox).not.toBeNull();
+    expect(copyBox).not.toBeNull();
+    // Copy button sits on the right side of the row, not wrapped to the left
+    expect((copyBox?.x || 0)).toBeGreaterThan((rowBox?.x || 0) + (rowBox?.width || 0) * 0.6);
+  });
 });

@@ -2673,7 +2673,8 @@
     body.workspace-panel #ptsub-meta,
     body.workspace-panel #ptsub-screenshot { padding: 18px; }
     body.workspace-panel #vpPresetList { grid-template-columns: minmax(0, 1fr); }
-    body.workspace-panel #metaContent .meta-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    body.workspace-panel #metaContent .meta-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
+    body.workspace-panel #metaContent .meta-row .meta-label { grid-column: 1 / -1; }
   }
   /* Workspace Screenshot & Markup tab */
   .pt-ss-export { display: contents; }
@@ -4565,21 +4566,21 @@
   body:not(.workspace-panel) #metaContent .meta-section-title,
   body:not(.workspace-panel) #metaContent2 .meta-section-title {
     padding: 5px 10px;
-    font-size: 9px;
+    font-size: 9.5px;
     font-weight: 700;
     letter-spacing: .07em;
     text-transform: uppercase;
-    color: var(--muted);
     background: var(--card);
     border-bottom: 1px solid var(--border);
   }
   body:not(.workspace-panel) #metaContent .meta-row,
   body:not(.workspace-panel) #metaContent2 .meta-row {
     display: grid;
-    grid-template-columns: 115px minmax(0, 1fr);
+    grid-template-columns: 105px minmax(0, 1fr) auto;
+    align-items: center;
     gap: 8px;
-    padding: 5px 10px;
-    font-size: 10px;
+    padding: 4px 10px;
+    font-size: 11px;
     border-bottom: 1px solid var(--border);
   }
   body:not(.workspace-panel) #metaContent .meta-row:last-child,
