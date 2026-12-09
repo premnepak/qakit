@@ -799,16 +799,35 @@ function buildCardBody(key, info) {
 
   return '<div class="ls-card-body">' + tableHTML +
     '<details class="ls-edit-details">' +
-    '<summary class="ls-edit-summary">✏️ Edit Value</summary>' +
+    '<summary class="ls-edit-summary">' +
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>' +
+      '<span>Edit Value</span>' +
+    '</summary>' +
     '<div class="ls-edit-section">' +
-    '<textarea class="ls-edit-area" rows="3">' + escapeHtml(info.raw || '') + '</textarea>' +
+    '<textarea class="ls-edit-area" rows="4">' + escapeHtml(info.raw || '') + '</textarea>' +
     '<div class="ls-edit-actions">' +
-    '<button class="ls-btn ls-btn-save">💾 Save to ' + storeApiName() + '</button>' +
+    '<button type="button" class="ls-btn ls-btn-save">' +
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>' +
+      '<span>Save to ' + storeApiName() + '</span>' +
+    '</button>' +
+    '<button type="button" class="ls-btn ls-btn-format">Format JSON</button>' +
     '<span class="ls-edit-hint">Writes directly to ' + storeApiName() + '</span>' +
     '</div></div></details></div>';
 }
 
 function rebindCardEvents(card, key) {
+  const formatBtn = card.querySelector('.ls-btn-format');
+  formatBtn?.addEventListener('click', () => {
+    const textarea = card.querySelector('.ls-edit-area');
+    if (!textarea) return;
+    try {
+      const parsed = JSON.parse(textarea.value);
+      textarea.value = JSON.stringify(parsed, null, 2);
+      showLsToast('Formatted JSON ✓');
+    } catch {
+      showLsToast('Value is not valid JSON', true);
+    }
+  });
   const saveBtn = card.querySelector('.ls-btn-save');
   if (!saveBtn) return;
   const newBtn = saveBtn.cloneNode(true);
@@ -836,7 +855,9 @@ function rebindCardEvents(card, key) {
   });
 }
 
+let _lastLSData = {};
 function renderLSCards(ls, tabId, currentUrl) {
+  _lastLSData = ls || {};
   const container = document.getElementById('lsContent');
   container.innerHTML = '';
 
@@ -885,6 +906,9 @@ function renderLSCards(ls, tabId, currentUrl) {
         '<span class="ls-row-toggle">▸</span>' +
         '<span class="ls-row-key">' + escapeHtml(key) + '</span>' +
         '<span class="ls-row-meta">' + previewFor(info) + '</span>' +
+        '<button class="ls-row-action ls-btn-copy" data-testid="ls-row-copy" title="Copy value" aria-label="Copy value">' +
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+        '</button>' +
         '<button class="ls-row-action ls-btn-load" data-testid="ls-row-load" title="Reload" aria-label="Reload key">' +
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>' +
         '</button>' +
@@ -915,6 +939,17 @@ function renderLSCards(ls, tabId, currentUrl) {
       row.classList.toggle('expanded');
       const t = row.querySelector('.ls-row-toggle');
       if (t) t.textContent = row.classList.contains('expanded') ? '▾' : '▸';
+    });
+
+    // Copy raw value
+    row.querySelector('.ls-btn-copy')?.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      try {
+        await navigator.clipboard.writeText(String(info?.raw ?? ''));
+        showLsToast('Value copied ✓');
+      } catch {
+        showLsToast('Could not copy value', true);
+      }
     });
 
     // Reload single key
@@ -1095,10 +1130,6 @@ function switchToTab(tabId) {
   persistActiveTab(tabId);
   render();
 
-  // Auto-load Storage when user switches to it
-  if (tabId === 'ls' && typeof fetchAndRenderLS === 'function') {
-    fetchAndRenderLS();
-  }
   if (tabId === 'rules' && typeof refreshUnifiedRulesPanel === 'function') {
     setTimeout(refreshUnifiedRulesPanel, 80);
   }
@@ -4594,13 +4625,18 @@ document.getElementById('lsAddSave')?.addEventListener('click', async () => {
 });
 
 // Local / Session storage selector — switch the active store then reload.
-function setStoreType(type) {
+function syncStoreTypeUi(type) {
   _storeType = type === 'session' ? 'session' : 'local';
   document.querySelectorAll('#panel-ls .pt-subtab[data-store]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.store === _storeType);
   });
   const label = document.getElementById('lsTypeLabel');
   if (label) label.textContent = '🗄 ' + storeLabel();
+  const wsTitle = document.getElementById('lsWorkspaceTitle');
+  if (wsTitle) wsTitle.textContent = storeLabel();
+}
+function setStoreType(type) {
+  syncStoreTypeUi(type);
   // Reset search + expand state so the two stores don't share stale UI.
   const search = document.getElementById('lsSearch');
   if (search && search.value) { search.value = ''; search.dispatchEvent(new Event('input')); }
@@ -4609,6 +4645,50 @@ function setStoreType(type) {
 document.querySelectorAll('#panel-ls .pt-subtab[data-store]').forEach(btn => {
   btn.addEventListener('click', () => setStoreType(btn.dataset.store));
 });
+
+document.getElementById('lsCopyJsonBtn')?.addEventListener('click', async () => {
+  const out = {};
+  Object.keys(_lastLSData || {}).sort().forEach(k => {
+    if (_lastLSData[k]?.found) out[k] = _lastLSData[k].parsed ?? _lastLSData[k].raw;
+  });
+  const count = Object.keys(out).length;
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(out, null, 2));
+    showLsToast(`Copied ${count} key${count === 1 ? '' : 's'} as JSON ✓`);
+  } catch {
+    showLsToast('Could not copy storage JSON', true);
+  }
+});
+
+const lsClearAllBtn = document.getElementById('lsClearAllBtn');
+if (lsClearAllBtn) {
+  lsClearAllBtn.addEventListener('click', async () => {
+    const keys = Object.keys(_lastLSData || {}).filter(k => _lastLSData[k]?.found);
+    if (!keys.length) {
+      showLsToast(storeLabel() + ' is already empty');
+      return;
+    }
+    if (lsClearAllBtn.dataset.confirm !== '1') {
+      lsClearAllBtn.dataset.confirm = '1';
+      lsClearAllBtn.textContent = 'Confirm?';
+      setTimeout(() => {
+        lsClearAllBtn.dataset.confirm = '0';
+        lsClearAllBtn.textContent = '🗑 Clear';
+      }, 3000);
+      return;
+    }
+    lsClearAllBtn.dataset.confirm = '0';
+    lsClearAllBtn.textContent = '🗑 Clear';
+    const tab = await getActiveTab();
+    if (!tab?.id) return;
+    await Promise.all(keys.map(async key => {
+      let res = await sendToContentScript(tab.id, { action: 'DELETE_LS', key, storageType: _storeType });
+      if (!res) res = await execLS(tab.id, { type: 'DELETE', key });
+    }));
+    showLsToast('Cleared ' + storeLabel());
+    fetchAndRenderLS();
+  });
+}
 
 // Storage search — filter rows by key OR value substring
 document.getElementById('lsSearch')?.addEventListener('input', (e) => {
@@ -4973,10 +5053,14 @@ if (!isRulesWindow && !isWorkspacePanel) {
   setInterval(updateHomePanel, 30_000);
 }
 if (isWorkspacePanel) {
-  const panel = new URLSearchParams(location.search).get('panel');
+  const params = new URLSearchParams(location.search);
+  const panel = params.get('panel');
+  const sub = params.get('sub');
   if (panel && Object.hasOwn(PANEL_LABELS, panel)) {
+    if (panel === 'ls') {
+      syncStoreTypeUi(sub === 'session' ? 'session' : 'local');
+    }
     switchToTab(panel);
-    const sub = new URLSearchParams(location.search).get('sub');
     if (panel === 'pagetools' && ['inspect', 'screenshot', 'responsive', 'meta'].includes(sub)) {
       document.querySelector('#panel-pagetools .pt-subtab[data-sub="' + sub + '"]')?.click();
     }

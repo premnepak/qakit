@@ -251,7 +251,19 @@
     <a href="#network" data-icon="⟷" data-testid="ws-nav-network">Network Mock</a>
     <a href="#headers" data-icon="🏷" data-testid="ws-nav-headers">Headers</a>
     <a href="#cookies" data-icon="🍪" data-testid="ws-nav-cookies">Cookies</a>
-    <a href="#storage" data-icon="🗄" data-testid="ws-nav-storage">Storage</a>
+    <div class="nav-branch" data-testid="ws-nav-storage-branch">
+      <a href="#storage" data-icon="🗄" data-testid="ws-nav-storage" aria-expanded="false" aria-controls="storageSubmenu">Storage<span class="nav-chevron" aria-hidden="true">▸</span></a>
+      <div class="nav-submenu" id="storageSubmenu" data-testid="ws-storage-submenu" aria-label="Storage types" hidden>
+        <div class="nav-submenu-group">
+          <a href="#storage/local" class="nav-sublink" data-workspace-storage-type="local" data-testid="ws-nav-storage-local" data-tone="violet">
+            <span class="nav-subicon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></span><span>Local Storage</span>
+          </a>
+          <a href="#storage/session" class="nav-sublink" data-workspace-storage-type="session" data-testid="ws-nav-storage-session" data-tone="blue">
+            <span class="nav-subicon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span>Session Storage</span>
+          </a>
+        </div>
+      </div>
+    </div>
     <a href="#geolocation" data-icon="📍" data-testid="ws-nav-geolocation">Geolocation</a>
     <a href="#environment" data-icon="🚩" data-testid="ws-nav-environment">Environment Marker</a>
     </div>

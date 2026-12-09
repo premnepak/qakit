@@ -520,7 +520,10 @@ test('selected web tab is used for storage and page tools', async ({ popupPage, 
   try {
     targetPage = await context.newPage();
     await targetPage.goto(`http://127.0.0.1:${port}`);
-    await targetPage.evaluate(() => localStorage.setItem('dismissed_alerts', 'selected-target-value'));
+    await targetPage.evaluate(() => {
+      localStorage.setItem('dismissed_alerts', 'selected-target-value');
+      sessionStorage.setItem('session_demo_key', 'session-target-value');
+    });
     otherPage = await context.newPage();
     await otherPage.goto(`http://127.0.0.1:${port}/other`);
     const workspace = await openWorkspace(popupPage, context);
@@ -532,9 +535,20 @@ test('selected web tab is used for storage and page tools', async ({ popupPage, 
     await expect(frame.locator('#jwtInput')).toHaveValue('draft');
     await workspace.locator('#targetTab').selectOption({ label: 'Workspace target' });
     await workspace.getByRole('link', { name: 'Storage', exact: true }).click();
+    await expect(workspace.getByTestId('ws-storage-submenu')).toBeVisible();
+    await expect(frame.getByTestId('ls-workspace-title')).toHaveText('Local Storage');
+    await expect(frame.locator('#panel-ls .pt-subtab-bar')).toBeHidden();
     await expect(frame.locator('#lsContent')).toContainText('dismissed_alerts');
     await frame.locator('#lsContent').getByText('dismissed_alerts').first().click();
     await expect(frame.locator('#lsContent')).toContainText('selected-target-value');
+    await workspace.getByTestId('ws-nav-storage-session').click();
+    await expect(frame.getByTestId('ls-workspace-title')).toHaveText('Session Storage');
+    await expect(frame.locator('#lsContent')).toContainText('session_demo_key');
+    await expect(frame.locator('#lsContent')).not.toContainText('dismissed_alerts');
+    await frame.locator('#lsContent').getByText('session_demo_key').first().click();
+    await expect(frame.locator('#lsContent')).toContainText('session-target-value');
+    await workspace.getByRole('link', { name: 'Storage', exact: true }).click();
+    await expect(workspace.getByTestId('ws-storage-submenu')).toBeHidden();
     await workspace.getByRole('link', { name: 'Inspector & Spacing' }).click();
     await frame.locator('#pt-rulerBtn').click();
     await expect(targetPage.locator('#__qkit-ruler-host')).toHaveCount(1);

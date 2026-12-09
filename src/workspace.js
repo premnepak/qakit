@@ -25,12 +25,15 @@ const searchKbd = document.querySelector('.nav-search-kbd');
 const searchEmpty = document.getElementById('workspaceSearchEmpty');
 const rulesNavLink = document.querySelector('[data-testid="ws-nav-rules"]');
 const rulesSubmenu = document.getElementById('rulesSubmenu');
+const storageNavLink = document.querySelector('[data-testid="ws-nav-storage"]');
+const storageSubmenu = document.getElementById('storageSubmenu');
 const RULE_TYPES = [
   'redirect-request', 'replace-string', 'query-param',
   'modify-request-body', 'modify-api-response',
   'modify-header', 'user-agent',
   'insert-scripts', 'cancel-request', 'delay-request',
 ];
+const STORAGE_TYPES = ['local', 'session'];
 let selectedId = new URLSearchParams(location.search).get('target') || '';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -216,35 +219,62 @@ function isRulesRouteName(name) {
   return name === 'rules' || (name.startsWith('rules/') && RULE_TYPES.includes(name.slice('rules/'.length)));
 }
 
-function setRulesSubmenuOpen(open) {
-  if (!rulesSubmenu || !rulesNavLink) return;
-  rulesSubmenu.hidden = !open;
-  rulesNavLink.classList.toggle('expanded', open);
-  rulesNavLink.setAttribute('aria-expanded', String(open));
+function isStorageRouteName(name) {
+  return name === 'storage' || (name.startsWith('storage/') && STORAGE_TYPES.includes(name.slice('storage/'.length)));
 }
 
-function syncRulesSubmenuSelection(ruleType) {
-  document.querySelectorAll('.nav-sublink').forEach(link => {
-    const active = link.dataset.workspaceRuleType === ruleType;
+function setSubmenuOpen(parentLink, submenu, open) {
+  if (!submenu || !parentLink) return;
+  submenu.hidden = !open;
+  parentLink.classList.toggle('expanded', open);
+  parentLink.setAttribute('aria-expanded', String(open));
+}
+
+function setRulesSubmenuOpen(open) {
+  setSubmenuOpen(rulesNavLink, rulesSubmenu, open);
+}
+
+function setStorageSubmenuOpen(open) {
+  setSubmenuOpen(storageNavLink, storageSubmenu, open);
+}
+
+function syncSubmenuSelection(submenu, dataKey, selectedValue) {
+  if (!submenu) return;
+  submenu.querySelectorAll('.nav-sublink').forEach(link => {
+    const active = selectedValue !== null && link.dataset[dataKey] === selectedValue;
     link.classList.toggle('active', active);
     if (active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
 }
 
-rulesNavLink?.addEventListener('click', event => {
-  if (!rulesSubmenu) return;
-  const willOpen = rulesSubmenu.hidden;
-  setRulesSubmenuOpen(willOpen);
-  if (!willOpen && isRulesRouteName(location.hash.slice(1) || 'home')) {
-    event.preventDefault();
-  }
-});
+function syncRulesSubmenuSelection(ruleType) {
+  syncSubmenuSelection(rulesSubmenu, 'workspaceRuleType', ruleType);
+}
+
+function syncStorageSubmenuSelection(storageType) {
+  syncSubmenuSelection(storageSubmenu, 'workspaceStorageType', storageType);
+}
+
+function bindBranchToggle(parentLink, submenu, setOpenFn, isRouteActiveFn) {
+  parentLink?.addEventListener('click', event => {
+    if (!submenu) return;
+    const willOpen = submenu.hidden;
+    setOpenFn(willOpen);
+    if (!willOpen && isRouteActiveFn(location.hash.slice(1) || 'home')) {
+      event.preventDefault();
+    }
+  });
+}
+
+bindBranchToggle(rulesNavLink, rulesSubmenu, setRulesSubmenuOpen, isRulesRouteName);
+bindBranchToggle(storageNavLink, storageSubmenu, setStorageSubmenuOpen, isStorageRouteName);
 
 function applySearchFilter() {
   const query = search.value.trim().toLowerCase();
   if (searchKbd) searchKbd.hidden = query.length > 0 || document.activeElement === search;
   let matches = 0;
+  const activeRouteName = location.hash.slice(1) || 'home';
   document.querySelectorAll('.nav-group').forEach(group => {
     let groupMatches = 0;
     group.querySelectorAll(':scope > a').forEach(link => {
@@ -252,11 +282,13 @@ function applySearchFilter() {
       link.hidden = !visible;
       if (visible) groupMatches++;
     });
-    const branch = group.querySelector(':scope > .nav-branch');
-    if (branch && rulesNavLink && rulesSubmenu) {
-      const parentMatches = rulesNavLink.textContent.toLowerCase().includes(query);
+    group.querySelectorAll(':scope > .nav-branch').forEach(branch => {
+      const parentLink = branch.querySelector(':scope > a');
+      const submenu = branch.querySelector(':scope > .nav-submenu');
+      if (!parentLink || !submenu) return;
+      const parentMatches = parentLink.textContent.toLowerCase().includes(query);
       let subMatches = 0;
-      rulesSubmenu.querySelectorAll('.nav-submenu-group').forEach(subGroup => {
+      submenu.querySelectorAll('.nav-submenu-group').forEach(subGroup => {
         let subGroupMatches = 0;
         subGroup.querySelectorAll('.nav-sublink').forEach(subLink => {
           const visible = !query || subLink.textContent.toLowerCase().includes(query);
@@ -267,15 +299,18 @@ function applySearchFilter() {
         subMatches += subGroupMatches;
       });
       const branchVisible = !query || parentMatches || subMatches > 0;
-      rulesNavLink.hidden = !branchVisible;
+      parentLink.hidden = !branchVisible;
       branch.hidden = !branchVisible;
       if (query) {
-        setRulesSubmenuOpen(subMatches > 0);
+        setSubmenuOpen(parentLink, submenu, subMatches > 0);
       } else {
-        setRulesSubmenuOpen(isRulesRouteName(location.hash.slice(1) || 'home'));
+        const openByRoute = submenu === rulesSubmenu
+          ? isRulesRouteName(activeRouteName)
+          : isStorageRouteName(activeRouteName);
+        setSubmenuOpen(parentLink, submenu, openByRoute);
       }
       if (branchVisible) groupMatches += (parentMatches ? 1 : 0) + subMatches;
-    }
+    });
     group.hidden = groupMatches === 0;
     matches += groupMatches;
   });
@@ -293,42 +328,56 @@ search.addEventListener('keydown', event => {
 
 function routeUsesTarget() {
   const name = location.hash.slice(1);
+  if (isStorageRouteName(name)) return true;
   return Array.isArray(routes[name]) && name !== 'rules' && name !== 'time';
 }
 
 function showRoute() {
   const name = location.hash.slice(1) || 'home';
   const isRules = isRulesRouteName(name);
+  const isStorage = isStorageRouteName(name);
   const ruleType = isRules
     ? (name.startsWith('rules/') ? name.slice('rules/'.length) : 'redirect-request')
     : null;
-  const route = isRules ? routes.rules : routes[name];
+  const storageType = isStorage
+    ? (name.startsWith('storage/') ? name.slice('storage/'.length) : 'local')
+    : null;
+  const route = isRules ? routes.rules : isStorage ? routes.storage : routes[name];
   if (name !== 'home' && !route) {
     status.textContent = 'Unknown workspace page.';
     return;
   }
   document.querySelectorAll('nav a:not(.nav-sublink)').forEach(link => {
-    const active = isRules ? link === rulesNavLink : link.hash === '#' + name;
+    const active = isRules
+      ? link === rulesNavLink
+      : isStorage
+        ? link === storageNavLink
+        : link.hash === '#' + name;
     link.classList.toggle('active', active);
-    if (active && !isRules) link.setAttribute('aria-current', 'page');
+    if (active && !isRules && !isStorage) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
   setRulesSubmenuOpen(isRules);
+  setStorageSubmenuOpen(isStorage);
   syncRulesSubmenuSelection(ruleType);
+  syncStorageSubmenuSelection(storageType);
   home.hidden = name !== 'home';
   frame.hidden = name === 'home';
   if (name === 'home') return;
   if (Array.isArray(route)) {
     const params = new URLSearchParams({ workspace: 'panel', panel: route[0], target: selectedId });
     if (route[1]) params.set('sub', route[1]);
+    if (storageType) params.set('sub', storageType);
     if (ruleType) params.set('ruleType', ruleType);
     frame.src = 'popup.html?' + params;
   } else {
     const sub = new URLSearchParams(location.search).get('sub');
     frame.src = route + (name === 'encode' && ['jwt', 'url', 'base64'].includes(sub) ? '#' + sub : '');
   }
-  const activeSublink = isRules ? document.querySelector('.nav-sublink.active') : null;
-  frame.title = activeSublink ? `Network Rules — ${activeSublink.textContent.trim()}` : document.querySelector('nav a.active').textContent;
+  const activeSublink = (isRules || isStorage) ? document.querySelector('.nav-sublink.active') : null;
+  frame.title = activeSublink
+    ? `${isRules ? 'Network Rules' : 'Storage'} — ${activeSublink.textContent.trim()}`
+    : document.querySelector('nav a.active').textContent;
 }
 
 window.addEventListener('message', event => {
