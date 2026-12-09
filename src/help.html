@@ -400,6 +400,7 @@ tr:nth-child(even) td{background:#fafcfb}
 
   <h3>Filtering</h3>
   <ul>
+    <li><strong>All Tabs toggle</strong> — switch between the active tab and all tabs (persisted between opens)</li>
     <li><strong>Platform filter</strong> — show events from one platform only (GTM, GA4, DDL, etc.)</li>
     <li><strong>Event type filter</strong> — narrow by event type (page_view, click, etc.)</li>
     <li>Search and filter settings are persisted between popup opens</li>
@@ -407,7 +408,7 @@ tr:nth-child(even) td{background:#fafcfb}
 
   <h3>Event actions</h3>
   <ul>
-    <li>Click any event to expand and see its full payload</li>
+    <li>Click any event to expand and see its full syntax-highlighted JSON payload (including parsed nested JSON)</li>
     <li><strong>⬇ Export</strong> — download all captured events as a JSON file</li>
     <li><strong>⏸ Pause</strong> — stop capturing new events temporarily</li>
     <li><strong>🗑 Clear Log</strong> — remove all captured events from the session</li>
@@ -834,8 +835,8 @@ tr:nth-child(even) td{background:#fafcfb}
     <li><strong>Variants:</strong> Bar (full-width top or bottom), Pill (corner), Ribbon (diagonal corner flag)</li>
     <li><strong>Positions:</strong> Top, Bottom (Bar), or any of the four corners (Pill / Ribbon)</li>
     <li><strong>Customise:</strong> label text, background colour, text colour, opacity</li>
-    <li><strong>URL pattern matching:</strong> markers activate on URLs matching any configured pattern (supports comma-separated hosts/URLs, wildcards like <code>*.staging.example.com</code>, or <code>regex:</code>)</li>
-    <li><strong>Multiple markers:</strong> add as many as you need, drag to reorder</li>
+    <li><strong>URL pattern matching:</strong> markers activate on URLs matching any configured pattern (supports comma-separated hosts/URLs, wildcards like <code>*.staging.example.com</code>, or <code>regex:</code>), with validation for blank patterns</li>
+    <li><strong>Multiple markers:</strong> add as many as you need, drag to reorder, with confirmation prompts before deleting or resetting</li>
     <li><strong>Hide temporarily:</strong> double-click the marker on the page to hide it for the current page load</li>
     <li><strong>Drag to reorder:</strong> drag the grip handle (⠿) to reorder markers in the list</li>
   </ul>
@@ -859,13 +860,13 @@ tr:nth-child(even) td{background:#fafcfb}
   <h3>🗄 Storage</h3>
   <p>Browse and manage <code>localStorage</code> and <code>sessionStorage</code> keys for the current origin.</p>
   <ul>
-    <li><strong>Local Storage / Session Storage</strong> — switch between the two stores with the tabs at the top of the panel</li>
+    <li><strong>Local Storage / Session Storage</strong> — switch between the two stores with the tabs at the top of the panel or via the Workspace Storage submenu</li>
     <li>Choose a store, click <strong>+ Add</strong>, enter a key and value, then click <strong>Save</strong></li>
-    <li>Lists all keys with truncated values — click any row to expand</li>
+    <li>Lists all keys with truncated values — click any row to expand, format JSON values inline, or copy the raw value</li>
     <li><strong>⊞ Expand all / ⊟ Collapse all</strong> — single toggle button cycles between expanded and collapsed state</li>
     <li><strong>🔍 Search</strong> — filter by key name or value</li>
     <li>Click the <strong>Edit</strong> button on any row to modify its value inline</li>
-    <li>Click the <strong>Delete</strong> button to remove a key</li>
+    <li>Click the <strong>Delete</strong> button to remove a key, or <strong>Clear All</strong> (with confirmation) to empty the store</li>
     <li>Click <strong>↻ Refresh</strong> to reload</li>
     <li>Long values are truncated in the collapsed view — expand to see the full content</li>
     <li>Configure which keys to track for each store in Settings → Local Storage Keys / Session Storage Keys (leave blank to show all)</li>
@@ -910,10 +911,10 @@ tr:nth-child(even) td{background:#fafcfb}
 
   <!-- Encode & Decode -->
   <h3>🔐 Encode &amp; Decode</h3>
-  <p>Three encoding utilities in one panel. Select <strong>Open in Workspace</strong> for a larger view of the selected utility. Existing input is not transferred.</p>
+  <p>Encoding, escaping, and hashing utilities. Select <strong>Open in Workspace</strong> for the full Encoder/Decoder Workbench (existing popup input is not transferred).</p>
   <h4>🔑 JWT Decoder</h4>
   <ul>
-    <li>Paste a JWT token to instantly see the decoded header, payload, and signature</li>
+    <li>Paste a JWT token to instantly see the decoded header, payload, and signature, or verify HMAC signatures</li>
     <li>Highlights expiry (<code>exp</code>), issued-at (<code>iat</code>), and subject (<code>sub</code>)</li>
     <li>Shows a warning if the token is expired</li>
     <li>Copy individual claims with one click</li>
@@ -924,11 +925,10 @@ tr:nth-child(even) td{background:#fafcfb}
     <li>Decode a URL-encoded string back to plain text</li>
     <li>Full URL parser — break a URL into its scheme, host, path, query params, and fragment</li>
   </ul>
-  <h4>📦 Base64 Encode / Decode</h4>
+  <h4>📦 Base64 &amp; Workbench Converters</h4>
   <ul>
-    <li>Encode any text or binary string to Base64</li>
-    <li>Decode Base64 back to plain text</li>
-    <li>Handles both standard and URL-safe Base64 variants</li>
+    <li>Encode/decode standard and URL-safe Base64</li>
+    <li>In the Workspace Workbench: HTML Entities, JSON Escape, Unicode Escape, Hex/Binary converters, and SHA-256 / HMAC-SHA256 hash generation</li>
   </ul>
 
   <!-- Geolocation -->
@@ -949,7 +949,7 @@ tr:nth-child(even) td{background:#fafcfb}
   <h3>🔎 Page Metadata</h3>
   <p>Scans the current page and extracts all SEO and social metadata. Opens immediately when tapped from the Home grid and auto-runs the scan.</p>
   <ul>
-    <li><strong>Core SEO:</strong> title, description, keywords, author, canonical URL, robots directive, viewport, charset, language</li>
+    <li><strong>Core SEO &amp; Validation:</strong> title, description, keywords, author, canonical URL, robots directive, viewport, charset, language, plus metadata validation checks and SERP/Open Graph previews</li>
     <li><strong>Open Graph:</strong> all <code>og:*</code> properties including title, description, image, type, URL, site name</li>
     <li><strong>Twitter Cards:</strong> all <code>twitter:*</code> properties</li>
     <li><strong>JSON-LD:</strong> all structured data blocks with type and summary</li>
