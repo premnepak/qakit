@@ -85,6 +85,11 @@ test.describe('Page Metadata UI', () => {
     await expect(content).toContainText('Open Graph / Social');
     await expect(content.locator('.meta-serp-title').first()).toContainText('QAKit <Test> Page Title');
     await expect(content.locator('.meta-stat-tile')).toHaveCount(4);
+    const issuesBar = content.getByTestId('meta-issues-bar');
+    await expect(issuesBar).toBeVisible();
+    await issuesBar.locator('summary').click();
+    await expect(issuesBar).toContainText('Title too short');
+    await expect(issuesBar).toContainText('Description too short');
     await expect(content).toContainText('Structured Data (JSON-LD)');
 
     // Copy & Export buttons are enabled after load

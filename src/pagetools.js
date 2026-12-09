@@ -738,6 +738,76 @@ window.initPageTools = function () {
     }
   }
 
+  function computeMetadataIssues(d) {
+    const issues = [];
+    const title = (d.title || '').trim();
+    const desc = (d.desc || '').trim();
+    const canonical = (d.canonical || '').trim();
+    const robots = (d.robots || '').toLowerCase();
+    const og = d.og || {};
+    const tw = d.twitter || {};
+
+    if (!title) {
+      issues.push({ level: 'err', msg: 'Missing <title>', detail: 'Add a unique 30–60 character title tag' });
+    } else if (title.length < 30) {
+      issues.push({ level: 'warn', msg: 'Title too short (' + title.length + ' chars)', detail: 'Recommended 30–60 chars' });
+    } else if (title.length > 60) {
+      issues.push({ level: 'warn', msg: 'Title too long (' + title.length + ' chars)', detail: 'May truncate in Google SERP (>60 chars)' });
+    }
+
+    if (!desc) {
+      issues.push({ level: 'warn', msg: 'Missing meta description', detail: 'Recommended 70–160 chars for search snippets' });
+    } else if (desc.length < 70) {
+      issues.push({ level: 'warn', msg: 'Description too short (' + desc.length + ' chars)', detail: 'Recommended 70–160 chars' });
+    } else if (desc.length > 160) {
+      issues.push({ level: 'warn', msg: 'Description too long (' + desc.length + ' chars)', detail: 'May truncate in search snippets (>160 chars)' });
+    }
+
+    if (robots.includes('noindex') || robots.includes('nofollow')) {
+      issues.push({ level: 'err', msg: 'Robots blocks indexing (' + d.robots + ')', detail: 'Verify this is intentional for this environment' });
+    }
+
+    if (!canonical) {
+      issues.push({ level: 'warn', msg: 'Missing canonical link', detail: 'Add <link rel="canonical"> to prevent duplicate URLs' });
+    } else {
+      if (!/^https?:\/\//i.test(canonical)) {
+        issues.push({ level: 'warn', msg: 'Relative canonical URL', detail: 'Canonical should be an absolute https:// URL' });
+      } else if (d.url) {
+        const norm = u => u.replace(/\/+$/, '');
+        if (norm(canonical) !== norm(d.url)) {
+          issues.push({ level: 'warn', msg: 'Canonical differs from page URL', detail: canonical });
+        }
+      }
+    }
+
+    if (!d.viewport) issues.push({ level: 'warn', msg: 'Missing viewport meta tag', detail: 'Required for mobile responsive rendering' });
+    if (!d.lang) issues.push({ level: 'warn', msg: 'Missing <html lang> attribute', detail: 'Improves accessibility and language targeting' });
+
+    const h1Count = Array.isArray(d.h1s) ? d.h1s.length : 0;
+    if (h1Count === 0) issues.push({ level: 'warn', msg: 'No <h1> heading found', detail: 'Pages should typically have one primary H1' });
+    else if (h1Count > 1) issues.push({ level: 'warn', msg: h1Count + ' <h1> headings found', detail: 'Prefer a single primary H1' });
+
+    if (!og.title && !d.ogTitle) issues.push({ level: 'warn', msg: 'Missing og:title', detail: 'Needed for rich social link previews' });
+    if (!og.description) issues.push({ level: 'warn', msg: 'Missing og:description', detail: 'Needed for rich social link previews' });
+    const ogImg = d.ogImage || og.image || '';
+    if (!ogImg) {
+      issues.push({ level: 'warn', msg: 'Missing og:image', detail: 'Social shares will lack a preview thumbnail' });
+    } else if (/^http:\/\//i.test(ogImg)) {
+      issues.push({ level: 'warn', msg: 'Non-HTTPS og:image', detail: 'Use https:// for reliable social previews' });
+    }
+    if (!tw.card) issues.push({ level: 'warn', msg: 'Missing twitter:card', detail: 'Recommended: summary_large_image' });
+
+    if (d.duplicates) {
+      Object.entries(d.duplicates).forEach(([name, count]) => {
+        if (count > 1) issues.push({ level: 'warn', msg: 'Duplicate ' + name + ' tags (' + count + ')', detail: 'Keep only one ' + name + ' tag' });
+      });
+    }
+    if (d.jsonLdErrors && d.jsonLdErrors.length) {
+      issues.push({ level: 'err', msg: d.jsonLdErrors.length + ' invalid JSON-LD block(s)', detail: d.jsonLdErrors[0] });
+    }
+    return issues;
+  }
+
   function renderMetadataView() {
     const mc = document.getElementById('metaContent');
     const mc2 = document.getElementById('metaContent2');
@@ -814,6 +884,30 @@ window.initPageTools = function () {
         '<div class="meta-stat-tile" data-tone="amber"><span class="meta-stat-num">' + escMeta(d.scripts ?? 0) + '</span><span class="meta-stat-lbl">Scripts</span></div>' +
         '<div class="meta-stat-tile" data-tone="violet"><span class="meta-stat-num">' + escMeta((d.h1s || []).length) + '</span><span class="meta-stat-lbl">H1 Tags</span></div>' +
       '</div>';
+
+      const issues = computeMetadataIssues(d);
+      const errCount = issues.filter(i => i.level === 'err').length;
+      const warnCount = issues.filter(i => i.level === 'warn').length;
+      if (issues.length === 0) {
+        h += '<div class="meta-issues-bar" data-testid="meta-issues-bar">' +
+          '<div class="meta-issues-summary"><span>Metadata Health</span><span class="meta-issue-pill ok">✓ All checks passed</span></div>' +
+        '</div>';
+      } else {
+        const badges =
+          (errCount ? '<span class="meta-issue-pill err">' + errCount + ' Error' + (errCount > 1 ? 's' : '') + '</span>' : '') +
+          (warnCount ? '<span class="meta-issue-pill warn">' + warnCount + ' Warning' + (warnCount > 1 ? 's' : '') + '</span>' : '');
+        const rowsHtml = issues.map(it =>
+          '<div class="meta-issue-row">' +
+            '<span class="meta-issue-tag ' + it.level + '">' + (it.level === 'err' ? 'Error' : 'Warn') + '</span>' +
+            '<span class="meta-issue-msg">' + escMeta(it.msg) + '</span>' +
+            (it.detail ? '<span class="meta-issue-detail">— ' + escMeta(it.detail) + '</span>' : '') +
+          '</div>'
+        ).join('');
+        h += '<details class="meta-issues-bar" data-testid="meta-issues-bar">' +
+          '<summary class="meta-issues-summary"><span>Metadata Health</span><span class="meta-issues-badges">' + badges + '<span style="font-size:11px;color:var(--muted)">▸ Details</span></span></summary>' +
+          '<div class="meta-issues-list">' + rowsHtml + '</div>' +
+        '</details>';
+      }
     }
 
     const coreRows =
@@ -917,10 +1011,16 @@ window.initPageTools = function () {
             twitter[m.getAttribute('name').replace('twitter:', '')] = m.getAttribute('content') || '';
           });
           // JSON-LD blocks
-          const jsonLd = [];
-          document.querySelectorAll('script[type="application/ld+json"]').forEach(s => {
-            try { jsonLd.push(JSON.parse(s.textContent)); } catch(_) {}
+          const jsonLd = [], jsonLdErrors = [];
+          document.querySelectorAll('script[type="application/ld+json"]').forEach((s, idx) => {
+            try { jsonLd.push(JSON.parse(s.textContent)); }
+            catch (err) { jsonLdErrors.push('Block #' + (idx + 1) + ': ' + (err?.message || 'Invalid JSON')); }
           });
+          const duplicates = {
+            description: document.querySelectorAll('meta[name="description"]').length,
+            canonical: document.querySelectorAll('link[rel="canonical"]').length,
+            robots: document.querySelectorAll('meta[name="robots"]').length,
+          };
           return {
             title: document.title, url: location.href,
             desc:  g('meta[name="description"]') || g('meta[property="og:description"]'),
@@ -932,7 +1032,7 @@ window.initPageTools = function () {
             h1s: [...document.querySelectorAll('h1')].map(h => h.textContent.trim()).slice(0,5),
             links: document.querySelectorAll('a').length, images: document.querySelectorAll('img').length,
             scripts: document.querySelectorAll('script[src]').length,
-            og, twitter, jsonLd,
+            og, twitter, jsonLd, jsonLdErrors, duplicates,
             allMeta: [...document.querySelectorAll('meta')].map(m => ({
               name: m.getAttribute('name') || m.getAttribute('property') || m.getAttribute('http-equiv') || '',
               content: m.getAttribute('content') || ''
