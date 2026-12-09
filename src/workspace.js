@@ -15,7 +15,13 @@ const routes = {
 const target = document.getElementById('targetTab');
 const targetPicker = document.getElementById('targetPicker');
 const status = document.getElementById('targetStatus');
+const homeNote = document.getElementById('homeNote');
 const homeNoteText = document.getElementById('homeNoteText');
+const homeTargetCard = document.getElementById('homeTargetCard');
+const homeTargetLabel = document.getElementById('homeTargetLabel');
+const homeTargetName = document.getElementById('homeTargetName');
+const homeTargetBtn = document.getElementById('homeTargetBtn');
+const homeSearchBtn = document.getElementById('homeSearchBtn');
 const frame = document.getElementById('workspacePage');
 const home = document.getElementById('workspaceHome');
 const layout = document.querySelector('.layout');
@@ -398,12 +404,35 @@ window.addEventListener('message', event => {
   }
 });
 
+homeSearchBtn?.addEventListener('click', () => {
+  if (window.matchMedia('(max-width: 760px)').matches) setMenuOpen(true);
+  search.focus();
+  search.select();
+});
+
+homeTargetBtn?.addEventListener('click', () => {
+  target.focus();
+  if (!targetPicker) return;
+  targetPicker.classList.remove('pulse');
+  void targetPicker.offsetWidth;
+  targetPicker.classList.add('pulse');
+  setTimeout(() => targetPicker.classList.remove('pulse'), 900);
+});
+
 function updateTargetUi() {
   const connected = Boolean(selectedId);
+  const label = target.selectedOptions?.[0]?.textContent || '';
   targetPicker?.classList.toggle('connected', connected);
+  homeNote?.classList.toggle('connected', connected);
+  homeTargetCard?.classList.toggle('connected', connected);
+  if (homeTargetLabel) homeTargetLabel.textContent = connected ? 'Connected' : 'No target';
+  if (homeTargetBtn) homeTargetBtn.textContent = connected ? 'Switch' : 'Select';
+  if (homeTargetName) {
+    homeTargetName.textContent = connected ? label : 'Select a web tab';
+    homeTargetName.title = connected ? label : '';
+  }
   status.textContent = connected ? '' : 'Select a web tab for page-specific tools.';
   if (homeNoteText) {
-    const label = target.selectedOptions?.[0]?.textContent || '';
     homeNoteText.textContent = connected
       ? `Target connected: ${label}. Interactive tools and screenshots bring that page to the foreground.`
       : 'Select a target page above for page-specific tools. Interactive tools and screenshots bring that page to the foreground. Switching tools, or changing the target in a page-specific tool, clears unsaved input.';
