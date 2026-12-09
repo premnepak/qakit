@@ -11,13 +11,12 @@
     "storage",
     "tabs",
     "cookies",
+    "downloads",
+    "userScripts",
     "declarativeNetRequest",
     "declarativeNetRequestWithHostAccess",
+    "windows",
     "contextMenus"
-  ],
-  "optional_permissions": [
-    "downloads",
-    "userScripts"
   ],
   "host_permissions": [
     "<all_urls>"

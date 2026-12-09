@@ -12,11 +12,9 @@ function check(name, ok, detail) {
 const m = JSON.parse(fs.readFileSync('src/manifest.json','utf8'));
 check('manifest_version=3', m.manifest_version === 3);
 check('version present', !!m.version);
-const reqPerm = ['activeTab','scripting','storage','tabs','cookies','declarativeNetRequest','declarativeNetRequestWithHostAccess','contextMenus'];
+const reqPerm = ['activeTab','scripting','storage','tabs','cookies','debugger','downloads','userScripts','declarativeNetRequest','declarativeNetRequestWithHostAccess','windows','contextMenus'];
 reqPerm.forEach(p => check('permission: ' + p, m.permissions.includes(p)));
-check('optional permission: downloads', (m.optional_permissions || []).includes('downloads'));
-check('optional permission: userScripts', (m.optional_permissions || []).includes('userScripts'));
-check('optional permission: debugger', (m.optional_permissions || []).includes('debugger'));
+check('no optional_permissions', !m.optional_permissions || m.optional_permissions.length === 0);
 const cmds = Object.keys(m.commands || {});
 const withKey = cmds.filter(c => m.commands[c].suggested_key).length;
 check('shortcuts <= 4', withKey <= 4, 'got ' + withKey);

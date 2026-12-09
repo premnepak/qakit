@@ -24,11 +24,13 @@ async function ensureDebuggerPermission() {
     return true;
   }
   if (!chrome.permissions?.request) return false;
-  const granted = await chrome.permissions.request({ permissions: ['debugger'] });
-  if (granted && chrome.debugger) {
-    attachGeoDetachListener();
-    return true;
-  }
+  try {
+    const granted = await chrome.permissions.request({ permissions: ['debugger'] });
+    if (granted && chrome.debugger) {
+      attachGeoDetachListener();
+      return true;
+    }
+  } catch (_) {}
   return false;
 }
 

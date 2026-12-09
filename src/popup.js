@@ -1895,10 +1895,25 @@ function renderWorkspaceRuleForm(type) {
 }
 
 async function requestUserScriptsAccess() {
-  if (!chrome.permissions || !chrome.userScripts) {
-    const granted = await chrome.permissions.request({ permissions: ['userScripts'] });
-    if (!granted || !chrome.userScripts) {
-      throw new Error('Enable the User Scripts permission and the Allow User Scripts setting on the QAKit details page in chrome://extensions.');
+  if (!chrome.userScripts) {
+    let hasPerm = false;
+    if (chrome.permissions?.contains) {
+      try {
+        hasPerm = await chrome.permissions.contains({ permissions: ['userScripts'] });
+      } catch (_) {}
+    }
+    if (!hasPerm && chrome.permissions?.request) {
+      try {
+        const granted = await chrome.permissions.request({ permissions: ['userScripts'] });
+        if (!granted) {
+          throw new Error('Enable the User Scripts permission and the Allow User Scripts setting on the QAKit details page in chrome://extensions.');
+        }
+      } catch (_) {
+        // Ignore if userScripts is already a required manifest permission
+      }
+    }
+    if (!chrome.userScripts) {
+      throw new Error('Turn on Allow User Scripts for QAKit in chrome://extensions, then try again.');
     }
   }
   try {
