@@ -176,15 +176,16 @@ async function applyGeolocation(lat, lng, accuracy, label) {
     });
 
     geoActive = true;
-    updateGeoStatus(lat, lng, tab.url);
-    showGeoStatus(`📍 Active: ${lat.toFixed(4)}, ${lng.toFixed(4)}`, 'active');
+    const resolvedLabel = label || findGeoPresetLabel(lat, lng);
+    updateGeoStatus(lat, lng, resolvedLabel);
+    showGeoStatus(`Active: ${lat.toFixed(4)}, ${lng.toFixed(4)}${resolvedLabel ? ' (' + resolvedLabel + ')' : ''}`, 'active', { lat, lng, label: resolvedLabel });
 
     // Fix 11: Persist state so popup reopen can restore UI
     await saveGeoState({
       active: true,
       lat, lng,
       accuracy: accuracy || 10,
-      label: label || '',
+      label: resolvedLabel,
       tabId: tab.id,
       ts: Date.now(),
     });
@@ -214,18 +215,42 @@ async function clearGeolocation() {
   if (indicator) indicator.style.display = 'none';
 }
 
-function updateGeoStatus(lat, lng, url) {
+function findGeoPresetLabel(lat, lng) {
+  const match = GEO_PRESETS.find(p => Math.abs(p.lat - lat) < 0.0005 && Math.abs(p.lng - lng) < 0.0005);
+  return match ? match.name : '';
+}
+
+function updateGeoStatus(lat, lng, label) {
   const indicator = document.getElementById('geoActiveIndicator');
   if (!indicator) return;
   indicator.style.display = 'flex';
-  indicator.querySelector('.geo-active-coords').textContent = lat.toFixed(4) + ', ' + lng.toFixed(4);
+  const coordsText = lat.toFixed(4) + ', ' + lng.toFixed(4);
+  const cityLabel = label || findGeoPresetLabel(lat, lng);
+  const coordsEl = indicator.querySelector('.geo-active-coords-text') || indicator.querySelector('.geo-active-coords');
+  if (coordsEl) coordsEl.textContent = cityLabel ? `${cityLabel} · ${coordsText}` : coordsText;
 }
 
-function showGeoStatus(msg, type) {
+function showGeoStatus(msg, type, details = null) {
   const el = document.getElementById('geoStatusMsg');
   if (!el) return;
-  el.textContent = msg;
   el.className = 'geo-status-msg geo-status-' + (type || 'idle');
+  if (type === 'active' && details && typeof details.lat === 'number' && typeof details.lng === 'number') {
+    const badge = document.createElement('span');
+    badge.className = 'geo-status-badge';
+    badge.textContent = 'Active';
+    const coords = document.createElement('span');
+    coords.className = 'geo-status-coords';
+    coords.textContent = `${details.lat.toFixed(4)}, ${details.lng.toFixed(4)}`;
+    el.replaceChildren(badge, coords);
+    if (details.label) {
+      const city = document.createElement('span');
+      city.className = 'geo-status-city';
+      city.textContent = `(${details.label})`;
+      el.appendChild(city);
+    }
+    return;
+  }
+  el.textContent = msg;
 }
 
 window.initGeolocation = function() {
@@ -254,11 +279,28 @@ window.initGeolocation = function() {
       select.appendChild(opt);
     });
 
+    const syncChips = () => {
+      const selected = GEO_PRESETS[select.value];
+      document.querySelectorAll('.geo-quick-chip').forEach(chip => {
+        chip.classList.toggle('active', Boolean(selected && chip.dataset.geoCity === selected.name));
+      });
+    };
+
     select.addEventListener('change', () => {
+      syncChips();
       const preset = GEO_PRESETS[select.value];
       if (!preset) return;
       document.getElementById('geoLat').value = preset.lat;
       document.getElementById('geoLng').value = preset.lng;
+    });
+
+    document.querySelectorAll('.geo-quick-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const idx = GEO_PRESETS.findIndex(p => p.name === chip.dataset.geoCity);
+        if (idx === -1) return;
+        select.value = String(idx);
+        select.dispatchEvent(new Event('change'));
+      });
     });
   }
 
@@ -286,10 +328,15 @@ window.initGeolocation = function() {
       if (latEl) latEl.value = saved.lat;
       if (lngEl) lngEl.value = saved.lng;
       if (accEl && saved.accuracy) accEl.value = saved.accuracy;
-      updateGeoStatus(saved.lat, saved.lng);
+      const restoredLabel = saved.label || findGeoPresetLabel(saved.lat, saved.lng);
+      updateGeoStatus(saved.lat, saved.lng, restoredLabel);
       geoActive = true;
       geoAttachedTabId = saved.tabId;
-      showGeoStatus(`📍 Active: ${saved.lat.toFixed(4)}, ${saved.lng.toFixed(4)}${saved.label ? ' (' + saved.label + ')' : ''}`, 'active');
+      showGeoStatus(`Active: ${saved.lat.toFixed(4)}, ${saved.lng.toFixed(4)}${restoredLabel ? ' (' + restoredLabel + ')' : ''}`, 'active', {
+        lat: saved.lat,
+        lng: saved.lng,
+        label: restoredLabel,
+      });
     }
   })();
 
