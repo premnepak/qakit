@@ -44,7 +44,15 @@ function normalizeUnifiedRule(rule, defaults) {
     source: {
       urlPattern: String(rule.source?.urlPattern || base.source?.urlPattern || '*'),
       matchType: String(rule.source?.matchType || base.source?.matchType || 'wildcard'),
-      requestType: String(rule.source?.requestType || base.source?.requestType || 'all'),
+      requestType: Array.isArray(rule.source?.requestType)
+        ? rule.source.requestType
+        : String(rule.source?.requestType || base.source?.requestType || 'all'),
+      ...(rule.source?.initiatorDomains || base.source?.initiatorDomains
+        ? { initiatorDomains: rule.source?.initiatorDomains ?? base.source?.initiatorDomains }
+        : {}),
+      ...(rule.source?.excludedRequestDomains || base.source?.excludedRequestDomains
+        ? { excludedRequestDomains: rule.source?.excludedRequestDomains ?? base.source?.excludedRequestDomains }
+        : {}),
     },
     action: {
       ...(base.action || {}),
@@ -291,14 +299,39 @@ function resourceTypesFor(requestType) {
   const allTypes = ['main_frame','sub_frame','stylesheet','script','image',
                     'font','object','xmlhttprequest','ping','csp_report',
                     'media','websocket','other'];
+  if (Array.isArray(requestType)) {
+    const valid = requestType.filter(t => allTypes.includes(t));
+    return valid.length ? valid : allTypes;
+  }
+  if (typeof requestType === 'string' && requestType.includes(',')) {
+    const valid = requestType.split(',').map(s => s.trim()).filter(t => allTypes.includes(t));
+    return valid.length ? valid : allTypes;
+  }
   const typeMap = {
     all: allTypes,
     xhr: ['xmlhttprequest'],
     doc: ['main_frame','sub_frame'],
     script: ['script'],
     image: ['image'],
+    stylesheet: ['stylesheet'],
+    font: ['font'],
+    media: ['media'],
+    websocket: ['websocket'],
+    other: ['other'],
   };
-  return typeMap[requestType] || allTypes;
+  return typeMap[requestType] || (allTypes.includes(requestType) ? [requestType] : allTypes);
+}
+
+function wildcardToRegexFilter(pattern) {
+  const raw = String(pattern || '*');
+  const escaped = raw.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '(.*)');
+  return '^' + escaped + '$';
+}
+
+function parseDomainList(value) {
+  if (!value) return [];
+  const items = Array.isArray(value) ? value : String(value).split(/[,\s]+/);
+  return items.map(s => s.trim().toLowerCase()).filter(Boolean);
 }
 
 function conditionFromSource(source) {
@@ -314,7 +347,141 @@ function conditionFromSource(source) {
   } else {
     condition.urlFilter = String(src.urlPattern || '*');
   }
+  const initiatorDomains = parseDomainList(src.initiatorDomains);
+  if (initiatorDomains.length) condition.initiatorDomains = initiatorDomains;
+  const excludedDomains = parseDomainList(src.excludedRequestDomains);
+  if (excludedDomains.length) condition.excludedRequestDomains = excludedDomains;
   return condition;
+}
+
+function buildRedirectDnrRules(rule, allocateId) {
+  const action = rule.action || {};
+  const src = rule.source || {};
+  const redirectUrl = String(action.redirectUrl || action.to || '').trim();
+  if (!redirectUrl) return [];
+
+  const priority = Number.isFinite(rule.priority) ? rule.priority : 1;
+  const matchType = src.matchType || 'wildcard';
+  const hasCaptureRefs = /\$[1-9]\d*/.test(redirectUrl);
+  const preserveQuery = action.preserveQueryParams === true;
+  const redirectMode = action.redirectMode || 'url';
+
+  const rules = [];
+  let redirectRule = null;
+
+  if (redirectMode === 'map_remote') {
+    try {
+      const target = new URL(redirectUrl);
+      const transform = {
+        scheme: target.protocol.replace(/:$/, ''),
+        host: target.hostname,
+        ...(target.port ? { port: target.port } : { port: '' }),
+      };
+      const basePath = target.pathname && target.pathname !== '/' ? target.pathname.replace(/\/+$/, '') : '';
+      if (basePath) {
+        // Use regexSubstitution when a target basePath prefix is requested.
+        const rawPattern = String(src.urlPattern || '*').replace(/\/+$/, '');
+        const regexFilter = matchType === 'regex'
+          ? String(src.urlPattern || '.*')
+          : '^' + rawPattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '(.*)') + '(.*)$';
+        const suffixIndex = (regexFilter.match(/\(/g) || []).length;
+        const sep = target.search ? '&' : '';
+        const subst = target.origin + basePath + '\\' + suffixIndex + (target.search || '');
+        redirectRule = {
+          id: allocateId(),
+          priority,
+          action: { type: 'redirect', redirect: { regexSubstitution: subst } },
+          condition: {
+            ...conditionFromSource({ ...src, matchType: 'regex', urlPattern: regexFilter }),
+            regexFilter,
+          },
+        };
+        delete redirectRule.condition.urlFilter;
+      } else {
+        redirectRule = {
+          id: allocateId(),
+          priority,
+          action: { type: 'redirect', redirect: { transform } },
+          condition: conditionFromSource(src),
+        };
+      }
+    } catch {
+      // Fallback to standard URL / regex handling below if target isn't a full origin.
+    }
+  }
+
+  if (!redirectRule && (hasCaptureRefs || matchType === 'regex' || preserveQuery)) {
+    let regexFilter;
+    let regexSubstitution;
+    if (matchType === 'regex') {
+      regexFilter = String(src.urlPattern || '.*');
+      regexSubstitution = redirectUrl.replace(/\$(\d+)/g, '\\$1');
+    } else if (matchType === 'contains') {
+      const esc = String(src.urlPattern || '').replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+      regexFilter = '^.*' + esc + '.*$';
+      regexSubstitution = redirectUrl.replace(/\$(\d+)/g, '\\$1');
+    } else if (matchType === 'exact') {
+      regexFilter = '^' + String(src.urlPattern || '').replace(/[.+?^${}()|[\]\\]/g, '\\$&') + '$';
+      regexSubstitution = redirectUrl;
+    } else {
+      regexFilter = wildcardToRegexFilter(src.urlPattern);
+      regexSubstitution = redirectUrl.replace(/\$(\d+)/g, '\\$1');
+    }
+
+    if (preserveQuery && !hasCaptureRefs && !redirectUrl.includes('?')) {
+      regexFilter = regexFilter.replace(/\$$/, '') + '(?:(\\?.*))?$';
+      const groupCount = (regexFilter.match(/\((?!\?:)/g) || []).length;
+      regexSubstitution = regexSubstitution + '\\' + groupCount;
+    }
+
+    const cond = conditionFromSource({ ...src, matchType: 'regex', urlPattern: regexFilter });
+    redirectRule = {
+      id: allocateId(),
+      priority,
+      action: { type: 'redirect', redirect: { regexSubstitution } },
+      condition: cond,
+    };
+  }
+
+  if (!redirectRule) {
+    redirectRule = {
+      id: allocateId(),
+      priority,
+      action: { type: 'redirect', redirect: { url: redirectUrl } },
+      condition: conditionFromSource(src),
+    };
+  }
+
+  rules.push(redirectRule);
+
+  if (action.bypassCors === true) {
+    try {
+      const destOrigin = new URL(redirectUrl.replace(/\$[1-9]\d*/g, 'x')).origin;
+      if (destOrigin && destOrigin !== 'null') {
+        rules.push({
+          id: allocateId(),
+          priority: Math.max(1, priority),
+          action: {
+            type: 'modifyHeaders',
+            responseHeaders: [
+              { header: 'access-control-allow-origin', operation: 'set', value: '*' },
+              { header: 'access-control-allow-credentials', operation: 'set', value: 'true' },
+              { header: 'access-control-allow-methods', operation: 'set', value: 'GET, POST, PUT, PATCH, DELETE, OPTIONS' },
+              { header: 'access-control-allow-headers', operation: 'set', value: '*' },
+            ],
+          },
+          condition: {
+            urlFilter: destOrigin + '/*',
+            resourceTypes: ['xmlhttprequest', 'sub_frame', 'script', 'stylesheet', 'font', 'media', 'image', 'other'],
+          },
+        });
+      }
+    } catch {
+      // Ignore if destination has no valid origin
+    }
+  }
+
+  return rules;
 }
 
 function dnrRuleFromUnified(rule, id) {
@@ -427,8 +594,13 @@ async function applyDnrRulesFromUnified() {
   const addRules = [];
   let id = 1000;
   effective.forEach(rule => {
-    const dnr = dnrRuleFromUnified(rule, ++id);
-    if (dnr) addRules.push(dnr);
+    if (rule.type === 'redirect-request') {
+      const built = buildRedirectDnrRules(rule, () => ++id);
+      built.forEach(d => addRules.push(d));
+    } else {
+      const dnr = dnrRuleFromUnified(rule, ++id);
+      if (dnr) addRules.push(dnr);
+    }
   });
   await applyDnrRules(addRules);
   let userScriptError = '';
@@ -1475,10 +1647,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       const previousInfo = await getUnifiedRulesInfo();
       const incoming = msg.rule || {};
       const idx = current.findIndex(r => r.id === incoming.id);
+      let savedRule;
       if (idx >= 0) {
-        current[idx] = normalizeUnifiedRule(incoming, current[idx]);
+        savedRule = normalizeUnifiedRule(incoming, current[idx]);
+        current[idx] = savedRule;
       } else {
-        current.push(normalizeUnifiedRule(incoming));
+        savedRule = normalizeUnifiedRule(incoming);
+        current.push(savedRule);
       }
       const effects = await saveAndApplyUnifiedRules(current, null, previousRules, previousInfo);
       if (effects.userScriptError && incoming.type === 'insert-scripts' && incoming.enabled !== false) {
@@ -1488,6 +1663,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       }
       sendResponse({
         ok: true,
+        rule: savedRule,
         rules: current,
         ...(effects.userScriptError ? { warning: effects.userScriptError } : {}),
       });

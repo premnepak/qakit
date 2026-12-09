@@ -442,3 +442,136 @@ test('block and redirect rules affect requests and respect rule controls', async
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
   }
 });
+
+test('workspace Redirect Request supports wildcard capture groups, live output preview, CORS auto-fix, and inline editing', async ({ popupPage, context }) => {
+  const server = http.createServer((req, res) => {
+    res.setHeader('Content-Type', 'text/plain');
+    res.end(req.url || '/');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const page = await context.newPage();
+    await page.goto(origin);
+    const popup = new PopupPage(popupPage);
+    await openRulesPanel(popup);
+
+    const [workspace] = await Promise.all([
+      context.waitForEvent('page', p => p.url().includes('workspace.html')),
+      popupPage.getByTestId('rules-open-window-btn').click(),
+    ]);
+    await workspace.waitForLoadState();
+    const frame = workspace.frameLocator('[data-testid="workspace-page"]');
+
+    await frame.getByTestId('rules-workspace-type-redirect-request').click();
+    await expect(frame.getByTestId('rules-redirect-presets')).toBeVisible();
+
+    await frame.getByTestId('rules-preset-api-localhost').click();
+    await expect(frame.getByTestId('workspace-rule-bypass-cors')).toBeChecked();
+
+    await frame.getByTestId('workspace-rule-name').fill('Wildcard Capture Redirect');
+    await frame.getByTestId('workspace-rule-urlPattern').fill(`${origin}/api/v1/*`);
+    await frame.getByTestId('workspace-rule-redirectUrl').fill(`${origin}/local/$1`);
+    await frame.getByTestId('workspace-rule-preserve-query').uncheck();
+
+    await frame.getByTestId('rules-test-toggle-btn').click();
+    await frame.getByTestId('workspace-rule-test-url').fill(`${origin}/api/v1/users/42`);
+    await expect(frame.getByTestId('workspace-rule-test-result')).toContainText('Matches');
+    await expect(frame.getByTestId('workspace-rule-test-output')).toContainText(`${origin}/local/users/42`);
+
+    await frame.getByTestId('rules-workspace-save-btn').click();
+    await expect(frame.getByTestId('rules-workspace-message')).toHaveText('Rule saved and enabled.');
+    await frame.getByTestId('rules-workspace-save-btn').click();
+    await expect(frame.getByTestId('rules-workspace-message')).toContainText('already exists');
+    await expect(frame.getByTestId('rules-list').locator('.rules-edit')).toHaveCount(1);
+
+    const redirected = await page.evaluate(async () => {
+      const res = await fetch('/api/v1/users/42', { cache: 'no-store' });
+      return {
+        body: await res.text(),
+        acao: res.headers.get('access-control-allow-origin'),
+      };
+    });
+    expect(redirected.body).toBe('/local/users/42');
+    expect(redirected.acao).toBe('*');
+
+    const editBtn = frame.getByTestId('rules-list').locator('.rules-edit').first();
+    await editBtn.click();
+    await expect(frame.getByTestId('rules-editing-banner')).toBeVisible();
+    await frame.getByTestId('workspace-rule-redirectUrl').fill(`${origin}/v2/$1`);
+    await frame.getByTestId('rules-workspace-save-btn').click();
+    await expect(frame.getByTestId('rules-workspace-message')).toHaveText('Rule updated and enabled.');
+
+    const updatedBody = await page.evaluate(async () =>
+      fetch('/api/v1/users/42', { cache: 'no-store' }).then(r => r.text())
+    );
+    expect(updatedBody).toBe('/v2/users/42');
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
+});
+
+test('workspace Replace String and Query Param support presets, live output preview, traffic rewrite, and inline editing', async ({ popupPage, context }) => {
+  const server = http.createServer((req, res) => {
+    res.setHeader('Content-Type', 'text/plain');
+    res.end(req.url || '/');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const page = await context.newPage();
+    await page.goto(origin);
+    const popup = new PopupPage(popupPage);
+    await openRulesPanel(popup);
+
+    const [workspace] = await Promise.all([
+      context.waitForEvent('page', p => p.url().includes('workspace.html')),
+      popupPage.getByTestId('rules-open-window-btn').click(),
+    ]);
+    await workspace.waitForLoadState();
+    const frame = workspace.frameLocator('[data-testid="workspace-page"]');
+
+    // Replace String
+    await frame.getByTestId('rules-workspace-type-replace-string').click();
+    await expect(frame.getByTestId('rules-replace-string-presets')).toBeVisible();
+    await frame.getByTestId('rules-preset-v1-to-v2').click();
+    const escapedOrigin = origin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    await frame.getByTestId('workspace-rule-urlPattern').fill(`^${escapedOrigin}/legacy/(.*)$`);
+    await frame.getByTestId('workspace-rule-replacement').fill(`${origin}/modern/$1`);
+    await frame.getByTestId('rules-test-toggle-btn').click();
+    await frame.getByTestId('workspace-rule-test-url').fill(`${origin}/legacy/items/9`);
+    await expect(frame.getByTestId('workspace-rule-test-result')).toContainText('Matches');
+    await expect(frame.getByTestId('workspace-rule-test-output')).toContainText(`${origin}/modern/items/9`);
+    await frame.getByTestId('rules-workspace-save-btn').click();
+    await expect(frame.getByTestId('rules-workspace-message')).toHaveText('Rule saved and enabled.');
+
+    expect(await page.evaluate(async () => fetch('/legacy/items/9', { cache: 'no-store' }).then(r => r.text()))).toBe('/modern/items/9');
+
+    // Query Param
+    await frame.getByTestId('rules-workspace-type-query-param').click();
+    await expect(frame.getByTestId('rules-query-param-presets')).toBeVisible();
+    await frame.getByTestId('rules-preset-add-debug').click();
+    await frame.getByTestId('workspace-rule-urlPattern').fill(`${origin}/search*`);
+    await frame.getByTestId('rules-test-toggle-btn').click();
+    await frame.getByTestId('workspace-rule-test-url').fill(`${origin}/search?q=qa`);
+    await expect(frame.getByTestId('workspace-rule-test-result')).toContainText('Matches');
+    await expect(frame.getByTestId('workspace-rule-test-output')).toContainText(`${origin}/search?q=qa&debug=1`);
+    await frame.getByTestId('rules-workspace-save-btn').click();
+    await expect(frame.getByTestId('rules-workspace-message')).toHaveText('Rule saved and enabled.');
+
+    expect(await page.evaluate(async () => fetch('/search?q=qa', { cache: 'no-store' }).then(r => r.text()))).toBe('/search?q=qa&debug=1');
+
+    // Inline edit Query Param to remove debug
+    const qpEditBtn = frame.getByTestId('rules-list').locator('.rules-edit').last();
+    await qpEditBtn.click();
+    await expect(frame.getByTestId('rules-editing-banner')).toBeVisible();
+    await frame.getByTestId('workspace-rule-queryMode').selectOption('remove');
+    await frame.getByTestId('rules-workspace-save-btn').click();
+    await expect(frame.getByTestId('rules-workspace-message')).toHaveText('Rule updated and enabled.');
+    expect(await page.evaluate(async () => fetch('/search?q=qa&debug=1', { cache: 'no-store' }).then(r => r.text()))).toBe('/search?q=qa');
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
+});

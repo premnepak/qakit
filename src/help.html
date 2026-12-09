@@ -434,9 +434,9 @@ tr:nth-child(even) td{background:#fafcfb}
       <td><strong>Redirect Request</strong></td>
       <td>Maps matching requests to a different destination URL.</td>
       <td>
-        <strong>Request URL pattern:</strong> <code>*://prod.example.com/api/*</code><br>
+        <strong>Request URL pattern:</strong> <code>https://prod.example.com/api/*</code><br>
         <strong>Match type:</strong> <code>wildcard</code> (or <code>contains</code>, <code>equals</code>, <code>regex</code>)<br>
-        <strong>Redirect destination:</strong> <code>http://localhost:3000/api/mock</code>
+        <strong>Redirect destination:</strong> <code>http://localhost:3000/api/$1</code> (or a static URL like <code>http://localhost:3000/api/mock</code>)
       </td>
     </tr>
     <tr>
@@ -456,6 +456,84 @@ tr:nth-child(even) td{background:#fafcfb}
         <strong>Parameter name:</strong> <code>utm_source</code><br>
         <strong>Parameter value:</strong> <code>qa-workspace</code> (ignored when Action is <em>Remove</em>)
       </td>
+    </tr>
+  </table>
+
+  <h4>Redirect Request: How <code>$1</code>, <code>$2</code> Capture Groups &amp; Options Work</h4>
+  <p>When redirecting URLs, you often want to forward the <strong>dynamic path or filename</strong> from the original request instead of hardcoding a single static URL. QAKit numbers each matched wildcard (<code>*</code>) or regular-expression group (<code>(...)</code>) from left to right as <code>$1</code>, <code>$2</code>, <code>$3</code>, and so on.</p>
+  <ul>
+    <li><strong>Wildcard mode:</strong> The 1st <code>*</code> in your URL pattern becomes <code>$1</code>, the 2nd <code>*</code> becomes <code>$2</code>, etc.</li>
+    <li><strong>Regex mode:</strong> The 1st <code>(...)</code> capture group becomes <code>$1</code>, the 2nd <code>(...)</code> becomes <code>$2</code>, etc.</li>
+    <li><strong>Static URL:</strong> If your destination does not contain <code>$1</code>, <code>$2</code>, every matching request goes to that exact destination URL.</li>
+  </ul>
+  <div class="tip"><strong>Watch out for leading <code>*://</code>!</strong> If your pattern starts with <code>*://</code>, that first <code>*</code> captures the scheme (<code>http</code> or <code>https</code>) as <code>$1</code>, making the path <code>$2</code>. Use <code>https://api.example.com/v1/*</code> when you want the path to be <code>$1</code>.</div>
+  <table>
+    <tr><th>Scenario</th><th>Source Pattern (Mode)</th><th>Destination</th><th>Example Input → Output</th></tr>
+    <tr>
+      <td><strong>Forward API path to localhost</strong></td>
+      <td><code>https://api.example.com/v1/*</code><br>(<code>Wildcard</code>)</td>
+      <td><code>http://localhost:3000/v1/$1</code></td>
+      <td><code>https://api.example.com/v1/users/42</code><br><code>$1 = users/42</code><br>→ <code>http://localhost:3000/v1/users/42</code></td>
+    </tr>
+    <tr>
+      <td><strong>Multiple wildcards (subdomain + path)</strong></td>
+      <td><code>https://*.example.com/assets/*</code><br>(<code>Wildcard</code>)</td>
+      <td><code>http://localhost:5173/$1/$2</code></td>
+      <td><code>https://staging.example.com/assets/app.js</code><br><code>$1 = staging</code>, <code>$2 = app.js</code><br>→ <code>http://localhost:5173/staging/app.js</code></td>
+    </tr>
+    <tr>
+      <td><strong>Regex capture groups</strong></td>
+      <td><code>^https?://api\.example\.com/v(\d+)/(.*)$</code><br>(<code>Regular expression</code>)</td>
+      <td><code>http://localhost:4000/api/v$1/$2</code></td>
+      <td><code>https://api.example.com/v2/orders</code><br><code>$1 = 2</code>, <code>$2 = orders</code><br>→ <code>http://localhost:4000/api/v2/orders</code></td>
+    </tr>
+    <tr>
+      <td><strong>Host Swap (Map Remote)</strong></td>
+      <td><code>*://prod.example.com/*</code><br>(Mode: <code>Host Swap</code>)</td>
+      <td><code>https://staging.example.com</code></td>
+      <td><code>https://prod.example.com/checkout?step=2</code><br>→ <code>https://staging.example.com/checkout?step=2</code></td>
+    </tr>
+  </table>
+  <ul>
+    <li><strong>Preserve query:</strong> Keeps original <code>?key=value</code> query parameters when redirecting to a static URL or using Host Swap.</li>
+    <li><strong>Auto-fix CORS:</strong> Automatically injects permissive <code>Access-Control-Allow-Origin: *</code> and <code>Access-Control-Allow-Credentials: true</code> headers on the redirected destination so <code>https://</code> pages can fetch <code>http://localhost</code> without CORS errors.</li>
+    <li><strong>+ Targeting:</strong> Scope rules to specific resource types (XHR/Fetch, Script, CSS, Document, Image, WebSocket, etc.), <em>Initiator domains</em> (only when requested from a specific site), or <em>Exclude request domains</em>.</li>
+    <li><strong>Test URL:</strong> Click <strong>Test URL</strong> in the workspace form to paste a sample URL and preview the extracted <code>$1</code>/<code>$2</code> values, the final resolved URL, and any redirect loop warnings before saving.</li>
+  </ul>
+
+  <h4>Replace String: Regex URL Rewrites with Examples</h4>
+  <p><strong>Replace String</strong> uses RE2 regular expressions to match a URL and rewrite it using capture groups (<code>(...)</code> → <code>$1</code>, <code>$2</code>). Use the <strong>Presets</strong> bar or <strong>Test URL</strong> sandbox to verify your regex and output URL before saving.</p>
+  <table>
+    <tr><th>Scenario</th><th>Regular Expression</th><th>Replace With</th><th>Example Input → Output</th></tr>
+    <tr>
+      <td><strong>Upgrade API version</strong></td>
+      <td><code>^https://api\.example\.com/v1/(.*)$</code></td>
+      <td><code>https://api.example.com/v2/$1</code></td>
+      <td><code>https://api.example.com/v1/orders?limit=10</code><br>→ <code>https://api.example.com/v2/orders?limit=10</code></td>
+    </tr>
+    <tr>
+      <td><strong>Load unminified script</strong></td>
+      <td><code>^(https://cdn\.example\.com/.*)\.min\.js$</code></td>
+      <td><code>$1.js</code></td>
+      <td><code>https://cdn.example.com/app.min.js</code><br>→ <code>https://cdn.example.com/app.js</code></td>
+    </tr>
+  </table>
+
+  <h4>Query Param: Add, Replace, or Remove Parameters</h4>
+  <p><strong>Query Param</strong> modifies URL query parameters natively without rewriting the rest of the URL or losing existing query parameters.</p>
+  <table>
+    <tr><th>Scenario</th><th>URL Pattern</th><th>Action &amp; Fields</th><th>Example Input → Output</th></tr>
+    <tr>
+      <td><strong>Add or overwrite a flag</strong></td>
+      <td><code>*://*.example.com/*</code></td>
+      <td><code>Add or replace</code><br>Name: <code>debug</code>, Value: <code>1</code></td>
+      <td><code>https://app.example.com/home?tab=feed</code><br>→ <code>https://app.example.com/home?tab=feed&amp;debug=1</code></td>
+    </tr>
+    <tr>
+      <td><strong>Strip tracking parameter</strong></td>
+      <td><code>*://*/*</code></td>
+      <td><code>Remove</code><br>Name: <code>utm_source</code></td>
+      <td><code>https://example.com/?utm_source=ad&amp;id=5</code><br>→ <code>https://example.com/?id=5</code></td>
     </tr>
   </table>
 

@@ -1553,24 +1553,206 @@ const USER_AGENT_PRESETS = {
   ],
 };
 
+const REDIRECT_PRESETS = [
+  {
+    id: 'api-localhost',
+    label: 'API → Localhost',
+    name: 'API to Localhost',
+    matchType: 'wildcard',
+    urlPattern: 'https://api.example.com/v1/*',
+    redirectMode: 'url',
+    redirectUrl: 'http://localhost:3000/v1/$1',
+    preserveQueryParams: true,
+    bypassCors: true,
+    requestType: 'xhr',
+  },
+  {
+    id: 'cdn-local',
+    label: 'JS/CSS → Local Asset',
+    name: 'CDN Asset to Local Dev',
+    matchType: 'wildcard',
+    urlPattern: 'https://cdn.example.com/assets/*',
+    redirectMode: 'url',
+    redirectUrl: 'http://localhost:5173/assets/$1',
+    preserveQueryParams: false,
+    bypassCors: true,
+    requestType: 'script,stylesheet',
+  },
+  {
+    id: 'map-remote',
+    label: 'Host Swap (Map Remote)',
+    name: 'Staging Host Swap',
+    matchType: 'wildcard',
+    urlPattern: '*://prod.example.com/*',
+    redirectMode: 'map_remote',
+    redirectUrl: 'https://staging.example.com',
+    preserveQueryParams: true,
+    bypassCors: false,
+    requestType: 'all',
+  },
+];
+
+const REPLACE_STRING_PRESETS = [
+  {
+    id: 'v1-to-v2',
+    label: 'API v1 → v2',
+    name: 'API v1 to v2',
+    urlPattern: '^https://api\\.example\\.com/v1/(.*)$',
+    replacement: 'https://api.example.com/v2/$1',
+    requestType: 'xhr',
+  },
+  {
+    id: 'prod-to-staging',
+    label: 'Prod → Staging',
+    name: 'Prod to Staging',
+    urlPattern: '^https://api\\.example\\.com/(.*)$',
+    replacement: 'https://staging.example.com/$1',
+    requestType: 'all',
+  },
+  {
+    id: 'unminify-js',
+    label: '.min.js → .js',
+    name: 'Unminified JS',
+    urlPattern: '^(https://cdn\\.example\\.com/.*)\\.min\\.js$',
+    replacement: '$1.js',
+    requestType: 'script',
+  },
+];
+
+const QUERY_PARAM_PRESETS = [
+  {
+    id: 'add-debug',
+    label: 'Add ?debug=1',
+    name: 'Enable Debug Flag',
+    matchType: 'wildcard',
+    urlPattern: '*://*.example.com/*',
+    queryMode: 'set',
+    paramName: 'debug',
+    paramValue: '1',
+    requestType: 'all',
+  },
+  {
+    id: 'qa-source',
+    label: 'Set utm_source=qa',
+    name: 'QA UTM Source',
+    matchType: 'wildcard',
+    urlPattern: '*://*.example.com/*',
+    queryMode: 'set',
+    paramName: 'utm_source',
+    paramValue: 'qa-workspace',
+    requestType: 'all',
+  },
+  {
+    id: 'strip-utm',
+    label: 'Remove utm_source',
+    name: 'Strip utm_source',
+    matchType: 'wildcard',
+    urlPattern: '*://*/*',
+    queryMode: 'remove',
+    paramName: 'utm_source',
+    paramValue: '',
+    requestType: 'all',
+  },
+];
+
+function evaluateQueryParamPreview(pattern, mode, queryMode, paramName, paramValue, sampleUrl) {
+  const res = evaluateRedirectPreview(pattern, mode, '', 'url', false, sampleUrl);
+  let resolvedUrl = '';
+  if (res.matched && paramName) {
+    try {
+      const parsed = new URL(sampleUrl);
+      if (queryMode === 'remove') parsed.searchParams.delete(paramName);
+      else parsed.searchParams.set(paramName, paramValue || '');
+      resolvedUrl = parsed.href;
+    } catch {
+      resolvedUrl = '';
+    }
+  }
+  return { matched: res.matched, resolvedUrl, error: res.error };
+}
+
+let _editingWorkspaceRuleId = null;
+
+function evaluateRedirectPreview(pattern, mode, redirectTemplate, redirectMode, preserveQuery, sampleUrl) {
+  let matched = false;
+  let groups = [];
+  let error = '';
+  try {
+    if (mode === 'contains') {
+      matched = sampleUrl.includes(pattern);
+    } else if (mode === 'exact') {
+      matched = sampleUrl === pattern;
+    } else if (mode === 'regex') {
+      const re = new RegExp(pattern);
+      const m = sampleUrl.match(re);
+      matched = !!m;
+      if (m) groups = m.slice(1);
+    } else {
+      const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '(.*)');
+      const re = new RegExp('^' + escaped + '$');
+      const m = sampleUrl.match(re);
+      matched = !!m;
+      if (m) groups = m.slice(1);
+    }
+  } catch (e) {
+    error = e?.message || 'Invalid pattern';
+  }
+
+  let resolvedUrl = '';
+  let loopWarning = false;
+  if (matched && redirectTemplate) {
+    if (redirectMode === 'map_remote') {
+      try {
+        const src = new URL(sampleUrl);
+        const dest = new URL(redirectTemplate);
+        const basePath = dest.pathname && dest.pathname !== '/' ? dest.pathname.replace(/\/+$/, '') : '';
+        resolvedUrl = dest.origin + basePath + src.pathname + (preserveQuery ? src.search : (dest.search || ''));
+      } catch {
+        resolvedUrl = redirectTemplate;
+      }
+    } else {
+      resolvedUrl = redirectTemplate.replace(/\$(\d+)/g, (_, n) => groups[Number(n) - 1] ?? '');
+      if (preserveQuery && !/\$[1-9]\d*/.test(redirectTemplate) && !resolvedUrl.includes('?')) {
+        try {
+          const src = new URL(sampleUrl);
+          if (src.search) resolvedUrl += src.search;
+        } catch {}
+      }
+    }
+    try {
+      if (resolvedUrl && resolvedUrl !== sampleUrl) {
+        if (mode === 'contains') loopWarning = resolvedUrl.includes(pattern);
+        else if (mode === 'exact') loopWarning = resolvedUrl === pattern;
+        else if (mode === 'regex') loopWarning = new RegExp(pattern).test(resolvedUrl);
+        else {
+          const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '(.*)');
+          loopWarning = new RegExp('^' + escaped + '$').test(resolvedUrl);
+        }
+      }
+    } catch {}
+  }
+
+  return { matched, groups, resolvedUrl, loopWarning, error };
+}
+
 const WORKSPACE_RULE_TYPES = {
   'redirect-request': {
     title: 'Redirect Request',
-    description: 'Map a matching request to a different destination URL.',
+    description: 'Reroute matching requests to another URL, local server, or environment. Reuse matched * parts with $1, $2.',
     requestType: 'all',
     fields: [
-      { key: 'redirectUrl', label: 'Redirect destination', placeholder: 'https://example.com/new-path', required: true, wide: true },
+      { key: 'redirectUrl', label: 'Redirect destination', placeholder: 'http://localhost:3000/v1/$1 (or static URL)', required: true, wide: true },
     ],
   },
   'replace-string': {
     title: 'Replace String',
-    description: 'Replace part of a matching request URL using a regular expression.',
+    description: 'Rewrite matching parts of a URL using RE2 regular expressions and $1, $2 capture groups.',
     requestType: 'all',
     patternLabel: 'Request URL regular expression',
-    patternPlaceholder: 'https://api\\.example\\.com/v1/(.*)',
+    patternPlaceholder: '^https://api\\.example\\.com/v1/(.*)$',
     matchType: 'regex',
     fields: [
-      { key: 'replacement', label: 'Replace with', placeholder: 'https://staging.example.com/$1', help: 'Use $1, $2, and so on for captured groups.', wide: true },
+      { key: 'replacement', label: 'Replace with', placeholder: 'https://staging.example.com/$1', required: true, wide: true },
     ],
   },
   'query-param': {
@@ -1599,7 +1781,7 @@ const WORKSPACE_RULE_TYPES = {
       { key: 'responseStatus', label: 'Response status (optional)', type: 'number', placeholder: 'Keep original status', min: '200', max: '599' },
       { key: 'contentType', label: 'Content type', value: 'application/json' },
       { key: 'responseBody', label: 'Replacement response body', type: 'textarea', placeholder: '{"success":true}', wide: true },
-      { key: 'serveLocally', label: 'Serve without contacting the server', type: 'checkbox', wide: true },
+      { key: 'serveLocally', label: 'Serve without contacting the server', type: 'checkbox', checkboxCard: true, wide: true, help: 'Return this mock response immediately without hitting the real server.' },
     ],
   },
   'modify-header': {
@@ -1651,6 +1833,9 @@ function workspaceRuleFieldMarkup(field) {
   const id = 'workspaceRule_' + field.key;
   const testId = 'workspace-rule-' + field.key;
   const common = `id="${id}" name="${field.key}" data-testid="${testId}"`;
+  if (field.type === 'checkbox' && field.checkboxCard) {
+    return `<label class="rules-ws-checkbox-card" for="${id}"><input ${common} type="checkbox"${field.value ? ' checked' : ''}><span class="rules-ws-checkbox-card-copy"><strong>${field.label}</strong>${field.help ? `<span>${field.help}</span>` : ''}</span></label>`;
+  }
   let control;
   if (field.type === 'select') {
     const options = field.options.map(([value, label]) =>
@@ -1658,7 +1843,7 @@ function workspaceRuleFieldMarkup(field) {
     ).join('');
     control = `<select ${common}>${options}</select>`;
   } else if (field.type === 'textarea') {
-    control = `<textarea ${common} placeholder="${field.placeholder || ''}"${field.required ? ' required' : ''}></textarea>`;
+    control = `<textarea ${common} placeholder="${field.placeholder || ''}"${field.required ? ' required' : ''}>${escapeHtml(field.value || '')}</textarea>`;
   } else if (field.type === 'checkbox') {
     control = `<input ${common} type="checkbox"${field.value ? ' checked' : ''}>`;
   } else {
@@ -1760,9 +1945,10 @@ function initWorkspaceScriptEditor(fields) {
   addBlock();
 }
 
-function renderWorkspaceRuleForm(type) {
+function renderWorkspaceRuleForm(type, existingRule = null) {
   const definition = WORKSPACE_RULE_TYPES[type];
   if (!definition) return;
+  _editingWorkspaceRuleId = existingRule?.id ? String(existingRule.id) : null;
   const title = document.getElementById('rulesWorkspaceTitle');
   const description = document.getElementById('rulesWorkspaceDescription');
   const fields = document.getElementById('rulesWorkspaceFields');
@@ -1778,52 +1964,332 @@ function renderWorkspaceRuleForm(type) {
     else button.removeAttribute('aria-current');
   });
 
-  const matchType = definition.matchType || 'wildcard';
+  const isRedirect = type === 'redirect-request';
+  const isReplaceString = type === 'replace-string';
+  const isQueryParam = type === 'query-param';
+  const isUrlRewrite = isRedirect || isReplaceString || isQueryParam;
+  const existingSrc = existingRule?.source || {};
+  const existingAct = existingRule?.action || {};
+  const matchType = existingSrc.matchType || definition.matchType || 'wildcard';
   const matchOptions = type === 'insert-scripts'
     ? [['wildcard', 'Chrome match pattern']]
     : [['wildcard', 'Wildcard'], ['contains', 'Contains'], ['exact', 'Equals'], ['regex', 'Regular expression']];
   const requestTypes = [['all', 'All requests'], ['xhr', 'Fetch / XHR'], ['doc', 'Documents'], ['script', 'Scripts'], ['image', 'Images']];
+  const initialReqType = Array.isArray(existingSrc.requestType)
+    ? 'all'
+    : (existingSrc.requestType || definition.requestType);
   const matchFields = [
     ...(definition.matchType ? [] : [{ key: 'matchType', label: 'Match type', type: 'select', value: matchType, options: matchOptions }]),
-    { key: 'urlPattern', label: definition.patternLabel || 'URL pattern', placeholder: definition.patternPlaceholder || '*://example.com/api/*', required: true, wide: true, help: type === 'insert-scripts' ? 'Use Chrome match-pattern syntax, for example *://example.com/*.' : '' },
-    ...(type === 'insert-scripts' ? [] : [{ key: 'requestType', label: 'Request type', type: 'select', value: definition.requestType, options: requestTypes }]),
+    {
+      key: 'urlPattern',
+      label: definition.patternLabel || 'URL pattern',
+      placeholder: definition.patternPlaceholder || '*://example.com/api/*',
+      value: existingSrc.urlPattern || '',
+      required: true,
+      wide: true,
+      help: type === 'insert-scripts'
+        ? 'Use Chrome match-pattern syntax, for example *://example.com/*.'
+        : isReplaceString
+          ? 'RE2 regex — (...) groups become $1, $2 in replacement.'
+          : 'Use * as a wildcard (e.g. *://api.example.com/v1/*).',
+    },
+    ...(type === 'insert-scripts' ? [] : [{ key: 'requestType', label: 'Request type', type: 'select', value: initialReqType, options: requestTypes }]),
   ];
   const detailFields = [
-    { key: 'name', label: 'Rule name', value: definition.title + ' rule', required: true },
-    { key: 'description', label: 'Description (optional)', type: 'textarea', placeholder: 'What should this rule help you test?' },
-    { key: 'groupId', label: 'Rule group', value: 'default' },
-    { key: 'priority', label: 'Priority', type: 'number', value: '100', min: '1', max: '9999' },
+    { key: 'name', label: 'Rule name', value: existingRule?.name || (definition.title + ' rule'), required: true },
+    { key: 'groupId', label: 'Rule group', value: existingRule?.groupId || 'default', placeholder: 'default' },
+    { key: 'priority', label: 'Priority', type: 'number', value: String(existingRule?.priority || 100), min: '1', max: '9999', help: 'Higher runs first' },
+    { key: 'description', label: 'Description (optional)', type: 'textarea', value: existingRule?.metadata?.description || '', placeholder: 'What should this rule help you test?', wide: true },
   ];
-  const specificFields = definition.fields.map(workspaceRuleFieldMarkup).join('');
+  const specificFields = definition.fields.length > 0
+    ? definition.fields.map(f => {
+        if (isRedirect && f.key === 'redirectUrl') {
+          return workspaceRuleFieldMarkup({ ...f, value: existingAct.redirectUrl || existingAct.to || '' });
+        }
+        if (isReplaceString && f.key === 'replacement') {
+          return workspaceRuleFieldMarkup({ ...f, value: existingAct.replacement || '' });
+        }
+        if (isQueryParam && f.key in existingAct) {
+          return workspaceRuleFieldMarkup({ ...f, value: existingAct[f.key] ?? f.value });
+        }
+        return workspaceRuleFieldMarkup(f);
+      }).join('')
+    : (type === 'insert-scripts'
+        ? ''
+        : '<div class="rules-ws-empty-action"><span aria-hidden="true">⊘</span><span><strong>Block request:</strong> Matching requests are cancelled immediately before leaving the browser.</span></div>');
+
+  const editBannerHtml = _editingWorkspaceRuleId
+    ? '<div class="rules-redirect-editing-banner" data-testid="rules-editing-banner">' +
+        '<span><strong>Editing rule:</strong> ' + escapeHtml(existingRule?.name || _editingWorkspaceRuleId) + '</span>' +
+        '<button type="button" class="btn-ghost" id="rulesCancelEditBtn" data-testid="rules-cancel-edit-btn" style="padding:2px 8px;min-height:22px;font-size:11px">Cancel Edit</button>' +
+      '</div>'
+    : '';
+
+  const activePresets = isRedirect ? REDIRECT_PRESETS : isReplaceString ? REPLACE_STRING_PRESETS : isQueryParam ? QUERY_PARAM_PRESETS : null;
+  const presetsTestId = isRedirect ? 'rules-redirect-presets' : 'rules-' + type + '-presets';
+  const presetsHtml = activePresets && !_editingWorkspaceRuleId
+    ? '<div class="rules-redirect-presets" data-testid="' + presetsTestId + '">' +
+        '<span class="rules-redirect-presets-label">Presets:</span>' +
+        activePresets.map(p =>
+          '<button type="button" class="rules-redirect-preset-pill" data-rule-preset="' + p.id + '" data-testid="rules-preset-' + p.id + '">' + escapeHtml(p.label) + '</button>'
+        ).join('') +
+      '</div>'
+    : '';
+
+  const redirectModeVal = existingAct.redirectMode || 'url';
+  const preserveQueryChecked = existingAct.preserveQueryParams === true ? ' checked' : '';
+  const bypassCorsChecked = existingAct.bypassCors === true ? ' checked' : '';
+  const redirectExtraHtml = isRedirect
+    ? '<span class="rules-redirect-options">' +
+        '<label class="rules-redirect-toggle-pill" title="Preserve original URL query parameters on the redirected destination">' +
+          '<input type="checkbox" name="preserveQueryParams" id="workspaceRule_preserveQueryParams" data-testid="workspace-rule-preserve-query"' + preserveQueryChecked + '> Preserve query' +
+        '</label>' +
+        '<label class="rules-redirect-toggle-pill" title="Inject Access-Control-Allow-Origin headers on the redirected destination so local/cross-origin calls succeed">' +
+          '<input type="checkbox" name="bypassCors" id="workspaceRule_bypassCors" data-testid="workspace-rule-bypass-cors"' + bypassCorsChecked + '> Auto-fix CORS' +
+        '</label>' +
+        '<label class="rules-redirect-toggle-pill" title="Switch between URL template substitution ($1) and Map Remote origin/host swap">' +
+          '<select name="redirectMode" id="workspaceRule_redirectMode" data-testid="workspace-rule-redirect-mode" style="border:0;background:transparent;color:inherit;font:inherit;padding:0;cursor:pointer">' +
+            '<option value="url"' + (redirectModeVal === 'url' ? ' selected' : '') + '>URL / Template ($1)</option>' +
+            '<option value="map_remote"' + (redirectModeVal === 'map_remote' ? ' selected' : '') + '>Host Swap (Map Remote)</option>' +
+          '</select>' +
+        '</label>' +
+      '</span>'
+    : '';
+
+  const existingRtypes = Array.isArray(existingSrc.requestType) ? existingSrc.requestType : [];
+  const allAdvRtypes = [
+    ['xmlhttprequest', 'XHR / Fetch'],
+    ['script', 'Script'],
+    ['stylesheet', 'CSS'],
+    ['main_frame', 'Document'],
+    ['sub_frame', 'Iframe'],
+    ['image', 'Image'],
+    ['font', 'Font'],
+    ['media', 'Media'],
+    ['websocket', 'WebSocket'],
+    ['other', 'Other'],
+  ];
+  const advTargetingHtml = isRedirect
+    ? '<div class="rules-redirect-adv" id="rulesRedirectAdv"' + ((existingSrc.initiatorDomains || existingSrc.excludedRequestDomains || existingRtypes.length) ? '' : ' hidden') + '>' +
+        '<div class="rules-redirect-adv-body">' +
+          '<div class="rules-rtype-chips" role="group" aria-label="Specific resource types">' +
+            allAdvRtypes.map(([val, lbl]) =>
+              '<label class="rules-rtype-chip"><input type="checkbox" name="advResourceType" value="' + val + '"' + (existingRtypes.includes(val) ? ' checked' : '') + '> ' + lbl + '</label>'
+            ).join('') +
+          '</div>' +
+          '<label class="rules-workspace-field"><span class="label">Initiator domains (optional)</span>' +
+            '<input type="text" name="initiatorDomains" id="workspaceRule_initiatorDomains" class="rules-ws-mono" placeholder="app.example.com, localhost" value="' + escapeHtml(Array.isArray(existingSrc.initiatorDomains) ? existingSrc.initiatorDomains.join(', ') : (existingSrc.initiatorDomains || '')) + '">' +
+          '</label>' +
+          '<label class="rules-workspace-field"><span class="label">Exclude request domains (optional)</span>' +
+            '<input type="text" name="excludedRequestDomains" id="workspaceRule_excludedRequestDomains" class="rules-ws-mono" placeholder="auth.example.com" value="' + escapeHtml(Array.isArray(existingSrc.excludedRequestDomains) ? existingSrc.excludedRequestDomains.join(', ') : (existingSrc.excludedRequestDomains || '')) + '">' +
+          '</label>' +
+        '</div>' +
+      '</div>'
+    : '';
+
   const matchColClass = matchFields.length === 1 ? ' cols-1' : matchFields.length === 2 ? ' cols-2' : '';
   fields.innerHTML =
+    editBannerHtml +
+    presetsHtml +
     '<div class="rules-ws-stage">' +
       '<div class="rules-ws-stage-head">' +
-        '<span class="rules-ws-stage-title">1 · If Request Matches</span>' +
-        '<button type="button" class="btn-ghost rules-ws-test-toggle" id="rulesTestToggleBtn" data-testid="rules-test-toggle-btn">Test URL</button>' +
+        '<span class="rules-ws-stage-title">1 · When Request Matches</span>' +
+        '<span style="display:inline-flex;align-items:center;gap:6px">' +
+          (isRedirect ? '<button type="button" class="btn-ghost rules-ws-test-toggle" id="rulesAdvToggleBtn" data-testid="rules-adv-toggle-btn">+ Targeting</button>' : '') +
+          '<button type="button" class="btn-ghost rules-ws-test-toggle" id="rulesTestToggleBtn" data-testid="rules-test-toggle-btn">Test URL</button>' +
+        '</span>' +
       '</div>' +
       '<div class="rules-workspace-match-row' + matchColClass + '">' + matchFields.map(workspaceRuleFieldMarkup).join('') + '</div>' +
-      '<div class="rules-pattern-tester" id="rulesPatternTester" data-testid="rules-pattern-tester" hidden>' +
-        '<input type="url" id="workspaceRuleTestUrl" data-testid="workspace-rule-test-url" placeholder="Paste sample URL to test match (e.g. https://example.com/api/v1)" aria-label="Test sample URL">' +
-        '<span class="rules-pattern-badge" id="workspaceRuleTestResult" data-testid="workspace-rule-test-result">Enter URL to test</span>' +
+      advTargetingHtml +
+      '<div class="rules-pattern-tester-wrap" id="rulesPatternTester" data-testid="rules-pattern-tester" hidden>' +
+        '<div class="rules-pattern-tester">' +
+          '<input type="url" id="workspaceRuleTestUrl" data-testid="workspace-rule-test-url" placeholder="Paste sample URL to test match &amp; resolved output (e.g. https://api.example.com/v1/users?page=2)" aria-label="Test sample URL">' +
+          '<span class="rules-pattern-badge" id="workspaceRuleTestResult" data-testid="workspace-rule-test-result">Enter URL to test</span>' +
+        '</div>' +
+        (isUrlRewrite
+          ? '<div class="rules-tester-output" id="workspaceRuleTestOutput" data-testid="workspace-rule-test-output" hidden>' +
+              '<span class="rules-tester-groups" id="workspaceRuleTestGroups"></span>' +
+              '<span class="rules-tester-resolved" id="workspaceRuleTestResolved"></span>' +
+            '</div>'
+          : '') +
       '</div>' +
     '</div>' +
-    '<div class="rules-ws-stage" style="margin-top:8px">' +
-      '<div class="rules-ws-stage-head"><span class="rules-ws-stage-title">2 · Then Apply Action</span></div>' +
+    '<div class="rules-ws-stage" style="margin-top:6px">' +
+      '<div class="rules-ws-stage-head">' +
+        '<span class="rules-ws-stage-title">2 · Then Apply Action' +
+          ((isRedirect || isReplaceString) ? '<span class="rules-capture-chips" id="workspaceRedirectCaptureChips" aria-label="Insert capture group"></span>' : '') +
+        '</span>' +
+        redirectExtraHtml +
+      '</div>' +
       '<div class="rules-workspace-field-grid">' + specificFields + '</div>' +
     '</div>' +
-    '<div class="rules-ws-stage" style="margin-top:8px">' +
-      '<div class="rules-ws-stage-head"><span class="rules-ws-stage-title">3 · Rule Details</span></div>' +
+    '<div class="rules-ws-stage" style="margin-top:6px">' +
+      '<div class="rules-ws-stage-head"><span class="rules-ws-stage-title">3 · Organize &amp; Save</span></div>' +
       '<div class="rules-workspace-details-row">' + detailFields.map(workspaceRuleFieldMarkup).join('') + '</div>' +
     '</div>';
+
+  if (isUrlRewrite) {
+    fields.querySelector('#workspaceRule_urlPattern')?.classList.add('rules-ws-mono');
+    fields.querySelector('#workspaceRule_redirectUrl')?.classList.add('rules-ws-mono');
+    fields.querySelector('#workspaceRule_replacement')?.classList.add('rules-ws-mono');
+    fields.querySelector('#workspaceRule_paramName')?.classList.add('rules-ws-mono');
+    fields.querySelector('#workspaceRule_paramValue')?.classList.add('rules-ws-mono');
+  }
+
+  fields.querySelector('#rulesCancelEditBtn')?.addEventListener('click', () => {
+    renderWorkspaceRuleForm(type, null);
+  });
+
+  fields.querySelector('#rulesAdvToggleBtn')?.addEventListener('click', () => {
+    const advEl = fields.querySelector('#rulesRedirectAdv');
+    if (advEl) advEl.hidden = !advEl.hidden;
+  });
+
+  if (isUrlRewrite) {
+    const patternInput = fields.querySelector('#workspaceRule_urlPattern');
+    const targetInput = fields.querySelector('#workspaceRule_redirectUrl') || fields.querySelector('#workspaceRule_replacement');
+    const matchSelect = fields.querySelector('#workspaceRule_matchType');
+    const chipsEl = fields.querySelector('#workspaceRedirectCaptureChips');
+
+    const syncCaptureChips = () => {
+      if (!chipsEl || !patternInput) return;
+      const mode = matchSelect?.value || (isReplaceString ? 'regex' : 'wildcard');
+      const pat = patternInput.value || '';
+      let count = 0;
+      if (mode === 'wildcard') count = (pat.match(/\*/g) || []).length;
+      else if (mode === 'regex') count = (pat.match(/\((?!\?:)/g) || []).length;
+      count = Math.min(count, 6);
+      if (!count) {
+        chipsEl.innerHTML = '';
+        return;
+      }
+      chipsEl.innerHTML =
+        '<span style="font-size:10.5px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;margin-right:2px">Reuse matched parts:</span>' +
+        Array.from({ length: count }, (_, i) =>
+          '<button type="button" class="rules-capture-chip" data-capture="$' + (i + 1) + '" title="Insert $' + (i + 1) + ' — inserts the ' + (i + 1) + (i === 0 ? 'st' : i === 1 ? 'nd' : i === 2 ? 'rd' : 'th') + ' matched * (or regex group) from your URL pattern">$' + (i + 1) + '</button>'
+        ).join('');
+    };
+
+    chipsEl?.addEventListener('click', e => {
+      const btn = e.target.closest('.rules-capture-chip');
+      if (!btn || !targetInput) return;
+      const token = btn.getAttribute('data-capture') || '';
+      const start = targetInput.selectionStart ?? targetInput.value.length;
+      const end = targetInput.selectionEnd ?? targetInput.value.length;
+      targetInput.value = targetInput.value.slice(0, start) + token + targetInput.value.slice(end);
+      targetInput.focus();
+      targetInput.setSelectionRange(start + token.length, start + token.length);
+      targetInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    patternInput?.addEventListener('input', syncCaptureChips);
+    matchSelect?.addEventListener('change', syncCaptureChips);
+    syncCaptureChips();
+
+    fields.querySelectorAll('[data-rule-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const presetId = btn.getAttribute('data-rule-preset');
+        const preset = (activePresets || []).find(p => p.id === presetId);
+        if (!preset) return;
+        const setVal = (sel, val) => {
+          const el = fields.querySelector(sel);
+          if (el) el.value = val;
+        };
+        setVal('#workspaceRule_name', preset.name);
+        if (preset.matchType) setVal('#workspaceRule_matchType', preset.matchType);
+        setVal('#workspaceRule_urlPattern', preset.urlPattern);
+        if (isRedirect) {
+          setVal('#workspaceRule_redirectMode', preset.redirectMode);
+          setVal('#workspaceRule_redirectUrl', preset.redirectUrl);
+          const pq = fields.querySelector('#workspaceRule_preserveQueryParams');
+          const bc = fields.querySelector('#workspaceRule_bypassCors');
+          if (pq) pq.checked = !!preset.preserveQueryParams;
+          if (bc) bc.checked = !!preset.bypassCors;
+        } else if (isReplaceString) {
+          setVal('#workspaceRule_replacement', preset.replacement);
+        } else if (isQueryParam) {
+          setVal('#workspaceRule_queryMode', preset.queryMode);
+          setVal('#workspaceRule_paramName', preset.paramName);
+          setVal('#workspaceRule_paramValue', preset.paramValue);
+          fields.querySelector('#workspaceRule_queryMode')?.dispatchEvent(new Event('change'));
+        }
+        const reqSel = fields.querySelector('#workspaceRule_requestType');
+        if (reqSel) reqSel.value = preset.requestType.includes(',') ? 'all' : preset.requestType;
+        if (isRedirect && preset.requestType.includes(',')) {
+          const wanted = preset.requestType.split(',');
+          fields.querySelectorAll('input[name="advResourceType"]').forEach(chk => {
+            chk.checked = wanted.includes(chk.value);
+          });
+        }
+        syncCaptureChips();
+        patternInput?.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    });
+  }
+
+  const matchSelectEl = fields.querySelector('#workspaceRule_matchType');
+  const urlHelpEl = fields.querySelector('#workspaceRule_urlPattern')?.closest('.rules-workspace-field')?.querySelector('.help');
+  if (matchSelectEl && urlHelpEl) {
+    const MATCH_HINTS = {
+      wildcard: 'Use * to match & reuse URL parts ($1 = 1st *, $2 = 2nd *).',
+      contains: 'Matches any URL containing this text (e.g. /api/v1/users).',
+      exact: 'Matches only this exact full URL.',
+      regex: 'RE2 regular expression — (...) groups become $1, $2 in destination.',
+    };
+    const updateMatchHint = () => {
+      urlHelpEl.textContent = MATCH_HINTS[matchSelectEl.value] || MATCH_HINTS.wildcard;
+    };
+    matchSelectEl.addEventListener('change', updateMatchHint);
+    updateMatchHint();
+  }
+
+  if (type === 'modify-header') {
+    const opSelect = fields.querySelector('#workspaceRule_op');
+    const valInput = fields.querySelector('#workspaceRule_value');
+    const valField = valInput?.closest('.rules-workspace-field');
+    if (opSelect && valInput && valField) {
+      const syncHeaderVal = () => {
+        const isRemove = opSelect.value === 'remove';
+        valField.hidden = isRemove;
+        valInput.disabled = isRemove;
+      };
+      opSelect.addEventListener('change', syncHeaderVal);
+      syncHeaderVal();
+    }
+  }
+
+  if (type === 'query-param') {
+    const modeSelect = fields.querySelector('#workspaceRule_queryMode');
+    const valInput = fields.querySelector('#workspaceRule_paramValue');
+    const valField = valInput?.closest('.rules-workspace-field');
+    if (modeSelect && valInput && valField) {
+      const syncParamVal = () => {
+        const isRemove = modeSelect.value === 'remove';
+        valField.hidden = isRemove;
+        valInput.disabled = isRemove;
+      };
+      modeSelect.addEventListener('change', syncParamVal);
+      syncParamVal();
+    }
+  }
 
   const tester = fields.querySelector('#rulesPatternTester');
   const testToggle = fields.querySelector('#rulesTestToggleBtn');
   if (tester && testToggle) {
     const patternInput = fields.querySelector('#workspaceRule_urlPattern');
     const matchSelect = fields.querySelector('#workspaceRule_matchType');
+    const redirectInput = fields.querySelector('#workspaceRule_redirectUrl');
+    const replacementInput = fields.querySelector('#workspaceRule_replacement');
+    const redirectModeEl = fields.querySelector('#workspaceRule_redirectMode');
+    const preserveQueryEl = fields.querySelector('#workspaceRule_preserveQueryParams');
+    const queryModeEl = fields.querySelector('#workspaceRule_queryMode');
+    const paramNameEl = fields.querySelector('#workspaceRule_paramName');
+    const paramValueEl = fields.querySelector('#workspaceRule_paramValue');
     const sampleInput = tester.querySelector('#workspaceRuleTestUrl');
     const badge = tester.querySelector('#workspaceRuleTestResult');
+    const outputBox = tester.querySelector('#workspaceRuleTestOutput');
+    const groupsEl = tester.querySelector('#workspaceRuleTestGroups');
+    const resolvedEl = tester.querySelector('#workspaceRuleTestResolved');
     testToggle.addEventListener('click', () => {
       tester.hidden = !tester.hidden;
       if (!tester.hidden) sampleInput.focus();
@@ -1834,9 +2300,57 @@ function renderWorkspaceRuleForm(type) {
       if (!sample) {
         badge.className = 'rules-pattern-badge';
         badge.textContent = 'Enter URL to test';
+        if (outputBox) outputBox.hidden = true;
         return;
       }
       const mode = matchSelect ? matchSelect.value : matchType;
+      if (isRedirect || isReplaceString) {
+        const res = evaluateRedirectPreview(
+          pattern,
+          isReplaceString ? 'regex' : mode,
+          ((isRedirect ? redirectInput?.value : replacementInput?.value) || '').trim(),
+          isRedirect ? (redirectModeEl?.value || 'url') : 'url',
+          isRedirect ? (preserveQueryEl?.checked === true) : false,
+          sample
+        );
+        if (res.loopWarning) {
+          badge.className = 'rules-pattern-badge warn';
+          badge.textContent = '⚠ Redirect loop risk';
+        } else {
+          badge.className = 'rules-pattern-badge ' + (res.matched ? 'match' : 'nomatch');
+          badge.textContent = res.matched ? '✓ Matches' : '✕ No match';
+        }
+        if (outputBox && groupsEl && resolvedEl) {
+          outputBox.hidden = !res.matched;
+          if (res.matched) {
+            groupsEl.innerHTML = res.groups.map((g, idx) =>
+              '<span class="rules-tester-group-tag">$' + (idx + 1) + '=' + escapeHtml(g || '""') + '</span>'
+            ).join('');
+            resolvedEl.textContent = res.resolvedUrl ? ('→ ' + res.resolvedUrl) : 'Enter a replacement/destination to preview output';
+          }
+        }
+        return;
+      }
+      if (isQueryParam) {
+        const res = evaluateQueryParamPreview(
+          pattern,
+          mode,
+          queryModeEl?.value || 'set',
+          (paramNameEl?.value || '').trim(),
+          (paramValueEl?.value || '').trim(),
+          sample
+        );
+        badge.className = 'rules-pattern-badge ' + (res.matched ? 'match' : 'nomatch');
+        badge.textContent = res.matched ? '✓ Matches' : '✕ No match';
+        if (outputBox && groupsEl && resolvedEl) {
+          outputBox.hidden = !res.matched;
+          if (res.matched) {
+            groupsEl.innerHTML = '';
+            resolvedEl.textContent = res.resolvedUrl ? ('→ ' + res.resolvedUrl) : 'Enter a parameter name to preview output';
+          }
+        }
+        return;
+      }
       let matched = false;
       try {
         if (mode === 'contains') matched = sample.includes(pattern);
@@ -1850,10 +2364,17 @@ function renderWorkspaceRuleForm(type) {
         matched = false;
       }
       badge.className = 'rules-pattern-badge ' + (matched ? 'match' : 'nomatch');
-      badge.textContent = matched ? 'Matches' : 'No match';
+      badge.textContent = matched ? '✓ Matches' : '✕ No match';
     };
     patternInput?.addEventListener('input', updateMatchPreview);
     matchSelect?.addEventListener('change', updateMatchPreview);
+    redirectInput?.addEventListener('input', updateMatchPreview);
+    replacementInput?.addEventListener('input', updateMatchPreview);
+    redirectModeEl?.addEventListener('change', updateMatchPreview);
+    preserveQueryEl?.addEventListener('change', updateMatchPreview);
+    queryModeEl?.addEventListener('change', updateMatchPreview);
+    paramNameEl?.addEventListener('input', updateMatchPreview);
+    paramValueEl?.addEventListener('input', updateMatchPreview);
     sampleInput.addEventListener('input', updateMatchPreview);
   }
 
@@ -1940,19 +2461,41 @@ async function saveWorkspaceRule(event) {
   if (!urlPattern) return fail('Enter a URL pattern.');
   if (matchType === 'regex') {
     try { new RegExp(urlPattern); } catch { return fail('Enter a valid regular expression.'); }
+    if (chrome.declarativeNetRequest?.isRegexSupported) {
+      try {
+        const re2Check = await chrome.declarativeNetRequest.isRegexSupported({ regex: urlPattern, isCaseSensitive: true });
+        if (re2Check && !re2Check.isSupported) {
+          return fail('Regex is not RE2-compatible for browser rules: ' + (re2Check.reason || 'unsupported syntax'));
+        }
+      } catch {}
+    }
   }
 
   const value = key => read(key);
   let action = {};
   if (type === 'redirect-request') {
     const destination = value('redirectUrl');
+    const redirectMode = value('redirectMode') || 'url';
     try {
-      const parsed = new URL(destination);
+      const sampleDest = destination.replace(/\$[1-9]\d*/g, 'sample');
+      const parsed = new URL(sampleDest);
       if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('scheme');
-    } catch { return fail('Enter a valid http or https redirect destination.'); }
-    action = { redirectUrl: destination };
+    } catch { return fail('Enter a valid http or https redirect destination (capture groups like $1 are supported).'); }
+    action = {
+      redirectUrl: destination,
+      redirectMode,
+      preserveQueryParams: form.elements.namedItem('preserveQueryParams')?.checked === true,
+      bypassCors: form.elements.namedItem('bypassCors')?.checked === true,
+    };
   } else if (type === 'replace-string') {
-    action = { replacement: value('replacement') };
+    const replacement = value('replacement');
+    if (!replacement) return fail('Enter a replacement URL.');
+    try {
+      const sampleDest = replacement.replace(/\$[1-9]\d*/g, 'sample');
+      const parsed = new URL(sampleDest);
+      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('scheme');
+    } catch { return fail('Enter a valid http or https replacement URL (capture groups like $1 are supported).'); }
+    action = { replacement };
   } else if (type === 'query-param') {
     if (!value('paramName')) return fail('Enter a query parameter name.');
     const queryMode = value('queryMode') || 'set';
@@ -2012,7 +2555,14 @@ async function saveWorkspaceRule(event) {
     action = { delayMs };
   }
 
+  const advRtypes = type === 'redirect-request'
+    ? Array.from(form.querySelectorAll('input[name="advResourceType"]:checked')).map(el => el.value)
+    : [];
+  const initiatorDomains = type === 'redirect-request' ? value('initiatorDomains') : '';
+  const excludedRequestDomains = type === 'redirect-request' ? value('excludedRequestDomains') : '';
+
   const rule = {
+    ...(_editingWorkspaceRuleId ? { id: _editingWorkspaceRuleId } : {}),
     type,
     name: value('name'),
     enabled: true,
@@ -2021,18 +2571,57 @@ async function saveWorkspaceRule(event) {
     source: {
       urlPattern,
       matchType,
-      requestType: type === 'insert-scripts' ? 'all' : value('requestType') || definition.requestType,
+      requestType: advRtypes.length ? advRtypes : (type === 'insert-scripts' ? 'all' : value('requestType') || definition.requestType),
+      ...(initiatorDomains ? { initiatorDomains } : {}),
+      ...(excludedRequestDomains ? { excludedRequestDomains } : {}),
     },
     action,
     metadata: { source: 'workspace-rules', description: value('description') },
   };
-  message.textContent = 'Saving rule…';
-  message.style.color = 'var(--muted)';
-  const result = await window.qakitUnifiedRulesApi.upsert(rule);
-  if (!result?.ok) return fail(result?.error || 'Could not save this rule.');
-  message.textContent = 'Rule saved and enabled.';
-  message.style.color = 'var(--accent)';
-  refreshAllUnifiedRulesViews();
+  const saveBtn = form.querySelector('[data-testid="rules-workspace-save-btn"]');
+  if (saveBtn?.disabled) return;
+  if (saveBtn) saveBtn.disabled = true;
+
+  try {
+    if (!_editingWorkspaceRuleId) {
+      let existingRules = Array.from(_unifiedRulesById.values());
+      try {
+        const listed = await window.qakitUnifiedRulesApi.list();
+        if (listed?.ok && Array.isArray(listed.rules)) existingRules = listed.rules;
+      } catch {}
+      const canonical = obj => JSON.stringify(
+        Object.keys(obj || {}).sort().reduce((acc, k) => { acc[k] = obj[k]; return acc; }, {})
+      );
+      const duplicate = existingRules.find(existing =>
+        existing.type === rule.type &&
+        String(existing.source?.urlPattern || '') === String(rule.source.urlPattern || '') &&
+        String(existing.source?.matchType || 'wildcard') === String(rule.source.matchType || 'wildcard') &&
+        canonical(existing.action) === canonical(rule.action)
+      );
+      if (duplicate) {
+        return fail('An identical rule already exists ("' + (duplicate.name || duplicate.id) + '"). Edit it below or change the pattern.');
+      }
+    }
+
+    message.textContent = 'Saving rule…';
+    message.style.color = 'var(--muted)';
+    const result = await window.qakitUnifiedRulesApi.upsert(rule);
+    if (!result?.ok) return fail(result?.error || 'Could not save this rule.');
+    if (Array.isArray(result.rules)) {
+      _unifiedRulesById.clear();
+      result.rules.forEach(r => { if (r?.id) _unifiedRulesById.set(String(r.id), r); });
+    } else if (result.rule?.id) {
+      _unifiedRulesById.set(String(result.rule.id), result.rule);
+    }
+    const wasEditing = !!_editingWorkspaceRuleId;
+    _editingWorkspaceRuleId = null;
+    if (wasEditing) renderWorkspaceRuleForm(type, null);
+    message.textContent = wasEditing ? 'Rule updated and enabled.' : 'Rule saved and enabled.';
+    message.style.color = 'var(--accent)';
+    refreshAllUnifiedRulesViews();
+  } finally {
+    if (saveBtn) saveBtn.disabled = false;
+  }
 }
 
 function initWorkspaceRulesUi() {
@@ -2049,8 +2638,9 @@ function initWorkspaceRulesUi() {
     button.addEventListener('click', () => renderWorkspaceRuleForm(button.dataset.workspaceRuleType));
   });
   form.addEventListener('submit', saveWorkspaceRule);
-  document.getElementById('rulesHeaderSaveBtn')?.addEventListener('click', () => {
-    form.requestSubmit();
+  document.getElementById('rulesWorkspaceResetBtn')?.addEventListener('click', () => {
+    const currentType = new URLSearchParams(location.search).get('ruleType') || 'redirect-request';
+    renderWorkspaceRuleForm(WORKSPACE_RULE_TYPES[currentType] ? currentType : 'redirect-request');
   });
   document.getElementById('rulesJumpBtn')?.addEventListener('click', () => {
     manager.open = true;
@@ -2647,6 +3237,10 @@ async function refreshUnifiedRulesPanel() {
     const paused = !!info.paused;
     const groupStates = info.groupStates || {};
     if (pauseBtn) pauseBtn.textContent = paused ? '▶ Resume All' : '⏸ Pause All';
+    const manageBadge = document.getElementById('rulesManageCountBadge');
+    const headerBadge = document.getElementById('rulesHeaderCountBadge');
+    if (manageBadge) manageBadge.textContent = String(rules.length);
+    if (headerBadge) headerBadge.textContent = String(rules.length);
 
     const q = (textFilterEl?.value || '').trim().toLowerCase();
     const typeFilter = typeFilterEl?.value || 'all';
@@ -2689,6 +3283,7 @@ async function refreshUnifiedRulesPanel() {
       const id = escapeHtml(String(r.id || ''));
       const name = escapeHtml(String(r.name || 'Untitled Rule'));
       const type = escapeHtml(String(r.type || 'custom'));
+      const typeLabel = escapeHtml(WORKSPACE_RULE_TYPES[r.type]?.title || String(r.type || 'custom'));
       const group = escapeHtml(String(r.groupId || 'default'));
       const pattern = escapeHtml(String(r.source?.urlPattern || '*'));
       const summary = escapeHtml(describeUnifiedRule(r));
@@ -2696,7 +3291,37 @@ async function refreshUnifiedRulesPanel() {
       const groupEnabled = groupStates[String(r.groupId || 'default')] !== false;
       const effective = enabled && groupEnabled && !paused;
       const hitCount = Number(r.metadata?.diagnostics?.hitCount || 0);
+      const priority = Number.isFinite(r.priority) ? r.priority : 100;
       const selected = selectedIds.has(String(r.id || ''));
+      if (isWorkspacePanel) {
+        const statusLabel = effective ? 'Active' : (!enabled ? 'Disabled' : (paused ? 'Paused' : 'Group off'));
+        const statusClass = effective ? 'status-on' : (enabled ? 'status-paused' : '');
+        return (
+          '<div class="rules-ws-card' + (enabled ? '' : ' is-disabled') + '" data-testid="rules-list-item">' +
+            '<div class="rules-ws-card-left">' +
+              '<input type="checkbox" class="rules-select" data-testid="rules-select" data-rule-id="' + id + '" ' + (selected ? 'checked' : '') + ' title="Select rule" />' +
+              '<div class="rules-ws-card-body">' +
+                '<div class="rules-ws-card-top">' +
+                  '<span class="rules-ws-card-name">' + name + '</span>' +
+                  '<span class="rules-ws-pill ' + statusClass + '">' + statusLabel + '</span>' +
+                  '<span class="rules-ws-pill">' + typeLabel + '</span>' +
+                  '<span class="rules-ws-pill">Group: ' + group + '</span>' +
+                  '<span class="rules-ws-pill">P' + priority + '</span>' +
+                  '<span class="rules-ws-pill' + (hitCount > 0 ? ' hits-active' : '') + '">' + hitCount + (hitCount === 1 ? ' hit' : ' hits') + '</span>' +
+                '</div>' +
+                '<div class="rules-ws-card-summary">' + summary + '</div>' +
+                '<div><code class="rules-ws-card-pattern" title="' + pattern + '">' + pattern + '</code></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="rules-ws-card-actions">' +
+              '<button class="btn-ghost rules-toggle" data-testid="rules-toggle" data-rule-id="' + id + '" data-enabled="' + (enabled ? '1' : '0') + '">' + (enabled ? 'Disable' : 'Enable') + '</button>' +
+              '<button class="btn-ghost rules-edit" data-testid="rules-edit" data-rule-id="' + id + '">Edit</button>' +
+              '<button class="btn-ghost rules-clone" data-testid="rules-clone" data-rule-id="' + id + '">Duplicate</button>' +
+              '<button class="btn-ghost rules-delete" data-testid="rules-delete" data-rule-id="' + id + '" style="color:var(--warn)">Delete</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
       return (
         '<div data-testid="rules-list-item" style="padding:8px 10px;border-bottom:1px solid var(--border)">' +
           '<div style="display:flex;align-items:center;gap:6px">' +
@@ -2711,7 +3336,7 @@ async function refreshUnifiedRulesPanel() {
             '<span>name=' + name + '</span>' +
             '<span>type=' + type + '</span>' +
             '<span>group=' + group + '</span>' +
-            '<span>priority=' + (Number.isFinite(r.priority) ? r.priority : 100) + '</span>' +
+            '<span>priority=' + priority + '</span>' +
             '<span>effective=' + (effective ? 'on' : 'off') + '</span>' +
             '<span>hits=' + hitCount + '</span>' +
           '</div>' +
@@ -2753,6 +3378,12 @@ async function refreshUnifiedRulesPanel() {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-rule-id');
         if (!id) return;
+        const rule = _unifiedRulesById.get(String(id));
+        if (isWorkspacePanel && ['redirect-request', 'replace-string', 'query-param'].includes(rule?.type)) {
+          renderWorkspaceRuleForm(rule.type, rule);
+          document.getElementById('rulesWorkspaceForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
         openRulesEditModal(id);
       });
     });
