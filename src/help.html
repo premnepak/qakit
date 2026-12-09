@@ -425,7 +425,7 @@ tr:nth-child(even) td{background:#fafcfb}
   <p>Open <strong>QAKit Workspace</strong> from Home to access tools and documentation in one browser tab. Select a target web tab for page-specific tools. Interactive tools and screenshots bring that tab to the foreground. Switching tools, or changing the target in a page-specific tool, clears unsaved input.</p>
 
   <h3>Rule functionalities &amp; field examples</h3>
-  <p>In the popup, you can quickly create <strong>Modify Headers</strong>, <strong>Redirect</strong>, and <strong>Block</strong> rules (with one-click templates like <em>Add Authorization</em>, <em>Remove CSP</em>, <em>Prod → localhost</em>, and <em>Block tracking pixels</em>). Open <strong>↗ Open in Workspace</strong> for the full set of 10 rule functionalities:</p>
+  <p>In the popup, you can quickly create <strong>Modify Headers</strong>, <strong>Redirect</strong>, and <strong>Block</strong> rules (with one-click templates like <em>Add Authorization</em>, <em>Remove CSP</em>, <em>Prod → localhost</em>, and <em>Block tracking pixels</em>). Open <strong>↗ Open in Workspace</strong> (or click <strong>Network Rules</strong> in the workspace sidebar to expand/collapse its submenu) for the full set of 10 rule functionalities. Every rule subpage includes one-click <strong>Presets</strong>, a <strong>Test URL</strong> matcher, and <strong>inline editing</strong>; click <strong>Existing Rules</strong> in the header (or <strong>Manage Existing Rules</strong> at the bottom) whenever you want to expand and manage saved rules.</p>
 
   <h4>1. URL Rewrites</h4>
   <table>
@@ -497,7 +497,7 @@ tr:nth-child(even) td{background:#fafcfb}
   <ul>
     <li><strong>Preserve query:</strong> Keeps original <code>?key=value</code> query parameters when redirecting to a static URL or using Host Swap.</li>
     <li><strong>Auto-fix CORS:</strong> Automatically injects permissive <code>Access-Control-Allow-Origin: *</code> and <code>Access-Control-Allow-Credentials: true</code> headers on the redirected destination so <code>https://</code> pages can fetch <code>http://localhost</code> without CORS errors.</li>
-    <li><strong>+ Targeting:</strong> Scope rules to specific resource types (XHR/Fetch, Script, CSS, Document, Image, WebSocket, etc.), <em>Initiator domains</em> (only when requested from a specific site), or <em>Exclude request domains</em>.</li>
+    <li><strong>+ Targeting:</strong> Scope DNR-backed rules (<em>Redirect Request</em>, <em>Replace String</em>, <em>Query Param</em>, <em>Modify Headers</em>, <em>User-Agent</em>, and <em>Cancel Request</em>) to specific resource types (XHR/Fetch, Script, CSS, Document, Image, WebSocket, etc.), <em>Initiator domains</em> (only when requested from a specific site), or <em>Exclude request domains</em>.</li>
     <li><strong>Test URL:</strong> Click <strong>Test URL</strong> in the workspace form to paste a sample URL and preview the extracted <code>$1</code>/<code>$2</code> values, the final resolved URL, and any redirect loop warnings before saving.</li>
   </ul>
 

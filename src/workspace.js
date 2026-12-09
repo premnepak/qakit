@@ -23,6 +23,14 @@ const menuButton = document.getElementById('workspaceMenuBtn');
 const search = document.getElementById('workspaceSearch');
 const searchKbd = document.querySelector('.nav-search-kbd');
 const searchEmpty = document.getElementById('workspaceSearchEmpty');
+const rulesNavLink = document.querySelector('[data-testid="ws-nav-rules"]');
+const rulesSubmenu = document.getElementById('rulesSubmenu');
+const RULE_TYPES = [
+  'redirect-request', 'replace-string', 'query-param',
+  'modify-request-body', 'modify-api-response',
+  'modify-header', 'user-agent',
+  'insert-scripts', 'cancel-request', 'delay-request',
+];
 let selectedId = new URLSearchParams(location.search).get('target') || '';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -120,7 +128,7 @@ chrome.storage?.onChanged?.addListener((changes, area) => {
   }
 });
 
-document.querySelectorAll('nav a').forEach(link => {
+document.querySelectorAll('nav a:not(.nav-sublink)').forEach(link => {
   const key = (link.getAttribute('href') || '').slice(1) || 'home';
   const iconWrap = document.createElement('span');
   iconWrap.className = 'nav-icon';
@@ -138,7 +146,7 @@ document.querySelectorAll('nav .nav-group').forEach(group => {
   heading.textContent = title.textContent;
   const links = document.createElement('div');
   links.className = 'home-links';
-  group.querySelectorAll('a').forEach(link => {
+  group.querySelectorAll(':scope > a, :scope > .nav-branch > a').forEach(link => {
     const key = (link.getAttribute('href') || '').slice(1);
     const card = document.createElement('a');
     card.className = 'home-card';
@@ -204,17 +212,70 @@ document.addEventListener('keydown', event => {
 window.matchMedia('(max-width: 760px)').addEventListener('change', event => {
   if (!event.matches) setMenuOpen(false);
 });
+function isRulesRouteName(name) {
+  return name === 'rules' || (name.startsWith('rules/') && RULE_TYPES.includes(name.slice('rules/'.length)));
+}
+
+function setRulesSubmenuOpen(open) {
+  if (!rulesSubmenu || !rulesNavLink) return;
+  rulesSubmenu.hidden = !open;
+  rulesNavLink.classList.toggle('expanded', open);
+  rulesNavLink.setAttribute('aria-expanded', String(open));
+}
+
+function syncRulesSubmenuSelection(ruleType) {
+  document.querySelectorAll('.nav-sublink').forEach(link => {
+    const active = link.dataset.workspaceRuleType === ruleType;
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+}
+
+rulesNavLink?.addEventListener('click', event => {
+  if (!rulesSubmenu) return;
+  const willOpen = rulesSubmenu.hidden;
+  setRulesSubmenuOpen(willOpen);
+  if (!willOpen && isRulesRouteName(location.hash.slice(1) || 'home')) {
+    event.preventDefault();
+  }
+});
+
 function applySearchFilter() {
   const query = search.value.trim().toLowerCase();
   if (searchKbd) searchKbd.hidden = query.length > 0 || document.activeElement === search;
   let matches = 0;
   document.querySelectorAll('.nav-group').forEach(group => {
     let groupMatches = 0;
-    group.querySelectorAll('a').forEach(link => {
+    group.querySelectorAll(':scope > a').forEach(link => {
       const visible = link.textContent.toLowerCase().includes(query);
       link.hidden = !visible;
       if (visible) groupMatches++;
     });
+    const branch = group.querySelector(':scope > .nav-branch');
+    if (branch && rulesNavLink && rulesSubmenu) {
+      const parentMatches = rulesNavLink.textContent.toLowerCase().includes(query);
+      let subMatches = 0;
+      rulesSubmenu.querySelectorAll('.nav-submenu-group').forEach(subGroup => {
+        let subGroupMatches = 0;
+        subGroup.querySelectorAll('.nav-sublink').forEach(subLink => {
+          const visible = !query || subLink.textContent.toLowerCase().includes(query);
+          subLink.hidden = !visible;
+          if (visible) subGroupMatches++;
+        });
+        subGroup.hidden = query ? subGroupMatches === 0 : false;
+        subMatches += subGroupMatches;
+      });
+      const branchVisible = !query || parentMatches || subMatches > 0;
+      rulesNavLink.hidden = !branchVisible;
+      branch.hidden = !branchVisible;
+      if (query) {
+        setRulesSubmenuOpen(subMatches > 0);
+      } else {
+        setRulesSubmenuOpen(isRulesRouteName(location.hash.slice(1) || 'home'));
+      }
+      if (branchVisible) groupMatches += (parentMatches ? 1 : 0) + subMatches;
+    }
     group.hidden = groupMatches === 0;
     matches += groupMatches;
   });
@@ -237,30 +298,49 @@ function routeUsesTarget() {
 
 function showRoute() {
   const name = location.hash.slice(1) || 'home';
-  const route = routes[name];
+  const isRules = isRulesRouteName(name);
+  const ruleType = isRules
+    ? (name.startsWith('rules/') ? name.slice('rules/'.length) : 'redirect-request')
+    : null;
+  const route = isRules ? routes.rules : routes[name];
   if (name !== 'home' && !route) {
     status.textContent = 'Unknown workspace page.';
     return;
   }
-  document.querySelectorAll('nav a').forEach(link => {
-    const active = link.hash === '#' + name;
+  document.querySelectorAll('nav a:not(.nav-sublink)').forEach(link => {
+    const active = isRules ? link === rulesNavLink : link.hash === '#' + name;
     link.classList.toggle('active', active);
-    if (active) link.setAttribute('aria-current', 'page');
+    if (active && !isRules) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
+  setRulesSubmenuOpen(isRules);
+  syncRulesSubmenuSelection(ruleType);
   home.hidden = name !== 'home';
   frame.hidden = name === 'home';
   if (name === 'home') return;
   if (Array.isArray(route)) {
     const params = new URLSearchParams({ workspace: 'panel', panel: route[0], target: selectedId });
     if (route[1]) params.set('sub', route[1]);
+    if (ruleType) params.set('ruleType', ruleType);
     frame.src = 'popup.html?' + params;
   } else {
     const sub = new URLSearchParams(location.search).get('sub');
     frame.src = route + (name === 'encode' && ['jwt', 'url', 'base64'].includes(sub) ? '#' + sub : '');
   }
-  frame.title = document.querySelector('nav a.active').textContent;
+  const activeSublink = isRules ? document.querySelector('.nav-sublink.active') : null;
+  frame.title = activeSublink ? `Network Rules — ${activeSublink.textContent.trim()}` : document.querySelector('nav a.active').textContent;
 }
+
+window.addEventListener('message', event => {
+  if (event.source !== frame.contentWindow) return;
+  if (event.data?.type === 'qakit-workspace-rule-type-changed' && RULE_TYPES.includes(event.data.ruleType)) {
+    syncRulesSubmenuSelection(event.data.ruleType);
+    const nextHash = '#rules/' + event.data.ruleType;
+    if (location.hash !== nextHash) {
+      history.replaceState(null, '', nextHash);
+    }
+  }
+});
 
 function updateTargetUi() {
   const connected = Boolean(selectedId);

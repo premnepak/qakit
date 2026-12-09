@@ -1655,6 +1655,231 @@ const QUERY_PARAM_PRESETS = [
   },
 ];
 
+const MODIFY_REQUEST_BODY_PRESETS = [
+  {
+    id: 'body-test-flag',
+    label: 'Inject testMode JSON',
+    name: 'Inject testMode Body',
+    matchType: 'wildcard',
+    urlPattern: '*://api.example.com/*',
+    body: '{\n  "testMode": true\n}',
+    requestType: 'xhr',
+  },
+  {
+    id: 'body-empty-json',
+    label: 'Empty JSON {}',
+    name: 'Empty JSON Body',
+    matchType: 'wildcard',
+    urlPattern: '*://api.example.com/*',
+    body: '{}',
+    requestType: 'xhr',
+  },
+];
+
+const MODIFY_API_RESPONSE_PRESETS = [
+  {
+    id: 'mock-200-ok',
+    label: 'Mock 200 JSON',
+    name: 'Mock 200 OK Response',
+    matchType: 'wildcard',
+    urlPattern: '*://api.example.com/*',
+    responseStatus: '200',
+    contentType: 'application/json',
+    responseBody: '{\n  "ok": true,\n  "data": []\n}',
+    serveLocally: true,
+    requestType: 'xhr',
+  },
+  {
+    id: 'mock-500-err',
+    label: 'Simulate 500 Error',
+    name: 'Simulate 500 Error',
+    matchType: 'wildcard',
+    urlPattern: '*://api.example.com/*',
+    responseStatus: '500',
+    contentType: 'application/json',
+    responseBody: '{\n  "error": "Internal Server Error"\n}',
+    serveLocally: true,
+    requestType: 'xhr',
+  },
+  {
+    id: 'mock-401-unauth',
+    label: 'Simulate 401 Unauthorized',
+    name: 'Simulate 401 Unauthorized',
+    matchType: 'wildcard',
+    urlPattern: '*://api.example.com/*',
+    responseStatus: '401',
+    contentType: 'application/json',
+    responseBody: '{\n  "error": "Unauthorized"\n}',
+    serveLocally: true,
+    requestType: 'xhr',
+  },
+];
+
+const MODIFY_HEADER_PRESETS = [
+  {
+    id: 'hdr-bearer-auth',
+    label: 'Add Bearer Auth',
+    name: 'Add Bearer Authorization',
+    matchType: 'wildcard',
+    urlPattern: '*://api.example.com/*',
+    header: 'Authorization',
+    op: 'set',
+    target: 'request',
+    value: 'Bearer dev-token',
+    requestType: 'xhr',
+  },
+  {
+    id: 'hdr-allow-cors',
+    label: 'Allow CORS (*)',
+    name: 'Allow CORS Response Header',
+    matchType: 'wildcard',
+    urlPattern: '*://api.example.com/*',
+    header: 'Access-Control-Allow-Origin',
+    op: 'set',
+    target: 'response',
+    value: '*',
+    requestType: 'xhr',
+  },
+  {
+    id: 'hdr-no-cache',
+    label: 'Disable Cache',
+    name: 'Disable Response Cache',
+    matchType: 'wildcard',
+    urlPattern: '*://example.com/*',
+    header: 'Cache-Control',
+    op: 'set',
+    target: 'response',
+    value: 'no-store',
+    requestType: 'all',
+  },
+];
+
+const USER_AGENT_QUICK_PRESETS = [
+  {
+    id: 'ua-iphone',
+    label: 'iPhone (Mobile)',
+    name: 'Emulate iPhone',
+    matchType: 'wildcard',
+    urlPattern: '*://example.com/*',
+    userAgentMode: 'device',
+    userAgentPreset: 'iphone',
+    requestType: 'all',
+  },
+  {
+    id: 'ua-android',
+    label: 'Android Phone',
+    name: 'Emulate Android Phone',
+    matchType: 'wildcard',
+    urlPattern: '*://example.com/*',
+    userAgentMode: 'device',
+    userAgentPreset: 'android-phone',
+    requestType: 'all',
+  },
+  {
+    id: 'ua-firefox-linux',
+    label: 'Firefox (Linux)',
+    name: 'Emulate Firefox Linux',
+    matchType: 'wildcard',
+    urlPattern: '*://example.com/*',
+    userAgentMode: 'browser',
+    userAgentPreset: 'firefox-linux',
+    requestType: 'all',
+  },
+];
+
+const INSERT_SCRIPTS_PRESETS = [
+  {
+    id: 'script-console-log',
+    label: 'Console Log Helper',
+    name: 'Page Load Logger',
+    urlPattern: '*://example.com/*',
+    scripts: [
+      { language: 'javascript', codeSource: 'code', runAt: 'document_idle', code: 'console.log("[QAKit] Loaded:", location.href);' },
+    ],
+    requestType: 'all',
+  },
+  {
+    id: 'script-outline-css',
+    label: 'Highlight Outlines (CSS)',
+    name: 'Layout Outline CSS',
+    urlPattern: '*://example.com/*',
+    scripts: [
+      { language: 'css', codeSource: 'code', runAt: 'document_idle', code: '* {\n  outline: 1px solid rgba(11, 135, 99, 0.25);\n}' },
+    ],
+    requestType: 'all',
+  },
+];
+
+const CANCEL_REQUEST_PRESETS = [
+  {
+    id: 'block-analytics',
+    label: 'Block Analytics',
+    name: 'Block Analytics Calls',
+    matchType: 'wildcard',
+    urlPattern: '*://*/*analytics*',
+    requestType: 'xhr',
+  },
+  {
+    id: 'block-third-party-ads',
+    label: 'Block Ad Scripts',
+    name: 'Block DoubleClick Ads',
+    matchType: 'wildcard',
+    urlPattern: '*://*.doubleclick.net/*',
+    requestType: 'all',
+  },
+  {
+    id: 'block-images',
+    label: 'Block Images',
+    name: 'Block Page Images',
+    matchType: 'wildcard',
+    urlPattern: '*://*/*',
+    requestType: 'image',
+  },
+];
+
+const DELAY_REQUEST_PRESETS = [
+  {
+    id: 'delay-slow-3g',
+    label: 'Slow 3G (1.5s)',
+    name: 'Simulate Slow 3G',
+    matchType: 'wildcard',
+    urlPattern: '*://api.example.com/*',
+    delayMs: '1500',
+    requestType: 'xhr',
+  },
+  {
+    id: 'delay-timeout-5s',
+    label: 'Timeout Stress (5s)',
+    name: 'Simulate 5s Latency',
+    matchType: 'wildcard',
+    urlPattern: '*://api.example.com/*',
+    delayMs: '5000',
+    requestType: 'xhr',
+  },
+];
+
+const WORKSPACE_RULE_PRESETS = {
+  'redirect-request': REDIRECT_PRESETS,
+  'replace-string': REPLACE_STRING_PRESETS,
+  'query-param': QUERY_PARAM_PRESETS,
+  'modify-request-body': MODIFY_REQUEST_BODY_PRESETS,
+  'modify-api-response': MODIFY_API_RESPONSE_PRESETS,
+  'modify-header': MODIFY_HEADER_PRESETS,
+  'user-agent': USER_AGENT_QUICK_PRESETS,
+  'insert-scripts': INSERT_SCRIPTS_PRESETS,
+  'cancel-request': CANCEL_REQUEST_PRESETS,
+  'delay-request': DELAY_REQUEST_PRESETS,
+};
+
+const DNR_TARGETING_RULE_TYPES = new Set([
+  'redirect-request',
+  'replace-string',
+  'query-param',
+  'modify-header',
+  'user-agent',
+  'cancel-request',
+]);
+
 function evaluateQueryParamPreview(pattern, mode, queryMode, paramName, paramValue, sampleUrl) {
   const res = evaluateRedirectPreview(pattern, mode, '', 'url', false, sampleUrl);
   let resolvedUrl = '';
@@ -1852,7 +2077,7 @@ function workspaceRuleFieldMarkup(field) {
   return `<div class="rules-workspace-field${field.wide ? ' wide' : ''}"><label for="${id}">${field.label}</label>${control}${field.help ? `<span class="help">${field.help}</span>` : ''}</div>`;
 }
 
-function initWorkspaceScriptEditor(fields) {
+function initWorkspaceScriptEditor(fields, existingScripts = null) {
   const container = document.createElement('div');
   container.className = 'rules-workspace-field wide';
   container.innerHTML = '<div id="workspaceScriptBlocks" data-testid="workspace-script-blocks"></div><button type="button" id="workspaceAddScript" data-testid="workspace-add-script">+ Insert custom script</button>' +
@@ -1860,7 +2085,7 @@ function initWorkspaceScriptEditor(fields) {
   fields.querySelector('.rules-workspace-field-grid').appendChild(container);
   const list = container.querySelector('#workspaceScriptBlocks');
   let nextId = 0;
-  const addBlock = () => {
+  const addBlock = (initialScript = null) => {
     const id = 'workspaceScript' + nextId++;
     const block = document.createElement('section');
     block.className = 'workspace-script-block';
@@ -1880,9 +2105,17 @@ function initWorkspaceScriptEditor(fields) {
     const editor = block.querySelector('textarea');
     const language = block.querySelector('[data-script-language]');
     const source = block.querySelector('[data-script-source]');
+    const timing = block.querySelector('[data-script-timing]');
     const sourceUrl = block.querySelector('[data-script-url]');
     const status = block.querySelector('[data-script-status]');
-    let customCode = '';
+    let customCode = initialScript?.code || '';
+    if (initialScript) {
+      if (initialScript.language) language.value = initialScript.language;
+      if (initialScript.codeSource) source.value = initialScript.codeSource;
+      if (initialScript.runAt) timing.value = initialScript.runAt;
+      if (initialScript.sourceUrl) sourceUrl.value = initialScript.sourceUrl;
+      if (source.value === 'code') editor.value = customCode;
+    }
     let previousSource = source.value;
     const updateCount = () => { block.querySelector('[data-script-count]').textContent = editor.value.length + ' characters'; };
     const updateSource = () => {
@@ -1941,8 +2174,17 @@ function initWorkspaceScriptEditor(fields) {
     });
     list.appendChild(block);
   };
-  container.querySelector('#workspaceAddScript').addEventListener('click', addBlock);
-  addBlock();
+  const setScripts = scripts => {
+    list.replaceChildren();
+    if (Array.isArray(scripts) && scripts.length) {
+      scripts.forEach(script => addBlock(script));
+    } else {
+      addBlock();
+    }
+  };
+  fields._setWorkspaceScripts = setScripts;
+  container.querySelector('#workspaceAddScript').addEventListener('click', () => addBlock());
+  setScripts(existingScripts);
 }
 
 function renderWorkspaceRuleForm(type, existingRule = null) {
@@ -1958,11 +2200,6 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
   title.textContent = definition.title;
   description.textContent = definition.description;
   message.textContent = '';
-  document.querySelectorAll('.rules-workspace-type').forEach(button => {
-    const active = button.dataset.workspaceRuleType === type;
-    if (active) button.setAttribute('aria-current', 'page');
-    else button.removeAttribute('aria-current');
-  });
 
   const isRedirect = type === 'redirect-request';
   const isReplaceString = type === 'replace-string';
@@ -2009,7 +2246,7 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
         if (isReplaceString && f.key === 'replacement') {
           return workspaceRuleFieldMarkup({ ...f, value: existingAct.replacement || '' });
         }
-        if (isQueryParam && f.key in existingAct) {
+        if (f.key in existingAct) {
           return workspaceRuleFieldMarkup({ ...f, value: existingAct[f.key] ?? f.value });
         }
         return workspaceRuleFieldMarkup(f);
@@ -2025,7 +2262,7 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
       '</div>'
     : '';
 
-  const activePresets = isRedirect ? REDIRECT_PRESETS : isReplaceString ? REPLACE_STRING_PRESETS : isQueryParam ? QUERY_PARAM_PRESETS : null;
+  const activePresets = WORKSPACE_RULE_PRESETS[type] || null;
   const presetsTestId = isRedirect ? 'rules-redirect-presets' : 'rules-' + type + '-presets';
   const presetsHtml = activePresets && !_editingWorkspaceRuleId
     ? '<div class="rules-redirect-presets" data-testid="' + presetsTestId + '">' +
@@ -2069,7 +2306,8 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
     ['websocket', 'WebSocket'],
     ['other', 'Other'],
   ];
-  const advTargetingHtml = isRedirect
+  const hasDnrTargeting = DNR_TARGETING_RULE_TYPES.has(type);
+  const advTargetingHtml = hasDnrTargeting
     ? '<div class="rules-redirect-adv" id="rulesRedirectAdv"' + ((existingSrc.initiatorDomains || existingSrc.excludedRequestDomains || existingRtypes.length) ? '' : ' hidden') + '>' +
         '<div class="rules-redirect-adv-body">' +
           '<div class="rules-rtype-chips" role="group" aria-label="Specific resource types">' +
@@ -2095,7 +2333,7 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
       '<div class="rules-ws-stage-head">' +
         '<span class="rules-ws-stage-title">1 · When Request Matches</span>' +
         '<span style="display:inline-flex;align-items:center;gap:6px">' +
-          (isRedirect ? '<button type="button" class="btn-ghost rules-ws-test-toggle" id="rulesAdvToggleBtn" data-testid="rules-adv-toggle-btn">+ Targeting</button>' : '') +
+          (hasDnrTargeting ? '<button type="button" class="btn-ghost rules-ws-test-toggle" id="rulesAdvToggleBtn" data-testid="rules-adv-toggle-btn">+ Targeting</button>' : '') +
           '<button type="button" class="btn-ghost rules-ws-test-toggle" id="rulesTestToggleBtn" data-testid="rules-test-toggle-btn">Test URL</button>' +
         '</span>' +
       '</div>' +
@@ -2128,13 +2366,14 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
       '<div class="rules-workspace-details-row">' + detailFields.map(workspaceRuleFieldMarkup).join('') + '</div>' +
     '</div>';
 
-  if (isUrlRewrite) {
-    fields.querySelector('#workspaceRule_urlPattern')?.classList.add('rules-ws-mono');
-    fields.querySelector('#workspaceRule_redirectUrl')?.classList.add('rules-ws-mono');
-    fields.querySelector('#workspaceRule_replacement')?.classList.add('rules-ws-mono');
-    fields.querySelector('#workspaceRule_paramName')?.classList.add('rules-ws-mono');
-    fields.querySelector('#workspaceRule_paramValue')?.classList.add('rules-ws-mono');
-  }
+  fields.querySelector('#workspaceRule_urlPattern')?.classList.add('rules-ws-mono');
+  fields.querySelector('#workspaceRule_redirectUrl')?.classList.add('rules-ws-mono');
+  fields.querySelector('#workspaceRule_replacement')?.classList.add('rules-ws-mono');
+  fields.querySelector('#workspaceRule_paramName')?.classList.add('rules-ws-mono');
+  fields.querySelector('#workspaceRule_paramValue')?.classList.add('rules-ws-mono');
+  fields.querySelector('#workspaceRule_header')?.classList.add('rules-ws-mono');
+  fields.querySelector('#workspaceRule_value')?.classList.add('rules-ws-mono');
+  fields.querySelector('#workspaceRule_contentType')?.classList.add('rules-ws-mono');
 
   fields.querySelector('#rulesCancelEditBtn')?.addEventListener('click', () => {
     renderWorkspaceRuleForm(type, null);
@@ -2185,47 +2424,70 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
     patternInput?.addEventListener('input', syncCaptureChips);
     matchSelect?.addEventListener('change', syncCaptureChips);
     syncCaptureChips();
-
-    fields.querySelectorAll('[data-rule-preset]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const presetId = btn.getAttribute('data-rule-preset');
-        const preset = (activePresets || []).find(p => p.id === presetId);
-        if (!preset) return;
-        const setVal = (sel, val) => {
-          const el = fields.querySelector(sel);
-          if (el) el.value = val;
-        };
-        setVal('#workspaceRule_name', preset.name);
-        if (preset.matchType) setVal('#workspaceRule_matchType', preset.matchType);
-        setVal('#workspaceRule_urlPattern', preset.urlPattern);
-        if (isRedirect) {
-          setVal('#workspaceRule_redirectMode', preset.redirectMode);
-          setVal('#workspaceRule_redirectUrl', preset.redirectUrl);
-          const pq = fields.querySelector('#workspaceRule_preserveQueryParams');
-          const bc = fields.querySelector('#workspaceRule_bypassCors');
-          if (pq) pq.checked = !!preset.preserveQueryParams;
-          if (bc) bc.checked = !!preset.bypassCors;
-        } else if (isReplaceString) {
-          setVal('#workspaceRule_replacement', preset.replacement);
-        } else if (isQueryParam) {
-          setVal('#workspaceRule_queryMode', preset.queryMode);
-          setVal('#workspaceRule_paramName', preset.paramName);
-          setVal('#workspaceRule_paramValue', preset.paramValue);
-          fields.querySelector('#workspaceRule_queryMode')?.dispatchEvent(new Event('change'));
-        }
-        const reqSel = fields.querySelector('#workspaceRule_requestType');
-        if (reqSel) reqSel.value = preset.requestType.includes(',') ? 'all' : preset.requestType;
-        if (isRedirect && preset.requestType.includes(',')) {
-          const wanted = preset.requestType.split(',');
-          fields.querySelectorAll('input[name="advResourceType"]').forEach(chk => {
-            chk.checked = wanted.includes(chk.value);
-          });
-        }
-        syncCaptureChips();
-        patternInput?.dispatchEvent(new Event('input', { bubbles: true }));
-      });
-    });
   }
+
+  fields.querySelectorAll('[data-rule-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const presetId = btn.getAttribute('data-rule-preset');
+      const preset = (activePresets || []).find(p => p.id === presetId);
+      if (!preset) return;
+      const setVal = (sel, val) => {
+        const el = fields.querySelector(sel);
+        if (el && val !== undefined) el.value = val;
+      };
+      setVal('#workspaceRule_name', preset.name);
+      if (preset.matchType) setVal('#workspaceRule_matchType', preset.matchType);
+      setVal('#workspaceRule_urlPattern', preset.urlPattern);
+      if (isRedirect) {
+        setVal('#workspaceRule_redirectMode', preset.redirectMode);
+        setVal('#workspaceRule_redirectUrl', preset.redirectUrl);
+        const pq = fields.querySelector('#workspaceRule_preserveQueryParams');
+        const bc = fields.querySelector('#workspaceRule_bypassCors');
+        if (pq) pq.checked = !!preset.preserveQueryParams;
+        if (bc) bc.checked = !!preset.bypassCors;
+      } else if (isReplaceString) {
+        setVal('#workspaceRule_replacement', preset.replacement);
+      } else if (isQueryParam) {
+        setVal('#workspaceRule_queryMode', preset.queryMode);
+        setVal('#workspaceRule_paramName', preset.paramName);
+        setVal('#workspaceRule_paramValue', preset.paramValue);
+        fields.querySelector('#workspaceRule_queryMode')?.dispatchEvent(new Event('change'));
+      } else if (type === 'modify-request-body') {
+        setVal('#workspaceRule_body', preset.body);
+      } else if (type === 'modify-api-response') {
+        setVal('#workspaceRule_responseStatus', preset.responseStatus);
+        setVal('#workspaceRule_contentType', preset.contentType);
+        setVal('#workspaceRule_responseBody', preset.responseBody);
+        const sl = fields.querySelector('#workspaceRule_serveLocally');
+        if (sl) sl.checked = !!preset.serveLocally;
+      } else if (type === 'modify-header') {
+        setVal('#workspaceRule_header', preset.header);
+        setVal('#workspaceRule_op', preset.op);
+        setVal('#workspaceRule_target', preset.target);
+        setVal('#workspaceRule_value', preset.value);
+        fields.querySelector('#workspaceRule_op')?.dispatchEvent(new Event('change'));
+      } else if (type === 'user-agent') {
+        setVal('#workspaceRule_userAgentMode', preset.userAgentMode);
+        fields.querySelector('#workspaceRule_userAgentMode')?.dispatchEvent(new Event('change'));
+        setVal('#workspaceRule_userAgentPreset', preset.userAgentPreset);
+        fields.querySelector('#workspaceRule_userAgentPreset')?.dispatchEvent(new Event('change'));
+      } else if (type === 'insert-scripts') {
+        fields._setWorkspaceScripts?.(preset.scripts);
+      } else if (type === 'delay-request') {
+        setVal('#workspaceRule_delayMs', preset.delayMs);
+      }
+      const reqSel = fields.querySelector('#workspaceRule_requestType');
+      if (reqSel && preset.requestType) reqSel.value = preset.requestType.includes(',') ? 'all' : preset.requestType;
+      if (hasDnrTargeting && preset.requestType?.includes(',')) {
+        const wanted = preset.requestType.split(',');
+        fields.querySelectorAll('input[name="advResourceType"]').forEach(chk => {
+          chk.checked = wanted.includes(chk.value);
+        });
+      }
+      fields.querySelector('#workspaceRule_matchType')?.dispatchEvent(new Event('change'));
+      fields.querySelector('#workspaceRule_urlPattern')?.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  });
 
   const matchSelectEl = fields.querySelector('#workspaceRule_matchType');
   const urlHelpEl = fields.querySelector('#workspaceRule_urlPattern')?.closest('.rules-workspace-field')?.querySelector('.help');
@@ -2378,7 +2640,7 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
     sampleInput.addEventListener('input', updateMatchPreview);
   }
 
-  if (type === 'insert-scripts') initWorkspaceScriptEditor(fields);
+  if (type === 'insert-scripts') initWorkspaceScriptEditor(fields, existingAct.scripts);
 
   if (type === 'user-agent') {
     const mode = fields.querySelector('#workspaceRule_userAgentMode');
@@ -2413,6 +2675,9 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
   const url = new URL(location.href);
   url.searchParams.set('ruleType', type);
   history.replaceState(null, '', url);
+  if (window.parent !== window) {
+    window.parent.postMessage({ type: 'qakit-workspace-rule-type-changed', ruleType: type }, '*');
+  }
 }
 
 async function requestUserScriptsAccess() {
@@ -2555,11 +2820,12 @@ async function saveWorkspaceRule(event) {
     action = { delayMs };
   }
 
-  const advRtypes = type === 'redirect-request'
+  const hasDnrTargeting = DNR_TARGETING_RULE_TYPES.has(type);
+  const advRtypes = hasDnrTargeting
     ? Array.from(form.querySelectorAll('input[name="advResourceType"]:checked')).map(el => el.value)
     : [];
-  const initiatorDomains = type === 'redirect-request' ? value('initiatorDomains') : '';
-  const excludedRequestDomains = type === 'redirect-request' ? value('excludedRequestDomains') : '';
+  const initiatorDomains = hasDnrTargeting ? value('initiatorDomains') : '';
+  const excludedRequestDomains = hasDnrTargeting ? value('excludedRequestDomains') : '';
 
   const rule = {
     ...(_editingWorkspaceRuleId ? { id: _editingWorkspaceRuleId } : {}),
@@ -2633,9 +2899,12 @@ function initWorkspaceRulesUi() {
   if (!shell || !form || !mount || !manager) return;
   shell.hidden = false;
   mount.appendChild(manager);
-  manager.open = true;
-  document.querySelectorAll('.rules-workspace-type').forEach(button => {
-    button.addEventListener('click', () => renderWorkspaceRuleForm(button.dataset.workspaceRuleType));
+  manager.open = false;
+  window.addEventListener('message', event => {
+    if (event.source !== window.parent) return;
+    if (event.data?.type === 'qakit-workspace-rule-type' && WORKSPACE_RULE_TYPES[event.data.ruleType]) {
+      renderWorkspaceRuleForm(event.data.ruleType);
+    }
   });
   form.addEventListener('submit', saveWorkspaceRule);
   document.getElementById('rulesWorkspaceResetBtn')?.addEventListener('click', () => {
@@ -3379,7 +3648,7 @@ async function refreshUnifiedRulesPanel() {
         const id = btn.getAttribute('data-rule-id');
         if (!id) return;
         const rule = _unifiedRulesById.get(String(id));
-        if (isWorkspacePanel && ['redirect-request', 'replace-string', 'query-param'].includes(rule?.type)) {
+        if (isWorkspacePanel && WORKSPACE_RULE_TYPES[rule?.type]) {
           renderWorkspaceRuleForm(rule.type, rule);
           document.getElementById('rulesWorkspaceForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           return;
@@ -3568,8 +3837,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   setRulesQuickType(rulesQuickType?.value || 'cancel-request');
   setRulesQuickMatchType('wildcard');
   setRulesComposerOpen(true);
-  const rulesManageSection = document.getElementById('rulesManageSection');
-  if (isWorkspacePanel && rulesManageSection) rulesManageSection.open = true;
   initWorkspaceRulesUi();
 
   if (rulesRefreshBtn) rulesRefreshBtn.addEventListener('click', refreshUnifiedRulesPanel);
