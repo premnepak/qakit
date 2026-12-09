@@ -333,7 +333,11 @@ function showRoute() {
 
 window.addEventListener('message', event => {
   if (event.source !== frame.contentWindow) return;
-  if (event.data?.type === 'qakit-workspace-rule-type-changed' && RULE_TYPES.includes(event.data.ruleType)) {
+  if (
+    event.data?.type === 'qakit-workspace-rule-type-changed' &&
+    RULE_TYPES.includes(event.data.ruleType) &&
+    isRulesRouteName(location.hash.slice(1) || 'home')
+  ) {
     syncRulesSubmenuSelection(event.data.ruleType);
     const nextHash = '#rules/' + event.data.ruleType;
     if (location.hash !== nextHash) {
@@ -385,9 +389,14 @@ chrome.tabs.onRemoved.addListener(async () => {
   await refreshTargets();
 });
 chrome.tabs.onUpdated.addListener(async (tabId, change) => {
-  if (!change.url && !change.title) return;
-  await refreshTargets();
-  if (change.url && String(tabId) === selectedId && routeUsesTarget()) showRoute();
+  if (!change.url && !change.title && change.status !== 'complete') return;
+  if (change.url || change.title) await refreshTargets();
+  if (String(tabId) !== selectedId) return;
+  if (change.url && routeUsesTarget()) {
+    showRoute();
+  } else if (change.status === 'complete' && (location.hash.slice(1) === 'cookies') && frame.contentWindow) {
+    frame.contentWindow.postMessage({ type: 'qakit-workspace-refresh-cookies' }, '*');
+  }
 });
 chrome.tabs.onCreated.addListener(refreshTargets);
 refreshTargets().then(showRoute);

@@ -306,6 +306,7 @@ test('Insert Scripts supports local code tools and ordered insertion phases', as
   const workspace = await openWorkspace(popupPage, context);
   await workspace.getByRole('navigation').getByRole('link', { name: 'Network Rules' }).click();
   const frame = workspace.frameLocator('#workspacePage');
+  await expect(frame.locator('#rulesWorkspaceForm')).toBeVisible();
   await workspace.getByTestId('ws-nav-rule-insert-scripts').click();
   const blocks = frame.locator('.workspace-script-block');
   const editor = blocks.first().locator('[data-script-code]');
@@ -396,6 +397,7 @@ test('Insert Scripts loads user URL sources in order and reports loading failure
     const workspace = await openWorkspace(popupPage, context);
     await workspace.getByRole('navigation').getByRole('link', { name: 'Network Rules' }).click();
     const frame = workspace.frameLocator('#workspacePage');
+    await expect(frame.locator('#rulesWorkspaceForm')).toBeVisible();
     await workspace.getByTestId('ws-nav-rule-insert-scripts').click();
     const blocks = frame.locator('.workspace-script-block');
     const first = blocks.first();
@@ -577,6 +579,63 @@ test('selected web tab is used for storage and page tools', async ({ popupPage, 
   } finally {
     if (targetPage && !targetPage.isClosed()) await targetPage.close();
     if (otherPage && !otherPage.isClosed()) await otherPage.close();
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('Cookies page refreshes when target page changes and supports filters and attributes', async ({ popupPage, context }) => {
+  const server = http.createServer((req, res) => {
+    res.setHeader('Content-Type', 'text/html');
+    const title = req.url === '/other' ? 'Cookie Beta' : 'Cookie Alpha';
+    res.end(`<!doctype html><title>${title}</title><body>${title}</body>`);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  let alphaPage;
+  let betaPage;
+  try {
+    alphaPage = await context.newPage();
+    await alphaPage.goto(`http://127.0.0.1:${port}/`);
+    await alphaPage.evaluate(() => { document.cookie = 'alpha_cookie=alpha_val; path=/'; });
+
+    betaPage = await context.newPage();
+    await betaPage.goto(`http://localhost:${port}/other`);
+    await betaPage.evaluate(() => { document.cookie = 'beta_cookie=beta_val; max-age=3600; path=/'; });
+
+    const workspace = await openWorkspace(popupPage, context);
+    await workspace.getByRole('navigation').getByRole('link', { name: 'Cookies' }).click();
+    const frame = workspace.frameLocator('#workspacePage');
+
+    await workspace.locator('#targetTab').selectOption('');
+    await expect(frame.getByTestId('cookie-domain-label')).toHaveText('Select a target web tab above');
+
+    await workspace.locator('#targetTab').selectOption({ label: 'Cookie Alpha' });
+    await expect(frame.getByTestId('cookie-domain-label')).toHaveText('127.0.0.1');
+    await expect(frame.getByTestId('cookie-list')).toContainText('alpha_cookie');
+    await expect(frame.getByTestId('cookie-list')).not.toContainText('beta_cookie');
+
+    await workspace.locator('#targetTab').selectOption({ label: 'Cookie Beta' });
+    await expect(frame.getByTestId('cookie-domain-label')).toHaveText('localhost');
+    await expect(frame.getByTestId('cookie-list')).toContainText('beta_cookie');
+    await expect(frame.getByTestId('cookie-list')).not.toContainText('alpha_cookie');
+
+    await frame.getByTestId('cookie-filter-session').click();
+    await expect(frame.getByTestId('cookie-list')).toContainText('No session cookies found');
+    await frame.getByTestId('cookie-filter-persistent').click();
+    await expect(frame.getByTestId('cookie-list')).toContainText('beta_cookie');
+    await frame.getByTestId('cookie-filter-all').click();
+
+    await frame.getByTestId('cookie-add-btn').click();
+    await frame.getByTestId('ck-edit-name').fill('qa_token');
+    await frame.getByTestId('ck-edit-value').fill('tok123');
+    await frame.getByTestId('ck-edit-samesite').selectOption('strict');
+    await frame.getByTestId('ck-edit-expiry').selectOption('24h');
+    await frame.getByTestId('ck-edit-save').click();
+    await expect(frame.getByTestId('cookie-list')).toContainText('qa_token');
+  } finally {
+    if (alphaPage && !alphaPage.isClosed()) await alphaPage.close();
+    if (betaPage && !betaPage.isClosed()) await betaPage.close();
     server.closeAllConnections();
     await new Promise(resolve => server.close(resolve));
   }

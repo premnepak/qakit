@@ -2892,6 +2892,7 @@ async function saveWorkspaceRule(event) {
 
 function initWorkspaceRulesUi() {
   if (!isWorkspacePanel) return;
+  if (new URLSearchParams(location.search).get('panel') !== 'rules') return;
   const shell = document.getElementById('rulesWorkspaceShell');
   const form = document.getElementById('rulesWorkspaceForm');
   const mount = document.getElementById('rulesManageMount');
