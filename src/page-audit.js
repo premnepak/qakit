@@ -196,17 +196,38 @@ async function runPageAudit(scope) {
 
         document.querySelectorAll('img').forEach(img => {
           const rawSrc = img.getAttribute('src');
-          const resolvedSrc = img.src; // browser-resolved absolute URL
+          const resolvedSrc = img.currentSrc || img.src; // browser-resolved absolute URL
+          const hasSrcset = img.hasAttribute('srcset') || Boolean(img.closest('picture')?.querySelector('source[srcset]'));
+          const hasLazyAttr = Boolean(
+            img.getAttribute('data-src') ||
+            img.getAttribute('data-lazy-src') ||
+            img.getAttribute('data-original') ||
+            img.getAttribute('data-lazy')
+          );
 
-          // Case 1: No src attribute or empty src
+          // Skip hidden elements or 0x0 tracking/pixel beacons
+          const cs = window.getComputedStyle(img);
+          if (cs.display === 'none') return;
+          if (img.getAttribute('width') === '0' || img.getAttribute('height') === '0') return;
+
+          // Case 1: No src attribute or empty src (unless srcset, <picture>, or lazy data-src)
           if (!rawSrc || rawSrc.trim() === '') {
-            out.images.push({ src: '(missing src)', issue: 'No src attribute' });
-            return;
+            if (!hasSrcset && !hasLazyAttr) {
+              out.images.push({ src: '(missing src)', issue: 'No src attribute' });
+              return;
+            }
+            if (!resolvedSrc) return;
           }
           // Case 2: data: URI placeholder or blob — skip these
           if (resolvedSrc.startsWith('data:') || resolvedSrc.startsWith('blob:')) return;
-          // Case 3: Image failed to load — complete=true but naturalWidth=0
+          // Case 3: Image failed to load — skip off-screen lazy-loaded images that haven't fetched yet
           if (img.complete && img.naturalWidth === 0) {
+            const isLazy = img.loading === 'lazy' || img.getAttribute('loading') === 'lazy' || hasLazyAttr;
+            if (isLazy) {
+              const rect = img.getBoundingClientRect();
+              const offscreen = rect.bottom < 0 || rect.top > window.innerHeight || rect.width === 0;
+              if (offscreen) return;
+            }
             out.images.push({ src: resolvedSrc || rawSrc, issue: 'Failed to load' });
             return;
           }
@@ -645,6 +666,36 @@ async function runPageAudit(scope) {
           const h1s = document.querySelectorAll('h1');
           if (h1s.length > 1) a11y.push({ type: 'info', msg: h1s.length + ' <h1> elements found (should be 1)', detail: '' });
           if (h1s.length === 0) a11y.push({ type: 'warn', msg: 'No <h1> element found on page', detail: '' });
+
+          // Heading hierarchy skips (e.g. H1 -> H3)
+          let prevH = 0;
+          const skippedH = [];
+          headingEls.forEach(h => {
+            const lvl = parseInt(h.tagName[1], 10);
+            if (prevH && lvl > prevH + 1) skippedH.push('H' + prevH + '→H' + lvl);
+            prevH = lvl;
+          });
+          if (skippedH.length) {
+            a11y.push({ type: 'info', msg: 'Heading hierarchy skipped (' + [...new Set(skippedH)].slice(0, 3).join(', ') + ')', detail: 'Avoid skipping heading levels for screen-reader navigation' });
+          }
+
+          // Viewport zoom lock (WCAG 1.4.4)
+          const vpMeta = document.querySelector('meta[name="viewport"]')?.getAttribute('content') || '';
+          if (/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(\.0+)?(\D|$)/i.test(vpMeta)) {
+            a11y.push({ type: 'warn', msg: 'Viewport disables pinch-to-zoom', detail: vpMeta.slice(0, 80) });
+          }
+
+          // Missing DOCTYPE (Quirks Mode)
+          if (!document.doctype) {
+            a11y.push({ type: 'warn', msg: 'Missing DOCTYPE declaration', detail: 'Page may render in Quirks Mode' });
+          }
+
+          // Images missing explicit width/height (CLS risk)
+          const unsizedImgs = [...document.querySelectorAll('img')]
+            .filter(img => !img.hasAttribute('width') && !img.hasAttribute('height')).length;
+          if (unsizedImgs > 0) {
+            a11y.push({ type: 'info', msg: unsizedImgs + ' image(s) missing width/height attributes', detail: 'Explicit dimensions prevent Cumulative Layout Shift (CLS)' });
+          }
 
           // A-19 Landmark regions
           const landmarks = {
@@ -1376,15 +1427,13 @@ function renderAuditResults(data) {
     ].filter(Boolean).forEach(p => parts.push(p));
     if (parts.length) {
       diffBanner =
-        '<div style="padding:5px 10px;background:var(--card);border-left:2px solid var(--accent);' +
-          'font-size:9px;display:flex;gap:10px;flex-wrap:wrap">' +
+        '<div class="audit-diff-banner">' +
           '<span style="color:var(--muted);font-weight:700">Δ vs last run:</span>' +
           parts.join('<span style="color:var(--border)">·</span>') +
         '</div>';
     } else {
       diffBanner =
-        '<div style="padding:5px 10px;background:var(--accent-light);border-left:2px solid var(--accent);' +
-          'font-size:9px;color:var(--accent);font-weight:700">= No change since last run</div>';
+        '<div class="audit-diff-banner" style="background:var(--accent-light);color:var(--accent);font-weight:700">= No change since last run</div>';
     }
   }
 
@@ -1467,15 +1516,14 @@ function renderAuditResults(data) {
     }).catch(() => {});
   }).catch(() => {});
 
-  // Score dashboard banner — replaces the awkward "Perf shows ✓" chip
-  function scoreCell(label, score, icon, sub) {
+  // Score dashboard banner
+  function scoreCell(label, score, sub) {
     const g = gradeFor(score);
     const c = gradeColor(score);
-    return '<div data-score-nav="' + sub + '" style="display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 8px;background:var(--card);border-radius:5px;border:1.5px solid ' + c + ';flex:1;min-width:0;cursor:pointer" title="Click to view ' + label + ' details">' +
-      '<div style="font-size:8px;color:' + c + ';letter-spacing:.04em;text-transform:uppercase;font-weight:700">' + icon + ' ' + label + '</div>' +
-      '<div style="font-size:14px;font-weight:900;color:' + c + ';font-family:monospace;line-height:1">' + (score != null ? score : '–') + '</div>' +
-      '<div style="font-size:9px;font-weight:700;color:' + c + '">' + g + '</div>' +
-      '<div style="font-size:7px;color:' + c + ';opacity:.7;margin-top:1px">tap →</div>' +
+    return '<div class="audit-score-card" data-score-nav="' + sub + '" style="--score-color:' + c + '" title="View ' + label + ' details">' +
+      '<div class="audit-score-lbl">' + label + '</div>' +
+      '<div class="audit-score-val">' + (score != null ? score : '–') + '</div>' +
+      '<div class="audit-score-sub">Grade ' + g + '</div>' +
     '</div>';
   }
 
@@ -1488,28 +1536,28 @@ function renderAuditResults(data) {
   const cwvHtml = cwvPairs.filter(([, v]) => v != null).map(([k, v, thresh]) => {
     const val = parseFloat(v);
     const ok = !isNaN(val) && val <= thresh;
-    return '<div style="flex:1;background:var(--card);border-radius:4px;padding:3px 5px;display:flex;justify-content:space-between;align-items:center;font-size:8px">' +
-      '<span style="color:var(--muted)">' + k + '</span>' +
-      '<span style="font-family:monospace;font-weight:700;color:' + (ok ? '#0a6e51' : '#c0392b') + '">' + v + (ok ? ' ✓' : '') + '</span>' +
+    return '<div class="audit-cwv-pill">' +
+      '<span class="audit-cwv-k">' + k + '</span>' +
+      '<span class="audit-cwv-v" style="color:' + (ok ? '#0a6e51' : '#c0392b') + '">' + v + (ok ? ' ✓' : '') + '</span>' +
     '</div>';
   }).join('');
 
   const overallC = gradeColor(overallScore);
   const dashHtml =
-    '<div class="audit-score-dashboard" style="display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:var(--surface);border-bottom:1px solid var(--border)">' +
-      '<div style="display:flex;align-items:stretch;gap:6px">' +
-        '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 12px;background:' + overallC + ';color:#fff;border-radius:6px;min-width:60px;flex-shrink:0">' +
-          '<div style="font-size:8px;letter-spacing:.06em;font-weight:700;opacity:.85">OVERALL</div>' +
-          '<div style="font-size:22px;font-weight:900;line-height:1">' + overallGrade + '</div>' +
-          '<div style="font-size:9px;font-family:monospace;font-weight:700">' + (overallScore != null ? overallScore + '/100' : '—') + '</div>' +
+    '<div class="audit-score-dashboard">' +
+      '<div class="audit-dash-row">' +
+        '<div class="audit-overall-card" style="background:' + overallC + '">' +
+          '<div class="audit-overall-lbl">Overall</div>' +
+          '<div class="audit-overall-grade">' + overallGrade + '</div>' +
+          '<div class="audit-overall-num">' + (overallScore != null ? overallScore + '/100' : '—') + '</div>' +
         '</div>' +
-        '<div style="display:flex;gap:5px;flex:1">' +
-          scoreCell('Perf',     perfScore,  '⚡', 'perf') +
-          scoreCell('Security', secScore,   '🔒', 'security') +
-          scoreCell('A11y',     a11yScore,  '♿', 'a11y') +
+        '<div class="audit-score-grid">' +
+          scoreCell('Perf',     perfScore,  'perf') +
+          scoreCell('Security', secScore,   'security') +
+          scoreCell('A11y',     a11yScore,  'a11y') +
         '</div>' +
       '</div>' +
-      (cwvHtml ? '<div style="display:flex;gap:4px">' + cwvHtml + '</div>' : '') +
+      (cwvHtml ? '<div class="audit-cwv-row">' + cwvHtml + '</div>' : '') +
     '</div>';
 
   let html = diffBanner + dashHtml + '<div class="audit-summary">';

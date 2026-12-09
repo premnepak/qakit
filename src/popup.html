@@ -1453,15 +1453,67 @@
 
   /* Viewport list item */
   .vp-item {
-    display:flex;align-items:center;gap:7px;padding:5px 7px;
-    background:var(--card);border:1px solid var(--border);border-radius:6px;
+    display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
+    transition: border-color .14s, background-color .14s, box-shadow .14s;
   }
-  .vp-item input[type=checkbox] { accent-color: var(--accent); cursor: pointer; }
-  .vp-item-name { font-size:9.5px;font-weight:700;color:var(--text);flex:1 }
-  .vp-item-dim  { font-size:9px;color:var(--muted);white-space:nowrap }
-  .vp-item-del  { font-size:9px;color:var(--warn);cursor:pointer;padding:1px 5px;border-radius:3px;border:1px solid transparent }
-  .vp-item-del:hover { background:var(--warn-light);border-color:var(--warn) }
+  .vp-item:hover { border-color: var(--accent); }
+  .vp-item input[type=checkbox] { accent-color: var(--accent); cursor: pointer; width: 15px; height: 15px; flex-shrink: 0; margin: 0; }
   .vp-item-checked { border-color: var(--accent); background: var(--accent-light); }
+  .vp-dev-icon {
+    width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0;
+    display: grid; place-items: center;
+    background: var(--card); color: var(--muted); border: 1px solid var(--border);
+  }
+  .vp-dev-icon svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .vp-dev-icon[data-dev="mobile"]  { color: #0284c7; background: #e0f2fe; border-color: transparent; }
+  .vp-dev-icon[data-dev="tablet"]  { color: #6366f1; background: #e0e7ff; border-color: transparent; }
+  .vp-dev-icon[data-dev="desktop"] { color: #059669; background: #d1fae5; border-color: transparent; }
+  body.dark-theme .vp-dev-icon[data-dev="mobile"]  { color: #38bdf8; background: rgba(56, 189, 248, .16); }
+  body.dark-theme .vp-dev-icon[data-dev="tablet"]  { color: #818cf8; background: rgba(129, 140, 248, .16); }
+  body.dark-theme .vp-dev-icon[data-dev="desktop"] { color: #34d399; background: rgba(52, 211, 153, .16); }
+  .vp-name-in {
+    flex: 1; min-width: 0; background: transparent; border: 1px solid transparent; border-radius: 5px;
+    color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 12px; font-weight: 650; outline: none; padding: 2px 5px;
+    transition: border-color .12s, background-color .12s;
+  }
+  .vp-name-in:focus { border-color: var(--accent); background: var(--surface); }
+  .vp-dims {
+    display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0;
+    padding: 2px 6px; border-radius: 6px; background: var(--card); border: 1px solid var(--border);
+  }
+  .vp-dim-in {
+    width: 44px; background: transparent; border: 0; color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; font-weight: 600; text-align: center; outline: none; padding: 0;
+  }
+  .vp-dim-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .vp-dim-x { font-size: 10.5px; color: var(--muted); font-weight: 600; user-select: none; }
+  .vp-icon-act {
+    width: 24px; height: 24px; padding: 0; border-radius: 6px;
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    transition: background-color .12s, color .12s, border-color .12s;
+  }
+  .vp-icon-act svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .vp-icon-act:hover { background: var(--surface); border-color: var(--border); color: var(--accent); }
+  .vp-icon-act.vp-item-del:hover { background: var(--warn-light); border-color: var(--warn); color: var(--warn); }
+  .vp-sel-badge {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
+  }
+  .vp-sel-badge.has-sel { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+  .pt-vp-toolbar button, .pt-vp-add button {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 12px; font-weight: 600; letter-spacing: 0;
+    min-height: 30px; padding: 0 11px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .pt-vp-toolbar button svg, .pt-vp-add button svg {
+    width: 13px; height: 13px; flex-shrink: 0; stroke: currentColor; fill: none;
+    stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+  }
 
   /* ── Page Tools tab ── */
   .pt-subtab {
@@ -2136,8 +2188,8 @@
   /* Workspace Responsive tab */
   body.workspace-panel #ptsub-responsive {
     display: grid !important;
-    grid-template-columns: minmax(0, 1.6fr) minmax(260px, .85fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
     align-content: start;
     align-items: start;
     gap: 14px 18px;
@@ -2155,7 +2207,7 @@
     background: transparent !important;
     gap: 10px !important;
   }
-  body.workspace-panel .pt-vp-toolbar > span {
+  body.workspace-panel .pt-vp-toolbar > .vp-toolbar-hint {
     display: none;
   }
   body.workspace-panel #vpLaunchBtn {
@@ -2166,10 +2218,11 @@
     box-shadow: 0 2px 10px rgba(11, 135, 99, .18);
   }
   body.workspace-panel #vpPresetList {
+    grid-column: 1 / -1;
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-content: start;
-    gap: 8px !important;
+    gap: 10px !important;
     padding: 0 !important;
     overflow: visible !important;
   }
@@ -2190,68 +2243,55 @@
     background: var(--accent-light);
     border-color: var(--accent);
   }
-  body.workspace-panel #vpPresetList .vp-item input[type="checkbox"] {
-    width: 15px;
-    height: 15px;
-    flex-shrink: 0;
+  body.workspace-panel #vpPresetList .vp-name-in {
+    font-size: 13px;
   }
-  body.workspace-panel #vpPresetList .vp-item input:not([type="checkbox"]) {
-    font-size: 13px !important;
-  }
-  body.workspace-panel #vpPresetList .vp-item input[type="number"] {
-    width: 54px !important;
-    padding: 2px 3px !important;
-  }
-  body.workspace-panel #vpPresetList .vp-item span {
-    font-size: 12.5px !important;
-  }
-  body.workspace-panel #vpPresetList .vp-item-del {
-    font-size: 12px !important;
-    padding: 3px 6px;
+  body.workspace-panel #vpPresetList .vp-dim-in {
+    width: 48px;
+    font-size: 12px;
   }
   body.workspace-panel .pt-vp-add {
+    grid-column: 1 / -1;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 16px !important;
+    padding: 14px 16px !important;
     border: 1px solid var(--border) !important;
     border-radius: 12px;
     background: var(--surface) !important;
     box-shadow: 0 2px 10px rgba(17, 42, 48, .04);
   }
   body.workspace-panel .pt-vp-add > div:first-child {
-    font-size: 13.5px !important;
+    font-size: 13px !important;
     margin-bottom: 0 !important;
   }
   body.workspace-panel .pt-vp-add-row {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    display: flex !important;
+    flex-wrap: wrap;
     gap: 8px !important;
     align-items: center;
   }
   body.workspace-panel #vpNewName {
-    grid-column: 1 / -1;
-    width: 100%;
-    min-height: 36px;
-    padding: 7px 11px !important;
-    font-size: 13px !important;
+    flex: 1 1 220px;
+    min-height: 34px;
+    padding: 6px 11px !important;
+    font-size: 12.5px !important;
     border-radius: 8px;
   }
   body.workspace-panel #vpNewW,
   body.workspace-panel #vpNewH {
-    width: 100% !important;
-    min-height: 36px;
-    padding: 7px 10px !important;
-    font-size: 13px !important;
+    width: 82px !important;
+    min-height: 34px;
+    padding: 6px 10px !important;
+    font-size: 12.5px !important;
     border-radius: 8px;
   }
   body.workspace-panel #vpAddBtn {
-    grid-column: 1 / -1;
-    width: 100%;
-    min-height: 36px;
-    padding: 8px 14px !important;
+    width: auto;
+    min-height: 34px;
+    padding: 6px 16px !important;
     border-radius: 8px;
-    font-size: 13px !important;
+    font-size: 12.5px !important;
     font-weight: 600;
   }
   body.workspace-panel .pt-vp-tip {
@@ -2555,6 +2595,75 @@
     padding: 6px 12px;
     border-radius: 7px;
     font-size: 12.5px;
+  }
+  /* Page Audit modern dashboard & controls */
+  #panel-audit .ls-toolbar button {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 12px; font-weight: 600; letter-spacing: 0;
+    min-height: 30px; padding: 0 11px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  #panel-audit .ls-toolbar button svg,
+  #auditSubTabBar .pt-subtab svg {
+    width: 13px; height: 13px; flex-shrink: 0;
+    stroke: currentColor; fill: none; stroke-width: 1.9;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  #auditSubTabBar .pt-subtab {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none;
+  }
+  .audit-empty-icon {
+    width: 40px; height: 40px; border-radius: 11px;
+    background: var(--accent-light); color: var(--accent);
+    display: grid; place-items: center;
+  }
+  .audit-empty-icon svg {
+    width: 20px; height: 20px; stroke: currentColor; fill: none;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .audit-score-dashboard {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 12px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .audit-dash-row {
+    display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap;
+  }
+  .audit-overall-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 8px 16px; border-radius: 10px; min-width: 76px; flex-shrink: 0;
+    color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+  }
+  .audit-overall-lbl { font-size: 9.5px; letter-spacing: .07em; font-weight: 700; opacity: .88; text-transform: uppercase; }
+  .audit-overall-grade { font-size: 24px; font-weight: 800; line-height: 1.05; }
+  .audit-overall-num { font-size: 10.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; opacity: .92; }
+  .audit-score-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex: 1; min-width: 190px; }
+  .audit-score-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 8px 10px; background: var(--card); border-radius: 10px;
+    border: 1px solid var(--border); border-top: 3px solid var(--score-color, var(--accent));
+    cursor: pointer; transition: transform .12s, box-shadow .12s, border-color .12s;
+  }
+  .audit-score-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(17, 42, 48, .08);
+    border-color: var(--score-color, var(--accent));
+  }
+  .audit-score-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .audit-score-val { font-size: 18px; font-weight: 800; color: var(--score-color, var(--text)); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; line-height: 1.1; }
+  .audit-score-sub { font-size: 10px; font-weight: 600; color: var(--score-color, var(--muted)); }
+  .audit-cwv-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 6px; }
+  .audit-cwv-pill {
+    background: var(--card); border: 1px solid var(--border); border-radius: 7px;
+    padding: 4px 9px; display: flex; justify-content: space-between; align-items: center; font-size: 11px;
+  }
+  .audit-cwv-k { color: var(--muted); font-weight: 600; }
+  .audit-cwv-v { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; }
+  .audit-diff-banner {
+    padding: 6px 14px; background: var(--card); border-bottom: 1px solid var(--border);
+    border-left: 3px solid var(--accent); font-size: 11.5px;
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
   }
   @media (max-width: 820px) {
     body.workspace-panel #ptsub-responsive,
@@ -5348,28 +5457,30 @@
     <div class="pt-ws-only pt-ws-header">
       <span class="pt-ws-eyebrow">Responsive Preview</span>
       <h2>Viewport Presets</h2>
-      <p>Choose up to 6 screen sizes, edit dimensions inline, or add custom viewports to preview side by side.</p>
+      <p>Choose up to 6 screen sizes, rotate or edit dimensions inline, or add custom viewports to preview side by side.</p>
     </div>
     <!-- Top toolbar -->
-    <div class="pt-vp-toolbar" style="padding:6px 8px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--surface);display:flex;gap:6px;align-items:center">
-      <span style="font-size:9px;color:var(--muted);flex:1">Select up to 6 viewports, then launch</span>
-      <button class="btn-accent" id="vpLaunchBtn" data-testid="vp-launch-btn" title="Launch responsive preview overlay — shows selected viewports side by side" style="padding:4px 10px;font-size:9px;white-space:nowrap">↗ Launch Preview</button>
+    <div class="pt-vp-toolbar" style="padding:7px 10px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--surface);display:flex;gap:7px;align-items:center">
+      <span class="vp-toolbar-hint" style="font-size:11.5px;color:var(--muted);flex:1;font-weight:600">Select up to 6 viewports</span>
+      <span class="vp-sel-badge" id="vpSelectedBadge" data-testid="vp-selected-badge">0 / 6</span>
+      <button class="btn-ghost" id="vpResetBtn" data-testid="vp-reset-btn" type="button" title="Reset presets to default devices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reset</span></button>
+      <button class="btn-accent" id="vpLaunchBtn" data-testid="vp-launch-btn" type="button" title="Launch responsive preview overlay — shows selected viewports side by side" style="white-space:nowrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="14" height="11" rx="2"/><rect x="14" y="9" width="8" height="11" rx="1.5"/><path d="M6 19h5"/></svg><span>Launch Preview</span></button>
     </div>
 
     <!-- Viewport list with checkboxes -->
-    <div id="vpPresetList" data-testid="vp-preset-list" style="overflow-y:auto;flex:1;padding:6px;display:flex;flex-direction:column;gap:3px;min-height:0"></div>
+    <div id="vpPresetList" data-testid="vp-preset-list" style="overflow-y:auto;flex:1;padding:8px;display:flex;flex-direction:column;gap:5px;min-height:0"></div>
 
     <!-- Add custom viewport -->
-    <div class="pt-vp-add" style="padding:6px 8px;border-top:1px solid var(--border);flex-shrink:0;background:var(--surface)">
-      <div style="font-size:9px;font-weight:700;color:var(--text);margin-bottom:4px">+ Add Custom Viewport</div>
-      <div class="pt-vp-add-row" style="display:flex;gap:4px;align-items:center">
-        <input id="vpNewName" data-testid="vp-new-name" class="net-input" placeholder="Name" style="flex:1;padding:4px 6px;font-size:9px" />
-        <input id="vpNewW" data-testid="vp-new-w" class="net-input" type="number" placeholder="W" style="width:55px;padding:4px 5px;font-size:9px" />
-        <span style="font-size:9px;color:var(--muted)">×</span>
-        <input id="vpNewH" data-testid="vp-new-h" class="net-input" type="number" placeholder="H" style="width:55px;padding:4px 5px;font-size:9px" />
-        <button class="btn-accent" id="vpAddBtn" data-testid="vp-add-btn" title="Add custom viewport to list" style="padding:4px 10px;font-size:9px">Add</button>
+    <div class="pt-vp-add" style="padding:8px 10px;border-top:1px solid var(--border);flex-shrink:0;background:var(--surface)">
+      <div style="font-size:11.5px;font-weight:700;color:var(--text);margin-bottom:6px">Add Custom Viewport</div>
+      <div class="pt-vp-add-row" style="display:flex;gap:6px;align-items:center">
+        <input id="vpNewName" data-testid="vp-new-name" class="net-input" placeholder="Device name (e.g. iPad Mini)" style="flex:1;padding:6px 9px;font-size:12px" />
+        <input id="vpNewW" data-testid="vp-new-w" class="net-input" type="number" placeholder="W" style="width:64px;padding:6px 6px;font-size:12px;text-align:center" />
+        <span style="font-size:11px;color:var(--muted);font-weight:600">×</span>
+        <input id="vpNewH" data-testid="vp-new-h" class="net-input" type="number" placeholder="H" style="width:64px;padding:6px 6px;font-size:12px;text-align:center" />
+        <button class="btn-accent" id="vpAddBtn" data-testid="vp-add-btn" type="button" title="Add custom viewport to list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>
       </div>
-      <div class="pt-ws-only pt-vp-tip">Tip: Click any preset name or dimension to edit inline. Up to 6 viewports can be previewed side by side.</div>
+      <div class="pt-ws-only pt-vp-tip">Tip: Click any preset name or dimension to edit inline, or click the rotate icon to swap width &amp; height.</div>
     </div>
   </div>
 
@@ -5696,39 +5807,43 @@
       <p>Links · Images · Spelling · Performance · Security · Accessibility</p>
     </div>
     <!-- Toolbar -->
-    <div class="ls-toolbar" style="padding:6px 10px;border-bottom:1px solid var(--border);flex-shrink:0;gap:6px;">
-      <span style="font-size:9px;color:var(--muted);flex:1">Scan: Links · Images · Spelling · Perf · Security · A11y</span>
-      <button class="btn-accent"  id="auditRunBtn" data-testid="audit-run-btn" title="Run full page audit — links, images, spelling, performance, security, accessibility"    style="padding:4px 10px;font-size:9px;">▶ Run<span class="pt-ws-only" style="margin-left:4px">Audit</span></button>
+    <div class="ls-toolbar" style="padding:7px 10px;border-bottom:1px solid var(--border);flex-shrink:0;gap:6px;">
+      <span style="font-size:11.5px;font-weight:600;color:var(--muted);flex:1">Links · Perf · Security · A11y</span>
+      <button class="btn-accent" id="auditRunBtn" data-testid="audit-run-btn" title="Run full page audit — links, images, spelling, performance, security, accessibility"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>Run<span class="pt-ws-only" style="margin-left:4px">Audit</span></span></button>
       <div style="position:relative;display:inline-block">
-        <button class="btn-ghost" id="auditExportBtn" data-testid="audit-export-btn" title="Export audit results — text, JSON, or CSV" style="padding:4px 8px;font-size:9px;">⬇<span class="pt-ws-only" style="margin-left:5px">Export</span></button>
-        <div id="auditExportMenu" data-testid="audit-export-menu" style="display:none;position:absolute;top:100%;right:0;background:var(--surface);border:1px solid var(--border);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.12);z-index:100;min-width:110px;padding:3px">
-          <div data-export-format="text" data-testid="audit-export-text" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">📄 Text</div>
-          <div data-export-format="json" data-testid="audit-export-json" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">{ } JSON</div>
-          <div data-export-format="csv"  data-testid="audit-export-csv" style="padding:5px 8px;font-size:9px;cursor:pointer;border-radius:3px" class="audit-export-item">📊 CSV</div>
+        <button class="btn-ghost" id="auditExportBtn" data-testid="audit-export-btn" title="Export audit results — text, JSON, or CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span class="pt-ws-only">Export</span></button>
+        <div id="auditExportMenu" data-testid="audit-export-menu" style="display:none;position:absolute;top:100%;right:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.14);z-index:100;min-width:125px;padding:4px">
+          <div data-export-format="text" data-testid="audit-export-text" style="padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;border-radius:6px" class="audit-export-item">Text (.txt)</div>
+          <div data-export-format="json" data-testid="audit-export-json" style="padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;border-radius:6px" class="audit-export-item">JSON (.json)</div>
+          <div data-export-format="csv"  data-testid="audit-export-csv"  style="padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;border-radius:6px" class="audit-export-item">CSV (.csv)</div>
         </div>
       </div>
-      <button class="btn-ghost"   id="auditClearBtn" data-testid="audit-clear-btn" title="Clear audit results"  style="padding:4px 8px;font-size:9px;">✕<span class="pt-ws-only" style="margin-left:5px">Clear</span></button>
+      <button class="btn-ghost" id="auditClearBtn" data-testid="audit-clear-btn" title="Clear audit results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span class="pt-ws-only">Clear</span></button>
     </div>
   </div>
   <!-- Spinner -->
-  <div id="auditSpinner" data-testid="audit-spinner" style="display:none;align-items:center;justify-content:center;padding:16px;gap:8px;color:var(--muted);font-size:10px;flex-shrink:0">
-    <span style="animation:spin 1s linear infinite;display:inline-block">⟳</span> Scanning…
+  <div id="auditSpinner" data-testid="audit-spinner" style="display:none;align-items:center;justify-content:center;padding:18px;gap:8px;color:var(--muted);font-size:12px;font-weight:600;flex-shrink:0">
+    <span style="animation:spin 1s linear infinite;display:inline-flex;align-items:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg></span> Scanning page…
   </div>
   <!-- Page header (url + timestamp) -->
   <div id="auditPageHeader" data-testid="audit-page-header" style="display:none;padding:6px 10px;border-bottom:1px solid var(--border);background:var(--card);flex-shrink:0"></div>
 
   <!-- Sub-tab bar -->
   <div class="pt-subtab-bar" id="auditSubTabBar" data-testid="audit-subtab-bar" style="background:var(--tab-bg);display:none">
-    <button class="time-subtab pt-subtab active" data-auditsub="overview" data-testid="audit-subtab-overview"  style="flex:1;font-size:8px">📋 Overview</button>
-    <button class="time-subtab pt-subtab"        data-auditsub="perf"      data-testid="audit-subtab-perf" style="flex:1;font-size:8px">⚡ Perf</button>
-    <button class="time-subtab pt-subtab"        data-auditsub="security"  data-testid="audit-subtab-security" style="flex:1;font-size:8px">🔒 Security</button>
-    <button class="time-subtab pt-subtab"        data-auditsub="a11y"      data-testid="audit-subtab-a11y" style="flex:1;font-size:8px">♿ A11y</button>
-    <button class="time-subtab pt-subtab"        data-auditsub="history"   data-testid="audit-subtab-history" style="flex:1;font-size:8px">📊 History</button>
+    <button class="time-subtab pt-subtab active" data-auditsub="overview" data-testid="audit-subtab-overview"  style="flex:1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></button>
+    <button class="time-subtab pt-subtab"        data-auditsub="perf"      data-testid="audit-subtab-perf"     style="flex:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><span>Perf</span></button>
+    <button class="time-subtab pt-subtab"        data-auditsub="security"  data-testid="audit-subtab-security" style="flex:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Security</span></button>
+    <button class="time-subtab pt-subtab"        data-auditsub="a11y"      data-testid="audit-subtab-a11y"     style="flex:1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M4 9h16m-8 0v6l-3 6m6 0l-3-6"/></svg><span>A11y</span></button>
+    <button class="time-subtab pt-subtab"        data-auditsub="history"   data-testid="audit-subtab-history"  style="flex:1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>History</span></button>
   </div>
 
   <!-- Sub-panels -->
   <div class="ddl-panel" id="auditContent" data-testid="audit-content">
-    <div class="empty"><div class="empty-icon">🔍</div><div class="empty-text" id="auditScanStatus" data-testid="audit-scan-status">Click "Run" to scan this page</div></div>
+    <div class="empty">
+      <div class="audit-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+      <div class="empty-text" id="auditScanStatus" data-testid="audit-scan-status">Click "Run" to audit this page</div>
+      <div class="empty-sub">Checks broken links, images, spelling, Core Web Vitals, security, and WCAG accessibility.</div>
+    </div>
   </div>
   <div class="ddl-panel" id="auditPerfContent"     data-testid="audit-perf-content" style="display:none"></div>
   <div class="ddl-panel" id="auditSecContent"      data-testid="audit-sec-content" style="display:none"></div>

@@ -168,11 +168,35 @@ window.initPageTools = function () {
     viewports.sort((a, b) => a.w !== b.w ? a.w - b.w : a.h - b.h);
   }
 
+  function vpSvg(kind) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const paths = {
+      mobile:  ['M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z', 'M12 18h.01'],
+      tablet:  ['M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z', 'M12 17h.01'],
+      desktop: ['M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z', 'M8 21h8', 'M12 17v4'],
+      rotate:  ['M1 4v6h6', 'M3.51 15a9 9 0 1 0 2.13-9.36L1 10'],
+      remove:  ['M18 6L6 18', 'M6 6l12 12'],
+    };
+    (paths[kind] || paths.desktop).forEach(d => {
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', d);
+      svg.appendChild(p);
+    });
+    return svg;
+  }
+
   function renderViewportList() {
     const list = document.getElementById('vpPresetList');
     if (!list) return;
     sortViewports();
     const selectedCount = viewports.filter(v => v.selected).length;
+    const badge = document.getElementById('vpSelectedBadge');
+    if (badge) {
+      badge.textContent = selectedCount + ' / ' + VP_MAX_SELECTED;
+      badge.classList.toggle('has-sel', selectedCount > 0);
+    }
     list.innerHTML = '';
 
     viewports.forEach((vp, idx) => {
@@ -192,20 +216,30 @@ window.initPageTools = function () {
         await saveViewports(); renderViewportList();
       });
 
+      // Device icon
+      const devKind = vp.w < 640 ? 'mobile' : vp.w < 1024 ? 'tablet' : 'desktop';
+      const devBadge = document.createElement('span');
+      devBadge.className = 'vp-dev-icon';
+      devBadge.dataset.dev = devKind;
+      devBadge.title = devKind.charAt(0).toUpperCase() + devKind.slice(1) + ' preset';
+      devBadge.appendChild(vpSvg(devKind));
+
       // Editable name
       const nameIn = document.createElement('input');
+      nameIn.className = 'vp-name-in';
       nameIn.value = vp.name;
-      nameIn.style.cssText = 'flex:1;background:transparent;border:none;color:var(--text);font-family:monospace;font-size:9.5px;font-weight:700;outline:none;min-width:0;padding:0';
       nameIn.title = 'Click to edit name';
       nameIn.addEventListener('change', async () => {
         const v = nameIn.value.trim();
         if (v) { viewports[idx].name = v; await saveViewports(); renderViewportList(); }
       });
 
-      // Editable W
+      // Dimensions pill
+      const dimsWrap = document.createElement('div');
+      dimsWrap.className = 'vp-dims';
+
       const wIn = document.createElement('input');
-      wIn.type = 'number'; wIn.value = vp.w; wIn.min = 100; wIn.max = 3840;
-      wIn.style.cssText = 'width:44px;background:transparent;border:none;border-bottom:1px dotted var(--muted);color:var(--muted);font-family:monospace;font-size:9px;text-align:right;outline:none;padding:0';
+      wIn.type = 'number'; wIn.className = 'vp-dim-in'; wIn.value = vp.w; wIn.min = 100; wIn.max = 3840;
       wIn.title = 'Click to edit width';
       wIn.addEventListener('change', async () => {
         const v = parseInt(wIn.value);
@@ -213,41 +247,61 @@ window.initPageTools = function () {
       });
 
       const xSpan = document.createElement('span');
-      xSpan.textContent = '×'; xSpan.style.cssText = 'font-size:9px;color:var(--muted)';
+      xSpan.className = 'vp-dim-x';
+      xSpan.textContent = '×';
 
-      // Editable H
       const hIn = document.createElement('input');
-      hIn.type = 'number'; hIn.value = vp.h; hIn.min = 100; hIn.max = 2160;
-      hIn.style.cssText = 'width:44px;background:transparent;border:none;border-bottom:1px dotted var(--muted);color:var(--muted);font-family:monospace;font-size:9px;outline:none;padding:0';
+      hIn.type = 'number'; hIn.className = 'vp-dim-in'; hIn.value = vp.h; hIn.min = 100; hIn.max = 2160;
       hIn.title = 'Click to edit height';
       hIn.addEventListener('change', async () => {
         const v = parseInt(hIn.value);
         if (v >= 100) { viewports[idx].h = v; await saveViewports(); renderViewportList(); }
       });
 
+      dimsWrap.appendChild(wIn);
+      dimsWrap.appendChild(xSpan);
+      dimsWrap.appendChild(hIn);
+
+      // Rotate (swap W <-> H)
+      const rotBtn = document.createElement('button');
+      rotBtn.type = 'button';
+      rotBtn.className = 'vp-icon-act vp-item-rotate';
+      rotBtn.title = 'Rotate orientation (swap width & height)';
+      rotBtn.appendChild(vpSvg('rotate'));
+      rotBtn.addEventListener('click', async () => {
+        const tmp = viewports[idx].w;
+        viewports[idx].w = viewports[idx].h;
+        viewports[idx].h = tmp;
+        await saveViewports(); renderViewportList();
+      });
+
       // Delete button
-      const del = document.createElement('span');
-      del.className = 'vp-item-del'; del.textContent = '✕'; del.title = 'Remove';
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'vp-icon-act vp-item-del';
+      del.title = 'Remove viewport';
+      del.appendChild(vpSvg('remove'));
       del.addEventListener('click', async () => {
         viewports.splice(idx, 1);
         await saveViewports(); renderViewportList();
       });
 
       rowEl.appendChild(cb);
+      rowEl.appendChild(devBadge);
       rowEl.appendChild(nameIn);
-      rowEl.appendChild(wIn);
-      rowEl.appendChild(xSpan);
-      rowEl.appendChild(hIn);
+      rowEl.appendChild(dimsWrap);
+      rowEl.appendChild(rotBtn);
       rowEl.appendChild(del);
       list.appendChild(rowEl);
     });
-
-    // Count label
-    const info = document.createElement('div');
-    info.style.cssText = 'font-size:8.5px;color:var(--muted);padding:2px 4px;text-align:right';
-    info.textContent = selectedCount + ' of ' + VP_MAX_SELECTED + ' selected  ·  sorted by width';
-    list.appendChild(info);
   }
+
+  document.getElementById('vpResetBtn')?.addEventListener('click', async () => {
+    viewports = DEFAULT_VIEWPORTS.map(v => ({ ...v }));
+    await saveViewports();
+    renderViewportList();
+    toast('Viewport presets reset');
+  });
 
   // Add custom viewport
   document.getElementById('vpAddBtn')?.addEventListener('click', async () => {
