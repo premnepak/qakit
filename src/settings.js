@@ -101,6 +101,7 @@ function getVisibleTabs() {
 function _applyThemeSwitch(theme) {
   const isDark = theme === 'dark';
   document.body.classList.toggle('dark-theme', isDark);
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', isDark ? 'dark' : 'light');
 
   const lBtn = document.getElementById('themeLightBtn');
   const dBtn = document.getElementById('themeDarkBtn');
@@ -154,7 +155,7 @@ function renderSettingsPanel() {
 
   // settingTabsContainer — removed (no tab bar in Option 2)
   const container = document.getElementById('settingTabsContainer');
-  if (container) container.innerHTML = '';
+  if (container) container.replaceChildren();
 }
 
 async function handleSaveSettings() {

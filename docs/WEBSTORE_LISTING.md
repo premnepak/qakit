@@ -111,7 +111,7 @@ Alternatively, you can use the raw GitHub URL:
 
 - [ ] Manifest v3 — verified
 - [ ] Description ≤ 132 chars — verified (123)
-- [ ] All 12 web-accessible-resources present — verified
+- [ ] All 16 web-accessible-resources present — verified
 - [ ] Icons 16×16, 48×48, 128×128 PNG — verified
 - [ ] Screenshot uploaded (1280×800)
 - [ ] Small promo tile uploaded (440×280)

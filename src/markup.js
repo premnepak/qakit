@@ -629,7 +629,7 @@
         const sel = shapes[selectedIdx];
         const hh = hitHandle(sel, p.x, p.y);
         if (hh !== null) {
-          dragState = { mode: 'handle', handleIdx: hh.handleIdx, startP: p, origShape: JSON.parse(JSON.stringify(sel)) };
+          dragState = { mode: 'handle', handleIdx: hh.handleIdx, startP: p, origShape: structuredClone(sel) };
           return;
         }
       }
@@ -640,7 +640,7 @@
       }
       if (found !== null) {
         selectedIdx = found;
-        dragState = { mode: 'move', startP: p, origShape: JSON.parse(JSON.stringify(shapes[found])) };
+        dragState = { mode: 'move', startP: p, origShape: structuredClone(shapes[found]) };
       } else {
         selectedIdx = null;
         dragState = null;
@@ -738,7 +738,7 @@
       // Only record history if something actually moved
       const changed = JSON.stringify(s) !== JSON.stringify(origShape);
       if (changed) {
-        history.push({ kind: 'move', idx: selectedIdx, oldShape: origShape, newShape: JSON.parse(JSON.stringify(s)) });
+        history.push({ kind: 'move', idx: selectedIdx, oldShape: origShape, newShape: structuredClone(s) });
         redoStack = [];
         updateUndoRedo();
       }
@@ -864,7 +864,11 @@
       }
     };
     const onKey = (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); commit(); }
+      if (e.key === 'Enter') {
+        if (e.isComposing || e.keyCode === 229) return;
+        e.preventDefault();
+        commit();
+      }
       else if (e.key === 'Escape') {
         textInput.value = ''; commit();
       }

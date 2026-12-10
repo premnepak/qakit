@@ -1365,9 +1365,62 @@ function setAuditLoading(loading) {
 
 function showAuditError(msg) {
   const el = document.getElementById('auditContent');
-  if (el) el.innerHTML = '<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-text">' + msg + '</div></div>';
+  if (el) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    const icon = document.createElement('div');
+    icon.className = 'empty-icon';
+    icon.textContent = '⚠️';
+    const text = document.createElement('div');
+    text.className = 'empty-text';
+    text.textContent = String(msg ?? '');
+    empty.append(icon, text);
+    el.replaceChildren(empty);
+  }
   const hdr = document.getElementById('auditPageHeader');
   if (hdr) hdr.style.display = 'none';
+}
+
+async function appendAuditAiSummaryButton(hdr, data) {
+  if (typeof LanguageModel === 'undefined' || !hdr) return;
+  try {
+    const avail = await LanguageModel.availability();
+    if (avail !== 'available' && avail !== 'downloadable' && avail !== 'downloading') return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn-ghost';
+    btn.style.cssText = 'margin-top:5px;font-size:9px;padding:2px 7px';
+    btn.textContent = '✨ Local AI Summary';
+    const out = document.createElement('div');
+    out.style.cssText = 'display:none;margin-top:5px;padding:6px 8px;border-radius:6px;background:var(--surface);border:1px solid var(--border);font-size:10px;line-height:1.45;color:var(--text);white-space:pre-wrap';
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      btn.textContent = '✨ Summarizing locally…';
+      out.style.display = 'block';
+      out.textContent = '';
+      try {
+        const session = await LanguageModel.create({
+          systemPrompt: 'You are a concise QA engineer. Summarize the page audit issues in 3 short bullet points.',
+        });
+        const brokenLinks = (data.linkResults || []).filter(l => !l.ok && !l.inconclusive).length;
+        const brokenImgs = (data.images || []).length;
+        const a11yCount = (data.a11y || []).length;
+        const spellingCount = (data.spelling || []).length;
+        const prompt = `URL: ${auditPageInfo?.url || 'unknown'}\nBroken links: ${brokenLinks}\nBroken/missing-alt images: ${brokenImgs}\nA11y issues: ${a11yCount}\nSpelling flags: ${spellingCount}`;
+        const stream = session.promptStreaming(prompt);
+        for await (const chunk of stream) {
+          out.textContent += chunk;
+        }
+        session.destroy?.();
+      } catch (err) {
+        out.textContent = 'Could not generate local summary: ' + (err?.message || String(err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ Local AI Summary';
+      }
+    });
+    hdr.append(btn, out);
+  } catch (_) {}
 }
 
 function renderAuditResults(data) {
@@ -1384,10 +1437,17 @@ function renderAuditResults(data) {
   const hdr = document.getElementById('auditPageHeader');
   if (hdr && auditPageInfo) {
     hdr.style.display = 'block';
-    hdr.innerHTML =
-      '<div class="audit-page-title">' + (auditPageInfo.title || 'Untitled') + '</div>' +
-      '<div class="audit-page-url">' + auditPageInfo.url + '</div>' +
-      '<div class="audit-page-ts">Scanned: ' + new Date(auditPageInfo.ts).toLocaleString('en-AU') + (auditResults?.spellEngine ? ' · Spell: ' + auditResults.spellEngine : '') + '</div>';
+    const titleEl = document.createElement('div');
+    titleEl.className = 'audit-page-title';
+    titleEl.textContent = auditPageInfo.title || 'Untitled';
+    const urlEl = document.createElement('div');
+    urlEl.className = 'audit-page-url';
+    urlEl.textContent = auditPageInfo.url || '';
+    const tsEl = document.createElement('div');
+    tsEl.className = 'audit-page-ts';
+    tsEl.textContent = 'Scanned: ' + new Date(auditPageInfo.ts).toLocaleString('en-AU') + (auditResults?.spellEngine ? ' · Spell: ' + auditResults.spellEngine : '');
+    hdr.replaceChildren(titleEl, urlEl, tsEl);
+    appendAuditAiSummaryButton(hdr, data);
   }
 
   const redirectCount = allLinks.filter(l => l.ok && l.redirected).length;
@@ -2331,7 +2391,7 @@ async function renderAuditHistory() {
   }
 
   // Sort newest first
-  const sorted = [...runs].reverse();
+  const sorted = runs.toReversed();
   let html = '<div class="audit-section-title">📊 History for this URL (' + sorted.length + ' run' + (sorted.length === 1 ? '' : 's') + ')</div>';
   html += '<div style="padding:4px 10px;font-size:8.5px;color:var(--muted)">Click a run to see trend arrows vs current</div>';
   sorted.forEach((run, idx) => {

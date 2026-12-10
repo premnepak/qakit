@@ -11,6 +11,18 @@
 - **Current version:** 2.0.0 (1.0.2 was reverted on CWS, resubmitted as 1.0.3)
 - **Documentation:** `docs/`
 - **Tech stack:** Vanilla JavaScript (no framework), Chrome Extension APIs (v3), HTML, CSS
+- **Browser Support:** Chrome Extension (Manifest V3) — target modern Chromium; Baseline Widely & Newly Available features supported in Chrome are safe to use without Safari/Firefox polyfills.
+
+## 🧭 Modern Web Guidance & Chrome Extensions AI Workflow
+
+Before implementing or updating HTML, CSS, or client-side JS (modals/dialogs, forms, dark mode, accessibility, DOM updates, Chrome Extension MV3 APIs):
+1. Search & retrieve up-to-date platform guidance via [Modern Web Guidance](https://developer.chrome.com/docs/extensions/ai/build-with-ai#modern_web_guidance):
+   ```bash
+   npx -y modern-web-guidance@latest search "<2-5 word query>"
+   npx -y modern-web-guidance@latest retrieve "<guide-id>"
+   ```
+2. Follow Manifest V3 best practices (`async`/`await`, `chrome.storage` instead of global SW state, no `eval()`/`innerHTML = ''`, `replaceChildren()`, `structuredClone()`, `TextDecoder`, IME-safe `Enter` handlers).
+3. Use `npx -y modern-web-guidance@latest legacy-scan src --json` only for periodic legacy audits (verify findings against `keepWhen`/`dropWhen` before editing; e.g., `analytics-interceptor.js` intentionally uses `JSON.parse(JSON.stringify(...))` to strip non-serializable page-script functions/DOM nodes).
 
 ## 🚨 Critical rules — DO NOT BREAK
 

@@ -130,7 +130,7 @@ window.initTime = function () {
   function renderEpochOutput(ms) {
     const out = document.getElementById('epochResult');
     if (!out) return;
-    if (ms == null || isNaN(ms)) { out.innerHTML = ''; return; }
+    if (ms == null || isNaN(ms)) { out.replaceChildren(); return; }
     const d = new Date(ms);
     const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const localStr = new Intl.DateTimeFormat('en-AU', {
@@ -169,7 +169,7 @@ window.initTime = function () {
     const raw = document.getElementById('humanDateInput')?.value;
     const out = document.getElementById('humanResult');
     if (!out) return;
-    if (!raw) { out.innerHTML = ''; return; }
+    if (!raw) { out.replaceChildren(); return; }
     const ms = new Date(raw).getTime();
     if (isNaN(ms)) {
       out.innerHTML = '<div class="epoch-out-row" style="color:var(--warn)">Invalid date</div>';

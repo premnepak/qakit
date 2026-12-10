@@ -573,7 +573,7 @@ async function applyDnrRules(addRules) {
     console.log('[QAKit] DNR dynamic rules applied:', (addRules || []).length);
   } catch (e) {
     console.warn('[QAKit] Could not apply DNR rules:', e.message);
-    throw new Error('Could not apply network rules: ' + e.message);
+    throw new Error('Could not apply network rules: ' + e.message, { cause: e });
   }
 }
 
@@ -649,10 +649,21 @@ function loadUnifiedScriptUrl(sourceUrl, language) {
   });
 }
 
+async function isUserScriptsAvailable() {
+  try {
+    if (!chrome.userScripts) return false;
+    await chrome.userScripts.getScripts();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function syncUnifiedUserScripts(rules) {
   const scripts = (rules || []).filter(rule => rule.type === 'insert-scripts');
-  if (!scripts.length && !chrome.userScripts) return;
-  if (!chrome.userScripts) throw new Error('Enable the User Scripts permission and the Allow User Scripts setting in chrome://extensions.');
+  const available = await isUserScriptsAvailable();
+  if (!scripts.length && !available) return;
+  if (!available) throw new Error('Enable the User Scripts permission and the Allow User Scripts setting in chrome://extensions.');
 
   const registrations = scripts.map(rule => {
     const matchPattern = String(rule.source?.urlPattern || '').trim();
@@ -864,7 +875,7 @@ async function idbGetMarkupImage(id) {
 }
 
 function storeMarkupImage(id, dataUrl, prefix) {
-  const entry = { dataUrl, prefix: prefix || 'qakit-screenshot' };
+  const entry = { dataUrl, prefix: prefix || 'qakit-screenshot', createdAt: Date.now() };
   _markupImages.set(id, entry);
   setTimeout(() => _markupImages.delete(id), MARKUP_TTL_MS);
   const idbPromise = idbPutMarkupImage(id, entry);
@@ -877,12 +888,20 @@ function storeMarkupImage(id, dataUrl, prefix) {
 async function loadMarkupImage(id) {
   if (!id) return null;
   const memEntry = _markupImages.get(id);
-  if (memEntry) return memEntry;
+  if (memEntry) {
+    if (!memEntry.createdAt || Date.now() - memEntry.createdAt <= MARKUP_TTL_MS) return memEntry;
+    _markupImages.delete(id);
+  }
   const idbEntry = await idbGetMarkupImage(id);
   if (idbEntry) return idbEntry;
   try {
     const result = await _sessionStorage.get(id);
-    return result[id] || null;
+    const sessEntry = result[id] || null;
+    if (sessEntry?.createdAt && Date.now() - sessEntry.createdAt > MARKUP_TTL_MS) {
+      _sessionStorage.remove(id).catch(() => {});
+      return null;
+    }
+    return sessEntry;
   } catch (_) {
     return null;
   }
@@ -1543,19 +1562,23 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     chrome.storage.local.remove(['events', 'paused']);
     chrome.action.setBadgeText({ text: '' });
     sendResponse({ ok: true });
-    return true;
+    return;
   }
 
   if (msg.action === 'INJECT_SPELL') {
     const extensionPage = sender.url?.startsWith(chrome.runtime.getURL(''));
     const tabId = extensionPage ? (msg.tabId || sender.tab?.id) : (sender.tab?.id || msg.tabId);
-    injectSpellBundle(tabId).then(() => sendResponse({ ok: true }));
+    injectSpellBundle(tabId)
+      .then(() => sendResponse({ ok: true }))
+      .catch(e => sendResponse({ ok: false, error: e?.message || String(e) }));
     return true;
   }
 
   // Re-inject analytics interceptor on current tab (called from Settings save)
   if (msg.action === 'REFRESH_ENV_MARKERS') {
-    refreshAllEnvMarkers().then(() => sendResponse({ ok: true }));
+    refreshAllEnvMarkers()
+      .then(() => sendResponse({ ok: true }))
+      .catch(e => sendResponse({ ok: false, error: e?.message || String(e) }));
     return true;
   }
 
@@ -1812,40 +1835,62 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     captureFullPage(tabId)
       .then(result => processFullPageCapture(tabId, result))
       .catch(e => console.warn('[QAKit] full-page tile capture failed:', e.message));
-    return true;
+    return;
   }
 
   // Store screenshot captured BEFORE popup closes — used when region selection arrives
   if (msg.action === 'STORE_REGION_SCREENSHOT') {
     state.storedRegionScreenshot = msg.dataUrl || null;
     state.pendingRegionTabId     = msg.tabId   || sender.tab?.id || null;
+    _sessionStorage.set({
+      qakit_pending_region_capture: {
+        dataUrl: state.storedRegionScreenshot,
+        tabId: state.pendingRegionTabId,
+      },
+    }).catch(() => {});
     sendResponse({ ok: true });
     return;
   }
 
   // Region selection: user has finished drawing — crop the stored screenshot
   if (msg.action === 'REGION_SELECTED') {
-    const tabId  = sender.tab?.id || state.pendingRegionTabId;
-    const stored = state.storedRegionScreenshot;
-    state.storedRegionScreenshot = null;
-    state.pendingRegionTabId     = null;
+    (async () => {
+      let tabId  = sender.tab?.id || state.pendingRegionTabId;
+      let stored = state.storedRegionScreenshot;
+      if (!stored || !tabId) {
+        try {
+          const saved = (await _sessionStorage.get('qakit_pending_region_capture')).qakit_pending_region_capture;
+          if (saved) {
+            tabId = tabId || saved.tabId;
+            stored = stored || saved.dataUrl;
+          }
+        } catch (_) {}
+      }
+      state.storedRegionScreenshot = null;
+      state.pendingRegionTabId     = null;
+      _sessionStorage.remove('qakit_pending_region_capture').catch(() => {});
 
-    if (!tabId) {
-      console.warn('[QAKit] REGION_SELECTED: no tabId');
-      sendResponse({ ok: false });
-      return;
-    }
+      if (!tabId) {
+        console.warn('[QAKit] REGION_SELECTED: no tabId');
+        sendResponse({ ok: false });
+        return;
+      }
 
-    if (stored) {
-      // Crop + inject toast; keep channel open so SW stays alive until toast is shown
-      processRegionCapture(tabId, stored, msg.rect).then(() => sendResponse({ ok: true }));
-      return true;
-    } else {
-      // Fallback: try to capture now (may fail in Chrome if window lost focus)
-      processRegionCaptureWithDelay(tabId, msg.rect, 300);
-      sendResponse({ ok: true });
-      return;
-    }
+      if (stored) {
+        // Crop + inject toast; keep channel open so SW stays alive until toast is shown
+        try {
+          await processRegionCapture(tabId, stored, msg.rect);
+          sendResponse({ ok: true });
+        } catch (e) {
+          sendResponse({ ok: false, error: e?.message || String(e) });
+        }
+      } else {
+        // Fallback: try to capture now (may fail in Chrome if window lost focus)
+        processRegionCaptureWithDelay(tabId, msg.rect, 300);
+        sendResponse({ ok: true });
+      }
+    })();
+    return true;
   }
 
   // Element selection: pagescripts.js dispatched __qkitElementSelected with
@@ -1853,27 +1898,43 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   // crop math is identical — rect x/y/w/h in device pixels against a stored
   // visible-tab PNG).
   if (msg.action === 'ELEMENT_SELECTED') {
-    const tabId  = sender.tab?.id || state.pendingRegionTabId;
-    const stored = state.storedRegionScreenshot;
-    state.storedRegionScreenshot = null;
-    state.pendingRegionTabId     = null;
+    (async () => {
+      let tabId  = sender.tab?.id || state.pendingRegionTabId;
+      let stored = state.storedRegionScreenshot;
+      if (!stored || !tabId) {
+        try {
+          const saved = (await _sessionStorage.get('qakit_pending_region_capture')).qakit_pending_region_capture;
+          if (saved) {
+            tabId = tabId || saved.tabId;
+            stored = stored || saved.dataUrl;
+          }
+        } catch (_) {}
+      }
+      state.storedRegionScreenshot = null;
+      state.pendingRegionTabId     = null;
+      _sessionStorage.remove('qakit_pending_region_capture').catch(() => {});
 
-    if (!tabId) {
-      console.warn('[QAKit] ELEMENT_SELECTED: no tabId');
-      sendResponse({ ok: false });
-      return;
-    }
+      if (!tabId) {
+        console.warn('[QAKit] ELEMENT_SELECTED: no tabId');
+        sendResponse({ ok: false });
+        return;
+      }
 
-    if (stored) {
-      processRegionCapture(tabId, stored, msg.rect).then(() => sendResponse({ ok: true }));
-      return true;
-    } else {
-      // Shouldn't happen — context-menu handler pre-captures before launching
-      // the picker. Fallback to late capture with a delay.
-      processRegionCaptureWithDelay(tabId, msg.rect, 300);
-      sendResponse({ ok: true });
-      return;
-    }
+      if (stored) {
+        try {
+          await processRegionCapture(tabId, stored, msg.rect);
+          sendResponse({ ok: true });
+        } catch (e) {
+          sendResponse({ ok: false, error: e?.message || String(e) });
+        }
+      } else {
+        // Shouldn't happen — context-menu handler pre-captures before launching
+        // the picker. Fallback to late capture with a delay.
+        processRegionCaptureWithDelay(tabId, msg.rect, 300);
+        sendResponse({ ok: true });
+      }
+    })();
+    return true;
   }
 
   // Legacy: kept for keyboard shortcut path

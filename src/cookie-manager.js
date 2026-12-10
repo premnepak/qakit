@@ -81,7 +81,7 @@ function renderCookies(cookies, errorMsg) {
     countEl.textContent = errorMsg ? '0 / 0' : (filtered.length + ' / ' + allCookies.length);
   }
 
-  container.innerHTML = '';
+  container.replaceChildren();
 
   if (errorMsg) {
     container.innerHTML = '<div class="empty"><div class="empty-icon">🍪</div><div class="empty-text">' + escapeCookieHtml(errorMsg) + '</div></div>';

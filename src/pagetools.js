@@ -197,7 +197,7 @@ window.initPageTools = function () {
       badge.textContent = selectedCount + ' / ' + VP_MAX_SELECTED;
       badge.classList.toggle('has-sel', selectedCount > 0);
     }
-    list.innerHTML = '';
+    list.replaceChildren();
 
     viewports.forEach((vp, idx) => {
       const rowEl = document.createElement('div');

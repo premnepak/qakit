@@ -535,7 +535,7 @@ function applyTextOverlay() {
 function clearTextOverlay() {
   const ta = document.getElementById('qdTextArea');
   const overlay = document.getElementById('qdTextOverlay');
-  if (overlay) overlay.innerHTML = '';
+  if (overlay) overlay.replaceChildren();
   if (ta) ta.classList.remove('colorised');
 }
 function syncTextScroll() {
@@ -620,6 +620,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }, 200));
     searchInp.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
+        if (e.isComposing || e.keyCode === 229) return;
         if (e.shiftKey) gotoPrevMatch(); else gotoNextMatch();
         e.preventDefault();
       }

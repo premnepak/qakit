@@ -202,7 +202,7 @@ function recordMockIntercept(entry) {
 
 function renderNetLog() {
   const log = document.getElementById('netLog');
-  log.innerHTML = '';
+  log.replaceChildren();
   if (netLog.length === 0) {
     log.innerHTML = '<div class="net-log-empty">No intercepted requests yet</div>';
     return;

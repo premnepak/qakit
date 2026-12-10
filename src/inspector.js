@@ -1135,14 +1135,16 @@
         '</div>';
       });
       // Note for anchored selectors
+      const escAttr = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       const bestC = top[0];
       if (bestC && bestC.anchor) {
-        html += '<div style="font-size:11px;color:rgba(255,255,255,.7);margin:2px 0 0 2px">↑ anchored on ancestor [' + bestC.anchor + '=…]</div>';
+        html += '<div style="font-size:11px;color:rgba(255,255,255,.7);margin:2px 0 0 2px">↑ anchored on ancestor [' + escAttr(bestC.anchor) + '=…]</div>';
       }
     }
     // Inherited test-attr note when present and not already shown via anchor
     if (attrs.locatorInherited && attrs.locatorInheritedTag && !(candidates[0] && candidates[0].anchor)) {
-      html += '<div style="font-size:11px;color:rgba(255,255,255,.7);margin:1px 0 0 2px">↑ parent has ' + attrs.locatorInheritedTag + '</div>';
+      const escAttr = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      html += '<div style="font-size:11px;color:rgba(255,255,255,.7);margin:1px 0 0 2px">↑ parent has ' + escAttr(attrs.locatorInheritedTag) + '</div>';
     }
     html += '</div>';
 
@@ -1668,10 +1670,11 @@
       '</div>';
     }
 
+    const escSpacing = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     spacingPanel.innerHTML =
       // Header
       '<div class="__q-panel-drag" title="Drag to move" style="pointer-events:auto;cursor:grab;touch-action:none;user-select:none;background:rgba(130,100,255,.22);border-bottom:1px solid rgba(130,100,255,.35);padding:6px 10px;font-size:12.5px;color:#c9bbff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' +
-        '&lt;' + s.tag + (s.testId ? ' ' + s.testId : '') + '&gt;' +
+        '&lt;' + escSpacing(s.tag) + (s.testId ? ' ' + escSpacing(s.testId) : '') + '&gt;' +
       '</div>' +
       '<div style="padding:8px 10px;display:flex;flex-direction:column;gap:4px;">' +
         // Size

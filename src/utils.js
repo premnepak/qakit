@@ -205,8 +205,9 @@ window.initUtils = function () {
 
   b64DecodeBtn?.addEventListener('click', () => {
     try {
-      const decoded = atob(b64Input.value.replace(/\s/g, ''));
-      b64Output.value = decodeURIComponent(escape(decoded));
+      const binary = atob(b64Input.value.replace(/\s/g, ''));
+      const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+      b64Output.value = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     } catch (e) { b64Output.value = 'Error: invalid Base64 input'; }
   });
 

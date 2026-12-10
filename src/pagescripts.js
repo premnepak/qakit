@@ -462,8 +462,14 @@
     // Header bar
     const bar = document.createElement('div');
     bar.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 14px;background:' + CARD + ';border-bottom:1px solid ' + BORD + ';flex-shrink:0';
-    bar.innerHTML = '<span style="font-size:13px;font-weight:700;color:#fff">📐 Responsive Viewports</span>' +
-      '<span style="font-size:10px;color:' + MUT + ';flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + url + '">' + url.replace(/^https?:\/\//, '') + '</span>';
+    const barTitle = document.createElement('span');
+    barTitle.style.cssText = 'font-size:13px;font-weight:700;color:#fff';
+    barTitle.textContent = '📐 Responsive Viewports';
+    const barUrl = document.createElement('span');
+    barUrl.style.cssText = 'font-size:10px;color:' + MUT + ';flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    barUrl.title = url;
+    barUrl.textContent = url.replace(/^https?:\/\//, '');
+    bar.replaceChildren(barTitle, barUrl);
     host.appendChild(bar);
 
     const btnClose = document.createElement('button');
@@ -702,18 +708,19 @@
 
     // Position badge near cursor (below + right, clamped to viewport)
     const vw = window.innerWidth, vh = window.innerHeight;
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     _selectorBadge.innerHTML =
       '<div style="background:rgba(10,110,80,.18);border-bottom:1px solid rgba(10,110,80,.3);padding:4px 9px;font-size:9px;color:rgba(10,200,120,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
-        '&lt;' + tag + (el.id ? ' id="' + el.id + '"' : '') + '&gt;' +
+        '&lt;' + esc(tag) + (el.id ? ' id="' + esc(el.id) + '"' : '') + '&gt;' +
       '</div>' +
       '<div style="padding:6px 9px;display:flex;flex-direction:column;gap:4px">' +
         '<div style="display:flex;gap:5px;align-items:center">' +
           '<span style="color:rgba(255,255,255,.4);font-size:9px;width:36px;flex-shrink:0">CSS</span>' +
-          '<code style="color:#a5f3c0;font-size:9.5px;word-break:break-all;flex:1;cursor:pointer" id="__qkit-css-val">' + css + '</code>' +
+          '<code style="color:#a5f3c0;font-size:9.5px;word-break:break-all;flex:1;cursor:pointer" id="__qkit-css-val">' + esc(css) + '</code>' +
         '</div>' +
         '<div style="display:flex;gap:5px;align-items:center">' +
           '<span style="color:rgba(255,255,255,.4);font-size:9px;width:36px;flex-shrink:0">XPath</span>' +
-          '<code style="color:#fde68a;font-size:9.5px;word-break:break-all;flex:1;cursor:pointer" id="__qkit-xpath-val">' + xpath + '</code>' +
+          '<code style="color:#fde68a;font-size:9.5px;word-break:break-all;flex:1;cursor:pointer" id="__qkit-xpath-val">' + esc(xpath) + '</code>' +
         '</div>' +
         '<div style="font-size:8px;color:rgba(255,255,255,.3);text-align:right;margin-top:1px">Click to copy CSS · Right-click to copy XPath</div>' +
       '</div>';

@@ -84,6 +84,7 @@
   function applyTheme(theme) {
     const isDark = theme === 'dark';
     document.body.classList.toggle('dark-theme', isDark);
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', isDark ? 'dark' : 'light');
     if (themeBtn) {
       setThemeIcon(isDark);
       themeBtn.title = isDark ? 'Switch to light theme' : 'Switch to dark theme';

@@ -145,7 +145,7 @@ async function renderEnvMarkerPanel() {
   const list = document.getElementById('envmarkerList');
   if (!list) return;
   const envs = await loadEnvs();
-  list.innerHTML = '';
+  list.replaceChildren();
   if (envs.length === 0) {
     list.innerHTML = '<div class="empty" style="padding:20px 12px"><div class="empty-icon">🏷</div><div class="empty-text">No environments configured. Click "+ Add" above.</div></div>';
     return;
@@ -170,7 +170,7 @@ async function renderEnvMarkerPanel() {
           '<span class="env-row-pattern" style="max-width:100%;color:var(--muted);font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + escHtml(env.pattern) + '">' + escHtml(env.pattern) + '</span>' +
         '</span>' +
         '<span class="env-variant-pill">' + escHtml(env.variant || 'bar') + '</span>' +
-        '<span class="env-row-swatch" style="display:inline-block;width:18px;height:18px;border-radius:5px;border:1px solid rgba(0,0,0,.12);background:' + env.color + ';opacity:' + (opacityVal/100) + ';flex-shrink:0" title="Color"></span>' +
+        '<span class="env-row-swatch" style="display:inline-block;width:18px;height:18px;border-radius:5px;border:1px solid rgba(0,0,0,.12);background:' + escHtml(env.color) + ';opacity:' + (opacityVal/100) + ';flex-shrink:0" title="Color"></span>' +
         '<span class="env-row-toggle" style="color:var(--muted);font-size:11px;flex-shrink:0;width:12px;text-align:center">' + (env._expanded ? '▾' : '▸') + '</span>' +
         '<button class="btn-ghost env-delete" data-testid="env-delete" style="padding:2px 5px;font-size:9px;color:var(--warn);border-color:var(--warn);flex-shrink:0" title="Delete" aria-label="Delete environment">' +
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>' +

@@ -70,7 +70,7 @@ function renderHeaderRules() {
     return;
   }
 
-  container.innerHTML = '';
+  container.replaceChildren();
   headerRules.forEach((rule, idx) => {
     const card = document.createElement('div');
     card.className = 'net-rule-card';

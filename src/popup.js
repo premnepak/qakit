@@ -474,7 +474,7 @@ function updateFooterVisibility() {
 async function renderDDL() {
   await restoreAnalyticsFilters();
   const list = document.getElementById('ddlList');
-  list.innerHTML = '';
+  list.replaceChildren();
 
   const scoped = getScopedAnalyticsEvents();
 
@@ -646,7 +646,7 @@ async function renderDDL() {
 function renderConsoleErrors() {
   const list = document.getElementById('consoleList');
   if (!list) return;
-  list.innerHTML = '';
+  list.replaceChildren();
 
   // Update header label with configured paths
   const labelEl = document.getElementById('consolePathsLabel');
@@ -659,7 +659,7 @@ function renderConsoleErrors() {
 
   if (errors.length === 0) {
     const paths = (typeof getSettings === 'function') ? (getSettings().consolePaths || '/scripts/,/blocks/') : '/scripts/,/blocks/';
-    list.innerHTML = '<div class="empty"><div class="empty-icon">🖥</div><div class="empty-text">No console errors from configured paths yet<br><span style="font-size:9px;opacity:.6">' + paths + '</span></div></div>';
+    list.innerHTML = '<div class="empty"><div class="empty-icon">🖥</div><div class="empty-text">No console errors from configured paths yet<br><span style="font-size:9px;opacity:.6">' + escapeHtml(paths) + '</span></div></div>';
     return;
   }
 
@@ -979,7 +979,7 @@ let _lastLSData = {};
 function renderLSCards(ls, tabId, currentUrl) {
   _lastLSData = ls || {};
   const container = document.getElementById('lsContent');
-  container.innerHTML = '';
+  container.replaceChildren();
 
   // Update origin label in header (Fix 17b)
   const originEl = document.getElementById('lsOrigin');
@@ -1046,7 +1046,7 @@ function renderLSCards(ls, tabId, currentUrl) {
     function renderBody() {
       const tmp = document.createElement('div');
       tmp.innerHTML = buildCardBody(key, info);
-      bodyEl.innerHTML = '';
+      bodyEl.replaceChildren();
       if (tmp.firstElementChild) bodyEl.appendChild(tmp.firstElementChild);
       rebindCardEvents(row, key);
       bodyRendered = true;
@@ -1607,7 +1607,7 @@ function updateHomePanel() {
       alertsEl.style.display = 'flex';
     } else {
       alertsEl.style.display = 'none';
-      alertsEl.innerHTML = '';
+      alertsEl.replaceChildren();
     }
   }
 
@@ -2551,7 +2551,7 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
       else if (mode === 'regex') count = (pat.match(/\((?!\?:)/g) || []).length;
       count = Math.min(count, 6);
       if (!count) {
-        chipsEl.innerHTML = '';
+        chipsEl.replaceChildren();
         return;
       }
       chipsEl.innerHTML =
@@ -2759,7 +2759,7 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
         if (outputBox && groupsEl && resolvedEl) {
           outputBox.hidden = !res.matched;
           if (res.matched) {
-            groupsEl.innerHTML = '';
+            groupsEl.replaceChildren();
             resolvedEl.textContent = res.resolvedUrl ? ('→ ' + res.resolvedUrl) : 'Enter a parameter name to preview output';
           }
         }
@@ -2832,32 +2832,30 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
   }
 }
 
+async function isUserScriptsAvailable() {
+  try {
+    if (!chrome.userScripts) return false;
+    await chrome.userScripts.getScripts();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function requestUserScriptsAccess() {
-  if (!chrome.userScripts) {
-    let hasPerm = false;
-    if (chrome.permissions?.contains) {
-      try {
-        hasPerm = await chrome.permissions.contains({ permissions: ['userScripts'] });
-      } catch (_) {}
-    }
-    if (!hasPerm && chrome.permissions?.request) {
-      try {
-        const granted = await chrome.permissions.request({ permissions: ['userScripts'] });
-        if (!granted) {
-          throw new Error('Enable the User Scripts permission and the Allow User Scripts setting on the QAKit details page in chrome://extensions.');
-        }
-      } catch (_) {
-        // Ignore if userScripts is already a required manifest permission
+  if (!chrome.userScripts && chrome.permissions?.request) {
+    try {
+      const granted = await chrome.permissions.request({ permissions: ['userScripts'] });
+      if (!granted) {
+        throw new Error('Enable the User Scripts permission and the Allow User Scripts setting on the QAKit details page in chrome://extensions.');
       }
-    }
-    if (!chrome.userScripts) {
-      throw new Error('Turn on Allow User Scripts for QAKit in chrome://extensions, then try again.');
+    } catch (error) {
+      if (error?.message?.includes('Enable the User Scripts permission')) throw error;
+      // Ignore if userScripts is already a required manifest permission
     }
   }
-  try {
-    await chrome.userScripts.getScripts();
-  } catch (error) {
-    throw new Error('Turn on Allow User Scripts for QAKit in chrome://extensions, then try again. ' + error.message);
+  if (!(await isUserScriptsAvailable())) {
+    throw new Error('Turn on Allow User Scripts for QAKit in chrome://extensions, then try again.');
   }
 }
 
@@ -5045,7 +5043,12 @@ if (!isRulesWindow) {
   } catch(e) {
     console.error('[QAKit] initPageTools failed:', e);
     const pt = document.getElementById('panel-pagetools');
-    if (pt) pt.innerHTML = '<div style="padding:20px;color:var(--warn);font-size:10px">⚠ Page Kit failed to load: ' + e.message + '</div>';
+    if (pt) {
+      const errDiv = document.createElement('div');
+      errDiv.style.cssText = 'padding:20px;color:var(--warn);font-size:10px';
+      errDiv.textContent = '⚠ Page Kit failed to load: ' + (e?.message || String(e));
+      pt.replaceChildren(errDiv);
+    }
   }
   if (typeof initNetworkMock   === 'function') initNetworkMock();
   if (typeof initPageAudit     === 'function') initPageAudit();

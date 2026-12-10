@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
 <title>QAKit v2.0.0</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@700;800&display=swap');
 
   /* ── Light theme (default) ── */
   :root {
+    color-scheme: light dark;
     --bg:           #f4f6f9;
     --surface:      #ffffff;
     --card:         #f0f4f8;
@@ -565,6 +567,7 @@
     position: absolute; top: 0; left: 0; right: 0; bottom: 0;
     display: flex; flex-direction: column;
     overflow: hidden;
+    overscroll-behavior: contain;
     /* Default: hidden off-screen to the right */
     transform: translateX(100%);
     transition: transform .22s cubic-bezier(.4,0,.2,1);
@@ -1186,6 +1189,8 @@
     background: var(--surface); border: 1px solid var(--border);
     border-radius: 14px; padding: 18px 20px; width: 370px;
     max-width: 100%; max-height: 90vh; overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
     display: flex; flex-direction: column; gap: 6px;
     box-shadow: 0 20px 44px rgba(15, 23, 42, 0.16), 0 2px 10px rgba(15, 23, 42, 0.06);
   }
@@ -5213,7 +5218,7 @@
 <div id="dlPermBanner" data-testid="dl-perm-banner" style="display:none;background:#0a2d20;border-bottom:1px solid rgba(0,229,160,.3);padding:7px 12px;align-items:center;gap:8px;font-size:11px;color:#8b949e;flex-shrink:0">
   <span style="flex:1;line-height:1.4">📥 <strong style="color:#e6edf3">Enable screenshot saving</strong> — your screenshots stay on your machine, nothing is transmitted.</span>
   <button id="dlPermEnableBtn" data-testid="dl-perm-enable-btn" style="background:#0a6e51;color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap">Enable Now</button>
-  <button id="dlPermDismissBtn" data-testid="dl-perm-dismiss-btn" style="background:none;border:none;color:#8b949e;font-size:16px;line-height:1;cursor:pointer;padding:0 2px" title="Dismiss">✕</button>
+  <button id="dlPermDismissBtn" data-testid="dl-perm-dismiss-btn" aria-label="Dismiss download permission banner" style="background:none;border:none;color:#8b949e;font-size:16px;line-height:1;cursor:pointer;padding:0 2px" title="Dismiss">✕</button>
 </div>
 
 <!-- Header -->
@@ -5248,24 +5253,24 @@
 
 <!-- Tabs — HIDDEN in Option 2 pure launcher (kept for JS compat) -->
 <div class="tabs" id="tabsBar" data-testid="tabs-bar" style="display:none">
-  <div class="tabs-scroll" id="tabsScroll">
-    <div class="tab active" data-tab="home" data-testid="tab-home">Home</div>
-    <div class="tab" data-tab="pagetools" data-testid="tab-pagetools">Page Kit</div>
-    <div class="tab" data-tab="audit" data-testid="tab-audit">Page Audit</div>
-    <div class="tab" data-tab="ddl" data-testid="tab-ddl">Analytics</div>
-    <div class="tab" data-tab="net" data-testid="tab-net">Net Mock</div>
-    <div class="tab" data-tab="rules" data-testid="tab-rules">Rules</div>
-    <div class="tab" data-tab="tools" data-testid="tab-tools">Tools</div>
+  <div class="tabs-scroll" id="tabsScroll" role="tablist" aria-label="QAKit Tools">
+    <div class="tab active" data-tab="home" data-testid="tab-home" role="tab" aria-selected="true" tabindex="0">Home</div>
+    <div class="tab" data-tab="pagetools" data-testid="tab-pagetools" role="tab" aria-selected="false" tabindex="-1">Page Kit</div>
+    <div class="tab" data-tab="audit" data-testid="tab-audit" role="tab" aria-selected="false" tabindex="-1">Page Audit</div>
+    <div class="tab" data-tab="ddl" data-testid="tab-ddl" role="tab" aria-selected="false" tabindex="-1">Analytics</div>
+    <div class="tab" data-tab="net" data-testid="tab-net" role="tab" aria-selected="false" tabindex="-1">Net Mock</div>
+    <div class="tab" data-tab="rules" data-testid="tab-rules" role="tab" aria-selected="false" tabindex="-1">Rules</div>
+    <div class="tab" data-tab="tools" data-testid="tab-tools" role="tab" aria-selected="false" tabindex="-1">Tools</div>
     <!-- Secondary tabs live in the overflow menu. popup.js shows/hides them
          based on visibleTabs settings. Marked data-overflow. -->
-    <div class="tab" data-tab="headers" data-testid="tab-headers" data-overflow="true" style="display:none">Headers</div>
-    <div class="tab" data-tab="ls"      data-testid="tab-ls" data-overflow="true" style="display:none">Storage</div>
-    <div class="tab" data-tab="time"    data-testid="tab-time" data-overflow="true" style="display:none">Time</div>
-    <div class="tab" data-tab="utils"   data-testid="tab-utils" data-overflow="true" style="display:none">Encode</div>
-    <div class="tab" data-tab="cookies" data-testid="tab-cookies" data-overflow="true" style="display:none">Cookies</div>
-    <div class="tab" data-tab="console" data-testid="tab-console" data-overflow="true" style="display:none">Console</div>
-    <div class="tab" data-tab="geo"     data-testid="tab-geo" data-overflow="true" style="display:none">Geo</div>
-    <div class="tab" data-tab="envmarker" data-testid="tab-envmarker" data-overflow="true" style="display:none">Env Marker</div>
+    <div class="tab" data-tab="headers" data-testid="tab-headers" data-overflow="true" role="tab" aria-selected="false" tabindex="-1" style="display:none">Headers</div>
+    <div class="tab" data-tab="ls"      data-testid="tab-ls" data-overflow="true" role="tab" aria-selected="false" tabindex="-1" style="display:none">Storage</div>
+    <div class="tab" data-tab="time"    data-testid="tab-time" data-overflow="true" role="tab" aria-selected="false" tabindex="-1" style="display:none">Time</div>
+    <div class="tab" data-tab="utils"   data-testid="tab-utils" data-overflow="true" role="tab" aria-selected="false" tabindex="-1" style="display:none">Encode</div>
+    <div class="tab" data-tab="cookies" data-testid="tab-cookies" data-overflow="true" role="tab" aria-selected="false" tabindex="-1" style="display:none">Cookies</div>
+    <div class="tab" data-tab="console" data-testid="tab-console" data-overflow="true" role="tab" aria-selected="false" tabindex="-1" style="display:none">Console</div>
+    <div class="tab" data-tab="geo"     data-testid="tab-geo" data-overflow="true" role="tab" aria-selected="false" tabindex="-1" style="display:none">Geo</div>
+    <div class="tab" data-tab="envmarker" data-testid="tab-envmarker" data-overflow="true" role="tab" aria-selected="false" tabindex="-1" style="display:none">Env Marker</div>
   </div>
   <div class="tab-more" id="tabMoreBtn" data-testid="tab-more-btn" title="More tabs">
     <span class="tab-more-dots">⋯</span>
@@ -5297,8 +5302,8 @@
     <span class="home-status-sep" id="homeStatGeoSep" style="display:none">·</span>
     <span class="home-status-item" id="homeStatGeo" data-testid="home-stat-geo" data-tab="geo"     style="display:none">📍 <span id="homeHintGeo" data-testid="home-hint-geo">—</span></span>
     <span class="home-status-actions">
-      <button id="homeExportBtn" data-testid="home-export-btn" title="Export event log as JSON" class="home-status-action-btn">⬇</button>
-      <button id="homeClearBtn"  data-testid="home-clear-btn" title="Clear all captured events" class="home-status-action-btn home-status-danger">🗑</button>
+      <button id="homeExportBtn" data-testid="home-export-btn" title="Export event log as JSON" aria-label="Export event log as JSON" class="home-status-action-btn">⬇</button>
+      <button id="homeClearBtn"  data-testid="home-clear-btn" title="Clear all captured events" aria-label="Clear all captured events" class="home-status-action-btn home-status-danger">🗑</button>
     </span>
   </div>
 
@@ -5502,8 +5507,8 @@
     <div id="ssAnnotateToolbar" data-testid="ss-annotate-toolbar" style="display:flex;gap:5px;align-items:center;padding:5px 8px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0">
       <button class="pt-tool-btn" id="ss-annotatePageBtn" data-testid="ss-annotate-page-btn" title="Open in-page annotation mode — draw on page then 📸 to capture" style="padding:5px 8px;font-size:9px">✏ Annotate Page</button>
       <span style="font-size:9px;color:var(--muted);flex:1">Draw on the page first, then capture.</span>
-      <button class="btn-ghost" id="ssUndoBtn" data-testid="ss-undo-btn" title="Undo last annotation stroke" style="font-size:9px;padding:3px 6px">↩</button>
-      <button class="btn-ghost" id="ssClearAnnotBtn" data-testid="ss-clear-annot-btn" title="Clear all annotations" style="font-size:9px;padding:3px 6px">✕</button>
+      <button class="btn-ghost" id="ssUndoBtn" data-testid="ss-undo-btn" title="Undo last annotation stroke" aria-label="Undo last annotation stroke" style="font-size:9px;padding:3px 6px">↩</button>
+      <button class="btn-ghost" id="ssClearAnnotBtn" data-testid="ss-clear-annot-btn" title="Clear all annotations" aria-label="Clear all annotations" style="font-size:9px;padding:3px 6px">✕</button>
     </div>
 
     <!-- Canvas area — scrollable, takes remaining space -->
@@ -5667,8 +5672,8 @@
         <div class="pt-ws-only pt-ls-title-wrap">
           <h2 id="lsWorkspaceTitle" data-testid="ls-workspace-title">Local Storage</h2>
           <div class="pt-subtab-bar" role="tablist">
-            <button class="pt-subtab active" id="lsTypeLocal" data-testid="ls-type-local"   data-store="local"   role="tab">Local Storage</button>
-            <button class="pt-subtab"        id="lsTypeSession" data-testid="ls-type-session" data-store="session" role="tab">Session Storage</button>
+            <button class="pt-subtab active" id="lsTypeLocal" data-testid="ls-type-local"   data-store="local"   role="tab" aria-selected="true">Local Storage</button>
+            <button class="pt-subtab"        id="lsTypeSession" data-testid="ls-type-session" data-store="session" role="tab" aria-selected="false">Session Storage</button>
           </div>
         </div>
         <!-- Header showing storage type + origin -->
@@ -5740,16 +5745,16 @@
 </div>
 
 <!-- Add/Edit Rule Modal (hidden by default) -->
-<div class="net-modal-overlay" id="netModalOverlay" data-testid="net-modal-overlay" style="display:none">
+<div class="net-modal-overlay" id="netModalOverlay" data-testid="net-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="netModalTitle" style="display:none">
   <div class="net-modal" data-testid="net-modal">
     <div class="net-modal-title" id="netModalTitle" data-testid="net-modal-title">New Mock Rule</div>
 
-    <label class="net-label">Rule Name</label>
+    <label class="net-label" for="netRuleName">Rule Name</label>
     <input class="net-input" id="netRuleName" data-testid="net-rule-name" placeholder="e.g. Mock flights API" />
 
-    <label class="net-label">URL Pattern</label>
+    <label class="net-label" for="netPattern">URL Pattern</label>
     <div class="net-match-row">
-      <select class="net-select" id="netMatchType" data-testid="net-match-type">
+      <select class="net-select" id="netMatchType" data-testid="net-match-type" aria-label="URL Match Type">
         <option value="contains">Contains</option>
         <option value="exact">Exact</option>
         <option value="regex">Regex</option>
@@ -5758,10 +5763,10 @@
       <input class="net-input" id="netPattern" data-testid="net-pattern" placeholder="e.g. /api/flights" style="flex:1" />
     </div>
 
-    <label class="net-label">Response Status</label>
+    <label class="net-label" for="netStatus">Response Status</label>
     <input class="net-input" id="netStatus" data-testid="net-status" type="number" value="200" style="width:100px" />
 
-    <label class="net-label">Response Body</label>
+    <label class="net-label" for="netBodyPaste">Response Body</label>
     <div class="net-body-tabs">
       <button class="net-body-tab active" data-bodytab="text" data-testid="net-body-tab-text">Paste JSON</button>
       <button class="net-body-tab" data-bodytab="file" data-testid="net-body-tab-file">Upload File</button>
@@ -5835,12 +5840,12 @@
   <div id="auditPageHeader" data-testid="audit-page-header" style="display:none;padding:6px 10px;border-bottom:1px solid var(--border);background:var(--card);flex-shrink:0"></div>
 
   <!-- Sub-tab bar -->
-  <div class="pt-subtab-bar" id="auditSubTabBar" data-testid="audit-subtab-bar" style="background:var(--tab-bg);display:none">
-    <button class="time-subtab pt-subtab active" data-auditsub="overview" data-testid="audit-subtab-overview"  style="flex:1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></button>
-    <button class="time-subtab pt-subtab"        data-auditsub="perf"      data-testid="audit-subtab-perf"     style="flex:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><span>Perf</span></button>
-    <button class="time-subtab pt-subtab"        data-auditsub="security"  data-testid="audit-subtab-security" style="flex:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Security</span></button>
-    <button class="time-subtab pt-subtab"        data-auditsub="a11y"      data-testid="audit-subtab-a11y"     style="flex:1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M4 9h16m-8 0v6l-3 6m6 0l-3-6"/></svg><span>A11y</span></button>
-    <button class="time-subtab pt-subtab"        data-auditsub="history"   data-testid="audit-subtab-history"  style="flex:1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>History</span></button>
+  <div class="pt-subtab-bar" id="auditSubTabBar" data-testid="audit-subtab-bar" role="tablist" aria-label="Audit sections" style="background:var(--tab-bg);display:none">
+    <button class="time-subtab pt-subtab active" data-auditsub="overview" data-testid="audit-subtab-overview"  role="tab" aria-selected="true" style="flex:1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></button>
+    <button class="time-subtab pt-subtab"        data-auditsub="perf"      data-testid="audit-subtab-perf"     role="tab" aria-selected="false" style="flex:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><span>Perf</span></button>
+    <button class="time-subtab pt-subtab"        data-auditsub="security"  data-testid="audit-subtab-security" role="tab" aria-selected="false" style="flex:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Security</span></button>
+    <button class="time-subtab pt-subtab"        data-auditsub="a11y"      data-testid="audit-subtab-a11y"     role="tab" aria-selected="false" style="flex:1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M4 9h16m-8 0v6l-3 6m6 0l-3-6"/></svg><span>A11y</span></button>
+    <button class="time-subtab pt-subtab"        data-auditsub="history"   data-testid="audit-subtab-history"  role="tab" aria-selected="false" style="flex:1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>History</span></button>
   </div>
 
   <!-- Sub-panels -->
@@ -5905,7 +5910,7 @@
 </div>
 
 <!-- Cookie Add/Edit Modal -->
-<div class="net-modal-overlay" id="cookieEditOverlay" data-testid="cookie-edit-overlay" style="display:none">
+<div class="net-modal-overlay" id="cookieEditOverlay" data-testid="cookie-edit-overlay" role="dialog" aria-modal="true" aria-labelledby="cookieEditTitle" style="display:none">
   <div class="net-modal" data-testid="cookie-edit-modal" style="width:340px">
     <div class="net-modal-title" id="ckModalTitle" data-testid="ck-modal-title">Edit Cookie</div>
     <label class="net-label" for="ckEditName">Name</label>
@@ -5953,12 +5958,12 @@
 </div>
 
 <!-- Storage Add Key Modal -->
-<div class="net-modal-overlay" id="lsAddOverlay" data-testid="ls-add-overlay" style="display:none">
+<div class="net-modal-overlay" id="lsAddOverlay" data-testid="ls-add-overlay" role="dialog" aria-modal="true" aria-labelledby="lsAddModalTitle" style="display:none">
   <div class="net-modal" data-testid="ls-add-modal" style="width:340px">
     <div class="net-modal-title" id="lsAddModalTitle" data-testid="ls-add-modal-title">Add Local Storage Key</div>
-    <label class="net-label">Key</label>
+    <label class="net-label" for="lsAddKey">Key</label>
     <input class="net-input" id="lsAddKey" data-testid="ls-add-key" placeholder="my_key" />
-    <label class="net-label">Value</label>
+    <label class="net-label" for="lsAddValue">Value</label>
     <textarea class="net-textarea" id="lsAddValue" data-testid="ls-add-value" rows="4" placeholder="String or JSON value"></textarea>
     <div class="net-modal-actions">
       <button class="btn-ghost" id="lsAddCancel" data-testid="ls-add-cancel">Cancel</button>
@@ -6478,24 +6483,24 @@
 </div>
 
 <!-- Header Rule Modal -->
-<div class="net-modal-overlay" id="hdrModal" data-testid="hdr-modal" style="display:none">
+<div class="net-modal-overlay" id="hdrModal" data-testid="hdr-modal" role="dialog" aria-modal="true" aria-labelledby="hdrModalTitle" style="display:none">
   <div class="net-modal" style="width:360px">
     <div class="net-modal-title" id="hdrModalTitle" data-testid="hdr-modal-title">Add Header Rule</div>
-    <label class="net-label">URL Filter (use * as wildcard)</label>
+    <label class="net-label" for="hdrUrlFilter">URL Filter (use * as wildcard)</label>
     <input class="net-input" id="hdrUrlFilter" data-testid="hdr-url-filter" placeholder="*example.com*  or  https://api.example.com/*" />
-    <label class="net-label">Header Name</label>
+    <label class="net-label" for="hdrHeaderName">Header Name</label>
     <input class="net-input" id="hdrHeaderName" data-testid="hdr-header-name" placeholder="e.g. Authorization, X-Custom-Header" />
-    <label class="net-label">Operation</label>
+    <label class="net-label" for="hdrOp">Operation</label>
     <select class="net-select" id="hdrOp" data-testid="hdr-op" style="width:100%">
       <option value="set">Set (create or overwrite)</option>
       <option value="add">Add (append if exists)</option>
       <option value="remove">Remove (delete header)</option>
     </select>
     <div id="hdrValueRow" data-testid="hdr-value-row">
-      <label class="net-label">Header Value</label>
+      <label class="net-label" for="hdrHeaderValue">Header Value</label>
       <input class="net-input" id="hdrHeaderValue" data-testid="hdr-header-value" placeholder="e.g. Bearer token123" />
     </div>
-    <label class="net-label">Apply to Request Type</label>
+    <label class="net-label" for="hdrReqType">Apply to Request Type</label>
     <select class="net-select" id="hdrReqType" data-testid="hdr-req-type" style="width:100%">
       <option value="all">All requests</option>
       <option value="xhr">XHR / Fetch only</option>
@@ -6503,7 +6508,7 @@
       <option value="script">Scripts only</option>
       <option value="image">Images only</option>
     </select>
-    <label class="net-label">Modify</label>
+    <label class="net-label" for="hdrTarget">Modify</label>
     <select class="net-select" id="hdrTarget" data-testid="hdr-target" style="width:100%">
       <option value="request">Request headers</option>
       <option value="response">Response headers</option>
@@ -6517,16 +6522,16 @@
 </div>
 
 <!-- Unified Rule Edit Modal -->
-<div class="net-modal-overlay" id="rulesEditModal" data-testid="rules-edit-modal" style="display:none">
+<div class="net-modal-overlay" id="rulesEditModal" data-testid="rules-edit-modal" role="dialog" aria-modal="true" aria-labelledby="rulesEditModalTitle" style="display:none">
   <div class="net-modal" style="width:380px">
     <div class="net-modal-title" id="rulesEditModalTitle" data-testid="rules-edit-modal-title">Edit Unified Rule</div>
 
-    <label class="net-label">Rule Name</label>
+    <label class="net-label" for="rulesEditName">Rule Name</label>
     <input class="net-input" id="rulesEditName" data-testid="rules-edit-name" placeholder="Rule name" />
 
     <div style="display:flex;gap:6px;align-items:center">
       <div style="flex:1">
-        <label class="net-label">Rule Type</label>
+        <label class="net-label" for="rulesEditType">Rule Type</label>
         <select class="net-select" id="rulesEditType" data-testid="rules-edit-type" style="width:100%">
           <option value="redirect-request">redirect-request</option>
           <option value="replace-string">replace-string</option>
@@ -6542,15 +6547,15 @@
         </select>
       </div>
       <div style="width:110px">
-        <label class="net-label">Priority</label>
+        <label class="net-label" for="rulesEditPriority">Priority</label>
         <input class="net-input" id="rulesEditPriority" data-testid="rules-edit-priority" type="number" min="1" max="9999" value="100" />
       </div>
     </div>
 
-    <label class="net-label">Group</label>
+    <label class="net-label" for="rulesEditGroup">Group</label>
     <input class="net-input" id="rulesEditGroup" data-testid="rules-edit-group" placeholder="default" />
 
-    <label class="net-label">URL Pattern</label>
+    <label class="net-label" for="rulesEditPattern">URL Pattern</label>
     <input class="net-input" id="rulesEditPattern" data-testid="rules-edit-pattern" placeholder="*://example.com/*" />
 
     <div style="display:flex;gap:6px;align-items:center">
@@ -6636,7 +6641,7 @@
 </div>
 
 <!-- Environment Marker Confirm Modal -->
-<div class="net-modal-overlay" id="envConfirmOverlay" data-testid="env-confirm-overlay" style="display:none">
+<div class="net-modal-overlay" id="envConfirmOverlay" data-testid="env-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="envConfirmTitle" style="display:none">
   <div class="net-modal" data-testid="env-confirm-modal" style="width:340px">
     <div class="net-modal-title" id="envConfirmTitle" data-testid="env-confirm-title">Confirm Action</div>
     <p id="envConfirmMessage" data-testid="env-confirm-message" style="margin:4px 0 2px;font-size:12.5px;line-height:1.5;color:var(--muted)"></p>
