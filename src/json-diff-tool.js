@@ -27,7 +27,9 @@ const debounce = (fn, ms) => {
 // ═══════════════════════════════════════════════════════════════════════════
 function switchMode(mode) {
   document.querySelectorAll('.qd-mode').forEach(el => {
-    el.classList.toggle('active', el.dataset.mode === mode);
+    const isActive = el.dataset.mode === mode;
+    el.classList.toggle('active', isActive);
+    el.setAttribute('aria-selected', isActive ? 'true' : 'false');
   });
   document.querySelectorAll('.qd-mode-pane').forEach(el => {
     const isActive = el.dataset.modePane === mode;
@@ -51,13 +53,24 @@ function copy(text) {
   });
   const btn = document.activeElement;
   if (btn && btn.tagName === 'BUTTON' && !btn.dataset.copying) {
-    const orig = btn.textContent;
     btn.dataset.copying = '1';
-    btn.textContent = '✓ Copied';
-    setTimeout(() => {
-      btn.textContent = orig;
-      delete btn.dataset.copying;
-    }, 1200);
+    if (btn.classList.contains('qd-detail-copy')) {
+      const origHtml = btn.innerHTML;
+      btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+      setTimeout(() => {
+        btn.innerHTML = origHtml;
+        delete btn.dataset.copying;
+      }, 1200);
+    } else {
+      const labelEl = btn.querySelector('span');
+      const target = labelEl || btn;
+      const orig = target.textContent;
+      target.textContent = '✓ Copied';
+      setTimeout(() => {
+        target.textContent = orig;
+        delete btn.dataset.copying;
+      }, 1200);
+    }
   }
 }
 function download(text, filename) {
@@ -171,6 +184,39 @@ function scrollToActiveMatch() {
   if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
+function isTreeFullyExpanded() {
+  if (treeData == null || typeof treeData !== 'object') return false;
+  let allExpanded = true;
+  (function walk(value, path) {
+    if (!allExpanded) return;
+    if (Array.isArray(value)) {
+      if (value.length > 0 && !treeExpanded.has(path)) { allExpanded = false; return; }
+      for (let i = 0; i < value.length; i++) walk(value[i], childPath(path, i));
+    } else if (value && typeof value === 'object') {
+      const entries = Object.entries(value);
+      if (entries.length > 0 && !treeExpanded.has(path)) { allExpanded = false; return; }
+      for (const [k, v] of entries) walk(v, childPath(path, k));
+    }
+  })(treeData, '$');
+  return allExpanded;
+}
+
+function updateExpandToggleBtn() {
+  const btn = document.getElementById('qdTreeToggleExpand');
+  if (!btn) return;
+  const hasContainers = treeData != null && typeof treeData === 'object' &&
+    (Array.isArray(treeData) ? treeData.length > 0 : Object.keys(treeData).length > 0);
+  btn.disabled = !hasContainers;
+  if (!hasContainers) {
+    btn.textContent = 'Expand all';
+    btn.title = 'Expand all nodes';
+    return;
+  }
+  const fullyExpanded = isTreeFullyExpanded();
+  btn.textContent = fullyExpanded ? 'Collapse all' : 'Expand all';
+  btn.title = fullyExpanded ? 'Collapse all nodes' : 'Expand all nodes';
+}
+
 function renderTree() {
   const content = document.getElementById('qdTreeContent');
   const status  = document.getElementById('qdTreeStatus');
@@ -183,6 +229,7 @@ function renderTree() {
     document.getElementById('qdTreeCrumb').textContent = '—';
     document.getElementById('qdDetailContent').innerHTML = '<div class="qd-empty">Select a node to see its fields</div>';
     treeMatches = [];
+    updateExpandToggleBtn();
     return;
   }
 
@@ -227,9 +274,11 @@ function renderTree() {
       treeSelected = r.dataset.path;
       renderTree();
       renderDetail();
+  updateExpandToggleBtn();
     });
   });
   renderDetail();
+  updateExpandToggleBtn();
 }
 
 function getValueAtPath(data, path) {
@@ -353,10 +402,11 @@ function renderDetail() {
   }
   if (typeof node !== 'object') {
     detail.innerHTML =
-      '<div class="qd-detail-row">' +
-        '<div><span class="qd-key">value</span></div>' +
-        '<div>' + renderLeafValue(node) + '</div>' +
-      '</div>';
+      '<table class="qd-detail-table"><thead><tr><th>Name</th><th>Value</th></tr></thead><tbody>' +
+      '<tr class="qd-detail-row">' +
+        '<td class="qd-detail-name"><span class="qd-key">value</span></td>' +
+        '<td class="qd-detail-value"><div class="qd-detail-val-wrap"><span class="qd-detail-val">' + renderLeafValue(node) + '</span></div></td>' +
+      '</tr></tbody></table>';
     return;
   }
 
@@ -378,12 +428,13 @@ function renderDetail() {
     }
     else valHtml = renderLeafValue(v);
 
-    h += '<div class="qd-detail-row" ' + (drillPath ? 'data-drill-path="' + escapeHtml(drillPath) + '"' : '') + '>' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span class="qd-key">' + (isArr ? '[' + k + ']' : escapeHtml(k)) + '</span><button type="button" class="qd-btn qd-detail-copy" data-copy-val="' + escapeHtml(typeof v === 'string' ? v : JSON.stringify(v)) + '" title="Copy value" style="padding:1px 5px;font-size:10px">⎘</button></div>' +
-      '<div>' + valHtml + '</div>' +
-    '</div>';
+    h += '<tr class="qd-detail-row" ' + (drillPath ? 'data-drill-path="' + escapeHtml(drillPath) + '"' : '') + '>' +
+      '<td class="qd-detail-name"><span class="qd-key">' + (isArr ? '[' + k + ']' : escapeHtml(k)) + '</span></td>' +
+      '<td class="qd-detail-value"><div class="qd-detail-val-wrap"><span class="qd-detail-val">' + valHtml + '</span><button type="button" class="qd-btn qd-detail-copy" data-copy-val="' + escapeHtml(typeof v === 'string' ? v : JSON.stringify(v)) + '" title="Copy value" aria-label="Copy value"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div></td>' +
+    '</tr>';
   });
   if (!entries.length) h = '<div class="qd-empty">Empty ' + (isArr ? 'array' : 'object') + '</div>';
+  else h = '<table class="qd-detail-table"><thead><tr><th>Name</th><th>Value</th></tr></thead><tbody>' + h + '</tbody></table>';
 
   detail.innerHTML = h;
   detail.querySelectorAll('.qd-detail-copy').forEach(btn => {
@@ -460,11 +511,11 @@ function validateText() {
   const status = document.getElementById('qdTextStatus');
   const text = ta.value;
   saveWorkspace({ textValue: text });
-  // Editing → drop colour overlay (it'll be stale until next Format)
-  clearTextOverlay();
   if (!text.trim()) {
+    clearTextOverlay();
     status.className = 'qd-status idle';
     status.textContent = 'Empty';
+    status.removeAttribute('title');
     updateTextLineNos();
     return null;
   }
@@ -472,11 +523,17 @@ function validateText() {
   if (r.ok) {
     status.className = 'qd-status ok';
     status.textContent = '✓ Valid';
+    status.removeAttribute('title');
     updateTextLineNos();
+    if (text.length <= 200000) applyTextOverlay();
+    else clearTextOverlay();
     return r.value;
   } else {
+    clearTextOverlay();
+    const errText = '✗ ' + r.error + (r.line !== '?' ? ' at line ' + r.line + ':' + r.col : '');
     status.className = 'qd-status error';
-    status.textContent = '✗ ' + r.error + (r.line !== '?' ? ' at line ' + r.line + ':' + r.col : '');
+    status.textContent = errText;
+    status.title = errText;
     updateTextLineNos(r.line === '?' ? null : r.line);
     return null;
   }
@@ -547,12 +604,136 @@ function applyTextOverlay() {
   overlay.innerHTML = highlightJsonHtml(ta.value);
   ta.classList.add('colorised');
   syncTextScroll();
+  if (document.getElementById('qdTextFindInput')?.value) runTextFind(false);
 }
 function clearTextOverlay() {
   const ta = document.getElementById('qdTextArea');
   const overlay = document.getElementById('qdTextOverlay');
   if (overlay) overlay.replaceChildren();
-  if (ta) ta.classList.remove('colorised');
+  if (ta) {
+    ta.classList.remove('colorised');
+    ta.classList.remove('has-find');
+  }
+}
+
+// ── Data-mode Find / Search ──────────────────────────────────────────
+let textFindMatches = [];
+let textFindIdx = -1;
+let textFindMatchCase = false;
+
+function unwrapTextFindMarks(ov) {
+  if (!ov) return;
+  ov.querySelectorAll('mark.qd-find-hit').forEach(m => m.replaceWith(...m.childNodes));
+  ov.normalize();
+}
+
+function wrapTextRange(el, start, end) {
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  let pos = 0, n;
+  while ((n = walker.nextNode())) {
+    const len = n.nodeValue.length;
+    if (pos + len > start && pos < end) {
+      nodes.push({ node: n, nodeStart: pos, nodeEnd: pos + len });
+    }
+    pos += len;
+    if (pos >= end) break;
+  }
+  let firstMark = null;
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    const { node, nodeStart, nodeEnd } = nodes[i];
+    const relStart = Math.max(0, start - nodeStart);
+    const relEnd = Math.min(nodeEnd - nodeStart, end - nodeStart);
+    if (relEnd <= relStart) continue;
+    const range = document.createRange();
+    range.setStart(node, relStart);
+    range.setEnd(node, relEnd);
+    const mark = document.createElement('mark');
+    mark.className = 'qd-find-hit';
+    range.surroundContents(mark);
+    firstMark = mark;
+  }
+  return firstMark;
+}
+
+function focusTextFindMatch(nextIdx, moveFocus = true) {
+  const countEl = document.getElementById('qdTextFindCount');
+  const query = document.getElementById('qdTextFindInput')?.value || '';
+  const overlay = document.getElementById('qdTextOverlay');
+  const ta = document.getElementById('qdTextArea');
+  overlay?.querySelectorAll('mark.qd-find-hit.active').forEach(m => m.classList.remove('active'));
+
+  if (!textFindMatches.length) {
+    textFindIdx = -1;
+    if (countEl) {
+      countEl.textContent = query ? '0 matches' : '';
+      countEl.classList.toggle('empty', !!query);
+    }
+    return;
+  }
+
+  textFindIdx = ((nextIdx % textFindMatches.length) + textFindMatches.length) % textFindMatches.length;
+  const m = textFindMatches[textFindIdx];
+  m.markEl.classList.add('active');
+  if (countEl) {
+    countEl.textContent = `${textFindIdx + 1} / ${textFindMatches.length}`;
+    countEl.classList.remove('empty');
+  }
+
+  if (ta) {
+    const targetTop = Math.max(0, m.markEl.offsetTop - Math.floor(ta.clientHeight / 3));
+    ta.scrollTop = targetTop;
+    syncTextScroll();
+    if (moveFocus) {
+      ta.focus({ preventScroll: true });
+      ta.setSelectionRange(m.start, m.end);
+    }
+  }
+}
+
+function runTextFind(moveFocus = false) {
+  const inp = document.getElementById('qdTextFindInput');
+  const clearBtn = document.getElementById('qdTextFindClear');
+  const ta = document.getElementById('qdTextArea');
+  const overlay = document.getElementById('qdTextOverlay');
+  const query = inp?.value || '';
+  if (clearBtn) clearBtn.style.display = query ? '' : 'none';
+  if (!ta || !overlay) return;
+
+  unwrapTextFindMarks(overlay);
+  textFindMatches = [];
+  textFindIdx = -1;
+
+  const isColorised = ta.classList.contains('colorised');
+  if (!query) {
+    ta.classList.remove('has-find');
+    if (!isColorised) overlay.replaceChildren();
+    focusTextFindMatch(0, false);
+    return;
+  }
+
+  if (!isColorised) {
+    overlay.textContent = ta.value;
+    ta.classList.add('has-find');
+    syncTextScroll();
+  }
+
+  const fullText = overlay.textContent || '';
+  const needle = textFindMatchCase ? query : query.toLowerCase();
+  const hay = textFindMatchCase ? fullText : fullText.toLowerCase();
+  const qLen = query.length;
+  const hits = [];
+  let idx = 0;
+  while ((idx = hay.indexOf(needle, idx)) !== -1) {
+    hits.push([idx, idx + qLen]);
+    idx += qLen;
+  }
+  for (let i = hits.length - 1; i >= 0; i--) {
+    const [s, e] = hits[i];
+    const mark = wrapTextRange(overlay, s, e);
+    if (mark) textFindMatches.unshift({ start: s, end: e, markEl: mark });
+  }
+  focusTextFindMatch(0, moveFocus);
 }
 function syncTextScroll() {
   const ta = document.getElementById('qdTextArea');
@@ -574,9 +755,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   const vEl = document.querySelector('.qd-version');
   if (vEl) vEl.textContent = 'v' + chrome.runtime.getManifest().version;
 
-  // Mode switch
-  document.querySelectorAll('.qd-mode').forEach(btn => {
+  // Mode switch (click + Left/Right arrow tab navigation)
+  const modeBtns = Array.from(document.querySelectorAll('.qd-mode'));
+  modeBtns.forEach((btn, idx) => {
     btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const next = modeBtns[(idx + (e.key === 'ArrowRight' ? 1 : -1) + modeBtns.length) % modeBtns.length];
+        switchMode(next.dataset.mode);
+        next.focus();
+      }
+    });
   });
 
   // ── Tree mode toolbar (Fix 28: search Next/Prev, Expand all, Collapse all) ──
@@ -598,12 +788,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (treeData != null) download(JSON.stringify(treeData, null, 2), 'data.json');
   });
 
-  // Expand all — recursively expand every container; warn on huge JSON
-  document.getElementById('qdTreeExpandAll')?.addEventListener('click', () => {
+  // Expand/Collapse all toggle — adapts to current tree state; two-click confirm on huge JSON
+  const toggleExpandBtn = document.getElementById('qdTreeToggleExpand');
+  let expandConfirmTimer = null;
+  toggleExpandBtn?.addEventListener('click', () => {
     if (treeData == null) return;
+    if (isTreeFullyExpanded()) {
+      delete toggleExpandBtn.dataset.confirmPending;
+      clearTimeout(expandConfirmTimer);
+      treeExpanded.clear();
+      treeExpanded.add('$');
+      renderTree();
+      return;
+    }
     let count = 0;
+    const nextExpanded = new Set(treeExpanded);
     (function walk(value, path) {
-      treeExpanded.add(path);
+      nextExpanded.add(path);
       count++;
       if (count > 5000) return;
       if (Array.isArray(value)) {
@@ -612,14 +813,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         Object.entries(value).forEach(([k, v]) => walk(v, childPath(path, k)));
       }
     })(treeData, '$');
-    if (count > 5000 && !confirm('JSON has ' + count + '+ nodes. Expand-all may be slow. Continue?')) {
+    if (count > 5000 && toggleExpandBtn.dataset.confirmPending !== '1') {
+      toggleExpandBtn.dataset.confirmPending = '1';
+      const st = document.getElementById('qdTreeStatus');
+      if (st) {
+        st.className = 'qd-status idle';
+        st.textContent = '5000+ nodes — click Expand all again to confirm';
+      }
+      clearTimeout(expandConfirmTimer);
+      expandConfirmTimer = setTimeout(() => { delete toggleExpandBtn.dataset.confirmPending; }, 4000);
       return;
     }
-    renderTree();
-  });
-  document.getElementById('qdTreeCollapseAll')?.addEventListener('click', () => {
+    delete toggleExpandBtn.dataset.confirmPending;
+    clearTimeout(expandConfirmTimer);
     treeExpanded.clear();
-    treeExpanded.add('$');
+    nextExpanded.forEach(p => treeExpanded.add(p));
     renderTree();
   });
 
@@ -665,6 +873,57 @@ document.addEventListener('DOMContentLoaded', async () => {
       treeData = null; treeRawText = '';
       saveWorkspace({ treeText: '' });
       renderTree();
+    }
+    if (document.getElementById('qdTextFindInput')?.value && !ta.classList.contains('colorised')) {
+      runTextFind(false);
+    }
+  });
+
+  // Data-mode Find / Search wiring + Ctrl+F shortcut
+  const textFindInp   = document.getElementById('qdTextFindInput');
+  const textFindCase  = document.getElementById('qdTextFindCase');
+  const textFindPrev  = document.getElementById('qdTextFindPrev');
+  const textFindNext  = document.getElementById('qdTextFindNext');
+  const textFindClear = document.getElementById('qdTextFindClear');
+  textFindInp?.addEventListener('input', () => runTextFind(false));
+  textFindInp?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      if (e.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      if (!textFindMatches.length) runTextFind(true);
+      else focusTextFindMatch(textFindIdx + (e.shiftKey ? -1 : 1), true);
+    } else if (e.key === 'Escape') {
+      textFindInp.value = '';
+      runTextFind(false);
+      ta.focus();
+    }
+  });
+  textFindCase?.addEventListener('click', () => {
+    textFindMatchCase = !textFindMatchCase;
+    textFindCase.classList.toggle('active', textFindMatchCase);
+    textFindCase.setAttribute('aria-pressed', textFindMatchCase ? 'true' : 'false');
+    runTextFind(false);
+  });
+  textFindPrev?.addEventListener('click', () => {
+    if (!textFindMatches.length) runTextFind(true);
+    else focusTextFindMatch(textFindIdx - 1, true);
+  });
+  textFindNext?.addEventListener('click', () => {
+    if (!textFindMatches.length) runTextFind(true);
+    else focusTextFindMatch(textFindIdx + 1, true);
+  });
+  textFindClear?.addEventListener('click', () => {
+    if (textFindInp) textFindInp.value = '';
+    runTextFind(false);
+    ta.focus();
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+      e.preventDefault();
+      const isTree = document.querySelector('.qd-mode[data-mode="tree"]')?.classList.contains('active');
+      const target = isTree ? searchInp : textFindInp;
+      target?.focus();
+      target?.select();
     }
   });
   ta.addEventListener('scroll', () => {

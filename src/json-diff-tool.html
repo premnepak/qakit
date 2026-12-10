@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<meta name="color-scheme" content="light dark">
 <title>QAKit · JSON Viewer</title>
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -16,72 +17,76 @@
     flex-direction: column;
     height: 100vh;
     overflow: hidden;
+    -webkit-font-smoothing: antialiased;
   }
-  body.dark-theme .qd-tabs,
-  body.dark-theme .qd-toolbar { background: var(--surface); border-color: var(--border); color: var(--text); }
-  body.dark-theme .qd-tab { color: var(--muted); }
-  body.dark-theme .qd-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-  body.dark-theme .qd-btn { background: var(--btn-secondary); color: var(--btn-secondary-text); border-color: var(--btn-secondary-border); }
-  body.dark-theme .qd-tree-pane,
-  body.dark-theme .qd-detail-pane { background: var(--surface); border-color: var(--border); color: var(--text); }
-  body.dark-theme .qd-search { background: var(--card); color: var(--text); border-color: var(--border); }
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .mono { font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); }
 
   /* ── Header ── */
   .qd-header {
-    background: #1a1f2c;
-    color: #fff;
-    padding: 9px 16px;
+    background: var(--surface);
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    height: 50px;
     display: flex;
     align-items: center;
     gap: 16px;
     flex-shrink: 0;
   }
   .qd-logo {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-weight: 600;
-    font-size: 14px;
+    display: inline-flex; align-items: center; gap: 10px;
+    font-weight: 750;
+    font-size: 13.5px;
+    letter-spacing: -.01em;
   }
   .qd-logo-badge {
-    width: 22px; height: 22px;
-    background: #00e5a0;
-    border-radius: 5px;
+    width: 26px; height: 26px;
+    background: var(--accent-light);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    border-radius: 7px;
     display: inline-flex; align-items: center; justify-content: center;
-    color: #0f141d;
-    font-weight: 700; font-size: 11px;
+    color: var(--accent);
+    font-weight: 800; font-size: 11px;
   }
   .qd-modes {
-    display: flex; gap: 4px;
+    display: inline-flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
   }
   .qd-mode {
-    padding: 6px 16px;
-    font-size: 12px;
-    color: rgba(255,255,255,.55);
+    padding: 5px 14px;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: transparent;
     cursor: pointer;
-    border-radius: 5px;
+    border-radius: 6px;
     border: 1px solid transparent;
     user-select: none;
-    text-transform: uppercase;
-    letter-spacing: .04em;
-    font-weight: 600;
+    letter-spacing: .02em;
+    font-weight: 650;
+    transition: background-color .12s, color .12s, border-color .12s;
   }
-  .qd-mode:hover { color: #fff; background: rgba(255,255,255,.05); }
+  .qd-mode:hover { color: var(--text); background: var(--surface); }
   .qd-mode.active {
-    background: rgba(0,229,160,.15);
-    color: #00e5a0;
-    border-color: rgba(0,229,160,.5);
+    background: var(--accent-light);
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   }
   .qd-version {
     margin-left: auto;
     font-size: 11px;
-    color: rgba(255,255,255,.4);
+    font-weight: 600;
+    color: var(--muted);
   }
 
   /* ── Toolbar ── */
   .qd-toolbar {
-    background: #ececea;
-    border-bottom: 1px solid #c7c5bd;
-    padding: 7px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 7px 14px;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -89,53 +94,78 @@
     flex-shrink: 0;
   }
   .qd-btn {
-    padding: 5px 11px;
-    background: #fff;
-    border: 1px solid #6b6b6b;
-    border-radius: 4px;
-    font-size: 11px;
-    color: #1a1f2c;
-    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 11px;
+    background: var(--btn-secondary);
+    border: 1px solid var(--btn-secondary-border);
+    border-radius: 7px;
+    font-size: 11.5px;
+    color: var(--btn-secondary-text);
+    font-weight: 650;
     cursor: pointer;
     user-select: none;
+    white-space: nowrap;
+    transition: background-color .12s, border-color .12s, color .12s;
   }
-  .qd-btn:hover { background: #f5f5f3; }
+  .qd-btn svg {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .qd-btn:hover { background: var(--card); border-color: var(--accent); color: var(--text); }
   .qd-btn.qd-btn-primary {
-    background: #00e5a0;
-    border-color: #0a6e51;
-    color: #0f141d;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
   }
-  .qd-btn.qd-btn-primary:hover { background: #00d094; }
+  .qd-btn.qd-btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
   .qd-input {
-    padding: 5px 9px;
-    border: 1px solid #6b6b6b;
-    border-radius: 4px;
-    font-size: 11px;
-    color: #1a1f2c;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    background: #fff;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    font-size: 11.5px;
+    color: var(--text);
+    font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    background: var(--card);
+    outline: none;
+    transition: border-color .12s;
   }
+  .qd-input:focus { border-color: var(--accent); }
   .qd-divider {
     width: 1px; height: 18px;
-    background: #b4b2a9;
-    margin: 0 4px;
+    background: var(--border);
+    margin: 0 3px;
   }
   .qd-status {
     margin-left: auto;
     font-size: 11px;
-    padding: 4px 9px;
-    border-radius: 4px;
-    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 650;
+    max-width: 340px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
-  .qd-status.ok    { color: #0a6e51; background: #d3f0e1; }
-  .qd-status.error { color: #fff;    background: #c0392b; }
-  .qd-status.idle  { color: #555; }
+  .qd-status.ok    { color: var(--accent); background: var(--accent-light); }
+  .qd-status.error { color: #fff; background: var(--warn); }
+  .qd-status.idle  { color: var(--muted); background: var(--card); }
   .qd-toggle {
     display: flex; align-items: center; gap: 5px;
-    font-size: 11px; color: #1a1f2c; font-weight: 500;
+    font-size: 11.5px; color: var(--text-soft); font-weight: 550;
     cursor: pointer; user-select: none;
   }
-  .qd-toggle input { accent-color: #0a6e51; cursor: pointer; }
+  .qd-toggle input { accent-color: var(--accent); cursor: pointer; }
 
   /* ── Body ── */
   .qd-body { flex: 1; min-height: 0; overflow: hidden; display: flex; }
@@ -143,75 +173,78 @@
   /* ── Resizable splitter ── */
   .qd-splitter {
     width: 6px;
-    background: #c7c5bd;
+    background: var(--border);
     cursor: col-resize;
     flex-shrink: 0;
     transition: background .15s;
   }
-  .qd-splitter:hover, .qd-splitter.dragging { background: #00e5a0; }
+  .qd-splitter:hover, .qd-splitter.dragging { background: var(--accent); }
 
   /* ── Tree mode ── */
   .qd-tree-pane {
     flex: 1; min-width: 100px; min-height: 0;
     display: flex; flex-direction: column;
-    background: #fff;
+    background: var(--surface);
     overflow: hidden;
   }
   .qd-tree-crumb {
     padding: 6px 12px;
-    background: #f5f5f3;
-    border-bottom: 1px solid #c7c5bd;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
     font-size: 11px;
-    color: #555;
+    color: var(--muted);
     flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .qd-tree-crumb .qd-crumb-active {
-    color: #0a6e51;
-    font-weight: 600;
+    color: var(--accent);
+    font-weight: 650;
   }
   .qd-tree-content {
     flex: 1; min-height: 0;
     overflow: auto;
     padding: 8px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     font-size: 12.5px;
     line-height: 1.7;
   }
   .qd-tree-row {
     display: flex; align-items: center; gap: 4px;
-    padding: 2px 4px;
+    padding: 2px 6px;
     cursor: pointer;
-    border-radius: 3px;
+    border-radius: 4px;
     white-space: nowrap;
     border-left: 2px solid transparent;
   }
-  .qd-tree-row:hover { background: #f5f5f3; }
+  .qd-tree-row:hover { background: var(--card); }
   .qd-tree-row.selected {
-    background: rgba(0,229,160,.18);
-    border-left-color: #0a6e51;
+    background: var(--accent-light);
+    border-left-color: var(--accent);
   }
   .qd-tree-row.match {
-    background: rgba(255, 235, 130, .35);
+    background: rgba(245, 158, 11, .2);
   }
   .qd-tree-row.match.active-match {
-    background: rgba(255, 200, 30, .55);
-    outline: 2px solid #f59e0b;
+    background: rgba(245, 158, 11, .38);
+    outline: 2px solid var(--amber);
     outline-offset: -2px;
   }
   .qd-toggle-box {
     display: inline-block;
     width: 14px; height: 14px;
-    border: 1px solid #888;
-    border-radius: 2px;
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
     text-align: center;
     line-height: 12px;
     font-size: 11px;
-    color: #1a1f2c;
-    background: #fff;
+    color: var(--text);
+    background: var(--card);
     cursor: pointer;
     user-select: none;
     flex-shrink: 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   }
   .qd-toggle-empty {
     display: inline-block;
@@ -219,50 +252,93 @@
     flex-shrink: 0;
   }
   .qd-type-marker {
-    color: #475569;
+    color: var(--muted);
     font-weight: 600;
     flex-shrink: 0;
   }
-  /* Refined colour palette (Fix 28f) */
-  .qd-key { color: #8b3a3a; font-weight: 600; }
-  .qd-key-selected { color: #0a6e51; font-weight: 700; }
+  /* Syntax palette (light & dark) */
+  .qd-key { color: #9f1239; font-weight: 600; }
+  .qd-key-selected { color: var(--accent); font-weight: 700; }
   .qd-string { color: #0a6e51; }
   .qd-number { color: #185fa5; font-weight: 600; }
   .qd-bool   { color: #6b21a8; font-weight: 600; }
-  .qd-null   { color: #888; font-style: italic; }
-  .qd-meta   { color: #888; font-size: 11px; }
+  .qd-null   { color: var(--muted); font-style: italic; }
+  .qd-meta   { color: var(--muted); font-size: 11px; }
+  body.dark-theme .qd-key    { color: #fda4af; }
+  body.dark-theme .qd-string { color: #6ee7b7; }
+  body.dark-theme .qd-number { color: #7dd3fc; }
+  body.dark-theme .qd-bool   { color: #c4b5fd; }
 
   .qd-detail-pane {
     flex: 1; min-width: 100px;
     display: flex; flex-direction: column;
-    background: #fff;
+    background: var(--surface);
   }
-  .qd-detail-header {
-    background: #f5f5f3;
-    border-bottom: 1px solid #c7c5bd;
-    padding: 6px 12px;
-    display: flex;
-    font-size: 11px;
-    font-weight: 600;
-    color: #1a1f2c;
-  }
-  .qd-detail-header > div { flex: 1; }
   .qd-detail-content {
     flex: 1;
     overflow: auto;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     font-size: 12.5px;
   }
-  .qd-detail-row {
-    display: flex;
-    padding: 6px 12px;
-    border-bottom: 1px solid #f0eee6;
-    align-items: baseline;
+  .qd-detail-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
   }
-  .qd-detail-row:hover { background: #f5f5f3; }
-  .qd-detail-row > div { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .qd-detail-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--text-soft);
+    text-align: left;
+  }
+  .qd-detail-row {
+    border-bottom: 1px solid var(--border);
+  }
+  .qd-detail-row:hover { background: var(--card); }
+  .qd-detail-name {
+    width: 1%;
+    max-width: 240px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 6px 16px 6px 12px;
+    vertical-align: middle;
+  }
+  .qd-detail-value {
+    padding: 6px 12px;
+    vertical-align: middle;
+    min-width: 0;
+  }
+  .qd-detail-val-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .qd-detail-val {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .qd-detail-copy {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 6px;
+    flex-shrink: 0;
+    opacity: .65;
+  }
+  .qd-detail-row:hover .qd-detail-copy,
+  .qd-detail-copy:focus-visible { opacity: 1; }
   .qd-detail-row .qd-drill {
-    color: #185fa5;
+    color: var(--info);
     cursor: pointer;
     text-decoration: underline;
   }
@@ -270,7 +346,7 @@
   .qd-empty {
     padding: 40px 24px;
     text-align: center;
-    color: #888;
+    color: var(--muted);
     font-size: 13px;
   }
   .qd-empty-icon { font-size: 28px; margin-bottom: 8px; }
@@ -279,16 +355,17 @@
   .qd-text-wrap {
     flex: 1; min-width: 0;
     display: flex;
-    background: #fff;
+    background: var(--surface);
     overflow: hidden;
   }
   .qd-line-numbers {
-    background: #1a1f2c;
-    color: rgba(255,255,255,.55);
+    background: var(--card);
+    color: var(--muted);
+    border-right: 1px solid var(--border);
     padding: 10px 10px 10px 14px;
     text-align: right;
     user-select: none;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     font-size: 12.5px;
     line-height: 1.6;
     overflow-y: hidden;
@@ -306,7 +383,7 @@
     position: absolute;
     top: 0; left: 0; right: 0; bottom: 0;
     padding: 10px 14px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     font-size: 12.5px;
     line-height: 1.6;
     white-space: pre;
@@ -317,42 +394,104 @@
   .qd-text-area {
     outline: none;
     resize: none;
-    color: #1a1f2c;
-    background: #fff;
+    color: var(--text);
+    background: var(--surface);
+    caret-color: var(--text);
     z-index: 2;
-    /* When overlay is visible, make textarea text transparent */
   }
-  .qd-text-area.colorised {
+  .qd-text-area.colorised,
+  .qd-text-area.has-find {
     color: transparent;
     background: transparent;
-    caret-color: #1a1f2c;
+    caret-color: var(--text);
   }
+  .qd-find-hit {
+    background: rgba(245, 158, 11, .38);
+    color: inherit;
+    border-radius: 2px;
+  }
+  .qd-find-hit.active {
+    background: #f59e0b;
+    color: #111827;
+    outline: 1.5px solid #b45309;
+  }
+  .qd-find {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 0 4px;
+    height: 30px;
+  }
+  .qd-find-input {
+    width: 150px;
+    height: 26px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 11.5px;
+    padding: 0 6px;
+    outline: none;
+  }
+  .qd-find-input::placeholder { color: var(--muted); }
+  .qd-find-count {
+    font-size: 11px;
+    font-family: var(--mono, monospace);
+    color: var(--muted);
+    padding: 0 4px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .qd-find-count.empty { color: var(--warn); }
+  .qd-find-btn {
+    height: 22px;
+    min-width: 22px;
+    padding: 0 5px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text-soft);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qd-find-btn:hover { background: var(--surface); border-color: var(--border); color: var(--text); }
+  .qd-find-btn.active { background: var(--accent-light); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
   .qd-text-overlay {
     pointer-events: none;
-    color: #1a1f2c;
-    background: #fff;
+    color: var(--text);
+    background: var(--surface);
     z-index: 1;
   }
   /* Syntax-colour palette */
-  .qd-tx-key    { color: #c0392b; }
+  .qd-tx-key    { color: #9f1239; }
   .qd-tx-string { color: #0a6e51; }
   .qd-tx-number { color: #185fa5; }
-  .qd-tx-bool   { color: #534ab7; font-weight: 600; }
-  .qd-tx-null   { color: #888; font-style: italic; }
-  .qd-tx-punct  { color: #555; }
-  .qd-error-line { display: inline-block; width: 100%; background: rgba(192, 57, 43, 0.28); color: #f87171 !important; font-weight: 700; border-radius: 2px; }
+  .qd-tx-bool   { color: #6b21a8; font-weight: 600; }
+  .qd-tx-null   { color: var(--muted); font-style: italic; }
+  .qd-tx-punct  { color: var(--muted); }
+  body.dark-theme .qd-tx-key    { color: #fda4af; }
+  body.dark-theme .qd-tx-string { color: #6ee7b7; }
+  body.dark-theme .qd-tx-number { color: #7dd3fc; }
+  body.dark-theme .qd-tx-bool   { color: #c4b5fd; }
+  .qd-error-line { display: inline-block; width: 100%; background: rgba(192, 57, 43, 0.28); color: var(--warn) !important; font-weight: 700; border-radius: 2px; }
 </style>
 </head>
 <body>
 
 <header class="qd-header" data-testid="qd-header">
   <div class="qd-logo">
-    <span class="qd-logo-badge">QK</span>
+    <span class="qd-logo-badge">{ }</span>
     <span>JSON Viewer</span>
   </div>
-  <div class="qd-modes">
-    <div class="qd-mode active" data-mode="text" data-testid="qd-mode-text">Data</div>
-    <div class="qd-mode" data-mode="tree" data-testid="qd-mode-tree">Tree View</div>
+  <div class="qd-modes" role="tablist" aria-label="View mode">
+    <button type="button" class="qd-mode active" role="tab" aria-selected="true" data-mode="text" data-testid="qd-mode-text">Data</button>
+    <button type="button" class="qd-mode" role="tab" aria-selected="false" data-mode="tree" data-testid="qd-mode-tree">Tree View</button>
   </div>
   <span class="qd-version" data-testid="qd-version"></span>
 </header>
@@ -360,17 +499,22 @@
 <!-- ─── TREE MODE ─── -->
 <section class="qd-mode-pane qd-mode-tree" data-mode-pane="tree" data-testid="qd-pane-tree" style="display:none;flex:1;min-height:0;flex-direction:column">
   <div class="qd-toolbar">
-    <button class="qd-btn" id="qdTreeExpandAll" data-testid="qd-tree-expand-all" title="Expand all nodes">⊞ Expand all</button>
-    <button class="qd-btn" id="qdTreeCollapseAll" data-testid="qd-tree-collapse-all" title="Collapse all nodes">⊟ Collapse all</button>
-    <span class="qd-divider"></span>
-    <button class="qd-btn" id="qdTreeSortKeys" data-testid="qd-tree-sort-keys" title="Sort object keys alphabetically">Sort keys</button>
-    <button class="qd-btn" id="qdTreeCopy" data-testid="qd-tree-copy" title="Copy formatted JSON">⎘ Copy</button>
-    <button class="qd-btn" id="qdTreeDownload" data-testid="qd-tree-download" title="Download as .json">⬇ Download</button>
-    <span class="qd-divider"></span>
-    <input class="qd-input" id="qdTreeFilter" data-testid="qd-tree-filter" placeholder="🔍 Search keys/values…" style="min-width:160px;max-width:220px" />
-    <button class="qd-btn" id="qdTreeSearchClear" data-testid="qd-tree-search-clear" title="Clear search" style="display:none">✕</button>
-    <button class="qd-btn" id="qdTreeSearchPrev" data-testid="qd-tree-search-prev" title="Previous match">↑</button>
-    <button class="qd-btn" id="qdTreeSearchNext" data-testid="qd-tree-search-next" title="Next match">↓</button>
+    <button type="button" class="qd-btn" id="qdTreeToggleExpand" data-testid="qd-tree-toggle-expand" title="Expand all nodes">Expand all</button>
+    <span class="qd-divider" aria-hidden="true"></span>
+    <button type="button" class="qd-btn" id="qdTreeSortKeys" data-testid="qd-tree-sort-keys" title="Sort object keys alphabetically">Sort keys</button>
+    <button type="button" class="qd-btn" id="qdTreeCopy" data-testid="qd-tree-copy" title="Copy formatted JSON">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span>Copy</span>
+    </button>
+    <button type="button" class="qd-btn" id="qdTreeDownload" data-testid="qd-tree-download" title="Download as .json">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      <span>Download</span>
+    </button>
+    <span class="qd-divider" aria-hidden="true"></span>
+    <input class="qd-input" id="qdTreeFilter" data-testid="qd-tree-filter" aria-label="Search keys or values" placeholder="Search keys/values…" style="min-width:160px;max-width:220px" />
+    <button type="button" class="qd-btn" id="qdTreeSearchClear" data-testid="qd-tree-search-clear" title="Clear search" aria-label="Clear search" style="display:none">✕</button>
+    <button type="button" class="qd-btn" id="qdTreeSearchPrev" data-testid="qd-tree-search-prev" title="Previous match" aria-label="Previous match">↑</button>
+    <button type="button" class="qd-btn" id="qdTreeSearchNext" data-testid="qd-tree-search-next" title="Next match" aria-label="Next match">↓</button>
     <span class="qd-status idle" id="qdTreeStatus" data-testid="qd-tree-status" style="margin-left:auto">Empty</span>
   </div>
   <div class="qd-body">
@@ -382,10 +526,6 @@
     </div>
     <div class="qd-splitter" id="qdSplitter" data-testid="qd-splitter"></div>
     <div class="qd-detail-pane" id="qdDetailPane" data-testid="qd-detail-pane" style="flex: 1 1 0">
-      <div class="qd-detail-header">
-        <div>Name</div>
-        <div>Value</div>
-      </div>
       <div class="qd-detail-content" id="qdDetailContent" data-testid="qd-detail-content">
         <div class="qd-empty">Select a node to see its fields</div>
       </div>
@@ -396,17 +536,31 @@
 <!-- ─── TEXT MODE ─── -->
 <section class="qd-mode-pane qd-mode-text" data-mode-pane="text" data-testid="qd-pane-text" style="flex:1;min-height:0;flex-direction:column;display:flex">
   <div class="qd-toolbar">
-    <button class="qd-btn" id="qdTextPaste" data-testid="qd-text-paste">📋 Paste</button>
-    <button class="qd-btn qd-btn-primary" id="qdTextFormat" data-testid="qd-text-format">Format</button>
-    <button class="qd-btn" id="qdTextMinify" data-testid="qd-text-minify">Minify</button>
-    <button class="qd-btn" id="qdTextSortKeys" data-testid="qd-text-sort-keys">Sort keys</button>
-    <span class="qd-divider"></span>
-    <button class="qd-btn" id="qdTextEscape" data-testid="qd-text-escape">Escape</button>
-    <button class="qd-btn" id="qdTextUnescape" data-testid="qd-text-unescape">Unescape</button>
-    <span class="qd-divider"></span>
-    <button class="qd-btn" id="qdTextCopy" data-testid="qd-text-copy">⎘ Copy</button>
-    <button class="qd-btn" id="qdTextDownload" data-testid="qd-text-download">⬇</button>
-    <button class="qd-btn" id="qdTextClear" data-testid="qd-text-clear">Clear</button>
+    <button type="button" class="qd-btn" id="qdTextPaste" data-testid="qd-text-paste" title="Paste from clipboard">Paste</button>
+    <button type="button" class="qd-btn qd-btn-primary" id="qdTextFormat" data-testid="qd-text-format">Format</button>
+    <button type="button" class="qd-btn" id="qdTextMinify" data-testid="qd-text-minify">Minify</button>
+    <button type="button" class="qd-btn" id="qdTextSortKeys" data-testid="qd-text-sort-keys">Sort keys</button>
+    <span class="qd-divider" aria-hidden="true"></span>
+    <button type="button" class="qd-btn" id="qdTextEscape" data-testid="qd-text-escape">Escape</button>
+    <button type="button" class="qd-btn" id="qdTextUnescape" data-testid="qd-text-unescape">Unescape</button>
+    <span class="qd-divider" aria-hidden="true"></span>
+    <button type="button" class="qd-btn" id="qdTextCopy" data-testid="qd-text-copy" title="Copy JSON">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span>Copy</span>
+    </button>
+    <button type="button" class="qd-btn" id="qdTextDownload" data-testid="qd-text-download" title="Download as .json" aria-label="Download JSON">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+    </button>
+    <button type="button" class="qd-btn" id="qdTextClear" data-testid="qd-text-clear">Clear</button>
+    <span class="qd-divider" aria-hidden="true"></span>
+    <div class="qd-find" role="search" aria-label="Find in JSON">
+      <input type="text" class="qd-find-input" id="qdTextFindInput" data-testid="qd-text-find-input" placeholder="Find… (Ctrl+F)" aria-label="Find in JSON text">
+      <span class="qd-find-count" id="qdTextFindCount" data-testid="qd-text-find-count"></span>
+      <button type="button" class="qd-find-btn" id="qdTextFindCase" data-testid="qd-text-find-case" title="Match case" aria-label="Match case" aria-pressed="false">Aa</button>
+      <button type="button" class="qd-find-btn" id="qdTextFindPrev" data-testid="qd-text-find-prev" title="Previous match (Shift+Enter)" aria-label="Previous match">↑</button>
+      <button type="button" class="qd-find-btn" id="qdTextFindNext" data-testid="qd-text-find-next" title="Next match (Enter)" aria-label="Next match">↓</button>
+      <button type="button" class="qd-find-btn" id="qdTextFindClear" data-testid="qd-text-find-clear" title="Clear search (Esc)" aria-label="Clear search" style="display:none">✕</button>
+    </div>
     <span class="qd-status idle" id="qdTextStatus" data-testid="qd-text-status" style="margin-left:auto">Empty</span>
   </div>
   <div class="qd-text-wrap">

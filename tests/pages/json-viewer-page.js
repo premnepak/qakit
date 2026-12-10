@@ -20,8 +20,8 @@ class JsonViewerPage extends BasePage {
     this.detailContent = page.getByTestId('qd-detail-content');
     this.treeFilter = page.getByTestId('qd-tree-filter');
     this.treeStatus = page.getByTestId('qd-tree-status');
-    this.expandAll = page.getByTestId('qd-tree-expand-all');
-    this.collapseAll = page.getByTestId('qd-tree-collapse-all');
+    this.toggleExpand = page.getByTestId('qd-tree-toggle-expand');
+    this.treeSortKeys = page.getByTestId('qd-tree-sort-keys');
     this.treeCopy = page.getByTestId('qd-tree-copy');
     this.searchPrevious = page.getByTestId('qd-tree-search-prev');
     this.searchNext = page.getByTestId('qd-tree-search-next');

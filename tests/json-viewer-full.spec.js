@@ -56,26 +56,39 @@ test.describe('JSON Viewer — functional', () => {
     await page.close();
   });
 
-  test('Expand All reveals deeper nodes', async ({ popup, popupPage, context }) => {
+  test('Expand All / Collapse All toggle reveals and hides nested nodes', async ({ popup, popupPage, context }) => {
     const viewer = new JsonViewerPage(await popup.openStandalone('open-jsondiff'));
     const page = viewer.page;
-    await viewer.pasteJson(SAMPLE_JSON);
+    const deepJson = JSON.stringify({
+      name: 'qakit',
+      config: { nested: { deepKey: 'dark' } },
+    });
+    await viewer.pasteJson(deepJson);
     await viewer.mode('tree').click();
-    await viewer.expandAll.click();
-    // After expand, nested value "dark" (inside config) should be visible.
-    await expect(viewer.treeContent).toContainText('dark', { timeout: 3000 });
+    // Initially top-level is expanded, deeper nested node is collapsed
+    await expect(viewer.toggleExpand).toHaveText('Expand all');
+    await expect(viewer.treeContent).not.toContainText('deepKey');
+
+    // Click Expand all -> reveals deepKey and toggles label to Collapse all
+    await viewer.toggleExpand.click();
+    await expect(viewer.treeContent).toContainText('deepKey', { timeout: 3000 });
+    await expect(viewer.toggleExpand).toHaveText('Collapse all');
+
+    // Click Collapse all -> hides nested content and toggles label back to Expand all
+    await viewer.toggleExpand.click();
+    await expect(viewer.treeContent).not.toContainText('deepKey', { timeout: 3000 });
+    await expect(viewer.toggleExpand).toHaveText('Expand all');
     await page.close();
   });
 
-  test('Collapse All hides nested content', async ({ popup, popupPage, context }) => {
+  test('Sort keys in Tree View sorts object keys alphabetically', async ({ popup, popupPage, context }) => {
     const viewer = new JsonViewerPage(await popup.openStandalone('open-jsondiff'));
     const page = viewer.page;
-    await viewer.pasteJson(SAMPLE_JSON);
+    await viewer.pasteJson(JSON.stringify({ zebra: 1, alpha: 2, middle: 3 }));
     await viewer.mode('tree').click();
-    await viewer.expandAll.click();
-    await viewer.collapseAll.click();
-    // After collapse, the nested "dark" value should no longer be visible.
-    await expect(viewer.treeContent).not.toContainText('dark', { timeout: 3000 });
+    await viewer.treeSortKeys.click();
+    const keys = await page.locator('.qd-tree-row .qd-key').allTextContents();
+    expect(keys).toEqual(['alpha', 'middle', 'zebra']);
     await page.close();
   });
 
@@ -102,7 +115,9 @@ test.describe('JSON Viewer — functional', () => {
       a: { b: 'nested-value' },
     }));
     await viewer.mode('tree').click();
-    await viewer.expandAll.click();
+    if ((await viewer.toggleExpand.textContent()) === 'Expand all') {
+      await viewer.toggleExpand.click();
+    }
     await viewer.treeRows.filter({ hasText: 'special-value' }).click();
     await expect(viewer.detailContent).toContainText('special-value');
     await viewer.treeRows.filter({ hasText: 'empty-key' }).click();
@@ -154,6 +169,33 @@ test.describe('JSON Viewer — functional', () => {
     await viewer.mode('tree').click();
     await expect(viewer.searchPrevious).toBeVisible();
     await expect(viewer.searchNext).toBeVisible();
+    await page.close();
+  });
+
+  test('Data mode Find/Search highlights matches, supports Match case and Next/Prev', async ({ popup }) => {
+    const viewer = new JsonViewerPage(await popup.openStandalone('open-jsondiff'));
+    const page = viewer.page;
+    await viewer.pasteJson(JSON.stringify({ Alpha: 'alpha', beta: 'ALPHA' }, null, 2));
+
+    const findInput = page.getByTestId('qd-text-find-input');
+    const findCount = page.getByTestId('qd-text-find-count');
+
+    await findInput.fill('alpha');
+    await expect(findCount).toHaveText('1 / 3');
+    await expect(page.locator('mark.qd-find-hit')).toHaveCount(3);
+
+    await page.getByTestId('qd-text-find-next').click();
+    await expect(findCount).toHaveText('2 / 3');
+    const sel = await viewer.textArea.evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd));
+    expect(sel).toBe('alpha');
+
+    await page.getByTestId('qd-text-find-case').click();
+    await expect(findCount).toHaveText('1 / 1');
+
+    await page.getByTestId('qd-text-find-clear').click();
+    await expect(findCount).toHaveText('');
+    await expect(page.locator('mark.qd-find-hit')).toHaveCount(0);
+
     await page.close();
   });
 });
