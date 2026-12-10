@@ -4,10 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>QAKit v2.0.0 — What's New</title>
+<link rel="stylesheet" href="tokens.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f6f9;color:#12161c;line-height:1.65;font-size:14px}
+body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;font-size:14px}
+body.dark-theme .release{background:var(--surface);border-color:var(--border)}
+body.dark-theme .release-head{border-bottom-color:var(--border)}
+body.dark-theme .release-version{color:var(--accent)}
+body.dark-theme li, body.dark-theme p{color:var(--text-soft)}
 
 .hero{background:linear-gradient(135deg,#0f141d 0%,#0a4d37 100%);color:#fff;padding:40px 32px}
 .hero-inner{max-width:860px;margin:0 auto}
@@ -76,6 +81,11 @@ code{background:#f0f4f8;border-radius:3px;padding:1px 6px;font-family:monospace;
 
     <h3><span class="icon">✨</span>Enhancements &amp; UI Polish</h3>
     <ul>
+      <li><strong>Live Light &amp; Dark Theme Sync</strong> — shared design tokens (<code>tokens.css</code>) and live theme synchronization across popup and standalone tools.</li>
+      <li><strong>JSON Viewer</strong> — added <strong>Find / Search</strong> in Data mode (<code>Ctrl+F</code>, match case, Prev/Next), combined <strong>Expand all / Collapse all</strong> into a single context-aware toggle, added full dark-mode syntax colors, and made the Tree View detail panel's <strong>Name</strong> column auto-size dynamically with compact copy buttons.</li>
+      <li><strong>Text Compare</strong> — added <strong>Find / Search</strong> across both panes (<code>Ctrl+F</code>, match case, Prev/Next), a <strong>Word wrap</strong> toggle, dark-mode diff palettes, and fixed <strong>Prev / Next</strong> change navigation to scroll both panes and move the cursor to the changed line.</li>
+      <li><strong>Markup Editor</strong> — refreshed editor styling and updated <strong>Fit</strong> mode to fit screenshots to the markup screen width.</li>
+      <li><strong>Console Errors &amp; Page Audit</strong> — added severity-level filtering and search in Console Errors, plus a streaming local AI summary button in Page Audit.</li>
       <li><strong>Encoder / Decoder Workbench</strong> — added HTML entities, JSON/Unicode escape, Hex/Binary converters, SHA-256/HMAC-SHA256 hashing, and JWT HMAC verification.</li>
       <li><strong>Analytics</strong> — added a persisted <strong>All Tabs</strong> filter toggle and syntax-highlighted nested JSON payload rendering.</li>
       <li><strong>Page Metadata &amp; Page Audit</strong> — added metadata validation checks with SERP/Open Graph previews, expanded Page Audit checks and dashboard, plus viewport rotation, custom viewports, and reset controls.</li>
@@ -352,5 +362,6 @@ code{background:#f0f4f8;border-radius:3px;padding:1px 6px;font-family:monospace;
 
 </div>
 
+<script src="theme-sync.js"></script>
 </body>
 </html>

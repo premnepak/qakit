@@ -215,7 +215,7 @@ function renderNetLog() {
     div.innerHTML =
       '<div class="net-log-time">' + time + '</div>' +
       '<div class="net-log-url" title="' + entry.url + '">' +
-        '<span style="color:#555570">[' + entry.ruleName + ']</span> ' +
+        '<span style="color:var(--muted)">[' + entry.ruleName + ']</span> ' +
         entry.url.replace(/^https?:\/\/[^/]+/, '') +
       '</div>' +
       '<div class="net-log-status ' + statusClass + '">' + entry.status + '</div>';

@@ -26,7 +26,7 @@
   }
 
   function copyText(text, btn) {
-    if (!text) return;
+    if (!text || String(text).startsWith('Error:')) return;
     navigator.clipboard?.writeText(text).catch(() => {
       const ta = document.createElement('textarea');
       ta.value = text;
@@ -115,6 +115,14 @@
     applyTheme(next);
     try {
       localStorage.setItem('qakit_ed_theme', next);
+    } catch { /* ignore */ }
+    try {
+      if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+        chrome.storage.local.get('qa_tools_settings', data => {
+          const cur = data?.qa_tools_settings || {};
+          chrome.storage.local.set({ qa_tools_settings: { ...cur, theme: next } });
+        });
+      }
     } catch { /* ignore */ }
   });
 
@@ -663,10 +671,24 @@
     }
   }
 
+  function showInlineError(bannerId, msg) {
+    const b = document.getElementById(bannerId);
+    if (!b) return;
+    b.hidden = false;
+    showErrorBanner(b, msg);
+  }
+  function clearInlineError(bannerId) {
+    const b = document.getElementById(bannerId);
+    if (!b) return;
+    b.hidden = true;
+    b.textContent = '';
+  }
+
   function runUrlOp(op) {
     lastUrlOp = op;
     const val = urlInput.value;
     urlInStats.textContent = formatStats(val);
+    clearInlineError('urlErrorBanner');
     try {
       if (op === 'encodeComponent') urlOutput.value = encodeURIComponent(val);
       else if (op === 'encodeURI') urlOutput.value = encodeURI(val);
@@ -678,7 +700,8 @@
         }
       }
     } catch {
-      urlOutput.value = 'Error: invalid URL encoding';
+      urlOutput.value = '';
+      showInlineError('urlErrorBanner', 'Invalid URL encoding');
     }
     urlOutStats.textContent = formatStats(urlOutput.value);
     updateUrlInspector(val);
@@ -712,6 +735,7 @@
   urlClearBtn?.addEventListener('click', () => {
     urlInput.value = '';
     urlOutput.value = '';
+    clearInlineError('urlErrorBanner');
     urlInStats.textContent = formatStats('');
     urlOutStats.textContent = formatStats('');
     urlInspectorCard.hidden = true;
@@ -756,16 +780,20 @@
     lastB64Op = op;
     const val = b64Input.value;
     b64InStats.textContent = formatStats(val);
+    clearInlineError('b64ErrorBanner');
+    let failed = false;
     try {
       if (op === 'encode') b64Output.value = utf8ToBase64(val);
       else if (op === 'url') b64Output.value = utf8ToBase64Url(val);
       else b64Output.value = base64ToUtf8(val);
     } catch {
-      b64Output.value = 'Error: invalid Base64 input';
+      failed = true;
+      b64Output.value = '';
+      showInlineError('b64ErrorBanner', 'Invalid Base64 input');
     }
     const inB = byteLength(val);
     const outB = byteLength(b64Output.value);
-    const delta = inB > 0 && !b64Output.value.startsWith('Error:')
+    const delta = inB > 0 && !failed
       ? `${outB >= inB ? '+' : ''}${Math.round(((outB - inB) / inB) * 100)}%`
       : '';
     b64OutStats.textContent = formatStats(b64Output.value, delta);
@@ -853,10 +881,13 @@
 
   let lastHtmlOp = 'htmlEnc';
 
+  const htmlLiveToggle = document.getElementById('htmlLiveToggle');
+
   function runHtmlOp(op) {
     lastHtmlOp = op;
     const val = htmlInput.value;
     htmlInStats.textContent = formatStats(val);
+    clearInlineError('htmlErrorBanner');
     try {
       if (op === 'htmlEnc') htmlOutput.value = htmlEncode(val);
       else if (op === 'htmlDec') htmlOutput.value = htmlDecode(val);
@@ -867,7 +898,8 @@
       } else if (op === 'uniEsc') htmlOutput.value = unicodeEscape(val);
       else htmlOutput.value = unicodeUnescape(val);
     } catch {
-      htmlOutput.value = 'Error: invalid escape sequence';
+      htmlOutput.value = '';
+      showInlineError('htmlErrorBanner', 'Invalid escape sequence');
     }
     htmlOutStats.textContent = formatStats(htmlOutput.value);
   }
@@ -884,14 +916,20 @@
     htmlInput.value = htmlOutput.value;
     runHtmlOp(lastHtmlOp);
   });
+  document.getElementById('htmlSampleBtn')?.addEventListener('click', () => {
+    htmlInput.value = '<div class="qa-card">Hello & "Welcome" — © 2026</div>';
+    runHtmlOp('htmlEnc');
+  });
   document.getElementById('htmlClearBtn')?.addEventListener('click', () => {
     htmlInput.value = '';
     htmlOutput.value = '';
+    clearInlineError('htmlErrorBanner');
     htmlInStats.textContent = formatStats('');
     htmlOutStats.textContent = formatStats('');
   });
   htmlInput?.addEventListener('input', () => {
-    htmlInStats.textContent = formatStats(htmlInput.value);
+    if (htmlLiveToggle?.checked) runHtmlOp(lastHtmlOp);
+    else htmlInStats.textContent = formatStats(htmlInput.value);
   });
 
   // ══════════════════════════════════════════════════════════════════════════
@@ -903,6 +941,7 @@
   const hexInStats = document.getElementById('hexInStats');
   const hexOutStats = document.getElementById('hexOutStats');
 
+  const hexLiveToggle = document.getElementById('hexLiveToggle');
   let lastHexOp = 'hexEnc';
 
   function runHexOp(op) {
@@ -910,6 +949,7 @@
     const val = hexInput.value;
     const delim = hexDelim?.value ?? ' ';
     hexInStats.textContent = formatStats(val);
+    clearInlineError('hexErrorBanner');
     try {
       if (op === 'hexEnc') {
         const bytes = textEncoder.encode(val);
@@ -935,7 +975,8 @@
         hexOutput.value = textDecoder.decode(bytes);
       }
     } catch (e) {
-      hexOutput.value = 'Error: ' + e.message;
+      hexOutput.value = '';
+      showInlineError('hexErrorBanner', e.message || 'Invalid hex/binary input');
     }
     hexOutStats.textContent = formatStats(hexOutput.value);
   }
@@ -950,14 +991,20 @@
     hexInput.value = hexOutput.value;
     runHexOp(lastHexOp === 'hexEnc' ? 'hexDec' : lastHexOp === 'binEnc' ? 'binDec' : lastHexOp);
   });
+  document.getElementById('hexSampleBtn')?.addEventListener('click', () => {
+    hexInput.value = 'QAKit 🚀';
+    runHexOp('hexEnc');
+  });
   document.getElementById('hexClearBtn')?.addEventListener('click', () => {
     hexInput.value = '';
     hexOutput.value = '';
+    clearInlineError('hexErrorBanner');
     hexInStats.textContent = formatStats('');
     hexOutStats.textContent = formatStats('');
   });
   hexInput?.addEventListener('input', () => {
-    hexInStats.textContent = formatStats(hexInput.value);
+    if (hexLiveToggle?.checked) runHexOp(lastHexOp);
+    else hexInStats.textContent = formatStats(hexInput.value);
   });
 
   // ══════════════════════════════════════════════════════════════════════════

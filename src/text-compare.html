@@ -2,197 +2,461 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<meta name="color-scheme" content="light dark">
 <title>QAKit · Text Compare</title>
+<link rel="stylesheet" href="tokens.css">
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; height: 100%; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 13px; color: #1a1f2c;
-  background: #f5f5f3;
-  display: flex; flex-direction: column;
-  height: 100vh; overflow: hidden;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
 }
+
 .tc-header {
-  background: #1a1f2c; color: #fff; padding: 9px 16px;
-  display: flex; align-items: center; gap: 16px; flex-shrink: 0;
+  background: var(--surface);
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
 }
-.tc-logo { display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px; }
-.tc-logo-badge { width:22px;height:22px;background:#00e5a0;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;color:#0f141d;font-weight:700;font-size:11px; }
-.tc-version { margin-left:auto;font-size:11px;color:rgba(255,255,255,.4); }
+.tc-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 750;
+  font-size: 13.5px;
+  letter-spacing: -.01em;
+}
+.tc-logo-badge {
+  width: 26px;
+  height: 26px;
+  background: var(--accent-light);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 11px;
+}
+.tc-version {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+/* Find / Search bar in header */
+.tc-find {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px 4px;
+}
+.tc-find-input {
+  width: 190px;
+  height: 26px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  padding: 0 6px;
+  outline: none;
+}
+.tc-find-input::placeholder { color: var(--muted); }
+.tc-find-count {
+  font-size: 11px;
+  font-family: var(--mono, monospace);
+  color: var(--muted);
+  padding: 0 4px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tc-find-count.empty { color: var(--warn); }
+.tc-find-btn {
+  height: 24px;
+  min-width: 24px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.tc-find-btn:hover { background: var(--surface); border-color: var(--border); color: var(--text); }
+.tc-find-btn.active { background: var(--accent-light); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 
 .tc-toolbar {
-  background:#ececea;border-bottom:1px solid #c7c5bd;
-  padding:6px 12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 7px 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
 }
-.tc-btn { padding:4px 10px;background:#fff;border:1px solid #6b6b6b;border-radius:4px;font-size:11px;color:#1a1f2c;font-weight:500;cursor:pointer; }
-.tc-btn:hover { background:#f0f0ee; }
-.tc-btn.primary { background:#00e5a0;border-color:#0a6e51;color:#0f141d;font-weight:700; }
-.tc-divider { width:1px;height:16px;background:#b4b2a9;margin:0 2px; }
-.tc-toggle { display:flex;align-items:center;gap:4px;font-size:10.5px;color:#1a1f2c;font-weight:500;cursor:pointer; }
-.tc-toggle input { accent-color:#0a6e51;cursor:pointer; }
-.tc-stats { margin-left:auto;font-size:11px;font-weight:500; }
-.added   { color:#0a6e51; }
-.removed { color:#c0392b; }
-.changed { color:#b45309; }
+.tc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  background: var(--btn-secondary);
+  border: 1px solid var(--btn-secondary-border);
+  border-radius: 7px;
+  font-size: 11.5px;
+  color: var(--btn-secondary-text);
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color .12s, border-color .12s, color .12s;
+}
+.tc-btn:hover { background: var(--card); border-color: var(--accent); color: var(--text); }
+.tc-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+.tc-btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
+.tc-divider { width: 1px; height: 18px; background: var(--border); margin: 0 3px; }
+.tc-toggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--text-soft);
+  font-weight: 550;
+  cursor: pointer;
+  user-select: none;
+}
+.tc-toggle input { accent-color: var(--accent); cursor: pointer; }
+.tc-stats { margin-left: auto; font-size: 11.5px; font-weight: 650; }
+.added   { color: var(--accent); }
+.removed { color: var(--warn); }
+.changed { color: var(--amber); }
 
 /* Body — two panes side by side, full height */
-.tc-body { flex:1;min-height:0;display:flex;overflow:hidden; }
+.tc-body { flex: 1; min-height: 0; display: flex; overflow: hidden; }
 
 /* Splitter */
-.tc-splitter { width:5px;background:#c7c5bd;cursor:col-resize;flex-shrink:0;transition:background .15s; }
-.tc-splitter:hover,.tc-splitter.dragging { background:#00e5a0; }
+.tc-splitter {
+  width: 6px;
+  background: var(--border);
+  cursor: col-resize;
+  flex-shrink: 0;
+  transition: background .15s;
+}
+.tc-splitter:hover, .tc-splitter.dragging { background: var(--accent); }
 
 /* Each pane */
-.tc-pane { flex:1 1 0;min-width:80px;display:flex;flex-direction:column;overflow:hidden;background:#fff;position:relative; }
-.tc-pane:first-of-type { border-right:1px solid #c7c5bd; }
-.tc-pane-header { padding:5px 12px;font-size:11px;font-weight:600;flex-shrink:0;color:#fff; }
-#tcLeftPane  .tc-pane-header { background:#1a1f2c; }
-#tcRightPane .tc-pane-header { background:#0a6e51; }
+.tc-pane {
+  flex: 1 1 0;
+  min-width: 80px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  position: relative;
+}
+.tc-pane:first-of-type { border-right: 1px solid var(--border); }
+.tc-pane-header {
+  padding: 6px 12px;
+  font-size: 11.5px;
+  font-weight: 650;
+  flex-shrink: 0;
+  background: var(--card);
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tc-pane-hint {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+#tcLeftPane  .tc-pane-header { border-top: 2px solid var(--border-strong); }
+#tcRightPane .tc-pane-header { border-top: 2px solid var(--accent); }
 
 /* The editable area — textarea + overlay stacked */
-.tc-editor { flex:1;min-height:0;position:relative;overflow:hidden; }
+.tc-editor { flex: 1; min-height: 0; position: relative; overflow: hidden; }
 .tc-textarea {
-  position:absolute;top:0;left:0;right:0;bottom:0;
-  border:none;outline:none;resize:none;
-  padding:8px 12px;
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  font-size:12.5px;line-height:1.6;
-  color:#1a1f2c;background:transparent;
-  overflow:auto;white-space:pre;
-  z-index:2;caret-color:#1a1f2c;
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 8px 12px;
+  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text);
+  background: transparent;
+  overflow: auto;
+  white-space: pre;
+  z-index: 2;
+  caret-color: var(--text);
 }
 /* Diff overlay — must match textarea exactly */
 .tc-overlay {
-  position:absolute;top:0;left:0;right:0;bottom:0;
-  padding:8px 12px;
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  font-size:12.5px;line-height:1.6;
-  pointer-events:none;
-  overflow:hidden;
-  white-space:pre;           /* must match textarea */
-  z-index:1;
-  background:#fff;
-  color:#1a1f2c;
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  padding: 8px 12px 24px 12px;
+  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12.5px;
+  line-height: 1.6;
+  pointer-events: none;
+  overflow: hidden;
+  white-space: pre;
+  z-index: 1;
+  background: var(--surface);
+  color: var(--text);
 }
-/* When diff is active, make textarea text transparent so overlay shows */
-.tc-textarea.has-diff { color:transparent; }
+/* Word wrap mode */
+.tc-body.wrap .tc-textarea,
+.tc-body.wrap .tc-overlay {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* When diff or find highlight is active, make textarea text transparent so overlay shows */
+.tc-textarea.has-diff,
+.tc-textarea.has-find { color: transparent; }
 
-/* Diff highlight colours — use display:block so full line is highlighted */
-.dh-eq   { color:#1a1f2c; }
-.dh-add  { background:#d3f0e1;color:#0a6e51;display:block; }
-.dh-del  { background:#fcebeb;color:#c0392b;display:block; }
-.dh-chg-l{ background:#fcebeb;color:#c0392b;display:block; }
-.dh-chg-r{ background:#d3f0e1;color:#0a6e51;display:block; }
-.dh-w-del{ background:#f4a8a8; }
-.dh-w-add{ background:#97c459; }
+/* Find match highlights */
+.tc-find-hit {
+  background: rgba(245, 158, 11, .38);
+  color: inherit;
+  border-radius: 2px;
+}
+.tc-find-hit.active {
+  background: #f59e0b;
+  color: #111827;
+  outline: 1.5px solid #b45309;
+}
+
+/* Diff highlight colours — light & dark */
+.dh-eq   { color: var(--text); }
+.dh-add  { background: #d3f0e1; color: #0a6e51; display: block; }
+.dh-del  { background: #fcebeb; color: #c0392b; display: block; }
+.dh-chg-l{ background: #fcebeb; color: #c0392b; display: block; }
+.dh-chg-r{ background: #d3f0e1; color: #0a6e51; display: block; }
+.dh-w-del{ background: #f4a8a8; border-radius: 2px; }
+.dh-w-add{ background: #97c459; border-radius: 2px; }
+body.dark-theme .dh-add,
+body.dark-theme .dh-chg-r { background: rgba(16, 185, 129, .16); color: #6ee7b7; }
+body.dark-theme .dh-del,
+body.dark-theme .dh-chg-l { background: rgba(248, 81, 73, .16); color: #fca5a5; }
+body.dark-theme .dh-w-add { background: rgba(16, 185, 129, .38); }
+body.dark-theme .dh-w-del { background: rgba(248, 81, 73, .38); }
 
 /* Minimap — full height right column */
 .tc-minimap {
-  width:14px;flex-shrink:0;
-  background:#f0f0ee;
-  border-left:1px solid #c7c5bd;
-  position:relative;
-  overflow:hidden;
-  cursor:pointer;
-  align-self:stretch;   /* fill full flex row height */
-  flex:0 0 14px;
+  width: 14px;
+  flex-shrink: 0;
+  background: var(--card);
+  border-left: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  align-self: stretch;
+  flex: 0 0 14px;
 }
-.tc-mini-tick { position:absolute;left:1px;right:1px;height:3px;border-radius:1px; }
-.tc-mini-tick.added   { background:#0a6e51; }
-.tc-mini-tick.removed { background:#c0392b; }
-.tc-mini-tick.changed { background:#b45309; }
+.tc-mini-tick { position: absolute; left: 1px; right: 1px; height: 3px; border-radius: 1px; }
+.tc-mini-tick.added   { background: var(--accent); }
+.tc-mini-tick.removed { background: var(--warn); }
+.tc-mini-tick.changed { background: var(--amber); }
 .tc-mini-viewport {
-  position:absolute;left:0;right:0;
-  background:rgba(0,229,160,.2);border:1px solid #0a6e51;
-  pointer-events:none;min-height:4px;
+  position: absolute;
+  left: 0; right: 0;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border: 1px solid var(--accent);
+  pointer-events: none;
+  min-height: 4px;
 }
 
 /* Action column — copy buttons at pane edges facing the splitter */
 .tc-actions {
-  width:22px;flex-shrink:0;background:#f5f5f3;
-  overflow:hidden;position:relative;
+  width: 24px;
+  flex-shrink: 0;
+  background: var(--card);
+  overflow: hidden;
+  position: relative;
 }
-.tc-actions-right { border-left:1px solid #c7c5bd; }
-.tc-actions-left  { border-right:1px solid #c7c5bd; }
+.tc-actions-right { border-left: 1px solid var(--border); }
+.tc-actions-left  { border-right: 1px solid var(--border); }
 .tc-action-btn {
-  position:absolute;left:0;right:0;
-  display:flex;align-items:center;justify-content:center;
-  background:#1a1f2c;color:#fff;
-  font-size:10px;font-weight:700;cursor:pointer;
-  border:none;padding:0;
-  height:20px;line-height:20px;
-  opacity:0.55;transition:opacity .12s, background .12s;
-  width:100%;
+  position: absolute;
+  left: 0; right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--btn-secondary);
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  padding: 0;
+  height: 20px;
+  line-height: 20px;
+  opacity: 0.75;
+  transition: opacity .12s, background .12s, color .12s;
+  width: 100%;
 }
-.tc-action-btn:hover { opacity:1;background:#00e5a0;color:#0f141d; }
-.tc-action-btn.selected { opacity:1;background:#185fa5; }
+.tc-action-btn:hover { opacity: 1; background: var(--accent); color: #fff; }
+.tc-action-btn.selected { opacity: 1; background: var(--info); color: #fff; }
 
 /* Multi-line selection floating bar */
 .tc-select-bar {
-  position:fixed;z-index:9999;
-  background:#1a1f2c;color:#fff;border-radius:6px;
-  padding:5px 10px;display:flex;gap:8px;align-items:center;
-  box-shadow:0 4px 14px rgba(0,0,0,.35);font-size:11px;
-  display:none;
+  position: fixed;
+  z-index: 9999;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 6px 12px;
+  gap: 8px;
+  align-items: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .28);
+  font-size: 11.5px;
+  display: none;
 }
-.tc-select-bar.active { display:flex; }
+.tc-select-bar.active { display: flex; }
 .tc-select-bar-btn {
-  background:#00e5a0;border:none;border-radius:4px;
-  padding:4px 10px;color:#0f141d;font-size:10px;font-weight:700;cursor:pointer;
+  background: var(--accent);
+  border: none;
+  border-radius: 5px;
+  padding: 5px 10px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
 }
+.tc-select-bar-btn:hover { background: var(--accent-hover); }
+.tc-select-dismiss {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  padding: 2px 4px;
+}
+.tc-select-dismiss:hover { color: var(--text); }
 
 /* Flash */
-.dh-flash { animation:tcfl 1.5s; }
-@keyframes tcfl { 0%,100%{outline:none} 25%{outline:3px solid #00e5a0;outline-offset:-2px} }
+.dh-flash { animation: tcfl 1.5s; }
+@keyframes tcfl { 0%, 100% { outline: none; } 25% { outline: 3px solid var(--accent); outline-offset: -2px; } }
 
 /* Line numbers gutter */
 .tc-lines {
-  width:36px;background:#1a1f2c;color:rgba(255,255,255,.4);
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  font-size:12.5px;line-height:1.6;
-  padding:8px 4px 8px 0;text-align:right;
-  overflow:hidden;flex-shrink:0;user-select:none;
-  white-space:pre;
+  min-width: 38px;
+  width: auto;
+  background: var(--card);
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12.5px;
+  line-height: 1.6;
+  padding: 8px 6px 24px 8px;
+  text-align: right;
+  overflow: hidden;
+  flex-shrink: 0;
+  user-select: none;
+  white-space: pre;
 }
 
 /* Jump strip */
 .tc-jumpstrip {
-  padding:4px 12px;background:#f5f5f3;border-top:1px solid #c7c5bd;
-  font-size:10.5px;color:#1a1f2c;flex-shrink:0;display:none;
-  flex-wrap:wrap;gap:4px;align-items:center;
+  padding: 5px 14px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-soft);
+  flex-shrink: 0;
+  display: none;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
 }
-.tc-jumpstrip.active { display:flex; }
-.tc-jump { padding:2px 7px;background:#fff;border:1px solid #c7c5bd;border-radius:4px;cursor:pointer;font-family:monospace;font-size:10px; }
-.tc-jump:hover { background:#00e5a0;border-color:#0a6e51;color:#0f141d; }
-.tc-jump.added   { color:#0a6e51; }
-.tc-jump.removed { color:#c0392b; }
-.tc-jump.changed { color:#b45309; }
+.tc-jumpstrip.active { display: flex; }
+.tc-jump {
+  padding: 2px 7px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: var(--mono, monospace);
+  font-size: 10.5px;
+}
+.tc-jump:hover,
+.tc-jump.active { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+.tc-jump.added   { color: var(--accent); }
+.tc-jump.removed { color: var(--warn); }
+.tc-jump.changed { color: var(--amber); }
 </style>
 </head>
 <body>
 
 <header class="tc-header" data-testid="tc-header">
-  <div class="tc-logo"><span class="tc-logo-badge">QK</span><span>Text Compare</span></div>
+  <div class="tc-logo"><span class="tc-logo-badge">⇄</span><span>Text Compare</span></div>
+  <div class="tc-find" role="search" aria-label="Find in text">
+    <input type="text" class="tc-find-input" id="tcFindInput" data-testid="tc-find-input" placeholder="Find word/text… (Ctrl+F)" aria-label="Find word or text">
+    <span class="tc-find-count" id="tcFindCount" data-testid="tc-find-count"></span>
+    <button type="button" class="tc-find-btn" id="tcFindCase" data-testid="tc-find-case" title="Match case" aria-label="Match case" aria-pressed="false">Aa</button>
+    <button type="button" class="tc-find-btn" id="tcFindPrev" data-testid="tc-find-prev" title="Previous match (Shift+Enter)" aria-label="Previous match">↑</button>
+    <button type="button" class="tc-find-btn" id="tcFindNext" data-testid="tc-find-next" title="Next match (Enter)" aria-label="Next match">↓</button>
+    <button type="button" class="tc-find-btn" id="tcFindClear" data-testid="tc-find-clear" title="Clear search (Esc)" aria-label="Clear search" style="display:none">✕</button>
+  </div>
   <span class="tc-version" data-testid="tc-version"></span>
 </header>
 
 <div class="tc-toolbar" data-testid="tc-toolbar">
   <label class="tc-toggle"><input type="checkbox" id="tcLive" data-testid="tc-live" checked> Live</label>
-  <span class="tc-divider"></span>
+  <span class="tc-divider" aria-hidden="true"></span>
   <label class="tc-toggle"><input type="checkbox" id="tcIgnoreWs" data-testid="tc-ignore-ws"> Ignore whitespace</label>
   <label class="tc-toggle"><input type="checkbox" id="tcIgnoreCase" data-testid="tc-ignore-case"> Ignore case</label>
   <label class="tc-toggle"><input type="checkbox" id="tcWordHl" data-testid="tc-word-hl" checked> Word highlight</label>
-  <span class="tc-divider"></span>
-  <button class="tc-btn primary" id="tcCompare" data-testid="tc-compare">▶ Compare</button>
-  <button class="tc-btn" id="tcSwap" data-testid="tc-swap">⇄ Swap</button>
-  <button class="tc-btn" id="tcClear" data-testid="tc-clear">Clear</button>
+  <label class="tc-toggle"><input type="checkbox" id="tcWrap" data-testid="tc-wrap"> Word wrap</label>
+  <span class="tc-divider" aria-hidden="true"></span>
+  <button type="button" class="tc-btn primary" id="tcCompare" data-testid="tc-compare">Compare</button>
+  <button type="button" class="tc-btn" id="tcPrevChange" data-testid="tc-prev-change" title="Jump to previous change">↑ Prev</button>
+  <button type="button" class="tc-btn" id="tcNextChange" data-testid="tc-next-change" title="Jump to next change">↓ Next</button>
+  <button type="button" class="tc-btn" id="tcSwap" data-testid="tc-swap" title="Swap left and right">⇄ Swap</button>
+  <button type="button" class="tc-btn" id="tcClear" data-testid="tc-clear">Clear</button>
   <span class="tc-stats" id="tcStats" data-testid="tc-stats"></span>
 </div>
 
-<div class="tc-body">
+<div class="tc-body" id="tcBody">
   <div class="tc-pane" id="tcLeftPane" data-testid="tc-left-pane">
-    <div class="tc-pane-header">Original <span style="opacity:.5;font-size:9px">(edit freely)</span></div>
+    <div class="tc-pane-header">Original <span class="tc-pane-hint">(edit freely)</span></div>
     <div style="display:flex;flex:1;min-height:0;overflow:hidden">
       <div class="tc-lines" id="tcLeftLines" data-testid="tc-left-lines"></div>
       <div class="tc-editor" id="tcLeftEditor" data-testid="tc-left-editor">
@@ -204,7 +468,7 @@ body {
   </div>
   <div class="tc-splitter" id="tcSplitter" data-testid="tc-splitter"></div>
   <div class="tc-pane" id="tcRightPane" data-testid="tc-right-pane">
-    <div class="tc-pane-header">Revised <span style="opacity:.5;font-size:9px">(edit freely)</span></div>
+    <div class="tc-pane-header">Revised <span class="tc-pane-hint">(edit freely)</span></div>
     <div style="display:flex;flex:1;min-height:0;overflow:hidden">
       <div class="tc-actions tc-actions-left" id="tcRightActions" data-testid="tc-right-actions"></div>
       <div class="tc-lines" id="tcRightLines" data-testid="tc-right-lines"></div>
@@ -219,17 +483,19 @@ body {
 
 <!-- Multi-line selection action bar -->
 <div class="tc-select-bar" id="tcSelectBar" data-testid="tc-select-bar">
-  <span id="tcSelectCount" data-testid="tc-select-count" style="color:rgba(255,255,255,.6);font-size:10px"></span>
-  <button class="tc-select-bar-btn" id="tcSelectCopyRight" data-testid="tc-select-copy-right">→ Copy to right</button>
-  <button class="tc-select-bar-btn" id="tcSelectCopyLeft" data-testid="tc-select-copy-left">← Copy to left</button>
-  <button style="background:none;border:none;color:rgba(255,255,255,.4);cursor:pointer;font-size:14px" id="tcSelectDismiss" data-testid="tc-select-dismiss">×</button>
+  <span id="tcSelectCount" data-testid="tc-select-count" style="color:var(--muted);font-size:11px"></span>
+  <button type="button" class="tc-select-bar-btn" id="tcSelectCopyRight" data-testid="tc-select-copy-right">→ Copy to right</button>
+  <button type="button" class="tc-select-bar-btn" id="tcSelectCopyLeft" data-testid="tc-select-copy-left">← Copy to left</button>
+  <button type="button" class="tc-select-dismiss" id="tcSelectDismiss" data-testid="tc-select-dismiss" aria-label="Dismiss selection">×</button>
 </div>
 
 <div class="tc-jumpstrip" id="tcJumpStrip" data-testid="tc-jump-strip">
-  <span style="font-weight:600;color:#555;margin-right:4px">Changes:</span>
+  <span style="font-weight:650;color:var(--muted);margin-right:4px">Changes:</span>
   <span id="tcJumps" data-testid="tc-jumps"></span>
+  <span style="margin-left:auto;font-size:10.5px;color:var(--muted)">Tip: Shift+click gutter arrows to multi-select</span>
 </div>
 
+<script src="theme-sync.js"></script>
 <script src="text-compare.js"></script>
 </body>
 </html>

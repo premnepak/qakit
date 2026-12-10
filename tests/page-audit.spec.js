@@ -203,4 +203,58 @@ test.describe('Page Audit — execution and display', () => {
       await expect(popup.elementById(id)).toBeAttached();
     }
   });
+
+  test('Local AI Summary renders a single button and streams summary', async ({ popup, popupPage }) => {
+    await popupPage.evaluate(() => {
+      window.__lmDestroyed = false;
+      window.__lmCreateArgs = null;
+      window.LanguageModel = {
+        async availability() {
+          await new Promise(r => setTimeout(r, 30));
+          return 'available';
+        },
+        async create(opts) {
+          window.__lmCreateArgs = opts;
+          return {
+            async *promptStreaming() {
+              yield '• Perf is strong (95).\n';
+              yield '• Check missing security headers.';
+            },
+            destroy() {
+              window.__lmDestroyed = true;
+            },
+          };
+        },
+      };
+    });
+
+    await openAuditPanel(popup);
+
+    // Trigger two rapid renders via the exposed header + helper path
+    await popupPage.evaluate(() => {
+      const hdr = document.getElementById('auditPageHeader');
+      hdr.style.display = 'block';
+      const data = { linkResults: [], images: [], a11y: [], spelling: [], security: { missingHeaders: ['CSP'] } };
+      if (typeof appendAuditAiSummaryButton === 'function') {
+        appendAuditAiSummaryButton(hdr, data);
+        appendAuditAiSummaryButton(hdr, data);
+      }
+    });
+
+    const aiBtn = popupPage.locator('#auditAiSummaryBtn');
+    await expect(aiBtn).toHaveCount(1);
+    await aiBtn.click();
+
+    const aiOut = popupPage.locator('#auditAiSummaryOut');
+    await expect(aiOut).toBeVisible();
+    await expect(aiOut).toContainText('Perf is strong (95).');
+    await expect(aiOut).toContainText('Check missing security headers.');
+
+    const meta = await popupPage.evaluate(() => ({
+      destroyed: window.__lmDestroyed,
+      hasInitialPrompts: Array.isArray(window.__lmCreateArgs?.initialPrompts),
+    }));
+    expect(meta.destroyed).toBe(true);
+    expect(meta.hasInitialPrompts).toBe(true);
+  });
 });

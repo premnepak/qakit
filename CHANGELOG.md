@@ -10,13 +10,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- **JSON Viewer (Data tab)** — added **Find / Search** (`Ctrl+F`, match count, `Aa` match case, `↑`/`↓` navigation, and syntax-safe highlight overlay) plus live syntax coloring on valid JSON edits.
+- **Text Compare** — added **Find / Search** across both panes (`Ctrl+F`, match count, `Aa` match case, `↑`/`↓` navigation) and a persisted **Word wrap** toggle.
+- **Console Errors** — added severity-level filtering and search.
+- **Page Audit** — added a streaming local AI summary button.
 - **Encoder / Decoder Workbench** — added HTML entities, JSON/Unicode escape, Hex/Binary converters, SHA-256/HMAC-SHA256 hash generation, and JWT HMAC verification.
 - **Analytics** — added a persisted **All Tabs** filter toggle and syntax-highlighted nested JSON payload rendering.
 - **Page Metadata & Page Audit** — added metadata validation checks with SERP/Open Graph previews, expanded Page Audit checks, and viewport rotation, custom viewports, and reset controls.
 - **Workspace Storage** — added Local/Session Storage submenu navigation, inline JSON formatting, raw value copying, and Clear All confirmation.
 
 ### Changed
+- **Live Theme Sync & Design Tokens** — added shared `tokens.css` and `theme-sync.js` for live light/dark theme synchronization across popup and standalone pages.
+- **JSON Viewer** — unified UI with `tokens.css` (full dark-mode support), converted mode tabs to keyboard-accessible `role="tab"` buttons, combined **Expand all / Collapse all** into a single context-aware toggle, and redesigned the Tree View detail panel with a dynamic auto-sizing **Name** column and compact SVG copy buttons.
+- **Text Compare** — unified UI with `tokens.css` (full dark-mode diff palettes), auto-sized line-number gutters, and improved action-column scroll sync.
+- **Markup Editor** — refreshed UI and updated **Fit** mode to scale screenshots to the markup screen width without horizontal overflow.
 - **UI & UX Polish** — redesigned the Cookie Manager, refreshed the Workspace hero/target selector and Page Audit dashboard, and added URL pattern validation, delete/reset confirmation modals, and geolocation quick-city chip syncing.
+
+### Fixed
+- **JSON Viewer** — fixed Expand All throwing on `const treeExpanded` reassignment and preserved SVG icons on Copy buttons.
+- **Text Compare** — fixed **Prev / Next** change navigation to reset between diffs, scroll both panes without smooth-scroll fighting, flash target lines, and move the textarea cursor to the changed line.
 
 ---
 

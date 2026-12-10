@@ -254,6 +254,7 @@ function openCookieEdit(cookie) {
   if (secureEl) secureEl.checked = !!cookie.secure;
   if (httpOnlyEl) httpOnlyEl.checked = !!cookie.httpOnly;
   overlay.style.display = 'flex';
+  document.getElementById('ckEditValue')?.focus();
 }
 
 function closeCookieEdit() {

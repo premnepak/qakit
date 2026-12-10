@@ -5,55 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <title>QAKit · Encoder / Decoder</title>
+<link rel="stylesheet" href="tokens.css">
 <style>
   :root {
-    --bg: #f3f6f5;
     --bg-subtle: #e9efed;
-    --surface: #ffffff;
-    --card: #f8faf9;
-    --border: #dce6e3;
-    --border-strong: #c5d4cf;
-    --accent: #0b8763;
-    --accent-hover: #097052;
-    --accent-light: #e4f6ee;
     --accent-ring: rgba(11, 135, 99, 0.22);
-    --info: #0284c7;
-    --info-light: #e0f2fe;
     --violet: #7c3aed;
     --violet-light: #ede9fe;
-    --amber: #d97706;
-    --amber-light: #fef3c7;
-    --warn: #d9383a;
-    --warn-light: #fdecec;
-    --text: #152b31;
-    --text-soft: #355056;
-    --muted: #566e73;
     --shadow: 0 1px 3px rgba(17, 42, 48, 0.04), 0 6px 18px rgba(17, 42, 48, 0.04);
-    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 
   body.dark-theme {
-    --bg: #0e171a;
     --bg-subtle: #121f23;
-    --surface: #152226;
-    --card: #111c20;
-    --border: #263a40;
-    --border-strong: #324c54;
-    --accent: #3dd6a3;
-    --accent-hover: #2ec492;
-    --accent-light: rgba(40, 185, 139, 0.14);
     --accent-ring: rgba(61, 214, 163, 0.24);
-    --info: #38bdf8;
-    --info-light: rgba(56, 189, 248, 0.14);
     --violet: #a78bfa;
     --violet-light: rgba(167, 139, 250, 0.14);
-    --amber: #fbbf24;
-    --amber-light: rgba(251, 191, 36, 0.14);
-    --warn: #fb7185;
-    --warn-light: rgba(251, 113, 133, 0.14);
-    --text: #e6f0ee;
-    --text-soft: #bfd1cf;
-    --muted: #8ea7aa;
     --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
   }
 
@@ -931,6 +897,7 @@
             </div>
           </div>
           <textarea class="net-textarea io-textarea" id="urlOutput" data-testid="url-output" aria-label="URL output" readonly></textarea>
+          <div id="urlErrorBanner" hidden></div>
         </div>
       </div>
 
@@ -991,6 +958,7 @@
             </div>
           </div>
           <textarea class="net-textarea io-textarea" id="b64Output" data-testid="b64-output" aria-label="Base64 output" readonly></textarea>
+          <div id="b64ErrorBanner" hidden></div>
           <div class="b64-img-preview" id="b64ImgPreview" hidden>
             <img id="b64ImgEl" alt="Decoded Base64 image preview">
             <div class="ed-card-foot" id="b64ImgMeta"></div>
@@ -1013,9 +981,15 @@
           <span class="ed-divider"></span>
           <button class="btn-ghost" id="uniEscBtn" type="button" title="Convert non-ASCII characters to \uXXXX escape sequences">\uXXXX Encode</button>
           <button class="btn-ghost" id="uniUnescBtn" type="button" title="Convert \uXXXX and \u{...} sequences back to characters">\uXXXX Decode</button>
+          <span class="ed-divider"></span>
+          <label class="ed-toggle" title="Automatically re-run the last operation as you type">
+            <input type="checkbox" id="htmlLiveToggle" checked>
+            <span>Live</span>
+          </label>
         </div>
         <div class="ed-toolbar-group">
           <button class="btn-sm" id="htmlSwapBtn" type="button" title="Move output back into input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg><span>Swap</span></button>
+          <button class="btn-sm" id="htmlSampleBtn" type="button" title="Load a sample HTML snippet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.5L18.5 9l-4.6 1.5L12 15l-1.9-4.5L5.5 9l4.6-1.5z"/></svg><span>Sample</span></button>
           <button class="btn-sm" id="htmlClearBtn" type="button" title="Clear input and output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Clear</span></button>
         </div>
       </div>
@@ -1038,6 +1012,7 @@
             </div>
           </div>
           <textarea class="net-textarea io-textarea" id="htmlOutput" aria-label="HTML or escape output" readonly></textarea>
+          <div id="htmlErrorBanner" hidden></div>
         </div>
       </div>
     </div>
@@ -1060,9 +1035,15 @@
             <option value="">None</option>
             <option value=":">Colon (:)</option>
           </select>
+          <span class="ed-divider"></span>
+          <label class="ed-toggle" title="Automatically re-run the last operation as you type">
+            <input type="checkbox" id="hexLiveToggle" checked>
+            <span>Live</span>
+          </label>
         </div>
         <div class="ed-toolbar-group">
           <button class="btn-sm" id="hexSwapBtn" type="button" title="Move output back into input and reverse operation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg><span>Swap</span></button>
+          <button class="btn-sm" id="hexSampleBtn" type="button" title="Load a sample UTF-8 string"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.5L18.5 9l-4.6 1.5L12 15l-1.9-4.5L5.5 9l4.6-1.5z"/></svg><span>Sample</span></button>
           <button class="btn-sm" id="hexClearBtn" type="button" title="Clear input and output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span>Clear</span></button>
         </div>
       </div>
@@ -1085,6 +1066,7 @@
             </div>
           </div>
           <textarea class="net-textarea io-textarea" id="hexOutput" aria-label="Hex or binary output" readonly></textarea>
+          <div id="hexErrorBanner" hidden></div>
         </div>
       </div>
     </div>

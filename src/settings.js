@@ -179,7 +179,10 @@ async function handleSaveSettings() {
 
   // S-6 Warn if all providers are unchecked — that disables analytics capture entirely
   if (analyticsProviders.length === 0) {
-    if (!confirm('No analytics providers selected — this disables ALL analytics capture. Save anyway?')) {
+    const ok = typeof window.confirmEnvAction === 'function'
+      ? await window.confirmEnvAction({ title: 'Disable Analytics Capture?', message: 'No analytics providers selected — this disables ALL analytics capture. Save anyway?', confirmLabel: 'Save Anyway' })
+      : confirm('No analytics providers selected — this disables ALL analytics capture. Save anyway?');
+    if (!ok) {
       return;
     }
   }

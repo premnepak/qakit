@@ -64,10 +64,16 @@ window.initTime = function () {
       document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
     });
     if (btn) {
-      const orig = btn.textContent;
+      if (btn.id === 'wcLiveEpochBtn') {
+        btn.style.color = 'var(--accent)';
+        btn.style.borderColor = 'var(--accent)';
+        setTimeout(() => { btn.style.color = ''; btn.style.borderColor = ''; }, 800);
+        return;
+      }
+      const origHtml = btn.innerHTML;
       btn.textContent = '✓';
       btn.style.color = 'var(--accent)';
-      setTimeout(() => { btn.textContent = orig; btn.style.color = ''; }, 800);
+      setTimeout(() => { btn.innerHTML = origHtml; btn.style.color = ''; }, 800);
     }
   }
   function detectEpochUnit(val) {
@@ -151,17 +157,26 @@ window.initTime = function () {
     const unit = document.getElementById('epochUnit')?.value || 'auto';
     const detectedEl = document.getElementById('epochDetected');
     if (!raw) {
-      if (detectedEl) detectedEl.textContent = '';
+      if (detectedEl) {
+        detectedEl.textContent = '';
+        detectedEl.classList.remove('is-error');
+      }
       renderEpochOutput(null);
       return;
     }
     if (!/^-?\d+$/.test(raw)) {
-      if (detectedEl) detectedEl.textContent = '⚠ Enter a numeric epoch value';
+      if (detectedEl) {
+        detectedEl.textContent = 'Enter a numeric epoch value';
+        detectedEl.classList.add('is-error');
+      }
       renderEpochOutput(null);
       return;
     }
     const detected = unit === 'auto' ? detectEpochUnit(Number(raw)) : unit;
-    if (detectedEl) detectedEl.textContent = 'Detected: ' + detected;
+    if (detectedEl) {
+      detectedEl.textContent = 'Detected unit: ' + detected;
+      detectedEl.classList.remove('is-error');
+    }
     renderEpochOutput(epochToMs(raw, unit));
   }
 
@@ -230,15 +245,40 @@ window.initTime = function () {
   }
 
   // ── World Clock ────────────────────────────────────────────────────────
+  const COPY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const PIN_SVG  = '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+
+  function updateLocalBanner(now) {
+    const tzEl = document.getElementById('wcLocalTz');
+    const timeEl = document.getElementById('wcLocalTime');
+    const epochEl = document.getElementById('wcLiveEpoch');
+    if (tzEl && tzEl.textContent === '—') {
+      try { tzEl.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local'; }
+      catch { tzEl.textContent = 'Local'; }
+    }
+    if (timeEl) {
+      timeEl.textContent = new Intl.DateTimeFormat('en-AU', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+      }).format(new Date(now));
+    }
+    if (epochEl) {
+      epochEl.textContent = String(Math.floor(now / 1000));
+    }
+  }
+
   function renderWorldClock() {
+    const now = Date.now();
+    updateLocalBanner(now);
+
     const grid = document.getElementById('worldClockGrid');
     if (!grid) return;
-    const q = (document.getElementById('clockFilter')?.value || '').toLowerCase();
-    const now = Date.now();
+    const q = (document.getElementById('clockFilter')?.value || '').trim().toLowerCase();
 
-    const pinned = WORLD_CITIES.filter(c => pinnedCities.includes(c.name));
+    const pinned = WORLD_CITIES.filter(c =>
+      pinnedCities.includes(c.name) && (!q || c.name.toLowerCase().includes(q) || c.tz.toLowerCase().includes(q))
+    );
     const others = WORLD_CITIES.filter(c =>
-      !pinnedCities.includes(c.name) && (!q || c.name.toLowerCase().includes(q))
+      !pinnedCities.includes(c.name) && (!q || c.name.toLowerCase().includes(q) || c.tz.toLowerCase().includes(q))
     );
 
     function cityRow(c, isPinned) {
@@ -259,26 +299,30 @@ window.initTime = function () {
 
       return '<div class="wc-row">' +
         '<span class="wc-flag">' + c.flag + '</span>' +
-        '<span class="wc-biz" style="background:' + (biz ? '#22c55e' : '#9ca3af') + '" title="' + (biz ? 'Business hours' : 'Outside business hours') + '"></span>' +
-        '<span class="wc-name">' + c.name + '</span>' +
+        '<span class="wc-biz" style="background:' + (biz ? '#22c55e' : '#9ca3af') + '" title="' + (biz ? 'Business hours (09:00–18:00)' : 'Outside business hours') + '"></span>' +
+        '<div class="wc-city-info">' +
+          '<span class="wc-name">' + c.name + '</span>' +
+          '<span class="wc-meta">' + wd + ' · ' + tzAbbr + '</span>' +
+        '</div>' +
         '<span class="wc-time">' + timeStr + '</span>' +
-        '<span class="wc-meta">' + wd + ' · ' + tzAbbr + '</span>' +
-        '<button class="wc-copy" data-copy="' + c.name + ' ' + timeStr + ' ' + tzAbbr + '" title="Copy">⎘</button>' +
-        '<button class="wc-pin" data-city="' + c.name + '" title="' + (isPinned ? 'Unpin' : 'Pin to top') + '" style="color:' + (isPinned ? '#f9c74f' : 'var(--muted)') + '">📌</button>' +
+        '<button type="button" class="wc-icon-btn wc-copy" data-copy="' + c.name + ' ' + timeStr + ' ' + tzAbbr + '" title="Copy time" aria-label="Copy ' + c.name + ' time">' + COPY_SVG + '</button>' +
+        '<button type="button" class="wc-icon-btn wc-pin' + (isPinned ? ' is-pinned' : '') + '" data-city="' + c.name + '" title="' + (isPinned ? 'Unpin' : 'Pin to top') + '" aria-label="' + (isPinned ? 'Unpin ' : 'Pin ') + c.name + '">' + PIN_SVG + '</button>' +
         '</div>';
     }
 
     let html = '';
     if (pinned.length) {
-      html += '<div class="wc-section-label">PINNED</div>';
+      html += '<div class="wc-section-label">Pinned</div><div class="wc-section-grid">';
       pinned.forEach(c => { html += cityRow(c, true); });
+      html += '</div>';
     }
     if (others.length) {
-      html += '<div class="wc-section-label">' + (q ? 'RESULTS' : 'ALL CITIES') + '</div>';
+      html += '<div class="wc-section-label">' + (q ? 'Matching Cities' : 'All Cities') + '</div><div class="wc-section-grid">';
       others.forEach(c => { html += cityRow(c, false); });
+      html += '</div>';
     }
     if (!pinned.length && !others.length) {
-      html = '<div style="padding:24px;text-align:center;color:var(--muted);font-size:11px">No cities match your filter</div>';
+      html = '<div class="empty"><div class="empty-text">No cities match your filter</div></div>';
     }
     grid.innerHTML = html;
 
@@ -355,15 +399,32 @@ window.initTime = function () {
   tzFromEl?.addEventListener('change', handleTzConvert);
   tzToEl?.addEventListener('change', handleTzConvert);
 
-  document.getElementById('clockFilter')?.addEventListener('input', renderWorldClock);
+  const clockFilterEl = document.getElementById('clockFilter');
+  const clockFilterClearEl = document.getElementById('clockFilterClear');
+  clockFilterEl?.addEventListener('input', () => {
+    if (clockFilterClearEl) clockFilterClearEl.style.display = clockFilterEl.value ? '' : 'none';
+    renderWorldClock();
+  });
+  clockFilterClearEl?.addEventListener('click', () => {
+    if (clockFilterEl) clockFilterEl.value = '';
+    clockFilterClearEl.style.display = 'none';
+    renderWorldClock();
+  });
+  document.getElementById('wcLiveEpochBtn')?.addEventListener('click', (e) => {
+    const epochVal = document.getElementById('wcLiveEpoch')?.textContent || String(Math.floor(Date.now() / 1000));
+    copyText(epochVal, e.currentTarget);
+  });
 
   // Scope to panel-time only — audit sub-tabs also have .time-subtab class
   // so a global querySelectorAll would interfere with them.
   const timePanel = document.getElementById('panel-time');
   timePanel?.querySelectorAll('.time-subtab').forEach(btn => {
     btn.addEventListener('click', () => {
-      timePanel.querySelectorAll('.time-subtab').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      timePanel.querySelectorAll('.time-subtab').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
       document.querySelectorAll('.time-sub').forEach(p => {
         const isActive = p.id === 'timesub-' + btn.dataset.sub;
         p.classList.toggle('active', isActive);

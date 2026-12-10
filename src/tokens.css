@@ -1,0 +1,62 @@
+/* Shared QAKit Design Tokens — Light & Dark Theme */
+:root {
+  color-scheme: light dark;
+  --bg:           #f4f6f9;
+  --surface:      #ffffff;
+  --card:         #f0f4f8;
+  --border:       #d1d9e0;
+  --border-strong:#b8c4cf;
+  --accent:       #0a6e51;
+  --accent-hover: #085c44;
+  --accent-light: #dff2eb;
+  --warn:         #c0392b;
+  --warn-hover:   #a93226;
+  --warn-light:   #fce8e6;
+  --err:          #c0392b;
+  --danger:       #c0392b;
+  --amber:        #b45309;
+  --amber-light:  #fef3c7;
+  --info:         #0284c7;
+  --info-light:   #e0f2fe;
+  --text:         #12161c;
+  --text-soft:    #374151;
+  --muted:        #596270;
+  --tab-bg:       #e8edf3;
+  --tab-active-bg:#ffffff;
+  --btn-secondary:#eef2f7;
+  --btn-secondary-border: #c5cdd8;
+  --btn-secondary-text:   #374151;
+  --mono:         ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --text-xs:      10px;
+  --text-sm:      11px;
+  --text-md:      12px;
+  --text-base:    13px;
+}
+
+body.dark-theme {
+  --bg:           #0d1117;
+  --surface:      #161b22;
+  --card:         #1c2128;
+  --border:       #30363d;
+  --border-strong:#444c56;
+  --accent:       #3fb68b;
+  --accent-hover: #2da373;
+  --accent-light: #0d2b20;
+  --warn:         #f85149;
+  --warn-hover:   #da3633;
+  --warn-light:   #2d1216;
+  --err:          #f85149;
+  --danger:       #f85149;
+  --amber:        #f59e0b;
+  --amber-light:  #2e2108;
+  --info:         #38bdf8;
+  --info-light:   #0c2a3e;
+  --text:         #e6edf3;
+  --text-soft:    #c9d1d9;
+  --muted:        #8b949e;
+  --tab-bg:       #161b22;
+  --tab-active-bg:#1c2128;
+  --btn-secondary:#21262d;
+  --btn-secondary-border: #30363d;
+  --btn-secondary-text:   #c9d1d9;
+}

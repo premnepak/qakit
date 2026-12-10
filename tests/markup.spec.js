@@ -154,4 +154,44 @@ test.describe('Markup Editor — UI and tool controls', () => {
     }
     await page.close();
   });
+
+  test('tall screenshot fits to markup screen width without horizontal overflow', async ({ context, extensionId }) => {
+    const page = await context.newPage();
+    await page.setViewportSize({ width: 1280, height: 720 });
+
+    await page.addInitScript(() => {
+      const orig = chrome.runtime.sendMessage.bind(chrome.runtime);
+      chrome.runtime.sendMessage = function (msg) {
+        if (msg && msg.action === 'FETCH_MARKUP_IMAGE') {
+          const c = document.createElement('canvas');
+          c.width = 1280;
+          c.height = 3000;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, c.width, c.height);
+          return Promise.resolve({ ok: true, entry: { dataUrl: c.toDataURL('image/png'), prefix: 'test' } });
+        }
+        return orig(msg);
+      };
+    });
+
+    await page.goto(`chrome-extension://${extensionId}/markup.html?id=test-mk-fit-width`);
+    await new MarkupPage(page).waitForImage();
+
+    const metrics = await page.evaluate(() => {
+      const wrap = document.querySelector('.mk-canvas-wrap');
+      const canvas = document.getElementById('mkCanvas');
+      const rect = canvas.getBoundingClientRect();
+      return {
+        wrapClientWidth: wrap.clientWidth,
+        wrapScrollWidth: wrap.scrollWidth,
+        canvasCssWidth: rect.width,
+      };
+    });
+
+    expect(metrics.canvasCssWidth).toBeGreaterThanOrEqual(metrics.wrapClientWidth - 50);
+    expect(metrics.canvasCssWidth).toBeLessThanOrEqual(metrics.wrapClientWidth - 46);
+    expect(metrics.wrapScrollWidth).toBeLessThanOrEqual(metrics.wrapClientWidth);
+    await page.close();
+  });
 });

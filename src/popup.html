@@ -5,51 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <title>QAKit v2.0.0</title>
+<link rel="stylesheet" href="tokens.css">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@700;800&display=swap');
-
-  /* ── Light theme (default) ── */
-  :root {
-    color-scheme: light dark;
-    --bg:           #f4f6f9;
-    --surface:      #ffffff;
-    --card:         #f0f4f8;
-    --border:       #d1d9e0;
-    --accent:       #0a6e51;
-    --accent-hover: #085c44;
-    --warn:         #c0392b;
-    --warn-hover:   #a93226;
-    --text:         #12161c;
-    --muted:        #596270;
-    --accent-light: #dff2eb;
-    --warn-light:   #fce8e6;
-    --tab-bg:       #e8edf3;
-    --tab-active-bg:#ffffff;
-    --btn-secondary:#eef2f7;
-    --btn-secondary-border: #c5cdd8;
-    --btn-secondary-text:   #374151;
-  }
-
-  /* ── Dark theme ── */
-  body.dark-theme {
-    --bg:           #0d1117;
-    --surface:      #161b22;
-    --card:         #1c2128;
-    --border:       #30363d;
-    --accent:       #3fb68b;
-    --accent-hover: #2da373;
-    --warn:         #f85149;
-    --warn-hover:   #da3633;
-    --text:         #e6edf3;
-    --muted:        #8b949e;
-    --accent-light: #0d2b20;
-    --warn-light:   #2d1216;
-    --tab-bg:       #161b22;
-    --tab-active-bg:#1c2128;
-    --btn-secondary:#21262d;
-    --btn-secondary-border: #30363d;
-    --btn-secondary-text:   #c9d1d9;
-  }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -166,7 +123,7 @@
     background: var(--accent-light); color: var(--accent); border: 1px solid #b2d8ce;
   }
   .status-badge.paused   { background: var(--warn-light); color: var(--warn); border-color: #f5c6c3; }
-  .status-badge.inactive { background: #f3f4f6; color: var(--muted); border-color: var(--border); }
+  .status-badge.inactive { background: var(--card); color: var(--muted); border-color: var(--border); }
 
   /* ── Recording toggle (replaces static RECORDING pill) ── */
   .rec-toggle {
@@ -334,7 +291,7 @@
     transform: translateY(-1px);
     box-shadow: 0 2px 6px rgba(0,0,0,.06);
   }
-  .home-metric-label { font-size: 8.5px; color: var(--muted); letter-spacing: .04em; font-weight: 700; }
+  .home-metric-label { font-size: 9.5px; color: var(--muted); letter-spacing: .04em; font-weight: 700; }
   .home-metric.err .home-metric-label { color: var(--warn); }
   .home-metric-value { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.1; margin-top: 1px; }
   .home-metric.err .home-metric-value { color: var(--warn); }
@@ -368,15 +325,15 @@
     background: var(--warn-light); border-color: #f5c6cc; border-left-color: var(--warn);
   }
   .home-alert.audit {
-    background: #fff9ec; border-color: #f3e4be; border-left-color: #ba7517;
+    background: var(--amber-light); border-color: var(--border); border-left-color: var(--amber);
   }
   .home-alert-icon { font-size: 13px; flex-shrink: 0; }
   .home-alert-title { font-size: 10px; font-weight: 700; }
   .home-alert-detail { font-size: 9px; }
-  .home-alert.err .home-alert-title   { color: #7a1818; }
-  .home-alert.err .home-alert-detail  { color: #a8594d; }
-  .home-alert.audit .home-alert-title { color: #633806; }
-  .home-alert.audit .home-alert-detail{ color: #854f0b; }
+  .home-alert.err .home-alert-title   { color: var(--warn); }
+  .home-alert.err .home-alert-detail  { color: var(--text-soft); }
+  .home-alert.audit .home-alert-title { color: var(--amber); }
+  .home-alert.audit .home-alert-detail{ color: var(--text-soft); }
 
   /* Section wrapper — provides the gap between groups */
   .home-section { margin-bottom: 6px; }
@@ -397,10 +354,10 @@
   .home-grid .home-tile        { padding: 6px 3px; }
   .home-grid .home-tile-icon   { font-size: 17px; line-height: 1; margin-bottom: 3px; }
   .home-grid .home-tile-name   { font-size: 10px; font-weight: 700; }
-  .home-grid .home-tile-hint   { font-size: 8px; color: var(--muted); margin-top: 1px; }
+  .home-grid .home-tile-hint   { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
   .home-grid.home-grid-5 .home-tile      { padding: 5px 2px; }
-  .home-grid.home-grid-5 .home-tile-name { font-size: 9.5px; }
-  .home-grid.home-grid-5 .home-tile-hint { font-size: 7.5px; }
+  .home-grid.home-grid-5 .home-tile-name { font-size: 10px; }
+  .home-grid.home-grid-5 .home-tile-hint { font-size: 9px; }
 
   /* ── Compact status strip (Fix 22) ── */
   .home-status-strip {
@@ -533,7 +490,7 @@
   .home-tile:hover { border-color: var(--accent); transform: translateY(-1px); }
   .home-tile-icon { font-size: 15px; margin-bottom: 2px; }
   .home-tile-name { font-size: 9px; font-weight: 700; color: var(--text); }
-  .home-tile-hint { font-size: 8px; color: var(--muted); margin-top: 1px; }
+  .home-tile-hint { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
   .home-tile-hint.err { color: var(--warn); font-weight: 700; }
 
   .home-recent {
@@ -806,10 +763,15 @@
   .search:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(11, 135, 99, .15); }
 
   button {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9px; font-weight: 700; letter-spacing: .06em;
+    font-family: inherit;
+    font-size: 10px; font-weight: 600; letter-spacing: .02em;
     padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
     cursor: pointer; transition: all .12s; white-space: nowrap;
+  }
+  button:disabled {
+    opacity: .58;
+    cursor: not-allowed;
+    pointer-events: none;
   }
   /* Buttons — clear hierarchy: accent (primary), secondary, danger */
   .btn-ghost {
@@ -914,7 +876,7 @@
 
   .ls-card-header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 12px; background: #eef2f7; gap: 8px;
+    padding: 10px 12px; background: var(--card); gap: 8px;
     border-bottom: 1px solid var(--border);
   }
 
@@ -957,7 +919,7 @@
   body.dark-theme .ls-btn-save { color: #0b1315; }
 
   .ls-status {
-    font-size: 8px; font-weight: 700; padding: 3px 7px; border-radius: 3px;
+    font-size: 9.5px; font-weight: 700; padding: 3px 7px; border-radius: 3px;
     letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
   }
   .ls-status.found  { background: var(--accent-light); color: var(--accent); border: 1px solid #b2d8ce; }
@@ -967,7 +929,7 @@
 
   .ls-value-raw {
     font-family: var(--mono, monospace); font-size: 9.5px;
-    color: #374151; line-height: 1.6; white-space: pre-wrap; word-break: break-all;
+    color: var(--text-soft); line-height: 1.6; white-space: pre-wrap; word-break: break-all;
   }
 
   .ls-ts-badge {
@@ -986,11 +948,11 @@
     color: #6b7280; white-space: nowrap; width: 38%;
     font-family: var(--mono, monospace); font-size: 9px;
   }
-  .ls-parsed-table .td-val { color: #1a1d23; word-break: break-word; }
+  .ls-parsed-table .td-val { color: var(--text); word-break: break-word; }
 
   /* Nested table for array items / sub-objects */
   .ls-nested-table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 0; }
-  .ls-nested-table tr { border-bottom: 1px solid #e5e7eb; }
+  .ls-nested-table tr { border-bottom: 1px solid var(--border); }
   .ls-nested-table tr:last-child { border-bottom: none; }
   .ls-nested-table td { padding: 3px 4px; vertical-align: top; line-height: 1.45; }
   .td-depth-1 { color: #9ca3af !important; padding-left: 10px !important; font-size: 8.5px !important; }
@@ -1105,7 +1067,7 @@
   }
   .net-rule-header {
     display: flex; align-items: center; gap: 8px;
-    padding: 8px 10px; background: #eef2f7;
+    padding: 8px 10px; background: var(--card);
   }
   .net-rule-toggle {
     width: 28px; height: 16px; border-radius: 8px;
@@ -1125,7 +1087,7 @@
   .net-rule-name { font-size: 11px; font-weight: 700; color: var(--text); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .net-rule-pattern { font-size: 9px; color: var(--muted); font-family: var(--mono, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
   .net-rule-match-type {
-    font-size: 8px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
     padding: 1px 5px; border-radius: 3px; flex-shrink: 0;
     background: var(--accent-light); color: var(--accent); border: 1px solid #b2d8ce;
   }
@@ -1141,7 +1103,7 @@
 
   .net-rule-body {
     padding: 8px 10px; border-top: 1px solid var(--border);
-    font-size: 9px; color: #374151;
+    font-size: 9px; color: var(--text-soft);
     white-space: pre-wrap; word-break: break-all;
     max-height: 60px; overflow-y: auto;
     font-family: var(--mono, monospace); line-height: 1.5;
@@ -1171,11 +1133,11 @@
     animation: fadeIn .15s ease-out;
   }
   .net-log-time { color: var(--muted); }
-  .net-log-url  { color: #374151; word-break: break-all; line-height: 1.4; font-family: var(--mono, monospace); }
+  .net-log-url  { color: var(--text-soft); word-break: break-all; line-height: 1.4; font-family: var(--mono, monospace); }
   .net-log-status { font-weight: 700; font-size: 9px; padding: 1px 5px; border-radius: 3px; white-space: nowrap; }
   .net-log-status.ok   { background: var(--accent-light); color: var(--accent); }
   .net-log-status.err  { background: var(--warn-light); color: var(--warn); }
-  .net-log-status.mock { background: #f3e8ff; color: #7c3aed; }
+  .net-log-status.mock { background: var(--accent-light); color: var(--accent); }
 
   /* Modal overlay */
   .net-modal-overlay {
@@ -1194,6 +1156,14 @@
     display: flex; flex-direction: column; gap: 6px;
     box-shadow: 0 20px 44px rgba(15, 23, 42, 0.16), 0 2px 10px rgba(15, 23, 42, 0.06);
   }
+  .net-modal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .net-modal-close {
+    background: none; border: none; color: var(--muted); font-size: 15px;
+    line-height: 1; padding: 2px 6px; border-radius: 5px; cursor: pointer;
+  }
+  .net-modal-close:hover { background: var(--card); color: var(--text); }
   .net-modal-title {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-weight: 700; font-size: 15px; letter-spacing: -.015em;
@@ -1437,7 +1407,7 @@
   }
   .clock-city { font-size: 9px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
   .clock-time { font-size: 16px; font-weight: 700; color: var(--text); font-family: monospace; line-height: 1.1; }
-  .clock-date { font-size: 8px; color: var(--muted); margin-top: 2px; }
+  .clock-date { font-size: 10px; color: var(--muted); margin-top: 2px; }
 
   @keyframes progressPulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
@@ -1556,7 +1526,7 @@
   .vp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; overflow-y: auto; flex: 1; }
   .vp-card { background: var(--card); border: 1px solid var(--border); border-radius: 7px; overflow: hidden; cursor: pointer; transition: border-color .15s; }
   .vp-card:hover { border-color: var(--accent); }
-  .vp-label { font-size: 8.5px; font-weight: 700; color: var(--muted); padding: 4px 7px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .vp-label { font-size: 10px; font-weight: 700; color: var(--muted); padding: 4px 7px; background: var(--surface); border-bottom: 1px solid var(--border); }
   .vp-frame-wrap { overflow: hidden; background: #fff; }
 
   /* Screenshot canvas */
@@ -1769,7 +1739,7 @@
   /* scrollbar */
   ::-webkit-scrollbar { width: 3px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #c5cbd4; border-radius: 2px; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
   body:not(.workspace-panel) #rulesComposerBlock > .rules-composer-header {
     display: flex; align-items: center; justify-content: space-between;
@@ -1862,7 +1832,7 @@
   body.workspace-panel .panel { transition: none; }
   body.workspace-panel .panel.active { transform: none; }
   body.workspace-panel .net-input, body.workspace-panel .net-select,
-  body.workspace-panel .net-textarea, body.workspace-panel button { font-size: 13px !important; }
+  body.workspace-panel .net-textarea, body.workspace-panel button:not(.net-rule-btn):not(.ls-row-action):not(.home-status-action-btn):not(.pt-subtab):not(.time-subtab):not(.util-subtab) { font-size: 13px !important; }
   body.workspace-panel .panel-nav {
     min-height: 48px; padding: 10px 24px;
     background: var(--surface); border-bottom: 1px solid var(--border);
@@ -1880,6 +1850,16 @@
     display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, .9fr);
     align-content: start; align-items: start; gap: 20px;
     padding: 24px clamp(20px, 3vw, 48px); overflow: auto;
+  }
+  body.workspace-panel #panel-console .console-head,
+  body.workspace-panel #panel-console #consoleList {
+    padding-left: clamp(20px, 3vw, 48px);
+    padding-right: clamp(20px, 3vw, 48px);
+  }
+  body.workspace-panel #panel-time .time-head,
+  body.workspace-panel #panel-time .time-sub {
+    padding-left: clamp(20px, 3vw, 48px);
+    padding-right: clamp(20px, 3vw, 48px);
   }
   body.workspace-panel #rulesComposerBlock,
   body.workspace-panel #rulesManageSection {
@@ -4656,9 +4636,121 @@
   body:not(.workspace-panel) #ptsub-screenshot {
     background: var(--bg);
   }
+  #ssAnnotateToolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .ss-annotate-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px !important;
+    font-size: 10.5px !important;
+    font-weight: 650;
+  }
+  .ss-annotate-btn svg,
+  .ss-mini-icon-btn svg,
+  .ss-popup-btn-inner svg,
+  .ss-export-btn svg {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .ss-annotate-hint {
+    font-size: 10.5px;
+    color: var(--muted);
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ss-annotate-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .ss-mini-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0 !important;
+    border-radius: 6px;
+  }
+  .pt-ss-stage {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+  .ss-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .pt-ss-stage:has(#ssCanvas[style*="display: block"]),
+  .pt-ss-stage:has(#ssCanvas[style*="display:block"]) {
+    justify-content: flex-start;
+  }
+  .pt-ss-stage:has(#ssCanvas[style*="display: block"]) .ss-empty-state,
+  .pt-ss-stage:has(#ssCanvas[style*="display:block"]) .ss-empty-state {
+    display: none;
+  }
+  .ss-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+  .ss-empty-icon svg {
+    width: 19px;
+    height: 19px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ss-empty-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  #ssStatus {
+    font-size: 10.5px;
+    color: var(--muted);
+    line-height: 1.4;
+    max-width: 320px;
+  }
+  .ss-export-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
   body:not(.workspace-panel) #ptsub-screenshot .pt-ss-stage {
     margin: 8px;
-    padding: 12px !important;
+    padding: 16px 14px !important;
     border: 1.5px dashed var(--border);
     border-radius: 10px;
     background: var(--surface);
@@ -4668,6 +4760,42 @@
   }
   body:not(.workspace-panel) #ptsub-screenshot #ssCanvas {
     border-radius: 7px !important;
+  }
+  body:not(.workspace-panel) .pt-ss-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 8px 10px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  body:not(.workspace-panel) .pt-ss-actions > button {
+    padding: 7px 6px !important;
+    border-radius: 7px;
+    font-size: 10.5px !important;
+    font-weight: 650;
+  }
+  .ss-popup-btn-inner {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  body:not(.workspace-panel) .pt-ss-export {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+  body:not(.workspace-panel) .pt-ss-export .ss-export-btn {
+    flex: 1;
+    padding: 6px 8px !important;
+    font-size: 10.5px !important;
+    font-weight: 650;
+    border-radius: 7px;
   }
 
   /* Page Tools: Metadata tab & standalone panel */
@@ -5209,16 +5337,863 @@
   body:not(.workspace-panel) #panel-rules .rules-type-tile {
     border-radius: 7px;
   }
+
+  /* ── Console Errors Panel (Popup & Workspace) ─────────────────────────── */
+  #panel-console {
+    background: var(--bg);
+  }
+  .console-head {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  body.workspace-panel #panel-console .pt-ws-header {
+    padding: 18px 0 12px;
+  }
+  .console-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    flex-wrap: wrap;
+  }
+  body.workspace-panel .console-toolbar {
+    padding: 0 0 12px;
+  }
+  .console-paths-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .console-paths-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .console-paths-prefix {
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    font-size: 9.5px;
+    flex-shrink: 0;
+  }
+  #consolePathsLabel {
+    font-family: var(--mono, monospace);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--accent);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .console-count-pill {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .console-count-pill:empty {
+    display: none;
+  }
+  .console-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .console-tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px !important;
+    font-size: 10.5px !important;
+    font-weight: 650;
+    border-radius: 7px;
+  }
+  .console-tool-btn svg {
+    width: 12px;
+    height: 12px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .console-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px 8px;
+  }
+  body.workspace-panel .console-filter-bar {
+    padding: 0 0 14px;
+  }
+  .console-search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+  .console-search-wrap > svg {
+    position: absolute;
+    left: 9px;
+    width: 13px;
+    height: 13px;
+    stroke: var(--muted);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  #consoleSearch {
+    width: 100%;
+    margin: 0;
+    height: auto;
+    padding: 6px 26px 6px 28px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  #consoleSearch:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+  .console-search-clear {
+    position: absolute;
+    right: 5px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 2px 5px;
+    font-size: 11px;
+    border-radius: 4px;
+  }
+  .console-search-clear:hover {
+    color: var(--text);
+    background: var(--card);
+  }
+  .console-level-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .console-level-pill {
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background-color .12s, color .12s;
+  }
+  .console-level-pill:hover:not(.active) {
+    color: var(--text);
+  }
+  .console-level-pill.active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+  }
+  body:not(.workspace-panel) #consoleList {
+    margin: 8px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  body.workspace-panel #consoleList {
+    padding-top: 18px;
+    padding-bottom: 24px;
+    gap: 10px;
+  }
+  .console-entry {
+    border-left: 3px solid var(--warn);
+    padding: 10px 12px;
+  }
+  .console-entry.is-warn {
+    border-left-color: var(--amber);
+  }
+  .console-entry-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .console-entry-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .console-severity-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-family: var(--mono, monospace);
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--warn-light);
+    color: var(--warn);
+    border: 1px solid color-mix(in srgb, var(--warn) 25%, transparent);
+  }
+  .console-entry.is-warn .console-severity-badge {
+    background: var(--amber-light);
+    color: var(--amber);
+    border-color: color-mix(in srgb, var(--amber) 28%, transparent);
+  }
+  .console-path-chip {
+    font-family: var(--mono, monospace);
+    font-size: 10.5px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 6px;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .console-time {
+    font-family: var(--mono, monospace);
+    font-size: 10px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .console-preview {
+    font-family: var(--mono, monospace);
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--text);
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .console-full {
+    margin-top: 8px;
+    padding: 9px 10px;
+    border-radius: 7px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--warn);
+    font-family: var(--mono, monospace);
+    font-size: 11px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .console-entry.is-warn .console-full {
+    color: var(--amber);
+  }
+  .console-expanded-actions {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .console-hint {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  /* ── Time & Epoch Panel (Popup & Workspace) ───────────────────────────── */
+  #panel-time {
+    background: var(--bg);
+  }
+  .time-head {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  body.workspace-panel #panel-time .pt-ws-header {
+    padding: 18px 0 12px;
+  }
+  .time-subtab-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 8px;
+    background: var(--surface);
+  }
+  body.workspace-panel .time-subtab-bar {
+    padding: 0;
+    gap: 6px;
+  }
+  #panel-time .time-subtab {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: .01em;
+    text-transform: none;
+    transition: color .15s, border-color .15s;
+  }
+  body.workspace-panel #panel-time .time-subtab {
+    flex: 0 0 auto;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  #panel-time .time-subtab svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  #panel-time .time-subtab:hover:not(.active) {
+    color: var(--text);
+  }
+  #panel-time .time-subtab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: transparent;
+  }
+
+  /* World Clock */
+  .wc-top-bar {
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  body.workspace-panel .wc-top-bar {
+    padding: 16px 0 12px;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+  .wc-local-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: 9px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  body.workspace-panel .wc-local-banner {
+    flex: 1;
+    padding: 10px 14px;
+  }
+  .wc-local-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .wc-local-label {
+    font-size: 9.5px;
+    font-weight: 750;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .wc-local-tz {
+    font-size: 11px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wc-local-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .wc-local-time {
+    font-family: var(--mono, monospace);
+    font-size: 15px;
+    font-weight: 750;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .wc-epoch-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text-soft);
+    font-family: var(--mono, monospace);
+    font-size: 10.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: border-color .12s, color .12s, background-color .12s;
+  }
+  .wc-epoch-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-light);
+  }
+  .wc-epoch-chip svg {
+    width: 11px;
+    height: 11px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .wc-filter-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  body.workspace-panel .wc-filter-wrap {
+    width: min(320px, 100%);
+  }
+  .wc-filter-wrap > svg {
+    position: absolute;
+    left: 10px;
+    width: 13px;
+    height: 13px;
+    stroke: var(--muted);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  #clockFilter {
+    width: 100%;
+    margin: 0;
+    height: auto;
+    padding: 7px 28px 7px 30px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 12px;
+  }
+  #clockFilter:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .wc-filter-clear {
+    position: absolute;
+    right: 6px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 2px 6px;
+    font-size: 11px;
+    border-radius: 4px;
+  }
+  .wc-filter-clear:hover {
+    color: var(--text);
+    background: var(--card);
+  }
+  .wc-grid-scroll {
+    flex: 1;
+    overflow-y: auto;
+  }
+  body:not(.workspace-panel) #worldClockGrid {
+    margin: 0 8px 8px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  body.workspace-panel #worldClockGrid {
+    padding-bottom: 24px;
+  }
+  .wc-section-label {
+    padding: 7px 12px;
+    background: var(--card);
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 750;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  body.workspace-panel .wc-section-label {
+    background: transparent;
+    border-bottom: none;
+    padding: 12px 2px 8px;
+    position: static;
+  }
+  body.workspace-panel .wc-section-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+  }
+  .wc-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    transition: background-color .12s, border-color .12s;
+  }
+  .wc-row:last-child {
+    border-bottom: none;
+  }
+  .wc-row:hover {
+    background: var(--card);
+  }
+  body.workspace-panel .wc-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 2px 8px rgba(17, 42, 48, .03);
+  }
+  body.workspace-panel .wc-row:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+  body.workspace-panel .wc-row:hover {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+  .wc-city-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .wc-name {
+    font-weight: 700;
+    color: var(--text);
+    font-size: 12.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wc-meta {
+    font-size: 10px;
+    color: var(--muted);
+    width: auto;
+    text-align: left;
+  }
+  .wc-time {
+    font-family: var(--mono, monospace);
+    font-size: 13.5px;
+    color: var(--accent);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .wc-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color .12s, color .12s, border-color .12s;
+  }
+  .wc-icon-btn svg {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .wc-icon-btn:hover {
+    background: var(--card);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .wc-pin.is-pinned {
+    color: var(--amber);
+  }
+  .wc-pin.is-pinned svg {
+    fill: currentColor;
+  }
+
+  /* Epoch & Timezone sub-panel */
+  #timesub-timestamp {
+    padding: 10px;
+  }
+  body.workspace-panel #timesub-timestamp {
+    padding-top: 20px;
+    padding-bottom: 28px;
+  }
+  .epoch-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  body.workspace-panel .epoch-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 780px) {
+    body.workspace-panel .epoch-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    body.workspace-panel .wc-top-bar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    body.workspace-panel .wc-filter-wrap {
+      width: 100%;
+    }
+  }
+  #panel-time .epoch-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 2px 8px rgba(17, 42, 48, .03);
+  }
+  body.workspace-panel #panel-time .epoch-card {
+    padding: 18px 20px;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(17, 42, 48, .05);
+  }
+  .epoch-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .epoch-card-icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--accent-light);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .epoch-card-icon-info {
+    background: var(--info-light);
+    color: var(--info);
+  }
+  .epoch-card-icon svg {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  #panel-time .epoch-section-title {
+    font-size: 12.5px;
+    font-weight: 750;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .epoch-section-sub {
+    font-size: 10.5px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .epoch-block {
+    margin-bottom: 12px;
+  }
+  .epoch-block:last-child {
+    margin-bottom: 0;
+  }
+  .epoch-block-divider {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+  .epoch-input-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .epoch-mini-btn {
+    padding: 6px 10px !important;
+    font-size: 10.5px !important;
+    font-weight: 650;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .epoch-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 8px !important;
+  }
+  .epoch-icon-btn svg {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .epoch-detected-badge {
+    margin-top: 5px;
+    min-height: 14px;
+    font-family: var(--mono, monospace);
+    font-size: 10px;
+    color: var(--accent);
+  }
+  .epoch-detected-badge.is-error {
+    color: var(--warn);
+  }
+  #panel-time .epoch-results {
+    margin-top: 6px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  #panel-time .epoch-results:empty {
+    display: none;
+  }
+  #panel-time .epoch-out-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 9px;
+    border-bottom: 1px solid var(--border);
+  }
+  #panel-time .epoch-out-row:last-child {
+    border-bottom: none;
+  }
+  #panel-time .epoch-out-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--muted);
+    width: 68px;
+    flex-shrink: 0;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  #panel-time .epoch-out-val {
+    flex: 1;
+    font-family: var(--mono, monospace);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #panel-time .epoch-out-copy {
+    flex-shrink: 0;
+    padding: 3px 7px;
+    font-size: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 5px;
+    transition: border-color .12s, color .12s, background-color .12s;
+  }
+  #panel-time .epoch-out-copy:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-light);
+  }
+  .tz-zones-row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    margin-bottom: 10px;
+  }
+  .tz-swap-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0 !important;
+    border-radius: 7px;
+    flex-shrink: 0;
+  }
+  .tz-swap-btn svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tz-convert-btn {
+    width: 100%;
+    padding: 8px 12px !important;
+    font-size: 11.5px !important;
+    font-weight: 700;
+    border-radius: 8px;
+  }
 </style>
 <script src="workspace-target.js"></script>
 </head>
 <body>
 
 <!-- Download permission banner — shown each session until permission is granted -->
-<div id="dlPermBanner" data-testid="dl-perm-banner" style="display:none;background:#0a2d20;border-bottom:1px solid rgba(0,229,160,.3);padding:7px 12px;align-items:center;gap:8px;font-size:11px;color:#8b949e;flex-shrink:0">
-  <span style="flex:1;line-height:1.4">📥 <strong style="color:#e6edf3">Enable screenshot saving</strong> — your screenshots stay on your machine, nothing is transmitted.</span>
-  <button id="dlPermEnableBtn" data-testid="dl-perm-enable-btn" style="background:#0a6e51;color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap">Enable Now</button>
-  <button id="dlPermDismissBtn" data-testid="dl-perm-dismiss-btn" aria-label="Dismiss download permission banner" style="background:none;border:none;color:#8b949e;font-size:16px;line-height:1;cursor:pointer;padding:0 2px" title="Dismiss">✕</button>
+<div id="dlPermBanner" data-testid="dl-perm-banner" style="display:none;background:var(--accent-light);border-bottom:1px solid var(--border);padding:7px 12px;align-items:center;gap:8px;font-size:11px;color:var(--text-soft);flex-shrink:0">
+  <span style="flex:1;line-height:1.4">📥 <strong style="color:var(--text)">Enable screenshot saving</strong> — your screenshots stay on your machine, nothing is transmitted.</span>
+  <button id="dlPermEnableBtn" data-testid="dl-perm-enable-btn" style="background:var(--accent);color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap">Enable Now</button>
+  <button id="dlPermDismissBtn" data-testid="dl-perm-dismiss-btn" aria-label="Dismiss download permission banner" style="background:none;border:none;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;padding:0 2px" title="Dismiss">✕</button>
 </div>
 
 <!-- Header -->
@@ -5237,10 +6212,10 @@
   </div>
   <div class="header-right">
     <div class="header-btns">
-      <button class="inspect-btn" id="openWorkspaceBtn" data-testid="open-workspace-btn" title="Open QAKit Workspace in a new tab">↗ Workspace</button>
-      <button class="inspect-btn" id="inspectBtn" data-testid="inspect-btn" title="Element inspector — highlights data-testid on hover" style="display:none">🔍 Inspect</button>
-      <button class="inspect-btn" id="spacingBtn" data-testid="spacing-btn" title="Spacing inspector — shows Figma-style box model" style="display:none">📐 Spacing</button>
-      <button class="inspect-btn" id="settingsBtn" data-testid="settings-btn" title="Open Settings">⚙ Settings</button>
+      <button class="inspect-btn" id="openWorkspaceBtn" data-testid="open-workspace-btn" title="Open QAKit Workspace in a new tab" style="display:inline-flex;align-items:center;gap:4px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Workspace</button>
+      <button class="inspect-btn" id="inspectBtn" data-testid="inspect-btn" title="Element inspector — highlights data-testid on hover" style="display:none;align-items:center;gap:4px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Inspect</button>
+      <button class="inspect-btn" id="spacingBtn" data-testid="spacing-btn" title="Spacing inspector — shows Figma-style box model" style="display:none;align-items:center;gap:4px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Spacing</button>
+      <button class="inspect-btn" id="settingsBtn" data-testid="settings-btn" title="Open Settings" style="display:inline-flex;align-items:center;gap:4px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</button>
     </div>
     <label class="rec-toggle" id="recToggle" data-testid="rec-toggle" title="Recording ON — click to pause">
       <span class="rec-label" id="recLabel" data-testid="rec-label">REC</span>
@@ -5302,8 +6277,8 @@
     <span class="home-status-sep" id="homeStatGeoSep" style="display:none">·</span>
     <span class="home-status-item" id="homeStatGeo" data-testid="home-stat-geo" data-tab="geo"     style="display:none">📍 <span id="homeHintGeo" data-testid="home-hint-geo">—</span></span>
     <span class="home-status-actions">
-      <button id="homeExportBtn" data-testid="home-export-btn" title="Export event log as JSON" aria-label="Export event log as JSON" class="home-status-action-btn">⬇</button>
-      <button id="homeClearBtn"  data-testid="home-clear-btn" title="Clear all captured events" aria-label="Clear all captured events" class="home-status-action-btn home-status-danger">🗑</button>
+      <button id="homeExportBtn" data-testid="home-export-btn" title="Export event log as JSON" aria-label="Export event log as JSON" class="home-status-action-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+      <button id="homeClearBtn"  data-testid="home-clear-btn" title="Clear all captured events" aria-label="Clear all captured events" class="home-status-action-btn home-status-danger"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>
     </span>
   </div>
 
@@ -5504,24 +6479,42 @@
     </div>
 
     <!-- Annotation toolbar — uses the full in-page annotation engine -->
-    <div id="ssAnnotateToolbar" data-testid="ss-annotate-toolbar" style="display:flex;gap:5px;align-items:center;padding:5px 8px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0">
-      <button class="pt-tool-btn" id="ss-annotatePageBtn" data-testid="ss-annotate-page-btn" title="Open in-page annotation mode — draw on page then 📸 to capture" style="padding:5px 8px;font-size:9px">✏ Annotate Page</button>
-      <span style="font-size:9px;color:var(--muted);flex:1">Draw on the page first, then capture.</span>
-      <button class="btn-ghost" id="ssUndoBtn" data-testid="ss-undo-btn" title="Undo last annotation stroke" aria-label="Undo last annotation stroke" style="font-size:9px;padding:3px 6px">↩</button>
-      <button class="btn-ghost" id="ssClearAnnotBtn" data-testid="ss-clear-annot-btn" title="Clear all annotations" aria-label="Clear all annotations" style="font-size:9px;padding:3px 6px">✕</button>
+    <div id="ssAnnotateToolbar" data-testid="ss-annotate-toolbar">
+      <button type="button" class="pt-tool-btn ss-annotate-btn" id="ss-annotatePageBtn" data-testid="ss-annotate-page-btn" title="Open in-page annotation mode — draw on page then capture">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span>Annotate Page</span>
+      </button>
+      <span class="ss-annotate-hint">Draw on page first, then capture</span>
+      <div class="ss-annotate-controls">
+        <button type="button" class="btn-ghost ss-mini-icon-btn" id="ssUndoBtn" data-testid="ss-undo-btn" title="Undo last annotation stroke" aria-label="Undo last annotation stroke">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button type="button" class="btn-ghost ss-mini-icon-btn" id="ssClearAnnotBtn" data-testid="ss-clear-annot-btn" title="Clear all annotations" aria-label="Clear all annotations">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
     </div>
 
     <!-- Canvas area — scrollable, takes remaining space -->
-    <div class="pt-ss-stage" style="flex:1;overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:5px;min-height:0">
-      <div id="ssStatus" data-testid="ss-status" style="font-size:9px;color:var(--muted)">Choose Full Page or Region capture. Annotate before or after capturing.</div>
-      <div id="ssProgress" data-testid="ss-progress" style="display:none;height:3px;background:var(--accent);border-radius:2px;animation:progressPulse 1s ease-in-out infinite"></div>
+    <div class="pt-ss-stage">
+      <div class="ss-empty-state" aria-hidden="true">
+        <div class="ss-empty-icon">
+          <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </div>
+        <div class="ss-empty-title">Ready to capture</div>
+      </div>
+      <div id="ssStatus" data-testid="ss-status">Choose Full Page, Region, or Element capture. Annotate before or after capturing.</div>
+      <div id="ssProgress" data-testid="ss-progress" style="display:none;height:3px;width:100%;background:var(--accent);border-radius:2px;animation:progressPulse 1s ease-in-out infinite"></div>
       <canvas id="ssCanvas" data-testid="ss-canvas" style="display:none;width:100%;border-radius:5px;border:1px solid var(--border);cursor:crosshair;touch-action:none;pointer-events:auto"></canvas>
     </div>
 
     <!-- Bottom action bar — flex-shrink:0 keeps it always visible -->
-    <div class="pt-ss-actions" style="display:flex;gap:5px;padding:6px 8px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0">
-      <button class="btn-accent" id="ss-fullBtn" data-testid="ss-full-btn" title="Capture full page — Ctrl+Shift+F / Cmd+Shift+F" style="flex:1;font-size:9px;padding:6px 4px">
-        <span class="pt-popup-only">📄 Full Page</span>
+    <div class="pt-ss-actions">
+      <button type="button" class="btn-accent" id="ss-fullBtn" data-testid="ss-full-btn" title="Capture full page — Ctrl+Shift+F / Cmd+Shift+F">
+        <span class="pt-popup-only ss-popup-btn-inner">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span>Full Page</span>
+        </span>
         <span class="pt-ws-only pt-ws-card">
           <span class="pt-ws-card-top">
             <span class="pt-ws-card-icon tone-emerald" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg></span>
@@ -5531,8 +6524,11 @@
           <span class="pt-ws-card-desc">Scroll and stitch the entire document into one PNG.</span>
         </span>
       </button>
-      <button class="btn-ghost" id="ss-regionBtn" data-testid="ss-region-btn" title="Select a region to capture — Ctrl+Shift+Z / Cmd+Shift+Z" style="flex:1;font-size:9px;padding:6px 4px">
-        <span class="pt-popup-only">⬚ Region</span>
+      <button type="button" class="btn-ghost" id="ss-regionBtn" data-testid="ss-region-btn" title="Select a region to capture — Ctrl+Shift+Z / Cmd+Shift+Z">
+        <span class="pt-popup-only ss-popup-btn-inner">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2v2m18-2a2 2 0 0 0-2-2h-2M3 17v2a2 2 0 0 0 2 2h2m10 0h2a2 2 0 0 0 2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+          <span>Region</span>
+        </span>
         <span class="pt-ws-only pt-ws-card">
           <span class="pt-ws-card-top">
             <span class="pt-ws-card-icon tone-blue" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3a2 2 0 0 0-2 2v2m18-2a2 2 0 0 0-2-2h-2M3 17v2a2 2 0 0 0 2 2h2m10 0h2a2 2 0 0 0 2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg></span>
@@ -5542,8 +6538,11 @@
           <span class="pt-ws-card-desc">Drag to crop any custom area on the target page.</span>
         </span>
       </button>
-      <button class="btn-ghost workspace-element-capture" id="ss-elementBtn" data-testid="ss-element-btn" title="Select an element to capture">
-        <span class="pt-popup-only">Element</span>
+      <button type="button" class="btn-ghost workspace-element-capture" id="ss-elementBtn" data-testid="ss-element-btn" title="Select an element to capture">
+        <span class="pt-popup-only ss-popup-btn-inner">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Element</span>
+        </span>
         <span class="pt-ws-only pt-ws-card">
           <span class="pt-ws-card-top">
             <span class="pt-ws-card-icon tone-indigo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="3"/></svg></span>
@@ -5555,9 +6554,18 @@
       </button>
       <div class="pt-ss-export">
         <span class="pt-ws-only pt-ss-export-label">Export or clear the captured preview</span>
-        <button class="btn-ghost"  id="ssCopyBtn" data-testid="ss-copy-btn" title="Copy screenshot to clipboard" style="font-size:9px;padding:6px 8px">⎘<span class="pt-ws-only" style="margin-left:5px">Copy</span></button>
-        <button class="btn-accent" id="ssSaveBtn" data-testid="ss-save-btn" title="Save screenshot as PNG"       style="font-size:9px;padding:6px 10px">⬇ Save</button>
-        <button class="btn-ghost"  id="ssClearBtn" data-testid="ss-clear-btn" title="Clear screenshot canvas"      style="font-size:9px;padding:6px 7px">✕<span class="pt-ws-only" style="margin-left:5px">Clear</span></button>
+        <button type="button" class="btn-ghost ss-export-btn" id="ssCopyBtn" data-testid="ss-copy-btn" title="Copy screenshot to clipboard">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Copy</span>
+        </button>
+        <button type="button" class="btn-accent ss-export-btn" id="ssSaveBtn" data-testid="ss-save-btn" title="Save screenshot as PNG">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          <span>Save PNG</span>
+        </button>
+        <button type="button" class="btn-ghost ss-export-btn" id="ssClearBtn" data-testid="ss-clear-btn" title="Clear screenshot canvas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span>Clear</span>
+        </button>
       </div>
     </div>
   </div>
@@ -5611,7 +6619,8 @@
   <div id="metaContent2" data-testid="meta-content-2" style="overflow-y:auto;flex:1">
     <div class="meta-empty-card">
       <div class="meta-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1"/></svg></div>
-      <div style="font-size:12.5px;font-weight:600;color:var(--text)">Loading metadata…</div>
+      <div style="font-size:12.5px;font-weight:600;color:var(--text)">Click Load to inspect page metadata</div>
+      <div style="font-size:11.5px;color:var(--muted)">Reads SEO tags, SERP &amp; Open Graph previews, JSON-LD, and page stats.</div>
     </div>
   </div>
 </div>
@@ -5699,7 +6708,7 @@
     </div>
     <div id="lsContent" data-testid="ls-content" style="overflow-y:auto;flex:1">
       <div class="empty">
-        <div class="empty-icon">🗄</div>
+        <div class="empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></div>
         <div class="empty-text">Loading Local Storage…</div>
       </div>
     </div>
@@ -5725,7 +6734,7 @@
     <!-- Rule list -->
     <div id="netRuleList" data-testid="net-rule-list">
       <div class="empty" id="netEmpty" data-testid="net-empty">
-        <div class="empty-icon">🔀</div>
+        <div class="empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></div>
         <div class="empty-text">No mock rules yet.<br>Click "+ Add Rule" to intercept a network call.</div>
       </div>
     </div>
@@ -5747,7 +6756,10 @@
 <!-- Add/Edit Rule Modal (hidden by default) -->
 <div class="net-modal-overlay" id="netModalOverlay" data-testid="net-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="netModalTitle" style="display:none">
   <div class="net-modal" data-testid="net-modal">
-    <div class="net-modal-title" id="netModalTitle" data-testid="net-modal-title">New Mock Rule</div>
+    <div class="net-modal-head">
+      <div class="net-modal-title" id="netModalTitle" data-testid="net-modal-title">New Mock Rule</div>
+      <button type="button" class="net-modal-close" data-modal-close="netModalOverlay" aria-label="Close modal">✕</button>
+    </div>
 
     <label class="net-label" for="netRuleName">Rule Name</label>
     <input class="net-input" id="netRuleName" data-testid="net-rule-name" placeholder="e.g. Mock flights API" />
@@ -5792,18 +6804,46 @@
 
 <!-- Console Errors Panel -->
 <div class="panel" id="panel-console" data-testid="panel-console">
-  <div class="ls-toolbar" style="padding:8px 10px;border-bottom:1px solid var(--border);flex-shrink:0;">
-    <span style="font-size:9px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;">
-      <span id='consolePathsLabel' data-testid="console-paths-label" style='color:var(--accent);font-size:9px'>Configured paths</span>
-    </span>
-    <div style="display:flex;gap:6px;margin-left:auto;">
-      <button class="btn-accent" id="consoleRefreshBtn" data-testid="console-refresh-btn" title="Refresh console errors" style="padding:4px 10px;font-size:9px;">↻ Refresh</button>
-      <button class="btn-ghost" id="consoleClearBtn" data-testid="console-clear-btn" title="Clear captured console errors" style="padding:4px 8px;font-size:9px;">✕ Clear</button>
+  <div class="console-head">
+    <div class="pt-ws-only pt-ws-header">
+      <span class="pt-ws-eyebrow">Diagnostics</span>
+      <h2>Console Errors</h2>
+      <p>Captured page console errors and warnings matching configured paths</p>
+    </div>
+    <div class="console-toolbar">
+      <div class="console-paths-pill" title="Configured console capture paths">
+        <span class="console-paths-dot" aria-hidden="true"></span>
+        <span class="console-paths-prefix">Paths</span>
+        <span id="consolePathsLabel" data-testid="console-paths-label">Configured paths</span>
+      </div>
+      <span class="console-count-pill" id="consoleCount" data-testid="console-count"></span>
+      <div class="console-toolbar-actions">
+        <button type="button" class="btn-accent console-tool-btn" id="consoleRefreshBtn" data-testid="console-refresh-btn" title="Refresh console errors">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          <span>Refresh</span>
+        </button>
+        <button type="button" class="btn-ghost console-tool-btn" id="consoleClearBtn" data-testid="console-clear-btn" title="Clear captured console errors">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          <span>Clear</span>
+        </button>
+      </div>
+    </div>
+    <div class="console-filter-bar">
+      <div class="console-search-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input class="search" id="consoleSearch" data-testid="console-search" placeholder="Filter messages or script paths…" />
+        <button type="button" class="console-search-clear" id="consoleSearchClear" data-testid="console-search-clear" title="Clear filter" aria-label="Clear filter" style="display:none">✕</button>
+      </div>
+      <div class="console-level-pills" role="group" aria-label="Filter by severity">
+        <button type="button" class="console-level-pill active" data-level="all" data-testid="console-filter-all">All</button>
+        <button type="button" class="console-level-pill" data-level="error" data-testid="console-filter-error">Errors</button>
+        <button type="button" class="console-level-pill" data-level="warn" data-testid="console-filter-warn">Warnings</button>
+      </div>
     </div>
   </div>
-  <div class="ddl-panel" id="consoleList" data-testid="console-list">
+  <div class="ddl-panel console-list" id="consoleList" data-testid="console-list">
     <div class="empty">
-      <div class="empty-icon">🖥</div>
+      <div class="empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></div>
       <div class="empty-text">No console errors from /scripts/* paths yet</div>
     </div>
   </div>
@@ -5905,14 +6945,17 @@
     </div>
   </div>
   <div class="ls-panel" style="padding:6px 8px;overflow-y:auto;flex:1" id="cookieList" data-testid="cookie-list">
-    <div class="empty"><div class="empty-icon">🍪</div><div class="empty-text">Click Refresh to load cookies</div></div>
+    <div class="empty"><div class="empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="11" cy="15" r="1"/><circle cx="15" cy="14" r="1"/></svg></div><div class="empty-text">Click Refresh to load cookies</div></div>
   </div>
 </div>
 
 <!-- Cookie Add/Edit Modal -->
-<div class="net-modal-overlay" id="cookieEditOverlay" data-testid="cookie-edit-overlay" role="dialog" aria-modal="true" aria-labelledby="cookieEditTitle" style="display:none">
+<div class="net-modal-overlay" id="cookieEditOverlay" data-testid="cookie-edit-overlay" role="dialog" aria-modal="true" aria-labelledby="ckModalTitle" style="display:none">
   <div class="net-modal" data-testid="cookie-edit-modal" style="width:340px">
-    <div class="net-modal-title" id="ckModalTitle" data-testid="ck-modal-title">Edit Cookie</div>
+    <div class="net-modal-head">
+      <div class="net-modal-title" id="ckModalTitle" data-testid="ck-modal-title">Edit Cookie</div>
+      <button type="button" class="net-modal-close" data-modal-close="cookieEditOverlay" aria-label="Close modal">✕</button>
+    </div>
     <label class="net-label" for="ckEditName">Name</label>
     <input class="net-input" id="ckEditName" data-testid="ck-edit-name" placeholder="session_id" />
     <label class="net-label" for="ckEditValue">Value</label>
@@ -5960,7 +7003,10 @@
 <!-- Storage Add Key Modal -->
 <div class="net-modal-overlay" id="lsAddOverlay" data-testid="ls-add-overlay" role="dialog" aria-modal="true" aria-labelledby="lsAddModalTitle" style="display:none">
   <div class="net-modal" data-testid="ls-add-modal" style="width:340px">
-    <div class="net-modal-title" id="lsAddModalTitle" data-testid="ls-add-modal-title">Add Local Storage Key</div>
+    <div class="net-modal-head">
+      <div class="net-modal-title" id="lsAddModalTitle" data-testid="ls-add-modal-title">Add Local Storage Key</div>
+      <button type="button" class="net-modal-close" data-modal-close="lsAddOverlay" aria-label="Close modal">✕</button>
+    </div>
     <label class="net-label" for="lsAddKey">Key</label>
     <input class="net-input" id="lsAddKey" data-testid="ls-add-key" placeholder="my_key" />
     <label class="net-label" for="lsAddValue">Value</label>
@@ -6273,80 +7319,127 @@
 
 <!-- Time Panel (Epoch + World Clock + Timezone Converter) -->
 <div class="panel" id="panel-time" data-testid="panel-time">
-  <!-- Sub-tabs: World Clock first (default), Epoch & Timezone second -->
-  <div class="pt-subtab-bar" style="background:var(--tab-bg)">
-    <button class="time-subtab pt-subtab active" data-sub="clock" data-testid="time-subtab-clock" style="flex:1">🌍 World Clock</button>
-    <button class="time-subtab pt-subtab"        data-sub="timestamp" data-testid="time-subtab-timestamp" style="flex:1">⏱ Epoch &amp; Timezone</button>
+  <div class="time-head">
+    <div class="pt-ws-only pt-ws-header">
+      <span class="pt-ws-eyebrow">Utilities</span>
+      <h2>Time &amp; Epoch</h2>
+      <p>World clock, epoch timestamp converter, and timezone comparison</p>
+    </div>
+    <!-- Sub-tabs: World Clock first (default), Epoch & Timezone second -->
+    <div class="pt-subtab-bar time-subtab-bar" role="tablist" aria-label="Time and Epoch views">
+      <button type="button" class="time-subtab pt-subtab active" data-sub="clock" data-testid="time-subtab-clock" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span>World Clock</span>
+      </button>
+      <button type="button" class="time-subtab pt-subtab" data-sub="timestamp" data-testid="time-subtab-timestamp" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Epoch &amp; Timezone</span>
+      </button>
+    </div>
   </div>
 
   <!-- World Clock sub-panel (default) -->
-  <div class="time-sub active" id="timesub-clock" data-testid="timesub-clock" style="overflow:hidden;flex:1;display:flex;flex-direction:column">
-    <div style="padding:6px 10px;border-bottom:1px solid var(--border);flex-shrink:0">
-      <input class="search" id="clockFilter" data-testid="clock-filter" placeholder="Filter cities…" style="width:100%;margin:0;padding:5px 9px;height:auto" />
+  <div class="time-sub active" id="timesub-clock" data-testid="timesub-clock" role="tabpanel" style="overflow:hidden;flex:1;display:flex;flex-direction:column">
+    <div class="wc-top-bar">
+      <div class="wc-local-banner" id="wcLocalBanner" data-testid="wc-local-banner">
+        <div class="wc-local-info">
+          <span class="wc-local-label">Local Time</span>
+          <span class="wc-local-tz" id="wcLocalTz">—</span>
+        </div>
+        <div class="wc-local-right">
+          <span class="wc-local-time" id="wcLocalTime">--:--:--</span>
+          <button type="button" class="wc-epoch-chip" id="wcLiveEpochBtn" title="Copy current Unix epoch (seconds)">
+            <span id="wcLiveEpoch">0</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="wc-filter-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input class="search" id="clockFilter" data-testid="clock-filter" placeholder="Filter cities or timezones…" />
+        <button type="button" class="wc-filter-clear" id="clockFilterClear" title="Clear filter" aria-label="Clear filter" style="display:none">✕</button>
+      </div>
     </div>
-    <div id="worldClockGrid" data-testid="world-clock-grid" style="overflow-y:auto;flex:1"></div>
+    <div class="wc-grid-scroll" id="worldClockGrid" data-testid="world-clock-grid"></div>
   </div>
 
-  <!-- Epoch & Timezone sub-panel — two stacked sections -->
-  <div class="time-sub" id="timesub-timestamp" data-testid="timesub-timestamp" style="display:none;overflow-y:auto;flex:1;padding:10px;flex-direction:column;gap:12px">
-
-    <!-- ── Section 1: Unix Epoch ↔ Human Date ───────────────────────────── -->
-    <div class="epoch-card">
-      <div class="epoch-section-title">Unix Epoch ↔ Human Date</div>
-
-      <div style="margin-bottom:10px">
-        <label class="net-label">Unix epoch → human date</label>
-        <div style="display:flex;gap:4px;align-items:center;margin-bottom:3px">
-          <input class="net-input" id="epochInput" data-testid="epoch-input" placeholder="e.g. 1741783721 (auto-detects s/ms/μs)" style="flex:1" />
-          <select class="net-select" id="epochUnit" data-testid="epoch-unit" style="width:62px" title="Epoch unit">
-            <option value="auto">auto</option>
-            <option value="s">s</option>
-            <option value="ms">ms</option>
-            <option value="us">μs</option>
-          </select>
-          <button class="btn-ghost" id="epochNowBtn" data-testid="epoch-now-btn" style="padding:5px 8px;font-size:9px" title="Use current time">Now</button>
-          <button class="btn-ghost" id="epochPasteBtn" data-testid="epoch-paste-btn" style="padding:5px 8px;font-size:9px" title="Paste from clipboard">📋</button>
+  <!-- Epoch & Timezone sub-panel — responsive two-card layout -->
+  <div class="time-sub" id="timesub-timestamp" data-testid="timesub-timestamp" role="tabpanel" style="display:none;overflow-y:auto;flex:1">
+    <div class="epoch-grid">
+      <!-- ── Section 1: Unix Epoch ↔ Human Date ───────────────────────────── -->
+      <div class="epoch-card">
+        <div class="epoch-card-head">
+          <span class="epoch-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></span>
+          <div>
+            <div class="epoch-section-title">Unix Epoch ↔ Human Date</div>
+            <div class="epoch-section-sub">Auto-detects seconds, milliseconds, and microseconds</div>
+          </div>
         </div>
-        <div id="epochDetected" data-testid="epoch-detected" style="font-size:8.5px;color:var(--muted);font-family:monospace;min-height:12px"></div>
-        <div id="epochResult" data-testid="epoch-result" class="epoch-results" style="margin-top:4px"></div>
-      </div>
 
-      <div style="border-top:1px solid var(--border);padding-top:10px">
-        <label class="net-label">Human date → Unix epoch</label>
-        <div style="display:flex;gap:4px;align-items:center;margin-bottom:3px">
-          <input class="net-input" id="humanDateInput" data-testid="human-date-input" type="datetime-local" style="flex:1" />
-          <button class="btn-ghost" id="humanNowBtn" data-testid="human-now-btn" style="padding:5px 8px;font-size:9px" title="Use current time">Now</button>
+        <div class="epoch-block">
+          <label class="net-label" for="epochInput">Unix epoch → human date</label>
+          <div class="epoch-input-row">
+            <input class="net-input" id="epochInput" data-testid="epoch-input" placeholder="e.g. 1741783721 (s / ms / μs)" style="flex:1" />
+            <select class="net-select" id="epochUnit" data-testid="epoch-unit" style="width:68px" title="Epoch unit">
+              <option value="auto">auto</option>
+              <option value="s">s</option>
+              <option value="ms">ms</option>
+              <option value="us">μs</option>
+            </select>
+            <button type="button" class="btn-ghost epoch-mini-btn" id="epochNowBtn" data-testid="epoch-now-btn" title="Use current time">Now</button>
+            <button type="button" class="btn-ghost epoch-mini-btn epoch-icon-btn" id="epochPasteBtn" data-testid="epoch-paste-btn" title="Paste from clipboard" aria-label="Paste from clipboard">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+            </button>
+          </div>
+          <div id="epochDetected" data-testid="epoch-detected" class="epoch-detected-badge"></div>
+          <div id="epochResult" data-testid="epoch-result" class="epoch-results"></div>
         </div>
-        <div id="humanResult" data-testid="human-result" class="epoch-results" style="margin-top:4px"></div>
-      </div>
-    </div>
 
-    <!-- ── Section 2: Timezone Converter ────────────────────────────────── -->
-    <div class="epoch-card">
-      <div class="epoch-section-title">Timezone Converter</div>
-
-      <div style="margin-bottom:6px">
-        <label class="net-label">Date / Time</label>
-        <div style="display:flex;gap:4px;align-items:center">
-          <input class="net-input" id="tzDateInput" data-testid="tz-date-input" type="datetime-local" style="flex:1" />
-          <button class="btn-ghost" id="tzNowBtn" data-testid="tz-now-btn" style="padding:5px 8px;font-size:9px" title="Use current time">Now</button>
+        <div class="epoch-block epoch-block-divider">
+          <label class="net-label" for="humanDateInput">Human date → Unix epoch</label>
+          <div class="epoch-input-row">
+            <input class="net-input" id="humanDateInput" data-testid="human-date-input" type="datetime-local" style="flex:1" />
+            <button type="button" class="btn-ghost epoch-mini-btn" id="humanNowBtn" data-testid="human-now-btn" title="Use current time">Now</button>
+          </div>
+          <div id="humanResult" data-testid="human-result" class="epoch-results"></div>
         </div>
       </div>
 
-      <div style="display:flex;gap:6px;align-items:flex-end;margin-bottom:8px">
-        <div style="flex:1">
-          <label class="net-label">From</label>
-          <select class="net-select" id="tzFrom" data-testid="tz-from" style="width:100%"></select>
+      <!-- ── Section 2: Timezone Converter ────────────────────────────────── -->
+      <div class="epoch-card">
+        <div class="epoch-card-head">
+          <span class="epoch-card-icon epoch-card-icon-info" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+          <div>
+            <div class="epoch-section-title">Timezone Converter</div>
+            <div class="epoch-section-sub">Compare any date &amp; time across IANA timezones</div>
+          </div>
         </div>
-        <button class="btn-ghost" id="tzSwapBtn" data-testid="tz-swap-btn" style="padding:6px 8px;font-size:11px;margin-bottom:1px" title="Swap timezones">⇄</button>
-        <div style="flex:1">
-          <label class="net-label">To</label>
-          <select class="net-select" id="tzTo" data-testid="tz-to" style="width:100%"></select>
-        </div>
-      </div>
 
-      <button class="btn-accent" id="tzConvertBtn" data-testid="tz-convert-btn" style="width:100%;padding:7px;font-size:10px">↔ Convert</button>
-      <div id="tzResult" data-testid="tz-result" class="epoch-results" style="margin-top:8px"></div>
+        <div class="epoch-block">
+          <label class="net-label" for="tzDateInput">Date / Time</label>
+          <div class="epoch-input-row">
+            <input class="net-input" id="tzDateInput" data-testid="tz-date-input" type="datetime-local" style="flex:1" />
+            <button type="button" class="btn-ghost epoch-mini-btn" id="tzNowBtn" data-testid="tz-now-btn" title="Use current time">Now</button>
+          </div>
+        </div>
+
+        <div class="tz-zones-row">
+          <div style="flex:1;min-width:0">
+            <label class="net-label" for="tzFrom">From</label>
+            <select class="net-select" id="tzFrom" data-testid="tz-from" style="width:100%"></select>
+          </div>
+          <button type="button" class="btn-ghost tz-swap-btn" id="tzSwapBtn" data-testid="tz-swap-btn" title="Swap timezones" aria-label="Swap timezones">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </button>
+          <div style="flex:1;min-width:0">
+            <label class="net-label" for="tzTo">To</label>
+            <select class="net-select" id="tzTo" data-testid="tz-to" style="width:100%"></select>
+          </div>
+        </div>
+
+        <button type="button" class="btn-accent tz-convert-btn" id="tzConvertBtn" data-testid="tz-convert-btn">Convert Timezone</button>
+        <div id="tzResult" data-testid="tz-result" class="epoch-results"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -6485,7 +7578,10 @@
 <!-- Header Rule Modal -->
 <div class="net-modal-overlay" id="hdrModal" data-testid="hdr-modal" role="dialog" aria-modal="true" aria-labelledby="hdrModalTitle" style="display:none">
   <div class="net-modal" style="width:360px">
-    <div class="net-modal-title" id="hdrModalTitle" data-testid="hdr-modal-title">Add Header Rule</div>
+    <div class="net-modal-head">
+      <div class="net-modal-title" id="hdrModalTitle" data-testid="hdr-modal-title">Add Header Rule</div>
+      <button type="button" class="net-modal-close" data-modal-close="hdrModal" aria-label="Close modal">✕</button>
+    </div>
     <label class="net-label" for="hdrUrlFilter">URL Filter (use * as wildcard)</label>
     <input class="net-input" id="hdrUrlFilter" data-testid="hdr-url-filter" placeholder="*example.com*  or  https://api.example.com/*" />
     <label class="net-label" for="hdrHeaderName">Header Name</label>
@@ -6524,7 +7620,10 @@
 <!-- Unified Rule Edit Modal -->
 <div class="net-modal-overlay" id="rulesEditModal" data-testid="rules-edit-modal" role="dialog" aria-modal="true" aria-labelledby="rulesEditModalTitle" style="display:none">
   <div class="net-modal" style="width:380px">
-    <div class="net-modal-title" id="rulesEditModalTitle" data-testid="rules-edit-modal-title">Edit Unified Rule</div>
+    <div class="net-modal-head">
+      <div class="net-modal-title" id="rulesEditModalTitle" data-testid="rules-edit-modal-title">Edit Unified Rule</div>
+      <button type="button" class="net-modal-close" data-modal-close="rulesEditModal" aria-label="Close modal">✕</button>
+    </div>
 
     <label class="net-label" for="rulesEditName">Rule Name</label>
     <input class="net-input" id="rulesEditName" data-testid="rules-edit-name" placeholder="Rule name" />
@@ -6643,11 +7742,14 @@
 <!-- Environment Marker Confirm Modal -->
 <div class="net-modal-overlay" id="envConfirmOverlay" data-testid="env-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="envConfirmTitle" style="display:none">
   <div class="net-modal" data-testid="env-confirm-modal" style="width:340px">
-    <div class="net-modal-title" id="envConfirmTitle" data-testid="env-confirm-title">Confirm Action</div>
+    <div class="net-modal-head">
+      <div class="net-modal-title" id="envConfirmTitle" data-testid="env-confirm-title">Confirm Action</div>
+      <button type="button" class="net-modal-close" data-modal-close="envConfirmOverlay" aria-label="Close modal">✕</button>
+    </div>
     <p id="envConfirmMessage" data-testid="env-confirm-message" style="margin:4px 0 2px;font-size:12.5px;line-height:1.5;color:var(--muted)"></p>
     <div class="net-modal-actions">
       <button type="button" class="btn-ghost" id="envConfirmCancel" data-testid="env-confirm-cancel">Cancel</button>
-      <button type="button" class="btn-accent" id="envConfirmOk" data-testid="env-confirm-ok" style="background:#e11d48;border-color:#e11d48;color:#fff">Delete</button>
+      <button type="button" class="btn-warn" id="envConfirmOk" data-testid="env-confirm-ok">Delete</button>
     </div>
   </div>
 </div>
@@ -6743,7 +7845,7 @@
       <div class="setting-group">
         <div class="setting-group-title">📋 Locator Output Style</div>
         <div class="setting-desc">Format used when copying locators from the right-click menu and as the inspector badge default. The badge has a per-session toggle to switch on the fly.</div>
-        <select class="net-input" id="settingLocatorOutput" data-testid="setting-locator-output">
+        <select class="net-select" id="settingLocatorOutput" data-testid="setting-locator-output">
           <option value="css">CSS Selector</option>
           <option value="xpath">XPath</option>
           <option value="playwright">Playwright (page.getBy* / page.locator)</option>
@@ -6766,7 +7868,7 @@
 
       <div class="setting-group">
         <div class="setting-group-title">⌨ Keyboard Shortcuts</div>
-        <div class="setting-desc">Shortcuts work when the popup is focused.</div>
+        <div class="setting-desc">Global Chrome extension shortcuts (configurable at chrome://extensions/shortcuts).</div>
         <div style="display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:9.5px;padding:4px 0">
           <span style="color:var(--text)">Element Inspector</span>
           <span style="color:var(--muted);font-family:monospace">⌘⇧Q / Ctrl⇧Q</span>

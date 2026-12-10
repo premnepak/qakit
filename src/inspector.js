@@ -1731,7 +1731,7 @@
             (s.lineHeight && s.lineHeight !== 'normal' ? sRow('Line height', formatSpacing(s.lineHeight), '#f9c74f') : '') +
             (s.letterSpacing && s.letterSpacing !== 'normal' ? sRow('Letter spacing', formatSpacing(s.letterSpacing), '#f9c74f') : '') +
           '</div>' : '') +
-        '<div style="font-size:11px;color:#7ec8ff;margin-top:4px">Drag title bar to move · P to pin/unpin</div>' +
+        '<div style="font-size:11px;color:#7ec8ff;margin-top:4px">Drag title bar to move · P to pin/unpin · Esc to Exit</div>' +
         '<div style="border-top:1px solid rgba(255,255,255,.12);margin:4px 0 0;padding-top:6px;">' +
           '<span style="display:inline-block;padding:3px 8px;border-radius:6px;border:1px solid rgba(126,200,255,.45);background:rgba(80,160,255,.12);font-size:11.5px;letter-spacing:.05px;color:#7ec8ff;white-space:nowrap;">' +
             'Press <strong style="font-weight:800;color:#ff7d7d;">A</strong> = ' + (showAllSpacingGaps ? 'Hide' : 'Show') + ' <span style="text-decoration:underline;text-underline-offset:1px;font-weight:700;color:#ff7d7d;">A</span>ll page gaps' +
