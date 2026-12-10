@@ -4113,8 +4113,9 @@
     max-width: 1080px; margin-right: auto; margin-left: auto;
   }
   body.workspace-panel #rulesWorkspaceForm {
-    display: flex; flex-direction: column; gap: 10px;
-    padding: 12px; border: 1px solid var(--border);
+    container-type: inline-size; container-name: rules-form;
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 11px; border: 1px solid var(--border);
     border-radius: 11px; background: var(--surface);
     box-shadow: 0 4px 16px rgba(20, 43, 52, .04);
   }
@@ -4162,7 +4163,7 @@
     grid-column: auto;
   }
   body.workspace-panel .rules-workspace-details-row textarea {
-    min-height: 30px; height: 32px; max-height: 40px; padding: 6px 8px; resize: none;
+    min-height: 32px; max-height: 96px; field-sizing: content; padding: 6px 8px; resize: vertical;
   }
   body.workspace-panel .rules-ws-empty-action {
     grid-column: 1 / -1;
@@ -4218,8 +4219,61 @@
     font-size: 11px !important; font-weight: 600; cursor: pointer;
     transition: border-color .12s, background-color .12s, color .12s;
   }
-  body.workspace-panel .rules-redirect-preset-pill:hover {
+  body.workspace-panel .rules-redirect-preset-pill:hover,
+  body.workspace-panel .rules-redirect-preset-pill.is-active {
     border-color: var(--accent); color: var(--accent); background: var(--accent-light);
+  }
+  body.workspace-panel .rules-ws-test-toggle.has-active {
+    border-color: var(--accent); color: var(--accent); background: var(--accent-light);
+  }
+  body.workspace-panel .rules-mode-segmented {
+    display: inline-flex; align-items: center; padding: 2px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--surface); gap: 2px;
+  }
+  body.workspace-panel .rules-mode-seg {
+    position: relative; display: inline-flex; align-items: center;
+    padding: 1px 7px; border-radius: 5px; font-size: 11px; font-weight: 600;
+    color: var(--muted); cursor: pointer; user-select: none;
+    transition: background-color .12s, color .12s;
+  }
+  body.workspace-panel .rules-mode-seg input {
+    position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none;
+  }
+  body.workspace-panel .rules-mode-seg:has(input:checked) {
+    background: var(--accent); color: #fff;
+  }
+  body.workspace-panel .rules-mode-seg:has(input:focus-visible),
+  body.workspace-panel .rules-redirect-toggle-pill:has(input:focus-visible),
+  body.workspace-panel .rules-rtype-chip:has(input:focus-visible) {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  body.workspace-panel .rules-field-error {
+    display: block; margin-top: 3px; font-size: 11px; font-weight: 600; color: var(--warn);
+  }
+  body.workspace-panel .rules-field-error[hidden] { display: none; }
+  body.workspace-panel .rules-workspace-field :is(input, textarea):user-invalid,
+  body.workspace-panel .rules-workspace-field :is(input, textarea)[aria-invalid="true"] {
+    border-color: var(--warn);
+  }
+  body.workspace-panel .rules-cors-origin-hint { color: #b45309 !important; }
+  body.dark-theme.workspace-panel .rules-cors-origin-hint { color: #fbbf24 !important; }
+  .rules-popup-toggle {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; font-weight: 600; color: var(--text); cursor: pointer;
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface);
+  }
+  .rules-popup-toggle:has(input:checked) {
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    background: var(--accent-light); color: var(--accent);
+  }
+  @container rules-form (max-width: 680px) {
+    body.workspace-panel .rules-workspace-match-row,
+    body.workspace-panel .rules-workspace-match-row.cols-2,
+    body.workspace-panel .rules-workspace-details-row,
+    body.workspace-panel .rules-workspace-field-grid,
+    body.workspace-panel .rules-redirect-adv-body {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
   }
   body.workspace-panel .rules-ws-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
@@ -7130,7 +7184,7 @@
           <h2>Create a rule</h2>
           <p id="rulesComposerHint" data-testid="rules-composer-hint">Pick a rule type to configure how matching requests behave.</p>
         </div>
-        <button class="inspect-btn" id="rulesOpenWindowBtn" data-testid="rules-open-window-btn" title="Open in Workspace; unsaved drafts are not transferred">↗ Open in Workspace</button>
+        <button class="inspect-btn" id="rulesOpenWindowBtn" data-testid="rules-open-window-btn" title="Open in Workspace (transfers current draft)">↗ Open in Workspace</button>
       </div>
       <div class="rules-composer-layout">
         <aside class="rules-type-picker">
@@ -7198,8 +7252,11 @@
         </details>
       </div>
 
-      <div id="rulesBuilderRedirect" data-testid="rules-builder-redirect" style="display:none;margin-bottom:7px;padding:8px;border:1px solid var(--border);border-radius:7px;background:var(--bg)">
-        <div style="font-size:9px;font-weight:700;color:var(--text);margin-bottom:6px">Redirect Rule</div>
+      <div id="rulesBuilderRedirect" data-testid="rules-builder-redirect" style="display:none;margin-bottom:7px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+          <span style="font-size:11px;font-weight:700;color:var(--text)">Redirect Rule</span>
+          <span style="font-size:10px;color:var(--muted)">Supports * → $1, $2</span>
+        </div>
         <label class="rules-field-label" for="rulesRedirectPattern">Request URL pattern</label>
         <div style="display:grid;grid-template-columns:1fr 110px;gap:6px;margin-bottom:6px">
           <input class="net-input" id="rulesRedirectPattern" data-testid="rules-redirect-pattern" placeholder="When request URL matches this pattern" />
@@ -7211,17 +7268,23 @@
           </select>
         </div>
         <label class="rules-field-label" for="rulesQuickRedirectUrl">Redirect destination</label>
-        <input class="net-input" id="rulesQuickRedirectUrl" data-testid="rules-quick-redirect-url" placeholder="Redirect to URL" style="margin-bottom:6px" />
-        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px">
-          <button type="button" class="btn-ghost rules-template-btn" data-rules-template="redirect-local" data-testid="rules-template-redirect-local" style="padding:3px 7px;font-size:8px;cursor:pointer">Prod -> localhost</button>
-          <button type="button" class="btn-ghost rules-template-btn" data-rules-template="redirect-staging" data-testid="rules-template-redirect-staging" style="padding:3px 7px;font-size:8px;cursor:pointer">Prod -> staging</button>
+        <input class="net-input" id="rulesQuickRedirectUrl" data-testid="rules-quick-redirect-url" placeholder="http://localhost:3000/v1/$1" style="margin-bottom:6px" />
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button type="button" class="btn-ghost rules-template-btn" data-rules-template="redirect-local" data-testid="rules-template-redirect-local" style="padding:3px 8px;font-size:10px;cursor:pointer">API → Localhost</button>
+            <button type="button" class="btn-ghost rules-template-btn" data-rules-template="redirect-staging" data-testid="rules-template-redirect-staging" style="padding:3px 8px;font-size:10px;cursor:pointer">Prod → Staging</button>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <label class="rules-popup-toggle" title="Preserve original URL query parameters"><input type="checkbox" id="rulesRedirectPreserveQuery" data-testid="rules-redirect-preserve-query"> Preserve query</label>
+            <label class="rules-popup-toggle" title="Inject permissive CORS headers on destination"><input type="checkbox" id="rulesRedirectBypassCors" data-testid="rules-redirect-bypass-cors"> Auto-fix CORS</label>
+          </div>
         </div>
         <details>
-          <summary style="font-size:8.5px;color:var(--muted);cursor:pointer">Advanced options</summary>
+          <summary style="font-size:10px;color:var(--muted);cursor:pointer">Advanced options</summary>
           <div style="display:flex;gap:6px;align-items:center;margin-top:6px">
             <input class="net-input" id="rulesRedirectGroupId" data-testid="rules-redirect-group-id" placeholder="group" style="flex:1" />
-            <button class="btn-ghost" id="rulesRedirectGroupEnableBtn" data-testid="rules-redirect-group-enable-btn" style="padding:4px 8px;font-size:9px">Enable Group</button>
-            <button class="btn-ghost" id="rulesRedirectGroupDisableBtn" data-testid="rules-redirect-group-disable-btn" style="padding:4px 8px;font-size:9px">Disable Group</button>
+            <button class="btn-ghost" id="rulesRedirectGroupEnableBtn" data-testid="rules-redirect-group-enable-btn" style="padding:4px 8px;font-size:10px">Enable Group</button>
+            <button class="btn-ghost" id="rulesRedirectGroupDisableBtn" data-testid="rules-redirect-group-disable-btn" style="padding:4px 8px;font-size:10px">Disable Group</button>
           </div>
         </details>
       </div>
