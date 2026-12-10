@@ -1381,41 +1381,101 @@ function showAuditError(msg) {
   if (hdr) hdr.style.display = 'none';
 }
 
+let _aiSummaryRenderToken = 0;
+
 async function appendAuditAiSummaryButton(hdr, data) {
   if (typeof LanguageModel === 'undefined' || !hdr) return;
+  const token = ++_aiSummaryRenderToken;
   try {
-    const avail = await LanguageModel.availability();
-    if (avail !== 'available' && avail !== 'downloadable' && avail !== 'downloading') return;
+    const lmOpts = {
+      expectedInputs: [{ type: 'text', languages: ['en'] }],
+      expectedOutputs: [{ type: 'text', languages: ['en'] }],
+    };
+    const avail = await LanguageModel.availability(lmOpts);
+    if (token !== _aiSummaryRenderToken) return;
+    if (avail !== 'available') return;
+    hdr.querySelector('#auditAiSummaryBtn')?.remove();
+    hdr.querySelector('#auditAiSummaryOut')?.remove();
     const btn = document.createElement('button');
+    btn.id = 'auditAiSummaryBtn';
     btn.type = 'button';
     btn.className = 'btn-ghost';
-    btn.style.cssText = 'margin-top:5px;font-size:9px;padding:2px 7px';
+    btn.style.cssText = 'margin-top:5px;font-size:11px;padding:3px 9px';
     btn.textContent = '✨ Local AI Summary';
     const out = document.createElement('div');
-    out.style.cssText = 'display:none;margin-top:5px;padding:6px 8px;border-radius:6px;background:var(--surface);border:1px solid var(--border);font-size:10px;line-height:1.45;color:var(--text);white-space:pre-wrap';
+    out.id = 'auditAiSummaryOut';
+    out.style.cssText = 'display:none;margin-top:5px;padding:6px 8px;border-radius:6px;background:var(--surface);border:1px solid var(--border);font-size:11px;line-height:1.45;color:var(--text);white-space:pre-wrap';
+    let isSummarizing = false;
     btn.addEventListener('click', async () => {
+      if (isSummarizing) return;
+      isSummarizing = true;
       btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
       btn.textContent = '✨ Summarizing locally…';
       out.style.display = 'block';
-      out.textContent = '';
+      out.textContent = avail === 'available'
+        ? 'Preparing local AI summary…'
+        : 'Downloading local AI model… (this may take a moment on first use)';
+      let session = null;
       try {
-        const session = await LanguageModel.create({
-          systemPrompt: 'You are a concise QA engineer. Summarize the page audit issues in 3 short bullet points.',
-        });
+        const systemContent = 'You are a concise QA engineer. Summarize the page audit findings and top priorities in 3 short bullet points.';
+        const monitor = (m) => {
+          m.addEventListener('downloadprogress', (e) => {
+            const pct = e.total ? Math.floor((e.loaded / e.total) * 100) : 0;
+            out.textContent = `Downloading local AI model: ${pct}%`;
+          });
+        };
+        try {
+          session = await LanguageModel.create({
+            ...lmOpts,
+            signal: AbortSignal.timeout(20000),
+            initialPrompts: [{ role: 'system', content: systemContent }],
+            monitor,
+          });
+        } catch (createErr) {
+          if (createErr?.name === 'TimeoutError') throw createErr;
+          console.warn('[QAKit] LanguageModel.create with lmOpts failed, retrying basic create:', createErr);
+          session = await LanguageModel.create({
+            signal: AbortSignal.timeout(20000),
+            initialPrompts: [{ role: 'system', content: systemContent }],
+            monitor,
+          });
+        }
         const brokenLinks = (data.linkResults || []).filter(l => !l.ok && !l.inconclusive).length;
         const brokenImgs = (data.images || []).length;
         const a11yCount = (data.a11y || []).length;
         const spellingCount = (data.spelling || []).length;
-        const prompt = `URL: ${auditPageInfo?.url || 'unknown'}\nBroken links: ${brokenLinks}\nBroken/missing-alt images: ${brokenImgs}\nA11y issues: ${a11yCount}\nSpelling flags: ${spellingCount}`;
-        const stream = session.promptStreaming(prompt);
-        for await (const chunk of stream) {
-          out.textContent += chunk;
+        const missingHeaders = (data.security?.missingHeaders || []).join(', ') || 'none';
+        const prompt = [
+          `URL: ${auditPageInfo?.url || 'unknown'}`,
+          `Scores — Perf: ${auditPageInfo?.perfScore ?? 'n/a'}, Security: ${auditPageInfo?.secScore ?? 'n/a'}, A11y: ${auditPageInfo?.a11yScore ?? 'n/a'}`,
+          `Broken links: ${brokenLinks}, Broken/missing-alt images: ${brokenImgs}, A11y issues: ${a11yCount}, Spelling flags: ${spellingCount}`,
+          `Missing security headers: ${missingHeaders}`,
+        ].join('\n');
+        out.textContent = 'Generating summary…';
+        if (typeof session.promptStreaming === 'function') {
+          const stream = session.promptStreaming(prompt);
+          let received = '';
+          for await (const chunk of stream) {
+            received += chunk;
+            out.textContent = received;
+          }
+          if (!received.trim()) {
+            out.textContent = 'No summary was returned by the local model.';
+          }
+        } else if (typeof session.prompt === 'function') {
+          out.textContent = await session.prompt(prompt);
+        } else {
+          throw new Error('Prompt API session has no promptStreaming or prompt method.');
         }
-        session.destroy?.();
       } catch (err) {
+        console.warn('[QAKit] AI Summary failed:', err);
         out.textContent = 'Could not generate local summary: ' + (err?.message || String(err));
       } finally {
+        try { session?.destroy?.(); } catch (_) {}
+        isSummarizing = false;
         btn.disabled = false;
+        btn.removeAttribute('aria-busy');
         btn.textContent = '✨ Local AI Summary';
       }
     });

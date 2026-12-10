@@ -1371,19 +1371,7 @@ chrome.runtime.onMessage.addListener((msg) => {
 
 // ── Toast ─────────────────────────────────────────────────────────────────────
 function showToast(msg, isError) {
-  const existing = document.getElementById('toast');
-  if (existing) existing.remove();
-  const toast = document.createElement('div');
-  toast.id = 'toast';
-  toast.setAttribute('role', 'status');
-  toast.setAttribute('aria-live', 'polite');
-  toast.textContent = msg;
-  toast.style.cssText = 'position:fixed;bottom:52px;left:50%;transform:translateX(-50%);' +
-    'background:' + (isError ? 'var(--warn)' : 'var(--accent)') + ';color:#fff;font-weight:700;font-size:11px;letter-spacing:.03em;' +
-    'box-shadow:0 4px 12px rgba(0,0,0,.2);' +
-    'padding:6px 14px;border-radius:6px;animation:toastIn .2s ease-out;z-index:9999;white-space:nowrap;';
-  document.body.appendChild(toast);
-  setTimeout(() => toast.remove(), 2000);
+  showLsToast(msg, isError);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -3479,7 +3467,10 @@ async function bulkDeleteRuleIds(ids, label) {
     showLsToast('No rules to delete', true);
     return;
   }
-  if (!confirm('Delete ' + list.length + ' rule(s)?')) return;
+  const confirmed = typeof window.confirmEnvAction === 'function'
+    ? await window.confirmEnvAction({ title: 'Delete Rules', message: 'Delete ' + list.length + ' rule(s)?', confirmLabel: 'Delete' })
+    : confirm('Delete ' + list.length + ' rule(s)?');
+  if (!confirmed) return;
 
   let okCount = 0;
   for (const id of list) {
@@ -3789,7 +3780,10 @@ async function refreshUnifiedRulesPanel() {
       btn.addEventListener('click', async () => {
         const id = btn.getAttribute('data-rule-id');
         if (!id) return;
-        if (!confirm('Delete this unified rule?')) return;
+        const confirmed = typeof window.confirmEnvAction === 'function'
+          ? await window.confirmEnvAction({ title: 'Delete Rule', message: 'Delete this unified rule?', confirmLabel: 'Delete' })
+          : confirm('Delete this unified rule?');
+        if (!confirmed) return;
         const out = await window.qakitUnifiedRulesApi.remove(id);
         if (!out?.ok) {
           showLsToast('Delete failed: ' + (out?.error || 'unknown'), true);

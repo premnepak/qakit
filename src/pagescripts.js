@@ -302,7 +302,9 @@
     svg.appendChild(g);
 
     txt.textContent = labelStr;
-    const tw = labelStr.length * 6.5 + 12;
+    let measuredW = 0;
+    try { measuredW = txt.getBBox().width; } catch (_) {}
+    const tw = measuredW > 0 ? measuredW + 12 : labelStr.length * 6.5 + 12;
     const th = 18;
     const lx = Math.max(4, Math.min(mx - tw / 2, vw - tw - 4));
     const ly = Math.max(4, my - 24);
@@ -464,7 +466,7 @@
     bar.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 14px;background:' + CARD + ';border-bottom:1px solid ' + BORD + ';flex-shrink:0';
     const barTitle = document.createElement('span');
     barTitle.style.cssText = 'font-size:13px;font-weight:700;color:#fff';
-    barTitle.textContent = '📐 Responsive Viewports';
+    barTitle.textContent = '📐 Responsive Viewports (Esc to close)';
     const barUrl = document.createElement('span');
     barUrl.style.cssText = 'font-size:10px;color:' + MUT + ';flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
     barUrl.title = url;
@@ -781,9 +783,9 @@
     _selectorBadge.style.cssText = [
       'position:fixed;z-index:2147483647;pointer-events:none;display:none',
       'font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace',
-      'font-size:10px;line-height:1.5;border-radius:8px',
+      'font-size:12px;line-height:1.5;border-radius:8px',
       'background:rgba(12,12,20,0.97);border:1.5px solid rgba(10,200,120,0.5)',
-      'max-width:320px;min-width:180px;overflow:hidden',
+      'max-width:340px;min-width:200px;overflow:hidden',
       'box-shadow:0 8px 28px rgba(0,0,0,.7)'
     ].join(';');
     document.body.appendChild(_selectorBadge);
