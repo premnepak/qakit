@@ -82,6 +82,16 @@ const CARD_DESCRIPTIONS = {
   analytics: 'Monitor GTM, GA4, and dataLayer events',
   console: 'Capture page logs, warnings, and errors',
   rules: 'Rewrite URLs, headers, responses, and scripts',
+  'rules/redirect-request': 'Reroute matching requests to another URL or environment',
+  'rules/replace-string': 'Rewrite parts of a URL using RE2 regular expressions',
+  'rules/query-param': 'Add, replace, or remove URL query parameters',
+  'rules/modify-request-body': 'Override bodies on matching POST, PUT, or PATCH requests',
+  'rules/modify-api-response': 'Replace responses from matching Fetch and XHR calls',
+  'rules/modify-header': 'Set, append, or remove request and response headers',
+  'rules/user-agent': 'Override User-Agent headers with presets or custom values',
+  'rules/insert-scripts': 'Run custom JS/CSS or load external scripts on pages',
+  'rules/cancel-request': 'Block matching requests before they reach the server',
+  'rules/delay-request': 'Add artificial latency to matching Fetch and XHR calls',
   network: 'Mock Fetch and XMLHttpRequest payloads',
   headers: 'Modify request and response headers',
   cookies: 'Inspect, edit, and create site cookies',
@@ -150,46 +160,105 @@ document.querySelectorAll('nav a:not(.nav-sublink)').forEach(link => {
   link.prepend(iconWrap);
 });
 
+const HOME_CARD_LABELS = {
+  'rules/modify-request-body': 'Modify Req. Body',
+};
+
+function getNavLinkLabel(link) {
+  const clone = link.cloneNode(true);
+  clone.querySelectorAll('.nav-branch-meta, .nav-chevron').forEach(el => el.remove());
+  return clone.textContent.trim();
+}
+
+function createHomeCard({ href, testId, tone, iconSvg, labelText, description }) {
+  const card = document.createElement('a');
+  card.className = 'home-card';
+  card.href = href;
+  card.dataset.testid = testId;
+  const icon = document.createElement('span');
+  icon.className = 'card-icon';
+  if (tone) icon.dataset.tone = tone;
+  icon.setAttribute('aria-hidden', 'true');
+  icon.appendChild(iconSvg);
+  const copy = document.createElement('span');
+  copy.className = 'card-copy';
+  const label = document.createElement('span');
+  label.className = 'card-label';
+  label.textContent = labelText;
+  copy.appendChild(label);
+  if (description) {
+    const desc = document.createElement('span');
+    desc.className = 'card-desc';
+    desc.setAttribute('aria-hidden', 'true');
+    desc.textContent = description;
+    copy.appendChild(desc);
+  }
+  const arrow = document.createElement('span');
+  arrow.className = 'card-arrow';
+  arrow.setAttribute('aria-hidden', 'true');
+  arrow.textContent = '→';
+  card.append(icon, copy, arrow);
+  return card;
+}
+
+function createHomeCardFromNavLink(link) {
+  const key = (link.getAttribute('href') || '').slice(1);
+  if (link.classList.contains('nav-sublink')) {
+    const subSvg = link.querySelector('svg');
+    const iconSvg = subSvg ? subSvg.cloneNode(true) : createIconSvg('rules', 18);
+    iconSvg.setAttribute('width', '18');
+    iconSvg.setAttribute('height', '18');
+    return createHomeCard({
+      href: link.getAttribute('href'),
+      testId: 'ws-home-card-' + key.replace('/', '-'),
+      tone: link.dataset.tone,
+      iconSvg,
+      labelText: HOME_CARD_LABELS[key] || getNavLinkLabel(link),
+      description: CARD_DESCRIPTIONS[key],
+    });
+  }
+  return createHomeCard({
+    href: link.getAttribute('href'),
+    testId: 'ws-home-card-' + key,
+    tone: ICON_TONES[key],
+    iconSvg: createIconSvg(key, 18),
+    labelText: getNavLinkLabel(link),
+    description: CARD_DESCRIPTIONS[key],
+  });
+}
+
+function appendHomeSection(sectionTitle, navLinks) {
+  if (!navLinks.length) return;
+  const heading = document.createElement('h2');
+  heading.className = 'home-section';
+  heading.textContent = sectionTitle;
+  const links = document.createElement('div');
+  links.className = 'home-links';
+  navLinks.forEach(link => links.appendChild(createHomeCardFromNavLink(link)));
+  homeDirectory.append(heading, links);
+}
+
+const homeDirectory = document.getElementById('homeDirectory');
 document.querySelectorAll('nav .nav-group').forEach(group => {
   const title = group.querySelector('h2');
   if (!title) return;
-  const heading = document.createElement('h2');
-  heading.className = 'home-section';
-  heading.textContent = title.textContent;
-  const links = document.createElement('div');
-  links.className = 'home-links';
-  group.querySelectorAll(':scope > a, :scope > .nav-branch > a').forEach(link => {
-    const key = (link.getAttribute('href') || '').slice(1);
-    const card = document.createElement('a');
-    card.className = 'home-card';
-    card.href = link.getAttribute('href');
-    card.dataset.testid = 'ws-home-card-' + key;
-    const icon = document.createElement('span');
-    icon.className = 'card-icon';
-    if (ICON_TONES[key]) icon.dataset.tone = ICON_TONES[key];
-    icon.setAttribute('aria-hidden', 'true');
-    icon.appendChild(createIconSvg(key, 18));
-    const copy = document.createElement('span');
-    copy.className = 'card-copy';
-    const label = document.createElement('span');
-    label.className = 'card-label';
-    label.textContent = link.textContent;
-    copy.appendChild(label);
-    if (CARD_DESCRIPTIONS[key]) {
-      const desc = document.createElement('span');
-      desc.className = 'card-desc';
-      desc.setAttribute('aria-hidden', 'true');
-      desc.textContent = CARD_DESCRIPTIONS[key];
-      copy.appendChild(desc);
-    }
-    const arrow = document.createElement('span');
-    arrow.className = 'card-arrow';
-    arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = '→';
-    card.append(icon, copy, arrow);
-    links.appendChild(card);
-  });
-  document.getElementById('homeDirectory').append(heading, links);
+  const groupRulesSubmenu = group.querySelector('#rulesSubmenu');
+  if (groupRulesSubmenu) {
+    const networkLinks = [
+      ...groupRulesSubmenu.querySelectorAll('.nav-sublink'),
+      ...['#network', '#headers'].map(href => group.querySelector(`a[href="${href}"]`)).filter(Boolean),
+    ];
+    const sessionLinks = ['#cookies', '#storage', '#geolocation', '#environment']
+      .map(href => group.querySelector(`a[href="${href}"]`))
+      .filter(Boolean);
+    appendHomeSection('Network Rules', networkLinks);
+    appendHomeSection('Cookie & Session', sessionLinks);
+    return;
+  }
+  appendHomeSection(
+    title.textContent,
+    [...group.querySelectorAll(':scope > a, :scope > .nav-branch > a')],
+  );
 });
 
 function setMenuOpen(open) {

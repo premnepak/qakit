@@ -49,16 +49,46 @@ test('workspace lists all destinations and keeps header links accessible', async
   const logo = page.locator('.brand-mark');
   await expect(logo).toHaveAttribute('src', 'icons/icon48.png');
   await expect.poll(() => logo.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
-  const navLinks = await page.locator('nav .nav-group:has(h2) a:not(.nav-sublink)').evaluateAll(links => links.map(link => link.getAttribute('href')));
+  const sectionTitles = await page.locator('#homeDirectory .home-section').allTextContents();
+  expect(sectionTitles).toEqual(['Page tools', 'Network Rules', 'Cookie & Session', 'Utilities', 'QAKit']);
+  const expectedHomeLinks = await page.locator('nav .nav-group:has(h2) a:not(.nav-sublink):not([href="#rules"]), #rulesSubmenu .nav-sublink').evaluateAll(links => {
+    const byHref = href => links.find(l => l.getAttribute('href') === href)?.getAttribute('href');
+    const ruleSubLinks = links.filter(l => l.classList.contains('nav-sublink')).map(l => l.getAttribute('href'));
+    const topLinks = links.filter(l => !l.classList.contains('nav-sublink')).map(l => l.getAttribute('href'));
+    const consoleIdx = topLinks.indexOf('#console');
+    return [
+      ...topLinks.slice(0, consoleIdx + 1),
+      ...ruleSubLinks,
+      byHref('#network'),
+      byHref('#headers'),
+      byHref('#cookies'),
+      byHref('#storage'),
+      byHref('#geolocation'),
+      byHref('#environment'),
+      ...topLinks.slice(topLinks.indexOf('#json')),
+    ];
+  });
   const homeLinks = await page.locator('#homeDirectory a').evaluateAll(links => links.map(link => link.getAttribute('href')));
-  expect(homeLinks).toEqual(navLinks);
-  for (const link of await page.locator('nav .nav-group:has(h2) a:not(.nav-sublink)').all()) {
+  expect(homeLinks).toEqual(expectedHomeLinks);
+  for (const link of await page.locator('nav .nav-group:has(h2) a:not(.nav-sublink):not([href="#rules"]), #rulesSubmenu .nav-sublink').all()) {
     const href = await link.getAttribute('href');
     const card = page.locator(`#homeDirectory a[href="${href}"]`);
-    await expect(card).toHaveAccessibleName(await link.textContent());
+    const label = href === '#rules/modify-request-body'
+      ? 'Modify Req. Body'
+      : await link.evaluate(el => {
+        const clone = el.cloneNode(true);
+        clone.querySelectorAll('.nav-branch-meta, .nav-chevron').forEach(c => c.remove());
+        return clone.textContent.trim();
+      });
+    await expect(card).toHaveAccessibleName(label);
     await expect(card.locator('.card-icon')).toHaveAttribute('aria-hidden', 'true');
     await expect(card.locator('.card-icon svg')).toBeVisible();
   }
+  await page.getByTestId('ws-home-card-rules-delay-request').click();
+  await expect(page).toHaveURL(/#rules\/delay-request$/);
+  await expect(page.frameLocator('[data-testid="workspace-page"]').locator('#workspaceRule_delayMs')).toBeVisible();
+  await page.evaluate(() => { location.hash = 'home'; });
+  await expect(page.getByTestId('workspace-home')).toBeVisible();
   await page.getByTestId('ws-home-card-json').click();
   await expect(page.frameLocator('[data-testid="workspace-page"]').getByTestId('qd-text-area')).toBeVisible();
   await page.evaluate(() => { location.hash = 'home'; });

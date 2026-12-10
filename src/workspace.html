@@ -110,10 +110,16 @@
   nav a:hover { background: var(--ws-sidebar-hover); color: #fff; }
   nav a.active { background: rgba(40, 185, 139, 0.15); border-left-color: #28b98b; color: #8ff0cc; font-weight: 600; }
   .nav-branch { display: flex; flex-direction: column; }
-  .nav-chevron { margin-left: auto; font-size: 10px; color: var(--ws-sidebar-muted); transition: transform .15s ease, color .15s ease; }
-  nav a.expanded .nav-chevron, nav a.active .nav-chevron { color: inherit; }
+  .nav-branch > a.expanded { background: rgba(255, 255, 255, 0.04); }
+  .nav-branch > a.active.expanded { background: rgba(40, 185, 139, 0.15); }
+  .nav-branch-meta { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .nav-subcount { padding: 1px 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.08); color: #b7ccd0; font-size: 10px; font-weight: 700; line-height: 1.35; transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
+  .nav-chevron { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 4px; background: rgba(255, 255, 255, 0.06); color: #b7ccd0; transition: transform .15s ease, color .15s ease, background-color .15s ease; }
+  nav a:hover .nav-subcount, nav a:hover .nav-chevron { color: #fff; background: rgba(255, 255, 255, 0.14); }
+  nav a.expanded .nav-subcount, nav a.active .nav-subcount { background: rgba(40, 185, 139, 0.2); border-color: rgba(40, 185, 139, 0.35); color: #8ff0cc; }
+  nav a.expanded .nav-chevron, nav a.active .nav-chevron { background: rgba(40, 185, 139, 0.2); color: #8ff0cc; }
   nav a.expanded .nav-chevron { transform: rotate(90deg); }
-  .nav-submenu { display: flex; flex-direction: column; margin: 2px 0 6px 17px; padding-left: 9px; border-left: 1px solid var(--ws-sidebar-border); }
+  .nav-submenu { display: flex; flex-direction: column; margin: 3px 0 6px 17px; padding-left: 9px; border-left: 2px solid rgba(40, 185, 139, 0.32); }
   .nav-submenu-group { display: flex; flex-direction: column; }
   .nav-submenu-label { margin: 8px 8px 3px; color: var(--ws-sidebar-muted); font-size: 9.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   .nav-submenu-group:first-child .nav-submenu-label { margin-top: 4px; }
@@ -248,7 +254,7 @@
     </div>
     <div class="nav-group"><h2>Network &amp; session</h2>
     <div class="nav-branch" data-testid="ws-nav-rules-branch">
-      <a href="#rules" data-testid="ws-nav-rules" aria-expanded="false" aria-controls="rulesSubmenu">Network Rules<span class="nav-chevron" aria-hidden="true">▸</span></a>
+      <a href="#rules" data-testid="ws-nav-rules" aria-expanded="false" aria-controls="rulesSubmenu">Network Rules<span class="nav-branch-meta" aria-hidden="true"><span class="nav-subcount">10</span><span class="nav-chevron"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></span></a>
       <div class="nav-submenu" id="rulesSubmenu" data-testid="ws-rules-submenu" aria-label="Network rule types" hidden>
         <div class="nav-submenu-group">
           <div class="nav-submenu-label">URL rewrites</div>
@@ -298,7 +304,7 @@
     <a href="#headers" data-testid="ws-nav-headers">Headers</a>
     <a href="#cookies" data-testid="ws-nav-cookies">Cookies</a>
     <div class="nav-branch" data-testid="ws-nav-storage-branch">
-      <a href="#storage" data-testid="ws-nav-storage" aria-expanded="false" aria-controls="storageSubmenu">Storage<span class="nav-chevron" aria-hidden="true">▸</span></a>
+      <a href="#storage" data-testid="ws-nav-storage" aria-expanded="false" aria-controls="storageSubmenu">Storage<span class="nav-branch-meta" aria-hidden="true"><span class="nav-subcount">2</span><span class="nav-chevron"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></span></a>
       <div class="nav-submenu" id="storageSubmenu" data-testid="ws-storage-submenu" aria-label="Storage types" hidden>
         <div class="nav-submenu-group">
           <a href="#storage/local" class="nav-sublink" data-workspace-storage-type="local" data-testid="ws-nav-storage-local" data-tone="violet">
