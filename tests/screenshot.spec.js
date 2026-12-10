@@ -375,4 +375,36 @@ test.describe('Screenshots sub-panel UI', () => {
     await goToScreenshots(popup);
     await expect(popup.screenshotAnnotate).toBeVisible();
   });
+
+  test('Annotate home tile invokes __qkitStartAnnotation before closing popup', async ({ popup, popupPage }) => {
+    const events = await popupPage.evaluate(async () => {
+      const log = [];
+      const origQuery = chrome.tabs.query.bind(chrome.tabs);
+      const origExec = chrome.scripting.executeScript.bind(chrome.scripting);
+      const origSend = chrome.runtime.sendMessage.bind(chrome.runtime);
+      const origClose = window.qakitClosePopup;
+      chrome.tabs.query = async () => [{ id: 999, url: 'https://example.com/' }];
+      chrome.runtime.sendMessage = async (msg) => {
+        if (msg?.action === 'INJECT_PAGE_SCRIPTS') { log.push('inject'); return { ok: true }; }
+        return origSend(msg);
+      };
+      chrome.scripting.executeScript = async (opts) => {
+        log.push('exec:' + String(opts.func));
+        return [{ result: true }];
+      };
+      window.qakitClosePopup = () => { log.push('close'); };
+
+      document.querySelector('[data-action="annotate"]')?.click();
+      await new Promise(r => setTimeout(r, 100));
+
+      chrome.tabs.query = origQuery;
+      chrome.scripting.executeScript = origExec;
+      chrome.runtime.sendMessage = origSend;
+      window.qakitClosePopup = origClose;
+      return log;
+    });
+
+    expect(events.some(e => e.includes('__qkitStartAnnotation'))).toBe(true);
+    expect(events[events.length - 1]).toBe('close');
+  });
 });

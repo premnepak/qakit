@@ -4294,7 +4294,6 @@ document.querySelectorAll('#panel-home .home-tile, #panel-home .home-list-tile')
       case 'annotate':
         persistActiveTab('home');
         document.getElementById('ss-annotatePageBtn')?.click();
-        window.close();
         break;
       case 'region':
         persistActiveTab('home');
