@@ -106,21 +106,25 @@ test.describe('Env Marker — popup panel', () => {
   test('deleting a row removes it from the list', async ({ popup, popupPage }) => {
     await openEnvMarkerPanel(popup);
     await expect(popup.envmarkerListEnvRow).toHaveCount(4);
-    // Delete requires a confirm() — accept it before clicking
-    popupPage.once('dialog', dialog => dialog.accept());
     await popup.envmarkerListEnvDelete.first().click();
+    await expect(popupPage.getByTestId('env-confirm-overlay')).toBeVisible();
+    await popupPage.getByTestId('env-confirm-cancel').click();
+    await expect(popup.envmarkerListEnvRow).toHaveCount(4);
+    await popup.envmarkerListEnvDelete.first().click();
+    await popupPage.getByTestId('env-confirm-ok').click();
     await expect(popup.envmarkerListEnvRow).toHaveCount(3);
   });
 
   test('Reset button restores all 4 default rows', async ({ popup, popupPage }) => {
     await openEnvMarkerPanel(popup);
-    // Delete one row first (accept its confirm)
-    popupPage.once('dialog', dialog => dialog.accept());
+    // Delete one row first
     await popup.envmarkerListEnvDelete.first().click();
+    await popupPage.getByTestId('env-confirm-ok').click();
     await expect(popup.envmarkerListEnvRow).toHaveCount(3);
-    // Reset also requires a confirm
-    popupPage.once('dialog', dialog => dialog.accept());
+    // Reset also uses the local confirmation modal
     await popup.envmarkerResetBtn.click();
+    await expect(popupPage.getByTestId('env-confirm-overlay')).toBeVisible();
+    await popupPage.getByTestId('env-confirm-ok').click();
     await expect(popup.envmarkerListEnvRow).toHaveCount(4);
   });
 
@@ -157,6 +161,22 @@ test.describe('Env Marker — popup panel', () => {
     await nameInput.fill('🔵 UAT');
     await expect(nameError).toBeVisible();
     await expect(nameError).toHaveText('Name already exists');
+  });
+
+  test('blank URL pattern shows validation error and is not saved', async ({ popup, popupPage }) => {
+    await openEnvMarkerPanel(popup);
+    await popup.envmarkerListEnvRowHeader.first().click();
+    const firstRow = popup.envmarkerListEnvRow.first();
+    const patternInput = firstRow.getByTestId('env-pattern-input');
+    const originalPattern = await patternInput.inputValue();
+    await patternInput.fill('   ');
+    await patternInput.dispatchEvent('change');
+    const err = firstRow.getByTestId('env-pattern-error');
+    await expect(err).toBeVisible();
+    await expect(err).toHaveText('URL pattern is required');
+
+    const stored = await popupPage.evaluate(async () => (await chrome.storage.local.get('qakit_env_marker_envs')).qakit_env_marker_envs);
+    expect(stored[0].pattern).toBe(originalPattern);
   });
 });
 

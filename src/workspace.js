@@ -15,7 +15,13 @@ const routes = {
 const target = document.getElementById('targetTab');
 const targetPicker = document.getElementById('targetPicker');
 const status = document.getElementById('targetStatus');
+const homeNote = document.getElementById('homeNote');
 const homeNoteText = document.getElementById('homeNoteText');
+const homeTargetCard = document.getElementById('homeTargetCard');
+const homeTargetLabel = document.getElementById('homeTargetLabel');
+const homeTargetName = document.getElementById('homeTargetName');
+const homeTargetBtn = document.getElementById('homeTargetBtn');
+const homeSearchBtn = document.getElementById('homeSearchBtn');
 const frame = document.getElementById('workspacePage');
 const home = document.getElementById('workspaceHome');
 const layout = document.querySelector('.layout');
@@ -23,7 +29,21 @@ const menuButton = document.getElementById('workspaceMenuBtn');
 const search = document.getElementById('workspaceSearch');
 const searchKbd = document.querySelector('.nav-search-kbd');
 const searchEmpty = document.getElementById('workspaceSearchEmpty');
+const rulesNavLink = document.querySelector('[data-testid="ws-nav-rules"]');
+const rulesSubmenu = document.getElementById('rulesSubmenu');
+const storageNavLink = document.querySelector('[data-testid="ws-nav-storage"]');
+const storageSubmenu = document.getElementById('storageSubmenu');
+const RULE_TYPES = [
+  'redirect-request', 'replace-string', 'query-param',
+  'modify-request-body', 'modify-api-response',
+  'modify-header', 'user-agent',
+  'insert-scripts', 'cancel-request', 'delay-request',
+];
+const STORAGE_TYPES = ['local', 'session'];
 let selectedId = new URLSearchParams(location.search).get('target') || '';
+try {
+  chrome.storage?.local?.set({ qakit_analytics_all_tabs: true });
+} catch (_) {}
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ICON_PATHS = {
@@ -120,7 +140,7 @@ chrome.storage?.onChanged?.addListener((changes, area) => {
   }
 });
 
-document.querySelectorAll('nav a').forEach(link => {
+document.querySelectorAll('nav a:not(.nav-sublink)').forEach(link => {
   const key = (link.getAttribute('href') || '').slice(1) || 'home';
   const iconWrap = document.createElement('span');
   iconWrap.className = 'nav-icon';
@@ -138,7 +158,7 @@ document.querySelectorAll('nav .nav-group').forEach(group => {
   heading.textContent = title.textContent;
   const links = document.createElement('div');
   links.className = 'home-links';
-  group.querySelectorAll('a').forEach(link => {
+  group.querySelectorAll(':scope > a, :scope > .nav-branch > a').forEach(link => {
     const key = (link.getAttribute('href') || '').slice(1);
     const card = document.createElement('a');
     card.className = 'home-card';
@@ -204,16 +224,101 @@ document.addEventListener('keydown', event => {
 window.matchMedia('(max-width: 760px)').addEventListener('change', event => {
   if (!event.matches) setMenuOpen(false);
 });
+function isRulesRouteName(name) {
+  return name === 'rules' || (name.startsWith('rules/') && RULE_TYPES.includes(name.slice('rules/'.length)));
+}
+
+function isStorageRouteName(name) {
+  return name === 'storage' || (name.startsWith('storage/') && STORAGE_TYPES.includes(name.slice('storage/'.length)));
+}
+
+function setSubmenuOpen(parentLink, submenu, open) {
+  if (!submenu || !parentLink) return;
+  submenu.hidden = !open;
+  parentLink.classList.toggle('expanded', open);
+  parentLink.setAttribute('aria-expanded', String(open));
+}
+
+function setRulesSubmenuOpen(open) {
+  setSubmenuOpen(rulesNavLink, rulesSubmenu, open);
+}
+
+function setStorageSubmenuOpen(open) {
+  setSubmenuOpen(storageNavLink, storageSubmenu, open);
+}
+
+function syncSubmenuSelection(submenu, dataKey, selectedValue) {
+  if (!submenu) return;
+  submenu.querySelectorAll('.nav-sublink').forEach(link => {
+    const active = selectedValue !== null && link.dataset[dataKey] === selectedValue;
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+}
+
+function syncRulesSubmenuSelection(ruleType) {
+  syncSubmenuSelection(rulesSubmenu, 'workspaceRuleType', ruleType);
+}
+
+function syncStorageSubmenuSelection(storageType) {
+  syncSubmenuSelection(storageSubmenu, 'workspaceStorageType', storageType);
+}
+
+function bindBranchToggle(parentLink, submenu, setOpenFn, isRouteActiveFn) {
+  parentLink?.addEventListener('click', event => {
+    if (!submenu) return;
+    const willOpen = submenu.hidden;
+    setOpenFn(willOpen);
+    if (!willOpen && isRouteActiveFn(location.hash.slice(1) || 'home')) {
+      event.preventDefault();
+    }
+  });
+}
+
+bindBranchToggle(rulesNavLink, rulesSubmenu, setRulesSubmenuOpen, isRulesRouteName);
+bindBranchToggle(storageNavLink, storageSubmenu, setStorageSubmenuOpen, isStorageRouteName);
+
 function applySearchFilter() {
   const query = search.value.trim().toLowerCase();
   if (searchKbd) searchKbd.hidden = query.length > 0 || document.activeElement === search;
   let matches = 0;
+  const activeRouteName = location.hash.slice(1) || 'home';
   document.querySelectorAll('.nav-group').forEach(group => {
     let groupMatches = 0;
-    group.querySelectorAll('a').forEach(link => {
+    group.querySelectorAll(':scope > a').forEach(link => {
       const visible = link.textContent.toLowerCase().includes(query);
       link.hidden = !visible;
       if (visible) groupMatches++;
+    });
+    group.querySelectorAll(':scope > .nav-branch').forEach(branch => {
+      const parentLink = branch.querySelector(':scope > a');
+      const submenu = branch.querySelector(':scope > .nav-submenu');
+      if (!parentLink || !submenu) return;
+      const parentMatches = parentLink.textContent.toLowerCase().includes(query);
+      let subMatches = 0;
+      submenu.querySelectorAll('.nav-submenu-group').forEach(subGroup => {
+        let subGroupMatches = 0;
+        subGroup.querySelectorAll('.nav-sublink').forEach(subLink => {
+          const visible = !query || subLink.textContent.toLowerCase().includes(query);
+          subLink.hidden = !visible;
+          if (visible) subGroupMatches++;
+        });
+        subGroup.hidden = query ? subGroupMatches === 0 : false;
+        subMatches += subGroupMatches;
+      });
+      const branchVisible = !query || parentMatches || subMatches > 0;
+      parentLink.hidden = !branchVisible;
+      branch.hidden = !branchVisible;
+      if (query) {
+        setSubmenuOpen(parentLink, submenu, subMatches > 0);
+      } else {
+        const openByRoute = submenu === rulesSubmenu
+          ? isRulesRouteName(activeRouteName)
+          : isStorageRouteName(activeRouteName);
+        setSubmenuOpen(parentLink, submenu, openByRoute);
+      }
+      if (branchVisible) groupMatches += (parentMatches ? 1 : 0) + subMatches;
     });
     group.hidden = groupMatches === 0;
     matches += groupMatches;
@@ -232,42 +337,102 @@ search.addEventListener('keydown', event => {
 
 function routeUsesTarget() {
   const name = location.hash.slice(1);
+  if (isStorageRouteName(name)) return true;
   return Array.isArray(routes[name]) && name !== 'rules' && name !== 'time';
 }
 
 function showRoute() {
   const name = location.hash.slice(1) || 'home';
-  const route = routes[name];
+  const isRules = isRulesRouteName(name);
+  const isStorage = isStorageRouteName(name);
+  const ruleType = isRules
+    ? (name.startsWith('rules/') ? name.slice('rules/'.length) : 'redirect-request')
+    : null;
+  const storageType = isStorage
+    ? (name.startsWith('storage/') ? name.slice('storage/'.length) : 'local')
+    : null;
+  const route = isRules ? routes.rules : isStorage ? routes.storage : routes[name];
   if (name !== 'home' && !route) {
     status.textContent = 'Unknown workspace page.';
     return;
   }
-  document.querySelectorAll('nav a').forEach(link => {
-    const active = link.hash === '#' + name;
+  document.querySelectorAll('nav a:not(.nav-sublink)').forEach(link => {
+    const active = isRules
+      ? link === rulesNavLink
+      : isStorage
+        ? link === storageNavLink
+        : link.hash === '#' + name;
     link.classList.toggle('active', active);
-    if (active) link.setAttribute('aria-current', 'page');
+    if (active && !isRules && !isStorage) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
+  setRulesSubmenuOpen(isRules);
+  setStorageSubmenuOpen(isStorage);
+  syncRulesSubmenuSelection(ruleType);
+  syncStorageSubmenuSelection(storageType);
   home.hidden = name !== 'home';
   frame.hidden = name === 'home';
   if (name === 'home') return;
   if (Array.isArray(route)) {
     const params = new URLSearchParams({ workspace: 'panel', panel: route[0], target: selectedId });
     if (route[1]) params.set('sub', route[1]);
+    if (storageType) params.set('sub', storageType);
+    if (ruleType) params.set('ruleType', ruleType);
     frame.src = 'popup.html?' + params;
   } else {
     const sub = new URLSearchParams(location.search).get('sub');
     frame.src = route + (name === 'encode' && ['jwt', 'url', 'base64'].includes(sub) ? '#' + sub : '');
   }
-  frame.title = document.querySelector('nav a.active').textContent;
+  const activeSublink = (isRules || isStorage) ? document.querySelector('.nav-sublink.active') : null;
+  frame.title = activeSublink
+    ? `${isRules ? 'Network Rules' : 'Storage'} — ${activeSublink.textContent.trim()}`
+    : document.querySelector('nav a.active').textContent;
 }
+
+window.addEventListener('message', event => {
+  if (event.source !== frame.contentWindow) return;
+  if (
+    event.data?.type === 'qakit-workspace-rule-type-changed' &&
+    RULE_TYPES.includes(event.data.ruleType) &&
+    isRulesRouteName(location.hash.slice(1) || 'home')
+  ) {
+    syncRulesSubmenuSelection(event.data.ruleType);
+    const nextHash = '#rules/' + event.data.ruleType;
+    if (location.hash !== nextHash) {
+      history.replaceState(null, '', nextHash);
+    }
+  }
+});
+
+homeSearchBtn?.addEventListener('click', () => {
+  if (window.matchMedia('(max-width: 760px)').matches) setMenuOpen(true);
+  search.focus();
+  search.select();
+});
+
+homeTargetBtn?.addEventListener('click', () => {
+  target.focus();
+  if (!targetPicker) return;
+  targetPicker.classList.remove('pulse');
+  void targetPicker.offsetWidth;
+  targetPicker.classList.add('pulse');
+  setTimeout(() => targetPicker.classList.remove('pulse'), 900);
+});
 
 function updateTargetUi() {
   const connected = Boolean(selectedId);
+  const label = target.selectedOptions?.[0]?.textContent || '';
   targetPicker?.classList.toggle('connected', connected);
+  homeNote?.classList.toggle('connected', connected);
+  homeTargetCard?.classList.toggle('connected', connected);
+  if (homeTargetLabel) homeTargetLabel.textContent = connected ? 'Connected' : 'No target';
+  if (homeTargetBtn) homeTargetBtn.textContent = connected ? 'Switch' : 'Select';
+  if (homeTargetName) {
+    homeTargetName.textContent = connected ? label : 'Select a web tab';
+    homeTargetName.title = connected ? label : '';
+  }
   status.textContent = connected ? '' : 'Select a web tab for page-specific tools.';
   if (homeNoteText) {
-    const label = target.selectedOptions?.[0]?.textContent || '';
     homeNoteText.textContent = connected
       ? `Target connected: ${label}. Interactive tools and screenshots bring that page to the foreground.`
       : 'Select a target page above for page-specific tools. Interactive tools and screenshots bring that page to the foreground. Switching tools, or changing the target in a page-specific tool, clears unsaved input.';
@@ -291,12 +456,15 @@ async function refreshTargets() {
   }
 }
 
-target.addEventListener('change', () => {
+target.addEventListener('change', async () => {
   selectedId = target.value;
   const url = new URL(location.href);
   if (selectedId) url.searchParams.set('target', selectedId);
   else url.searchParams.delete('target');
   history.replaceState(null, '', url);
+  try {
+    await chrome.storage?.local?.set({ qakit_analytics_all_tabs: !selectedId });
+  } catch (_) {}
   updateTargetUi();
   if (routeUsesTarget()) showRoute();
 });
@@ -305,9 +473,15 @@ chrome.tabs.onRemoved.addListener(async () => {
   await refreshTargets();
 });
 chrome.tabs.onUpdated.addListener(async (tabId, change) => {
-  if (!change.url && !change.title) return;
-  await refreshTargets();
-  if (change.url && String(tabId) === selectedId && routeUsesTarget()) showRoute();
+  if (!change.url && !change.title && change.status !== 'complete') return;
+  if (change.url || change.title) await refreshTargets();
+  if (String(tabId) !== selectedId) return;
+  if (change.url && routeUsesTarget()) {
+    showRoute();
+  } else if (change.status === 'complete' && (location.hash.slice(1) === 'cookies') && frame.contentWindow) {
+    frame.contentWindow.postMessage({ type: 'qakit-workspace-refresh-cookies' }, '*');
+  }
 });
 chrome.tabs.onCreated.addListener(refreshTargets);
-refreshTargets().then(showRoute);
+showRoute();
+refreshTargets();

@@ -11,18 +11,14 @@ QAKit requests the following Chrome permissions. Each is used solely for the cor
 | `storage` | Persisting user settings and rules locally |
 | `tabs` | Identifying active tab, capturing visible area, opening tool tabs |
 | `cookies` | Cookie Manager and Page Audit cookie security checks |
-| `declarativeNetRequest` | Network Mock and Headers Modifier features |
-| `declarativeNetRequestWithHostAccess` | Network Mock + Headers Modifier across user-chosen domains |
-| `contextMenus` | Right-click shortcuts |
-| `<all_urls>` host permission | Working on any site the user is testing |
-
-### Optional permissions (requested only when used)
-
-| Permission | Used for |
-|---|---|
+| `debugger` | Geolocation Override via Chrome DevTools Protocol (`Emulation.setGeolocationOverride`) |
 | `downloads` | Saving captured screenshots and annotated images to disk |
 | `userScripts` | Registering user-authored Insert Scripts rules in the page's MAIN world |
-| `debugger` | Geolocation Override via Chrome DevTools Protocol (`Emulation.setGeolocationOverride`) |
+| `declarativeNetRequest` | Network Mock and Headers Modifier features |
+| `declarativeNetRequestWithHostAccess` | Network Mock + Headers Modifier across user-chosen domains |
+| `windows` | Focusing active windows and opening Responsive Preview windows |
+| `contextMenus` | Right-click shortcuts |
+| `<all_urls>` host permission | Working on any site the user is testing |
 
 ## Detailed justifications (paste into Web Store submission)
 
@@ -35,11 +31,11 @@ QAKit requests the following Chrome permissions. Each is used solely for the cor
 ### `cookies`
 > Required for the Cookie Manager feature, which lets users view, edit, and delete cookies for the domain they are testing. Only reads cookies for the active tab's domain. No cookies are transmitted externally.
 
-### `debugger` (optional)
-> Requested only when the user applies a Geolocation Override. Uses Chrome DevTools Protocol (`Emulation.setGeolocationOverride`) to spoof `navigator.geolocation` on the active tab while testing, and detaches when cleared.
+### `debugger`
+> Used when the user applies a Geolocation Override. Uses Chrome DevTools Protocol (`Emulation.setGeolocationOverride`) to spoof `navigator.geolocation` on the active tab while testing, and detaches when cleared.
 
-### `downloads` (optional)
-> Requested only when the user saves a screenshot, annotated image, or exported file to disk (`chrome.downloads.download` with `saveAs`).
+### `downloads`
+> Used when the user saves a screenshot, annotated image, or exported file to disk (`chrome.downloads.download` with `saveAs`).
 
 ### `declarativeNetRequest`
 > Required for the Network Mock feature, which lets users create rules to intercept HTTP requests and return custom responses (mock JSON, status codes, redirects, or blocks). Rules are user-defined and stored locally.
@@ -53,8 +49,8 @@ QAKit requests the following Chrome permissions. Each is used solely for the cor
 ### Remote code use
 > QAKit's implementation and dependencies are bundled in the extension package. The optional Insert Scripts tool separately lets users author code or explicitly choose HTTP(S) JavaScript/CSS source URLs for their own testing rules. URL resources load directly into matching pages, subject to page security policies; QAKit does not supply remote script endpoints. This user-directed capability must be disclosed when completing store review declarations; it is not a blanket claim of store approval.
 
-### `userScripts` (optional)
-> Requested when a user saves an Insert Scripts rule. Registers the user's custom code and local URL-loading helper in the page's MAIN world. Chrome may also require enabling Allow User Scripts in the extension's details. User-configured source URLs can make network requests and run code with access to the matching page; users should only configure sources they trust.
+### `userScripts`
+> Registers user-authored Insert Scripts custom code and local URL-loading helper in the page's MAIN world. Chrome may also require enabling Allow User Scripts in the extension's details. User-configured source URLs can make network requests and run code with access to the matching page; users should only configure sources they trust.
 
 ### `scripting`
 > Required to inject QAKit's local inspection and capture scripts into the active tab when the user activates a tool. Scripts injected include: Element Inspector, Spacing Inspector, analytics event interceptor, console error capture shim, geolocation override, and screenshot region selector. All scripts are bundled locally in the extension — none are fetched remotely.
@@ -64,6 +60,9 @@ QAKit requests the following Chrome permissions. Each is used solely for the cor
 
 ### `tabs`
 > Required to identify the active tab's URL (for domain filtering and Page Audit), capture the visible tab area for screenshots (`chrome.tabs.captureVisibleTab`), and open JSON Viewer, Text Compare, and Help in new browser tabs.
+
+### `windows`
+> Used to focus the target browser window when opening tools or switching tabs, and to open Responsive Preview windows at specific viewport dimensions.
 
 ## Single purpose statement
 

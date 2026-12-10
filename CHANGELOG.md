@@ -9,6 +9,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **Encoder / Decoder Workbench** — added HTML entities, JSON/Unicode escape, Hex/Binary converters, SHA-256/HMAC-SHA256 hash generation, and JWT HMAC verification.
+- **Analytics** — added a persisted **All Tabs** filter toggle and syntax-highlighted nested JSON payload rendering.
+- **Page Metadata & Page Audit** — added metadata validation checks with SERP/Open Graph previews, expanded Page Audit checks, and viewport rotation, custom viewports, and reset controls.
+- **Workspace Storage** — added Local/Session Storage submenu navigation, inline JSON formatting, raw value copying, and Clear All confirmation.
+
+### Changed
+- **UI & UX Polish** — redesigned the Cookie Manager, refreshed the Workspace hero/target selector and Page Audit dashboard, and added URL pattern validation, delete/reset confirmation modals, and geolocation quick-city chip syncing.
+
 ---
 
 ## [2.0.0] — 2026-12-04

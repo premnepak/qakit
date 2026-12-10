@@ -49,10 +49,10 @@ test('workspace lists all destinations and keeps header links accessible', async
   const logo = page.locator('.brand-mark');
   await expect(logo).toHaveAttribute('src', 'icons/icon48.png');
   await expect.poll(() => logo.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
-  const navLinks = await page.locator('nav .nav-group:has(h2) a').evaluateAll(links => links.map(link => link.getAttribute('href')));
+  const navLinks = await page.locator('nav .nav-group:has(h2) a:not(.nav-sublink)').evaluateAll(links => links.map(link => link.getAttribute('href')));
   const homeLinks = await page.locator('#homeDirectory a').evaluateAll(links => links.map(link => link.getAttribute('href')));
   expect(homeLinks).toEqual(navLinks);
-  for (const link of await page.locator('nav .nav-group:has(h2) a').all()) {
+  for (const link of await page.locator('nav .nav-group:has(h2) a:not(.nav-sublink)').all()) {
     const href = await link.getAttribute('href');
     const card = page.locator(`#homeDirectory a[href="${href}"]`);
     await expect(card).toHaveAccessibleName(await link.textContent());
@@ -100,13 +100,20 @@ test('workspace search and narrow-screen menu keep tools accessible', async ({ p
   await expect(menu).toBeFocused();
   await menu.click();
   await page.getByRole('searchbox', { name: 'Search tools' }).fill('network');
+  await expect(nav.getByTestId('ws-rules-submenu')).toBeVisible();
   await nav.getByRole('link', { name: 'Network Rules' }).click();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(nav).toBeHidden();
   const frame = page.frameLocator('#workspacePage');
   await expect(frame.locator('#rulesWorkspaceShell')).toBeVisible();
-  await expect(frame.locator('#rulesManageSection')).toHaveAttribute('open', '');
-  await expect(frame.locator('.rules-workspace-type')).toHaveCount(10);
+  await expect(frame.locator('#panel-rules > .panel-nav')).toBeHidden();
+  await expect(frame.locator('.rules-workspace-sidebar')).toHaveCount(0);
+  await expect(frame.locator('#rulesManageSection')).not.toHaveAttribute('open', '');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByRole('searchbox', { name: 'Search tools' }).fill('');
+  await expect(page.getByTestId('ws-nav-rules')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByTestId('ws-rules-submenu')).toBeVisible();
+  await expect(page.locator('#rulesSubmenu .nav-sublink')).toHaveCount(10);
   const editorByType = {
     'redirect-request': '#workspaceRule_redirectUrl',
     'replace-string': '#workspaceRule_replacement',
@@ -120,13 +127,13 @@ test('workspace search and narrow-screen menu keep tools accessible', async ({ p
     'delay-request': '#workspaceRule_delayMs',
   };
   for (const [type, selector] of Object.entries(editorByType)) {
-    await frame.locator(`.rules-workspace-type[data-workspace-rule-type="${type}"]`).click();
+    await page.getByTestId(`ws-nav-rule-${type}`).click();
     await expect(frame.locator(selector)).toBeVisible();
     await expect(frame.locator('#workspaceRule_urlPattern')).toHaveValue('');
     const description = await frame.locator('#workspaceRule_description').boundingBox();
     expect(description.height).toBeLessThanOrEqual(40);
   }
-  await frame.locator('.rules-workspace-type[data-workspace-rule-type="modify-api-response"]').click();
+  await page.getByTestId('ws-nav-rule-modify-api-response').click();
   await expect(frame.locator('#workspaceRule_serveLocally')).toBeVisible();
   await page.setViewportSize({ width: 320, height: 700 });
   const rulesShell = frame.locator('#rulesWorkspaceShell');
@@ -137,7 +144,13 @@ test('workspace search and narrow-screen menu keep tools accessible', async ({ p
 test('Network Rules forms stay compact and sidebar text stays within its buttons', async ({ popupPage, context }) => {
   const page = await openWorkspace(popupPage, context);
   await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.getByTestId('ws-rules-submenu')).toBeHidden();
   await page.getByRole('navigation').getByRole('link', { name: 'Network Rules' }).click();
+  await expect(page.getByTestId('ws-rules-submenu')).toBeVisible();
+  await page.getByRole('navigation').getByRole('link', { name: 'Network Rules' }).click();
+  await expect(page.getByTestId('ws-rules-submenu')).toBeHidden();
+  await page.getByRole('navigation').getByRole('link', { name: 'Network Rules' }).click();
+  await expect(page.getByTestId('ws-rules-submenu')).toBeVisible();
   const frame = page.frameLocator('#workspacePage');
   const form = frame.locator('#rulesWorkspaceForm');
   await expect(form).toBeVisible();
@@ -155,12 +168,13 @@ test('Network Rules forms stay compact and sidebar text stays within its buttons
 
   for (const width of [1440, 1024, 650, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    await expect.poll(() => frame.locator('.rules-workspace-sidebar').evaluate(sidebar =>
-      sidebar.scrollWidth <= sidebar.clientWidth &&
-      Array.from(sidebar.querySelectorAll('button')).every(button => {
-        const bounds = button.getBoundingClientRect();
-        return button.scrollWidth <= button.clientWidth &&
-          Array.from(button.querySelectorAll('strong, small')).every(text => {
+    if (width <= 760) await page.getByTestId('workspace-menu-btn').click();
+    await expect.poll(() => page.locator('#rulesSubmenu').evaluate(submenu =>
+      submenu.scrollWidth <= submenu.clientWidth &&
+      Array.from(submenu.querySelectorAll('a')).every(link => {
+        const bounds = link.getBoundingClientRect();
+        return link.scrollWidth <= link.clientWidth &&
+          Array.from(link.querySelectorAll('span:last-child')).every(text => {
             if (!text.getClientRects().length) return true;
             const range = document.createRange();
             range.selectNodeContents(text);
@@ -169,6 +183,7 @@ test('Network Rules forms stay compact and sidebar text stays within its buttons
           });
       })
     )).toBe(true);
+    if (width <= 760) await page.keyboard.press('Escape');
   }
 });
 
@@ -204,12 +219,14 @@ test('workspace navigates between standalone tools and documentation', async ({ 
   await expect(frame.getByTestId('url-output')).toHaveValue('hello%20world');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole('link', { name: 'Network Rules' }).click();
+  await frame.getByTestId('rules-jump-btn').click();
   await expect(frame.getByTestId('rules-status')).toHaveText(/\d+ rules · \d+ shown/);
-  await frame.getByTestId('rules-workspace-type-cancel-request').click();
+  await page.getByTestId('ws-nav-rule-cancel-request').click();
   await frame.getByTestId('workspace-rule-name').fill('Workspace block rule');
   await frame.getByTestId('workspace-rule-urlPattern').fill('*://example.com/workspace-rule/*');
   await frame.getByTestId('rules-workspace-save-btn').click();
   await expect(frame.getByTestId('rules-workspace-message')).toHaveText('Rule saved and enabled.');
+  await frame.getByTestId('rules-jump-btn').click();
   await expect(frame.getByTestId('rules-list')).toContainText('workspace-rule');
   await page.getByRole('link', { name: 'Text Compare' }).click();
   await expect(frame.locator('body')).toContainText('Text Compare');
@@ -232,7 +249,8 @@ test('User-Agent presets and custom values are saved as request headers', async 
     const workspace = await openWorkspace(popupPage, context);
     await workspace.getByRole('navigation').getByRole('link', { name: 'Network Rules' }).click();
     const frame = workspace.frameLocator('#workspacePage');
-    await frame.locator('.rules-workspace-type[data-workspace-rule-type="user-agent"]').click();
+    await expect(frame.locator('#rulesWorkspaceForm')).toBeVisible();
+    await workspace.getByTestId('ws-nav-rule-user-agent').click();
     const mode = frame.locator('#workspaceRule_userAgentMode');
     const preset = frame.locator('#workspaceRule_userAgentPreset');
     const agent = frame.locator('#workspaceRule_userAgent');
@@ -288,7 +306,8 @@ test('Insert Scripts supports local code tools and ordered insertion phases', as
   const workspace = await openWorkspace(popupPage, context);
   await workspace.getByRole('navigation').getByRole('link', { name: 'Network Rules' }).click();
   const frame = workspace.frameLocator('#workspacePage');
-  await frame.locator('.rules-workspace-type[data-workspace-rule-type="insert-scripts"]').click();
+  await expect(frame.locator('#rulesWorkspaceForm')).toBeVisible();
+  await workspace.getByTestId('ws-nav-rule-insert-scripts').click();
   const blocks = frame.locator('.workspace-script-block');
   const editor = blocks.first().locator('[data-script-code]');
   await expect(editor).toHaveAttribute('placeholder', /console\.log\("Hello from QAKit"\)/);
@@ -378,7 +397,8 @@ test('Insert Scripts loads user URL sources in order and reports loading failure
     const workspace = await openWorkspace(popupPage, context);
     await workspace.getByRole('navigation').getByRole('link', { name: 'Network Rules' }).click();
     const frame = workspace.frameLocator('#workspacePage');
-    await frame.locator('.rules-workspace-type[data-workspace-rule-type="insert-scripts"]').click();
+    await expect(frame.locator('#rulesWorkspaceForm')).toBeVisible();
+    await workspace.getByTestId('ws-nav-rule-insert-scripts').click();
     const blocks = frame.locator('.workspace-script-block');
     const first = blocks.first();
     const editor = first.locator('[data-script-code]');
@@ -500,7 +520,10 @@ test('selected web tab is used for storage and page tools', async ({ popupPage, 
   try {
     targetPage = await context.newPage();
     await targetPage.goto(`http://127.0.0.1:${port}`);
-    await targetPage.evaluate(() => localStorage.setItem('dismissed_alerts', 'selected-target-value'));
+    await targetPage.evaluate(() => {
+      localStorage.setItem('dismissed_alerts', 'selected-target-value');
+      sessionStorage.setItem('session_demo_key', 'session-target-value');
+    });
     otherPage = await context.newPage();
     await otherPage.goto(`http://127.0.0.1:${port}/other`);
     const workspace = await openWorkspace(popupPage, context);
@@ -512,9 +535,20 @@ test('selected web tab is used for storage and page tools', async ({ popupPage, 
     await expect(frame.locator('#jwtInput')).toHaveValue('draft');
     await workspace.locator('#targetTab').selectOption({ label: 'Workspace target' });
     await workspace.getByRole('link', { name: 'Storage', exact: true }).click();
+    await expect(workspace.getByTestId('ws-storage-submenu')).toBeVisible();
+    await expect(frame.getByTestId('ls-workspace-title')).toHaveText('Local Storage');
+    await expect(frame.locator('#panel-ls .pt-subtab-bar')).toBeHidden();
     await expect(frame.locator('#lsContent')).toContainText('dismissed_alerts');
     await frame.locator('#lsContent').getByText('dismissed_alerts').first().click();
     await expect(frame.locator('#lsContent')).toContainText('selected-target-value');
+    await workspace.getByTestId('ws-nav-storage-session').click();
+    await expect(frame.getByTestId('ls-workspace-title')).toHaveText('Session Storage');
+    await expect(frame.locator('#lsContent')).toContainText('session_demo_key');
+    await expect(frame.locator('#lsContent')).not.toContainText('dismissed_alerts');
+    await frame.locator('#lsContent').getByText('session_demo_key').first().click();
+    await expect(frame.locator('#lsContent')).toContainText('session-target-value');
+    await workspace.getByRole('link', { name: 'Storage', exact: true }).click();
+    await expect(workspace.getByTestId('ws-storage-submenu')).toBeHidden();
     await workspace.getByRole('link', { name: 'Inspector & Spacing' }).click();
     await frame.locator('#pt-rulerBtn').click();
     await expect(targetPage.locator('#__qkit-ruler-host')).toHaveCount(1);
@@ -559,6 +593,63 @@ test('selected web tab is used for storage and page tools', async ({ popupPage, 
   } finally {
     if (targetPage && !targetPage.isClosed()) await targetPage.close();
     if (otherPage && !otherPage.isClosed()) await otherPage.close();
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('Cookies page refreshes when target page changes and supports filters and attributes', async ({ popupPage, context }) => {
+  const server = http.createServer((req, res) => {
+    res.setHeader('Content-Type', 'text/html');
+    const title = req.url === '/other' ? 'Cookie Beta' : 'Cookie Alpha';
+    res.end(`<!doctype html><title>${title}</title><body>${title}</body>`);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  let alphaPage;
+  let betaPage;
+  try {
+    alphaPage = await context.newPage();
+    await alphaPage.goto(`http://127.0.0.1:${port}/`);
+    await alphaPage.evaluate(() => { document.cookie = 'alpha_cookie=alpha_val; path=/'; });
+
+    betaPage = await context.newPage();
+    await betaPage.goto(`http://localhost:${port}/other`);
+    await betaPage.evaluate(() => { document.cookie = 'beta_cookie=beta_val; max-age=3600; path=/'; });
+
+    const workspace = await openWorkspace(popupPage, context);
+    await workspace.getByRole('navigation').getByRole('link', { name: 'Cookies' }).click();
+    const frame = workspace.frameLocator('#workspacePage');
+
+    await workspace.locator('#targetTab').selectOption('');
+    await expect(frame.getByTestId('cookie-domain-label')).toHaveText('Select a target web tab above');
+
+    await workspace.locator('#targetTab').selectOption({ label: 'Cookie Alpha' });
+    await expect(frame.getByTestId('cookie-domain-label')).toHaveText('127.0.0.1');
+    await expect(frame.getByTestId('cookie-list')).toContainText('alpha_cookie');
+    await expect(frame.getByTestId('cookie-list')).not.toContainText('beta_cookie');
+
+    await workspace.locator('#targetTab').selectOption({ label: 'Cookie Beta' });
+    await expect(frame.getByTestId('cookie-domain-label')).toHaveText('localhost');
+    await expect(frame.getByTestId('cookie-list')).toContainText('beta_cookie');
+    await expect(frame.getByTestId('cookie-list')).not.toContainText('alpha_cookie');
+
+    await frame.getByTestId('cookie-filter-session').click();
+    await expect(frame.getByTestId('cookie-list')).toContainText('No session cookies found');
+    await frame.getByTestId('cookie-filter-persistent').click();
+    await expect(frame.getByTestId('cookie-list')).toContainText('beta_cookie');
+    await frame.getByTestId('cookie-filter-all').click();
+
+    await frame.getByTestId('cookie-add-btn').click();
+    await frame.getByTestId('ck-edit-name').fill('qa_token');
+    await frame.getByTestId('ck-edit-value').fill('tok123');
+    await frame.getByTestId('ck-edit-samesite').selectOption('strict');
+    await frame.getByTestId('ck-edit-expiry').selectOption('24h');
+    await frame.getByTestId('ck-edit-save').click();
+    await expect(frame.getByTestId('cookie-list')).toContainText('qa_token');
+  } finally {
+    if (alphaPage && !alphaPage.isClosed()) await alphaPage.close();
+    if (betaPage && !betaPage.isClosed()) await betaPage.close();
     server.closeAllConnections();
     await new Promise(resolve => server.close(resolve));
   }

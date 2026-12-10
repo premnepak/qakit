@@ -1,6 +1,9 @@
 // Shared target resolution for popup panels embedded in the workspace.
 const qakitWorkspaceParams = new URLSearchParams(location.search);
 window.qakitWorkspacePanel = qakitWorkspaceParams.get('workspace') === 'panel';
+if (window.qakitWorkspacePanel) {
+  document.documentElement.classList.add('workspace-panel');
+}
 
 window.qakitGetTargetTab = async function () {
   if (!window.qakitWorkspacePanel) {

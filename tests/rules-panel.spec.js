@@ -37,7 +37,7 @@ test('opens Network Rules in the workspace with shared rules', async ({ popup, p
   await expect(page).toHaveURL(/workspace\.html.*#rules$/);
   const frame = page.frameLocator('[data-testid="workspace-page"]');
   await expect(frame.getByTestId('rules-open-window-btn')).toBeHidden();
-  await frame.getByTestId('rules-workspace-type-cancel-request').click();
+  await page.getByTestId('ws-nav-rule-cancel-request').click();
   await frame.getByTestId('workspace-rule-name').fill('Workspace block rule');
   await frame.getByTestId('workspace-rule-urlPattern').fill('*://example.com/workspace-rule/*');
   await frame.getByTestId('rules-workspace-save-btn').click();
@@ -441,4 +441,197 @@ test('block and redirect rules affect requests and respect rule controls', async
     server.closeAllConnections();
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
   }
+});
+
+test('workspace Redirect Request supports wildcard capture groups, live output preview, CORS auto-fix, and inline editing', async ({ popupPage, context }) => {
+  const server = http.createServer((req, res) => {
+    res.setHeader('Content-Type', 'text/plain');
+    res.end(req.url || '/');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const page = await context.newPage();
+    await page.goto(origin);
+    const popup = new PopupPage(popupPage);
+    await openRulesPanel(popup);
+
+    const [workspace] = await Promise.all([
+      context.waitForEvent('page', p => p.url().includes('workspace.html')),
+      popupPage.getByTestId('rules-open-window-btn').click(),
+    ]);
+    await workspace.waitForLoadState();
+    const frame = workspace.frameLocator('[data-testid="workspace-page"]');
+
+    await workspace.getByTestId('ws-nav-rule-redirect-request').click();
+    await expect(frame.getByTestId('rules-redirect-presets')).toBeVisible();
+
+    await frame.getByTestId('rules-preset-api-localhost').click();
+    await expect(frame.getByTestId('workspace-rule-bypass-cors')).toBeChecked();
+
+    await frame.getByTestId('workspace-rule-name').fill('Wildcard Capture Redirect');
+    await frame.getByTestId('workspace-rule-urlPattern').fill(`${origin}/api/v1/*`);
+    await frame.getByTestId('workspace-rule-redirectUrl').fill(`${origin}/local/$1`);
+    await frame.getByTestId('workspace-rule-preserve-query').uncheck();
+
+    await frame.getByTestId('rules-test-toggle-btn').click();
+    await frame.getByTestId('workspace-rule-test-url').fill(`${origin}/api/v1/users/42`);
+    await expect(frame.getByTestId('workspace-rule-test-result')).toContainText('Matches');
+    await expect(frame.getByTestId('workspace-rule-test-output')).toContainText(`${origin}/local/users/42`);
+
+    await frame.getByTestId('rules-workspace-save-btn').click();
+    await expect(frame.getByTestId('rules-workspace-message')).toHaveText('Rule saved and enabled.');
+    await frame.getByTestId('rules-workspace-save-btn').click();
+    await expect(frame.getByTestId('rules-workspace-message')).toContainText('already exists');
+    await frame.getByTestId('rules-jump-btn').click();
+    await expect(frame.getByTestId('rules-list').locator('.rules-edit')).toHaveCount(1);
+
+    const redirected = await page.evaluate(async () => {
+      const res = await fetch('/api/v1/users/42', { cache: 'no-store' });
+      return {
+        body: await res.text(),
+        acao: res.headers.get('access-control-allow-origin'),
+      };
+    });
+    expect(redirected.body).toBe('/local/users/42');
+    expect(redirected.acao).toBe('*');
+
+    const editBtn = frame.getByTestId('rules-list').locator('.rules-edit').first();
+    await editBtn.click();
+    await expect(frame.getByTestId('rules-editing-banner')).toBeVisible();
+    await frame.getByTestId('workspace-rule-redirectUrl').fill(`${origin}/v2/$1`);
+    await frame.getByTestId('rules-workspace-save-btn').click();
+    await expect(frame.getByTestId('rules-workspace-message')).toHaveText('Rule updated and enabled.');
+
+    const updatedBody = await page.evaluate(async () =>
+      fetch('/api/v1/users/42', { cache: 'no-store' }).then(r => r.text())
+    );
+    expect(updatedBody).toBe('/v2/users/42');
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
+});
+
+test('workspace Replace String and Query Param support presets, live output preview, traffic rewrite, and inline editing', async ({ popupPage, context }) => {
+  const server = http.createServer((req, res) => {
+    res.setHeader('Content-Type', 'text/plain');
+    res.end(req.url || '/');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const page = await context.newPage();
+    await page.goto(origin);
+    const popup = new PopupPage(popupPage);
+    await openRulesPanel(popup);
+
+    const [workspace] = await Promise.all([
+      context.waitForEvent('page', p => p.url().includes('workspace.html')),
+      popupPage.getByTestId('rules-open-window-btn').click(),
+    ]);
+    await workspace.waitForLoadState();
+    const frame = workspace.frameLocator('[data-testid="workspace-page"]');
+
+    // Replace String
+    await workspace.getByTestId('ws-nav-rule-replace-string').click();
+    await expect(frame.getByTestId('rules-replace-string-presets')).toBeVisible();
+    await frame.getByTestId('rules-preset-v1-to-v2').click();
+    const escapedOrigin = origin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    await frame.getByTestId('workspace-rule-urlPattern').fill(`^${escapedOrigin}/legacy/(.*)$`);
+    await frame.getByTestId('workspace-rule-replacement').fill(`${origin}/modern/$1`);
+    await frame.getByTestId('rules-test-toggle-btn').click();
+    await frame.getByTestId('workspace-rule-test-url').fill(`${origin}/legacy/items/9`);
+    await expect(frame.getByTestId('workspace-rule-test-result')).toContainText('Matches');
+    await expect(frame.getByTestId('workspace-rule-test-output')).toContainText(`${origin}/modern/items/9`);
+    await frame.getByTestId('rules-workspace-save-btn').click();
+    await expect(frame.getByTestId('rules-workspace-message')).toHaveText('Rule saved and enabled.');
+
+    expect(await page.evaluate(async () => fetch('/legacy/items/9', { cache: 'no-store' }).then(r => r.text()))).toBe('/modern/items/9');
+
+    // Query Param
+    await workspace.getByTestId('ws-nav-rule-query-param').click();
+    await expect(frame.getByTestId('rules-query-param-presets')).toBeVisible();
+    await frame.getByTestId('rules-preset-add-debug').click();
+    await frame.getByTestId('workspace-rule-urlPattern').fill(`${origin}/search*`);
+    await frame.getByTestId('rules-test-toggle-btn').click();
+    await frame.getByTestId('workspace-rule-test-url').fill(`${origin}/search?q=qa`);
+    await expect(frame.getByTestId('workspace-rule-test-result')).toContainText('Matches');
+    await expect(frame.getByTestId('workspace-rule-test-output')).toContainText(`${origin}/search?q=qa&debug=1`);
+    await frame.getByTestId('rules-workspace-save-btn').click();
+    await expect(frame.getByTestId('rules-workspace-message')).toHaveText('Rule saved and enabled.');
+
+    expect(await page.evaluate(async () => fetch('/search?q=qa', { cache: 'no-store' }).then(r => r.text()))).toBe('/search?q=qa&debug=1');
+
+    // Inline edit Query Param to remove debug
+    await frame.getByTestId('rules-jump-btn').click();
+    const qpEditBtn = frame.getByTestId('rules-list').locator('.rules-edit').last();
+    await qpEditBtn.click();
+    await expect(frame.getByTestId('rules-editing-banner')).toBeVisible();
+    await frame.getByTestId('workspace-rule-queryMode').selectOption('remove');
+    await frame.getByTestId('rules-workspace-save-btn').click();
+    await expect(frame.getByTestId('rules-workspace-message')).toHaveText('Rule updated and enabled.');
+    expect(await page.evaluate(async () => fetch('/search?q=qa&debug=1', { cache: 'no-store' }).then(r => r.text()))).toBe('/search?q=qa');
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
+});
+
+test('remaining Network Rules workspace pages support presets, targeting, and inline editing', async ({ popup, popupPage, context }) => {
+  await openRulesPanel(popup);
+  const [workspace] = await Promise.all([
+    context.waitForEvent('page', p => p.url().includes('workspace.html')),
+    popupPage.getByTestId('rules-open-window-btn').click(),
+  ]);
+  await workspace.waitForLoadState();
+  const frame = workspace.frameLocator('[data-testid="workspace-page"]');
+
+  // Modify API Response preset
+  await workspace.getByTestId('ws-nav-rule-modify-api-response').click();
+  await expect(frame.getByTestId('rules-modify-api-response-presets')).toBeVisible();
+  await frame.getByTestId('rules-preset-mock-200-ok').click();
+  await expect(frame.getByTestId('workspace-rule-responseStatus')).toHaveValue('200');
+  await expect(frame.getByTestId('workspace-rule-serveLocally')).toBeChecked();
+
+  // Modify Headers preset + Targeting + save + inline edit
+  await workspace.getByTestId('ws-nav-rule-modify-header').click();
+  await expect(frame.getByTestId('rules-modify-header-presets')).toBeVisible();
+  await expect(frame.getByTestId('rules-adv-toggle-btn')).toBeVisible();
+  await frame.getByTestId('rules-preset-hdr-bearer-auth').click();
+  await expect(frame.getByTestId('workspace-rule-header')).toHaveValue('Authorization');
+  await expect(frame.getByTestId('workspace-rule-value')).toHaveValue('Bearer dev-token');
+  await frame.getByTestId('rules-workspace-save-btn').click();
+  await expect(frame.getByTestId('rules-workspace-message')).toHaveText('Rule saved and enabled.');
+
+  await frame.getByTestId('rules-jump-btn').click();
+  await frame.getByTestId('rules-list').locator('.rules-edit').first().click();
+  await expect(frame.getByTestId('rules-editing-banner')).toBeVisible();
+  await frame.getByTestId('workspace-rule-value').fill('Bearer updated-token');
+  await frame.getByTestId('rules-workspace-save-btn').click();
+  await expect(frame.getByTestId('rules-workspace-message')).toHaveText('Rule updated and enabled.');
+
+  // Delay Request, Cancel Request, Modify Request Body, User-Agent, Insert Scripts presets
+  await workspace.getByTestId('ws-nav-rule-delay-request').click();
+  await expect(frame.getByTestId('rules-delay-request-presets')).toBeVisible();
+  await frame.getByTestId('rules-preset-delay-slow-3g').click();
+  await expect(frame.getByTestId('workspace-rule-delayMs')).toHaveValue('1500');
+
+  await workspace.getByTestId('ws-nav-rule-cancel-request').click();
+  await expect(frame.getByTestId('rules-cancel-request-presets')).toBeVisible();
+  await expect(frame.getByTestId('rules-adv-toggle-btn')).toBeVisible();
+
+  await workspace.getByTestId('ws-nav-rule-modify-request-body').click();
+  await expect(frame.getByTestId('rules-modify-request-body-presets')).toBeVisible();
+
+  await workspace.getByTestId('ws-nav-rule-user-agent').click();
+  await expect(frame.getByTestId('rules-user-agent-presets')).toBeVisible();
+  await frame.getByTestId('rules-preset-ua-iphone').click();
+  await expect(frame.getByTestId('workspace-rule-userAgent')).toHaveValue(/iPhone/);
+
+  await workspace.getByTestId('ws-nav-rule-insert-scripts').click();
+  await expect(frame.getByTestId('rules-insert-scripts-presets')).toBeVisible();
+  await frame.getByTestId('rules-preset-script-outline-css').click();
+  await expect(frame.locator('[data-script-language]').first()).toHaveValue('css');
+  await expect(frame.locator('[data-script-code]').first()).toHaveValue(/outline:/);
 });

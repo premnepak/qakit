@@ -10,15 +10,22 @@
     --ws-bg-glow: rgba(40, 185, 139, 0.10);
     --ws-surface: #ffffff;
     --ws-surface-hover: #fafdfc;
+    --ws-hero-bg: linear-gradient(135deg, #ffffff 0%, #f6fbf8 58%, #eaf7f1 100%);
+    --ws-hero-glow: rgba(11, 135, 99, 0.11);
+    --ws-hero-shadow: 0 6px 24px rgba(17, 42, 48, 0.06), 0 1px 3px rgba(17, 42, 48, 0.04);
     --ws-border: #dce6e3;
     --ws-border-hover: #7ec7ab;
     --ws-text: #152b31;
     --ws-muted: #566e73;
     --ws-accent: #0b8763;
+    --ws-accent-hover: #096f51;
     --ws-accent-soft: #e4f6ee;
     --ws-note-bg: #edf9f3;
     --ws-note-border: #c5e6d6;
     --ws-note-text: #245343;
+    --ws-warn: #b45309;
+    --ws-warn-bg: #fef3c7;
+    --ws-kbd-bg: #f1f5f4;
     --ws-shadow: 0 2px 10px rgba(17, 42, 48, 0.04);
     --ws-shadow-hover: 0 10px 24px rgba(17, 42, 48, 0.08);
     --ws-chrome-bg: #10262b;
@@ -35,15 +42,22 @@
     --ws-bg-glow: rgba(40, 185, 139, 0.07);
     --ws-surface: #152226;
     --ws-surface-hover: #1a2a2f;
+    --ws-hero-bg: linear-gradient(135deg, #162429 0%, #132024 58%, #0f2521 100%);
+    --ws-hero-glow: rgba(61, 214, 163, 0.11);
+    --ws-hero-shadow: 0 10px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.03);
     --ws-border: #263a40;
     --ws-border-hover: #28b98b;
     --ws-text: #e6f0ee;
     --ws-muted: #98b0b3;
     --ws-accent: #3dd6a3;
+    --ws-accent-hover: #5be0b3;
     --ws-accent-soft: rgba(40, 185, 139, 0.14);
     --ws-note-bg: rgba(40, 185, 139, 0.09);
     --ws-note-border: rgba(40, 185, 139, 0.28);
     --ws-note-text: #a7e4ce;
+    --ws-warn: #fbbf24;
+    --ws-warn-bg: rgba(251, 191, 36, 0.14);
+    --ws-kbd-bg: #1c2d32;
     --ws-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
     --ws-shadow-hover: 0 10px 24px rgba(0, 0, 0, 0.35);
     --ws-chrome-bg: #0b1315;
@@ -74,6 +88,7 @@
   .target-control { min-width: 0; position: relative; }
   #targetTab { width: min(320px, 30vw); min-width: 190px; padding: 7px 30px 7px 11px; border: 1px solid var(--ws-sidebar-border); border-radius: 8px; color: #eef7f5; background: var(--ws-sidebar-input); font-size: 13px; cursor: pointer; transition: border-color .15s, background-color .15s; }
   #targetTab:hover { border-color: #4b747e; }
+  .target-picker.pulse #targetTab { border-color: #28b98b; box-shadow: 0 0 0 3px rgba(40, 185, 139, 0.28); }
   #targetTab option { background: #142c32; color: #eef7f5; }
   #targetStatus { display: block; margin-top: 2px; color: #ffdda0; font-size: 11px; }
   #targetStatus:empty { display: none; }
@@ -93,9 +108,25 @@
   nav a { display: flex; align-items: center; gap: 9px; margin: 2px 0; padding: 7.5px 10px; border-radius: 7px; border-left: 2px solid transparent; color: var(--ws-sidebar-text); font-size: 13px; text-decoration: none; transition: background-color .12s, color .12s; }
   nav a:hover { background: var(--ws-sidebar-hover); color: #fff; }
   nav a.active { background: rgba(40, 185, 139, 0.15); border-left-color: #28b98b; color: #8ff0cc; font-weight: 600; }
+  .nav-branch { display: flex; flex-direction: column; }
+  .nav-chevron { margin-left: auto; font-size: 10px; color: var(--ws-sidebar-muted); transition: transform .15s ease, color .15s ease; }
+  nav a.expanded .nav-chevron, nav a.active .nav-chevron { color: inherit; }
+  nav a.expanded .nav-chevron { transform: rotate(90deg); }
+  .nav-submenu { display: flex; flex-direction: column; margin: 2px 0 6px 17px; padding-left: 9px; border-left: 1px solid var(--ws-sidebar-border); }
+  .nav-submenu-group { display: flex; flex-direction: column; }
+  .nav-submenu-label { margin: 8px 8px 3px; color: var(--ws-sidebar-muted); font-size: 9.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .nav-submenu-group:first-child .nav-submenu-label { margin-top: 4px; }
+  nav a.nav-sublink { gap: 8px; padding: 5.5px 8px; font-size: 12.5px; line-height: 1.3; }
+  .nav-subicon { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; flex-shrink: 0; border-radius: 5px; background: rgba(255, 255, 255, 0.06); color: var(--icon-fg, #6ee7b7); }
+  .nav-sublink[data-tone="emerald"] .nav-subicon { --icon-fg: #3dd6a3; background: rgba(40, 185, 139, 0.14); }
+  .nav-sublink[data-tone="blue"] .nav-subicon { --icon-fg: #38bdf8; background: rgba(56, 189, 248, 0.14); }
+  .nav-sublink[data-tone="indigo"] .nav-subicon { --icon-fg: #818cf8; background: rgba(129, 140, 248, 0.14); }
+  .nav-sublink[data-tone="violet"] .nav-subicon { --icon-fg: #a78bfa; background: rgba(167, 139, 250, 0.14); }
+  .nav-sublink[data-tone="amber"] .nav-subicon { --icon-fg: #fbbf24; background: rgba(251, 191, 36, 0.14); }
+  .nav-sublink[data-tone="rose"] .nav-subicon { --icon-fg: #fb7185; background: rgba(251, 113, 133, 0.14); }
   .nav-icon { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; flex-shrink: 0; color: var(--icon-fg, #6ee7b7); opacity: .9; }
   nav a.active .nav-icon, nav a:hover .nav-icon { opacity: 1; }
-  .card-icon { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 9px; background: var(--icon-bg, var(--ws-accent-soft)); color: var(--icon-fg, var(--ws-accent)); }
+  .card-icon { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px; background: var(--icon-bg, var(--ws-accent-soft)); color: var(--icon-fg, var(--ws-accent)); }
   .card-icon[data-tone="blue"] { --icon-fg: #0284c7; --icon-bg: #e0f2fe; }
   .card-icon[data-tone="indigo"] { --icon-fg: #4f46e5; --icon-bg: #e0e7ff; }
   .card-icon[data-tone="violet"] { --icon-fg: #7c3aed; --icon-bg: #ede9fe; }
@@ -115,21 +146,49 @@
   .nav-empty { margin: 12px 10px; color: var(--ws-sidebar-muted); font-size: 12px; }
   main { flex: 1; min-width: 0; display: flex; background: var(--ws-bg); }
   iframe { flex: 1; width: 100%; height: 100%; border: 0; background: var(--ws-bg); }
-  #workspaceHome { flex: 1; overflow: auto; padding: clamp(24px, 4vw, 48px); background: radial-gradient(circle at 85% 0%, var(--ws-bg-glow), transparent 42%), var(--ws-bg); }
+  #workspaceHome { flex: 1; overflow: auto; padding: clamp(18px, 2.5vw, 28px) clamp(20px, 3.5vw, 40px); background: radial-gradient(circle at 85% 0%, var(--ws-bg-glow), transparent 42%), var(--ws-bg); }
   .home-inner { max-width: 1120px; margin: 0 auto; }
-  .home-eyebrow { margin: 0 0 8px; color: var(--ws-accent); font-size: 11px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
-  #workspaceHome h1 { margin: 0; color: var(--ws-text); font-size: clamp(26px, 2.8vw, 34px); font-weight: 750; letter-spacing: -.03em; line-height: 1.15; }
-  .home-intro { max-width: 660px; margin: 10px 0 0; color: var(--ws-muted); font-size: 14.5px; line-height: 1.6; }
-  .home-note { display: flex; gap: 11px; align-items: center; margin: 22px 0 30px; padding: 12px 16px; border: 1px solid var(--ws-note-border); border-radius: 10px; background: var(--ws-note-bg); color: var(--ws-note-text); font-size: 13px; line-height: 1.5; }
-  .home-note-mark { display: grid; place-items: center; width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; background: var(--ws-accent-soft); color: var(--ws-accent); font-weight: 800; font-size: 12px; }
-  .home-section { margin: 28px 0 12px; color: var(--ws-text); font-size: 14px; font-weight: 700; letter-spacing: .01em; display: flex; align-items: center; gap: 8px; }
-  .home-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 12px; }
-  .home-card { display: flex; align-items: center; gap: 13px; min-height: 66px; padding: 14px 16px; border: 1px solid var(--ws-border); border-radius: 11px; background: var(--ws-surface); color: var(--ws-text); text-decoration: none; box-shadow: var(--ws-shadow); transition: border-color .15s, box-shadow .15s, transform .15s, background-color .15s; }
-  .home-card:hover { border-color: var(--ws-border-hover); background: var(--ws-surface-hover); box-shadow: var(--ws-shadow-hover); transform: translateY(-2px); }
-  .card-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .card-label { font-size: 13.5px; font-weight: 650; line-height: 1.3; }
-  .card-desc { color: var(--ws-muted); font-size: 11.5px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .card-arrow { color: var(--ws-muted); font-size: 15px; opacity: .65; transition: transform .15s, opacity .15s; }
+  .home-hero { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding: 18px 22px; border: 1px solid var(--ws-border); border-radius: 14px; background: radial-gradient(circle at 95% 10%, var(--ws-hero-glow), transparent 52%), var(--ws-hero-bg); box-shadow: var(--ws-hero-shadow); }
+  .home-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .home-hero-main { min-width: 0; flex: 1 1 360px; }
+  .home-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .home-eyebrow { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 3px 9px; border: 1px solid var(--ws-note-border); border-radius: 999px; background: var(--ws-accent-soft); color: var(--ws-accent); font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .home-eyebrow-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ws-accent); flex-shrink: 0; }
+  #workspaceHome h1 { margin: 0; color: var(--ws-text); font-size: clamp(21px, 2.2vw, 25px); font-weight: 800; letter-spacing: -.025em; line-height: 1.15; }
+  .home-intro { margin: 5px 0 0; color: var(--ws-muted); font-size: 13px; line-height: 1.45; }
+  .home-hero-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 12px; border-top: 1px solid var(--ws-border); }
+  .home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .home-action-btn, .home-action-link { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid var(--ws-border); border-radius: 8px; background: var(--ws-surface); color: var(--ws-text); font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; box-shadow: var(--ws-shadow); transition: border-color .15s, background-color .15s, transform .15s, color .15s; }
+  .home-action-btn { border-color: var(--ws-note-border); background: var(--ws-accent-soft); color: var(--ws-accent); }
+  .home-action-btn:hover, .home-action-link:hover { border-color: var(--ws-border-hover); transform: translateY(-1px); }
+  .home-action-link:hover { background: var(--ws-surface-hover); color: var(--ws-accent); }
+  .home-action-kbd { padding: 0 5px; border: 1px solid var(--ws-note-border); border-radius: 4px; background: var(--ws-surface); color: var(--ws-muted); font-size: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; line-height: 1.4; }
+  .home-target-card { display: inline-flex; align-items: center; gap: 9px; max-width: 100%; padding: 6px 8px 6px 11px; border: 1px solid var(--ws-border); border-radius: 10px; background: var(--ws-surface); box-shadow: var(--ws-shadow); }
+  .home-target-card.connected { border-color: var(--ws-note-border); }
+  .home-target-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; color: var(--ws-muted); white-space: nowrap; }
+  .home-target-card.connected .home-target-badge { color: var(--ws-accent); }
+  .home-target-dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; transition: background-color .15s, box-shadow .15s; }
+  .home-target-card.connected .home-target-dot { background: #28b98b; box-shadow: 0 0 0 3px rgba(40, 185, 139, 0.22); }
+  .home-target-name { margin: 0; max-width: 240px; color: var(--ws-text); font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .home-target-card:not(.connected) .home-target-name { color: var(--ws-muted); font-weight: 500; }
+  .home-target-btn { padding: 4px 9px; border: 1px solid var(--ws-border); border-radius: 6px; background: var(--ws-surface-hover); color: var(--ws-text); font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: border-color .15s, color .15s, background-color .15s; }
+  .home-target-btn:hover { border-color: var(--ws-border-hover); color: var(--ws-accent); }
+  .home-trust-pill { display: inline-flex; align-items: center; gap: 5px; color: var(--ws-muted); font-size: 11.5px; font-weight: 500; }
+  .home-trust-pill svg { color: var(--ws-accent); flex-shrink: 0; }
+  .home-note { display: flex; gap: 9px; align-items: center; margin: 10px 0 20px; padding: 8px 14px; border: 1px solid var(--ws-border); border-left: 3px solid var(--ws-accent); border-radius: 9px; background: var(--ws-surface); color: var(--ws-muted); font-size: 12px; line-height: 1.4; box-shadow: var(--ws-shadow); }
+  .home-note.connected { border-color: var(--ws-note-border); border-left-color: var(--ws-accent); background: var(--ws-note-bg); color: var(--ws-note-text); }
+  .home-note-mark { display: grid; place-items: center; width: 20px; height: 20px; flex-shrink: 0; border-radius: 6px; background: var(--ws-accent-soft); color: var(--ws-accent); }
+  .home-section { margin: 22px 0 11px; color: var(--ws-text); font-size: 13.5px; font-weight: 700; letter-spacing: .01em; display: flex; align-items: center; gap: 10px; }
+  .home-section::after { content: ""; flex: 1; height: 1px; background: var(--ws-border); opacity: .75; }
+  .home-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 10px; }
+  .home-card { position: relative; display: flex; align-items: center; gap: 11px; min-height: 52px; padding: 10px 14px; border: 1px solid var(--ws-border); border-radius: 10px; background: var(--ws-surface); color: var(--ws-text); text-decoration: none; box-shadow: var(--ws-shadow); transition: border-color .15s, box-shadow .15s, transform .15s, background-color .15s; }
+  .home-card:hover, .home-card:focus-visible { z-index: 10; border-color: var(--ws-border-hover); background: var(--ws-surface-hover); box-shadow: var(--ws-shadow-hover); transform: translateY(-2px); }
+  .card-copy { flex: 1; min-width: 0; display: flex; align-items: center; }
+  .card-label { font-size: 13px; font-weight: 650; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card-desc { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translate(-50%, 4px); width: max-content; max-width: 240px; padding: 6px 10px; border: 1px solid var(--ws-chrome-border); border-radius: 8px; background: var(--ws-chrome-bg); color: #eef7f5; font-size: 11.5px; font-weight: 500; line-height: 1.35; text-align: center; box-shadow: 0 8px 22px rgba(16, 38, 43, 0.24); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s ease, transform .15s ease, visibility .15s; }
+  body.dark-theme .card-desc { background: #1c3339; border-color: #2f4f57; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+  .home-card:hover .card-desc, .home-card:focus-visible .card-desc { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  .card-arrow { color: var(--ws-muted); font-size: 14px; opacity: .6; transition: transform .15s, opacity .15s; }
   .home-card:hover .card-arrow { transform: translateX(2px); opacity: 1; color: var(--ws-accent); }
   @media (max-width: 1080px) {
     .workspace-info { width: 100%; padding-left: 0; border-left: 0; padding-top: 6px; border-top: 1px solid var(--ws-chrome-border); }
@@ -142,9 +201,11 @@
     #targetTab { width: 100%; min-width: 0; }
     .sidebar { display: none; position: absolute; z-index: 20; inset: 0 auto 0 0; width: min(290px, 85vw); box-shadow: 12px 0 30px rgba(12,31,34,.3); }
     .layout.nav-open .sidebar { display: flex; }
-    #workspaceHome { padding: 24px 18px; }
+    #workspaceHome { padding: 16px; }
+    .home-hero { padding: 14px 16px; border-radius: 12px; }
+    .home-target-name { max-width: 140px; }
   }
-  @media (prefers-reduced-motion: reduce) { .home-card, .card-arrow, .target-dot { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .home-card, .card-desc, .card-arrow, .target-dot, .home-target-dot, .home-action-btn, .home-action-link, .home-target-btn { transition: none; } }
 </style>
 </head>
 <body>
@@ -185,11 +246,69 @@
     <a href="#console" data-icon="⌗" data-testid="ws-nav-console">Console</a>
     </div>
     <div class="nav-group"><h2>Network &amp; session</h2>
-    <a href="#rules" data-icon="🧩" data-testid="ws-nav-rules">Network Rules</a>
+    <div class="nav-branch" data-testid="ws-nav-rules-branch">
+      <a href="#rules" data-icon="🧩" data-testid="ws-nav-rules" aria-expanded="false" aria-controls="rulesSubmenu">Network Rules<span class="nav-chevron" aria-hidden="true">▸</span></a>
+      <div class="nav-submenu" id="rulesSubmenu" data-testid="ws-rules-submenu" aria-label="Network rule types" hidden>
+        <div class="nav-submenu-group">
+          <div class="nav-submenu-label">URL rewrites</div>
+          <a href="#rules/redirect-request" class="nav-sublink" data-workspace-rule-type="redirect-request" data-testid="ws-nav-rule-redirect-request" data-tone="emerald">
+            <span class="nav-subicon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span><span>Redirect Request</span>
+          </a>
+          <a href="#rules/replace-string" class="nav-sublink" data-workspace-rule-type="replace-string" data-testid="ws-nav-rule-replace-string" data-tone="emerald">
+            <span class="nav-subicon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span><span>Replace String</span>
+          </a>
+          <a href="#rules/query-param" class="nav-sublink" data-workspace-rule-type="query-param" data-testid="ws-nav-rule-query-param" data-tone="emerald">
+            <span class="nav-subicon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><span>Query Param</span>
+          </a>
+        </div>
+        <div class="nav-submenu-group">
+          <div class="nav-submenu-label">API mocking</div>
+          <a href="#rules/modify-request-body" class="nav-sublink" data-workspace-rule-type="modify-request-body" data-testid="ws-nav-rule-modify-request-body" data-tone="blue">
+            <span class="nav-subicon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/></svg></span><span>Modify Request Body</span>
+          </a>
+          <a href="#rules/modify-api-response" class="nav-sublink" data-workspace-rule-type="modify-api-response" data-testid="ws-nav-rule-modify-api-response" data-tone="blue">
+            <span class="nav-subicon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span><span>Modify API Response</span>
+          </a>
+        </div>
+        <div class="nav-submenu-group">
+          <div class="nav-submenu-label">Headers</div>
+          <a href="#rules/modify-header" class="nav-sublink" data-workspace-rule-type="modify-header" data-testid="ws-nav-rule-modify-header" data-tone="indigo">
+            <span class="nav-subicon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg></span><span>Modify Headers</span>
+          </a>
+          <a href="#rules/user-agent" class="nav-sublink" data-workspace-rule-type="user-agent" data-testid="ws-nav-rule-user-agent" data-tone="indigo">
+            <span class="nav-subicon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span><span>User-Agent</span>
+          </a>
+        </div>
+        <div class="nav-submenu-group">
+          <div class="nav-submenu-label">Others</div>
+          <a href="#rules/insert-scripts" class="nav-sublink" data-workspace-rule-type="insert-scripts" data-testid="ws-nav-rule-insert-scripts" data-tone="violet">
+            <span class="nav-subicon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span>Insert Scripts</span>
+          </a>
+          <a href="#rules/cancel-request" class="nav-sublink" data-workspace-rule-type="cancel-request" data-testid="ws-nav-rule-cancel-request" data-tone="rose">
+            <span class="nav-subicon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></span><span>Cancel Request</span>
+          </a>
+          <a href="#rules/delay-request" class="nav-sublink" data-workspace-rule-type="delay-request" data-testid="ws-nav-rule-delay-request" data-tone="amber">
+            <span class="nav-subicon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span>Delay Network Requests</span>
+          </a>
+        </div>
+      </div>
+    </div>
     <a href="#network" data-icon="⟷" data-testid="ws-nav-network">Network Mock</a>
     <a href="#headers" data-icon="🏷" data-testid="ws-nav-headers">Headers</a>
     <a href="#cookies" data-icon="🍪" data-testid="ws-nav-cookies">Cookies</a>
-    <a href="#storage" data-icon="🗄" data-testid="ws-nav-storage">Storage</a>
+    <div class="nav-branch" data-testid="ws-nav-storage-branch">
+      <a href="#storage" data-icon="🗄" data-testid="ws-nav-storage" aria-expanded="false" aria-controls="storageSubmenu">Storage<span class="nav-chevron" aria-hidden="true">▸</span></a>
+      <div class="nav-submenu" id="storageSubmenu" data-testid="ws-storage-submenu" aria-label="Storage types" hidden>
+        <div class="nav-submenu-group">
+          <a href="#storage/local" class="nav-sublink" data-workspace-storage-type="local" data-testid="ws-nav-storage-local" data-tone="violet">
+            <span class="nav-subicon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></span><span>Local Storage</span>
+          </a>
+          <a href="#storage/session" class="nav-sublink" data-workspace-storage-type="session" data-testid="ws-nav-storage-session" data-tone="blue">
+            <span class="nav-subicon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span>Session Storage</span>
+          </a>
+        </div>
+      </div>
+    </div>
     <a href="#geolocation" data-icon="📍" data-testid="ws-nav-geolocation">Geolocation</a>
     <a href="#environment" data-icon="🚩" data-testid="ws-nav-environment">Environment Marker</a>
     </div>
@@ -212,11 +331,48 @@
   <main>
     <section id="workspaceHome" data-testid="workspace-home">
       <div class="home-inner">
-      <p class="home-eyebrow">Your testing toolkit</p>
-      <h1>QAKit Workspace</h1>
-      <p class="home-intro">A little more room for the tools you use every day. Choose a tool below or from the sidebar.</p>
-      <div class="home-note" id="homeNote" data-testid="ws-home-note"><span class="home-note-mark" aria-hidden="true">i</span><span id="homeNoteText" data-testid="ws-home-note-text">Select a target page above for page-specific tools. Interactive tools and screenshots bring that page to the foreground. Switching tools, or changing the target in a page-specific tool, clears unsaved input.</span></div>
-      <div id="homeDirectory" data-testid="ws-home-directory"></div>
+        <div class="home-hero" data-testid="ws-home-hero">
+          <div class="home-hero-top">
+            <div class="home-hero-main">
+              <div class="home-title-row">
+                <h1>QAKit Workspace</h1>
+                <span class="home-eyebrow"><span class="home-eyebrow-dot" aria-hidden="true"></span>All-in-One QA</span>
+              </div>
+              <p class="home-intro">Inspect pages, mock network traffic, audit accessibility, and debug faster.</p>
+            </div>
+            <div class="home-target-card" id="homeTargetCard" data-testid="ws-home-target-card">
+              <span class="home-target-badge"><span class="home-target-dot" aria-hidden="true"></span><span id="homeTargetLabel">No target</span></span>
+              <span class="home-target-name" id="homeTargetName" data-testid="ws-home-target-name">Select a web tab</span>
+              <button type="button" class="home-target-btn" id="homeTargetBtn" data-testid="ws-home-target-btn">Select</button>
+            </div>
+          </div>
+          <div class="home-hero-bottom">
+            <div class="home-actions">
+              <button type="button" class="home-action-btn" id="homeSearchBtn" data-testid="ws-home-search-btn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                <span>Find a tool</span>
+                <kbd class="home-action-kbd" aria-hidden="true">/</kbd>
+              </button>
+              <a href="#help" class="home-action-link" data-testid="ws-home-tour-link">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/></svg>
+                <span>Quick tour</span>
+              </a>
+              <a href="#settings" class="home-action-link" data-testid="ws-home-settings-link">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Settings</span>
+              </a>
+            </div>
+            <span class="home-trust-pill">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>100% local · Zero telemetry</span>
+            </span>
+          </div>
+        </div>
+        <div class="home-note" id="homeNote" data-testid="ws-home-note">
+          <span class="home-note-mark" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+          <span id="homeNoteText" data-testid="ws-home-note-text">Select a target page above for page-specific tools. Interactive tools and screenshots bring that page to the foreground. Switching tools, or changing the target in a page-specific tool, clears unsaved input.</span>
+        </div>
+        <div id="homeDirectory" data-testid="ws-home-directory"></div>
       </div>
     </section>
     <iframe id="workspacePage" data-testid="workspace-page" title="QAKit tool" hidden></iframe>

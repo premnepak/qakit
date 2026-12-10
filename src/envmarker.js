@@ -158,9 +158,7 @@ async function renderEnvMarkerPanel() {
     wrapper.draggable = true;
     wrapper.dataset.idx = idx;
     wrapper.dataset.testid = 'env-row';
-    wrapper.style.cssText = 'border:1px solid var(--border);border-radius:5px;margin-bottom:5px;background:var(--card);overflow:hidden';
-
-    const positionLabel = (positionOptionsFor(env.variant).find(p => p[0] === env.position) || [env.position, env.position])[1];
+    wrapper.style.cssText = 'overflow:hidden';
 
     wrapper.innerHTML =
       // ── Collapsed row ─────────────────────────────────────────────────
@@ -168,8 +166,11 @@ async function renderEnvMarkerPanel() {
         '<span class="env-drag" style="color:var(--muted);cursor:grab;font-size:12px;flex-shrink:0;padding:0 2px" title="Drag to reorder">⠿</span>' +
         '<input type="checkbox" class="env-enabled" data-testid="env-enabled" ' + (env.enabled ? 'checked' : '') + ' style="accent-color:var(--accent);cursor:pointer;flex-shrink:0" />' +
         '<span class="env-row-name" style="flex-shrink:0;font-size:11px;font-weight:700;color:var(--text);min-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escHtml(env.name) + '</span>' +
-        '<span style="flex:1;font-size:9.5px;color:var(--muted);font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0" title="' + escHtml(env.pattern) + '">' + escHtml(env.pattern) + '</span>' +
-        '<span style="display:inline-block;width:16px;height:16px;border-radius:3px;border:1px solid var(--border);background:' + env.color + ';opacity:' + (opacityVal/100) + ';flex-shrink:0" title="Color"></span>' +
+        '<span style="flex:1;min-width:0;display:flex">' +
+          '<span class="env-row-pattern" style="max-width:100%;color:var(--muted);font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + escHtml(env.pattern) + '">' + escHtml(env.pattern) + '</span>' +
+        '</span>' +
+        '<span class="env-variant-pill">' + escHtml(env.variant || 'bar') + '</span>' +
+        '<span class="env-row-swatch" style="display:inline-block;width:18px;height:18px;border-radius:5px;border:1px solid rgba(0,0,0,.12);background:' + env.color + ';opacity:' + (opacityVal/100) + ';flex-shrink:0" title="Color"></span>' +
         '<span class="env-row-toggle" style="color:var(--muted);font-size:11px;flex-shrink:0;width:12px;text-align:center">' + (env._expanded ? '▾' : '▸') + '</span>' +
         '<button class="btn-ghost env-delete" data-testid="env-delete" style="padding:2px 5px;font-size:9px;color:var(--warn);border-color:var(--warn);flex-shrink:0" title="Delete" aria-label="Delete environment">' +
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>' +
@@ -182,8 +183,9 @@ async function renderEnvMarkerPanel() {
             '<input type="text" class="env-name net-input" data-testid="env-name-input" value="' + escHtml(env.name) + '" required style="font-size:10px;padding:4px 6px">' +
             '<span class="env-name-error" data-testid="env-name-error" style="display:none;font-size:8px;color:var(--warn);line-height:1.2"></span>' +
           '</label>' +
-          '<label style="font-size:8.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px"><span>URL patterns (comma-separated, host or <code>regex:</code>)</span>' +
-            '<input type="text" class="env-pattern net-input" data-testid="env-pattern-input" value="' + escHtml(env.pattern) + '" placeholder="*.staging.example.com, *.qa.example.com or regex:uat" style="font-size:10px;padding:4px 6px;font-family:monospace">' +
+          '<label style="font-size:8.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px"><span>URL patterns (comma-separated, host or <code>regex:</code>) <span style="color:var(--warn)">*</span></span>' +
+            '<input type="text" class="env-pattern net-input" data-testid="env-pattern-input" value="' + escHtml(env.pattern) + '" placeholder="*.staging.example.com, *.qa.example.com or regex:uat" required style="font-size:10px;padding:4px 6px;font-family:monospace">' +
+            '<span class="env-pattern-error" data-testid="env-pattern-error" style="display:none;font-size:8px;color:var(--warn);line-height:1.2"></span>' +
           '</label>' +
         '</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1.2fr 1fr 1fr;gap:5px;margin-bottom:6px">' +
@@ -228,8 +230,11 @@ async function renderEnvMarkerPanel() {
     });
 
     const headerNameEl = wrapper.querySelector('.env-row-name');
+    const headerPatternEl = wrapper.querySelector('.env-row-pattern');
     const nameInput = wrapper.querySelector('.env-name');
     const nameErrorEl = wrapper.querySelector('.env-name-error');
+    const patternInput = wrapper.querySelector('.env-pattern');
+    const patternErrorEl = wrapper.querySelector('.env-pattern-error');
 
     const applyNameValidation = (err) => {
       if (nameErrorEl) {
@@ -241,6 +246,21 @@ async function renderEnvMarkerPanel() {
       }
     };
 
+    const validateEnvPattern = (raw) => {
+      const cleaned = String(raw || '').split(',').map(s => s.trim()).filter(Boolean);
+      return cleaned.length === 0 ? 'URL pattern is required' : '';
+    };
+
+    const applyPatternValidation = (err) => {
+      if (patternErrorEl) {
+        patternErrorEl.textContent = err;
+        patternErrorEl.style.display = err ? 'block' : 'none';
+      }
+      if (patternInput) {
+        patternInput.style.borderColor = err ? 'var(--warn)' : '';
+      }
+    };
+
     const refresh = async () => {
       const current = await loadEnvs();
       const target = current[idx];
@@ -249,6 +269,10 @@ async function renderEnvMarkerPanel() {
       const nameErr = validateEnvName(rawName, current, idx);
       applyNameValidation(nameErr);
 
+      const rawPattern = patternInput ? patternInput.value : target.pattern;
+      const patternErr = validateEnvPattern(rawPattern);
+      applyPatternValidation(patternErr);
+
       target.enabled  = wrapper.querySelector('.env-enabled').checked;
       if (!nameErr) {
         target.name = rawName.trim();
@@ -256,7 +280,15 @@ async function renderEnvMarkerPanel() {
         if (headerNameEl) headerNameEl.textContent = target.name;
         env.name = target.name;
       }
-      target.pattern  = wrapper.querySelector('.env-pattern').value;
+      if (!patternErr) {
+        target.pattern = rawPattern.trim();
+        if (patternInput && patternInput.value !== target.pattern) patternInput.value = target.pattern;
+        if (headerPatternEl) {
+          headerPatternEl.textContent = target.pattern;
+          headerPatternEl.title = target.pattern;
+        }
+        env.pattern = target.pattern;
+      }
       const newVariant = wrapper.querySelector('.env-variant').value;
       const oldVariant = target.variant;
       target.variant  = newVariant;
@@ -283,6 +315,11 @@ async function renderEnvMarkerPanel() {
       }
     });
 
+    patternInput?.addEventListener('input', () => {
+      const err = validateEnvPattern(patternInput.value);
+      applyPatternValidation(err);
+    });
+
     wrapper.querySelector('.env-enabled').addEventListener('change', refresh);
     ['.env-name', '.env-pattern', '.env-variant', '.env-position', '.env-fontsize', '.env-color'].forEach(sel => {
       wrapper.querySelector(sel)?.addEventListener('change', refresh);
@@ -294,7 +331,12 @@ async function renderEnvMarkerPanel() {
 
     wrapper.querySelector('.env-delete').addEventListener('click', async (e) => {
       e.stopPropagation();
-      if (!confirm('Delete "' + env.name + '"?')) return;
+      const confirmed = await confirmEnvAction({
+        title: 'Delete Environment',
+        message: `Are you sure you want to delete "${env.name}"?`,
+        confirmLabel: 'Delete',
+      });
+      if (!confirmed) return;
       const current = await loadEnvs();
       current.splice(idx, 1);
       await saveEnvs(current);
@@ -340,6 +382,40 @@ async function renderEnvMarkerPanel() {
   });
 }
 
+function confirmEnvAction({ title, message, confirmLabel }) {
+  const overlay = document.getElementById('envConfirmOverlay');
+  const titleEl = document.getElementById('envConfirmTitle');
+  const msgEl = document.getElementById('envConfirmMessage');
+  const okBtn = document.getElementById('envConfirmOk');
+  const cancelBtn = document.getElementById('envConfirmCancel');
+  if (!overlay || !okBtn || !cancelBtn) return Promise.resolve(false);
+
+  if (titleEl) titleEl.textContent = title || 'Confirm Action';
+  if (msgEl) msgEl.textContent = message || '';
+  okBtn.textContent = confirmLabel || 'Confirm';
+  overlay.style.display = 'flex';
+  okBtn.focus();
+
+  return new Promise(resolve => {
+    const close = result => {
+      overlay.style.display = 'none';
+      okBtn.removeEventListener('click', onOk);
+      cancelBtn.removeEventListener('click', onCancel);
+      overlay.removeEventListener('click', onBackdrop);
+      document.removeEventListener('keydown', onKey);
+      resolve(result);
+    };
+    const onOk = () => close(true);
+    const onCancel = () => close(false);
+    const onBackdrop = e => { if (e.target === overlay) close(false); };
+    const onKey = e => { if (e.key === 'Escape') close(false); };
+    okBtn.addEventListener('click', onOk);
+    cancelBtn.addEventListener('click', onCancel);
+    overlay.addEventListener('click', onBackdrop);
+    document.addEventListener('keydown', onKey);
+  });
+}
+
 window.initEnvMarker = function() {
   renderEnvMarkerPanel();
 
@@ -365,7 +441,12 @@ window.initEnvMarker = function() {
   });
 
   document.getElementById('envmarkerResetBtn')?.addEventListener('click', async () => {
-    if (!confirm('Reset to default environments? This will delete your customisations.')) return;
+    const confirmed = await confirmEnvAction({
+      title: 'Reset Environments',
+      message: 'Reset to default environments? This will delete your customisations.',
+      confirmLabel: 'Reset',
+    });
+    if (!confirmed) return;
     await saveEnvs(DEFAULT_ENVS.slice());
     renderEnvMarkerPanel();
   });
