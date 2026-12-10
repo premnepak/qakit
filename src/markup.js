@@ -41,7 +41,7 @@
   let selectedIdx  = null;       // index into shapes[] or null
   let dragState    = null;       // { mode:'move'|'handle', handleIdx, startP, origShape }
 
-  // Zoom state ('fit' scales down oversized images to fit .mk-canvas-wrap)
+  // Zoom state ('fit' scales down oversized images to fit .mk-canvas-wrap width)
   let zoomMode  = 'fit';
   let zoomScale = 1;
 
@@ -65,18 +65,30 @@
     if (!canvas.width || !canvas.height) return 1;
     const dpr = getDpr();
     const baseW = canvas.width / dpr;
-    const baseH = canvas.height / dpr;
-    const availW = Math.max(120, wrap.clientWidth - 40);
-    const availH = Math.max(120, wrap.clientHeight - 40);
-    return Math.max(0.01, Math.min(1, availW / baseW, availH / baseH));
+    const availW = Math.max(120, wrap.clientWidth - 48);
+    return Math.max(0.01, Math.min(1, availW / baseW));
+  }
+
+  function setCanvasDisplaySize(dpr) {
+    canvas.style.width = Math.max(1, Math.round((canvas.width / dpr) * zoomScale)) + 'px';
+    canvas.style.height = Math.max(1, Math.round((canvas.height / dpr) * zoomScale)) + 'px';
   }
 
   function applyZoom() {
     if (!canvas.width || !canvas.height) return;
     const dpr = getDpr();
-    if (zoomMode === 'fit') zoomScale = computeFitScale();
-    canvas.style.width = Math.max(1, Math.round((canvas.width / dpr) * zoomScale)) + 'px';
-    canvas.style.height = Math.max(1, Math.round((canvas.height / dpr) * zoomScale)) + 'px';
+    if (zoomMode === 'fit') {
+      const prevW = wrap.clientWidth;
+      zoomScale = computeFitScale();
+      setCanvasDisplaySize(dpr);
+      // Re-fit once if adding a vertical scrollbar narrowed the container.
+      if (wrap.clientWidth < prevW) {
+        zoomScale = computeFitScale();
+        setCanvasDisplaySize(dpr);
+      }
+    } else {
+      setCanvasDisplaySize(dpr);
+    }
     if (zoomValBtn) zoomValBtn.textContent = Math.round(zoomScale * 100) + '%';
     if (zoomFitBtn) zoomFitBtn.classList.toggle('active', zoomMode === 'fit');
   }
@@ -975,6 +987,8 @@
         // to attach to the parent window before this tab disappears.
         if (resp && resp.ok) {
           setTimeout(() => window.close(), 250);
+        } else {
+          showStatus('Save failed' + (resp?.error ? ': ' + resp.error : ''));
         }
       }
     );
@@ -1047,6 +1061,22 @@
     const k = e.key.toLowerCase();
     if (map[k]) { setTool(map[k]); }
   });
+
+  // ── Quick color swatches ─────────────────────────────────────────────
+  const swatches = document.querySelectorAll('.mk-swatch');
+  function syncSwatches(hex) {
+    const target = (hex || '').toLowerCase();
+    swatches.forEach(s => s.classList.toggle('active', (s.dataset.color || '').toLowerCase() === target));
+  }
+  swatches.forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!colorEl || !btn.dataset.color) return;
+      colorEl.value = btn.dataset.color;
+      colorEl.dispatchEvent(new Event('input', { bubbles: true }));
+      syncSwatches(btn.dataset.color);
+    });
+  });
+  colorEl?.addEventListener('input', () => syncSwatches(colorEl.value));
 
   // ── Init ─────────────────────────────────────────────────────────────
   setTool('pen');

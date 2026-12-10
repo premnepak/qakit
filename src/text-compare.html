@@ -192,6 +192,8 @@ body.dark-theme .tc-jumpstrip { background: var(--surface); border-color: var(--
   <label class="tc-toggle"><input type="checkbox" id="tcWordHl" data-testid="tc-word-hl" checked> Word highlight</label>
   <span class="tc-divider"></span>
   <button class="tc-btn primary" id="tcCompare" data-testid="tc-compare">▶ Compare</button>
+  <button class="tc-btn" id="tcPrevChange" data-testid="tc-prev-change" title="Jump to previous change">↑ Prev</button>
+  <button class="tc-btn" id="tcNextChange" data-testid="tc-next-change" title="Jump to next change">↓ Next</button>
   <button class="tc-btn" id="tcSwap" data-testid="tc-swap">⇄ Swap</button>
   <button class="tc-btn" id="tcClear" data-testid="tc-clear">Clear</button>
   <span class="tc-stats" id="tcStats" data-testid="tc-stats"></span>
@@ -235,6 +237,7 @@ body.dark-theme .tc-jumpstrip { background: var(--surface); border-color: var(--
 <div class="tc-jumpstrip" id="tcJumpStrip" data-testid="tc-jump-strip">
   <span style="font-weight:600;color:#555;margin-right:4px">Changes:</span>
   <span id="tcJumps" data-testid="tc-jumps"></span>
+  <span style="margin-left:auto;font-size:10px;color:var(--muted)">Tip: Shift+click gutter arrows to multi-select</span>
 </div>
 
 <script src="theme-sync.js"></script>

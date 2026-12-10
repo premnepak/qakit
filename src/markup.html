@@ -2,55 +2,124 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="color-scheme" content="light dark">
   <title>QAKit — Markup</title>
   <link rel="icon" href="icons/icon16.png">
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="markup.css">
 </head>
 <body>
   <header class="mk-header" data-testid="mk-header">
     <div class="mk-brand">
-      <img src="icons/icon16.png" alt="" width="16" height="16">
-      <span>QAKit Markup</span>
+      <div class="mk-brand-icon">
+        <img src="icons/icon16.png" alt="" width="16" height="16">
+      </div>
+      <div class="mk-brand-copy">
+        <span class="mk-brand-title">QAKit Markup</span>
+        <span class="mk-brand-sub">Annotation Editor</span>
+      </div>
     </div>
     <div class="mk-actions">
       <div class="mk-zoom-group" role="group" aria-label="Zoom controls">
-        <button id="mkZoomOut" data-testid="mk-zoom-out" class="mk-btn mk-btn-icon" title="Zoom out (−)">−</button>
-        <button id="mkZoomVal" data-testid="mk-zoom-val" class="mk-btn mk-zoom-val" title="Reset to 100% (actual size)">100%</button>
-        <button id="mkZoomIn" data-testid="mk-zoom-in" class="mk-btn mk-btn-icon" title="Zoom in (+)">+</button>
-        <button id="mkZoomFit" data-testid="mk-zoom-fit" class="mk-btn active" title="Fit image to window">Fit</button>
+        <button type="button" id="mkZoomOut" data-testid="mk-zoom-out" class="mk-btn mk-btn-icon" title="Zoom out (−)" aria-label="Zoom out">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button type="button" id="mkZoomVal" data-testid="mk-zoom-val" class="mk-btn mk-zoom-val" title="Reset to 100% (actual size)">100%</button>
+        <button type="button" id="mkZoomIn" data-testid="mk-zoom-in" class="mk-btn mk-btn-icon" title="Zoom in (+)" aria-label="Zoom in">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button type="button" id="mkZoomFit" data-testid="mk-zoom-fit" class="mk-btn active" title="Fit image to width">Fit</button>
       </div>
-      <span class="mk-sep"></span>
-      <button id="mkUndo" data-testid="mk-undo" class="mk-btn" title="Undo (Ctrl+Z)">↶ Undo</button>
-      <button id="mkRedo" data-testid="mk-redo" class="mk-btn" title="Redo (Ctrl+Y)">↷ Redo</button>
-      <span class="mk-sep"></span>
-      <button id="mkCopy" data-testid="mk-copy" class="mk-btn" title="Copy to clipboard">⧉ Copy</button>
-      <button id="mkSave" data-testid="mk-save" class="mk-btn mk-btn-primary" title="Save (Ctrl+S)">⬇ Save</button>
-      <button id="mkDone" data-testid="mk-done" class="mk-btn" title="Close tab">✓ Done</button>
+      <span class="mk-sep" aria-hidden="true"></span>
+      <div class="mk-history-group" role="group" aria-label="History controls">
+        <button type="button" id="mkUndo" data-testid="mk-undo" class="mk-btn" title="Undo (Ctrl+Z)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          <span>Undo</span>
+        </button>
+        <button type="button" id="mkRedo" data-testid="mk-redo" class="mk-btn" title="Redo (Ctrl+Y)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+          <span>Redo</span>
+        </button>
+      </div>
+      <span class="mk-sep" aria-hidden="true"></span>
+      <div class="mk-export-group" role="group" aria-label="Export controls">
+        <button type="button" id="mkCopy" data-testid="mk-copy" class="mk-btn" title="Copy to clipboard">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Copy</span>
+        </button>
+        <button type="button" id="mkSave" data-testid="mk-save" class="mk-btn mk-btn-primary" title="Save (Ctrl+S)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          <span>Save</span>
+        </button>
+        <button type="button" id="mkDone" data-testid="mk-done" class="mk-btn" title="Close tab">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Done</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <div class="mk-body">
     <aside class="mk-toolbar" data-testid="mk-toolbar" role="toolbar" aria-label="Markup tools">
-      <button class="mk-tool" data-tool="select" data-testid="mk-tool-select" title="Select / move (V)"><span class="mk-icon">⌖</span><span class="mk-label">Select</span></button>
-      <button class="mk-tool" data-tool="pen" data-testid="mk-tool-pen" title="Pen (P)"><span class="mk-icon">✎</span><span class="mk-label">Pen</span></button>
-      <button class="mk-tool" data-tool="rect" data-testid="mk-tool-rect" title="Rectangle (R)"><span class="mk-icon">▭</span><span class="mk-label">Rect</span></button>
-      <button class="mk-tool" data-tool="arrow" data-testid="mk-tool-arrow" title="Arrow (A)"><span class="mk-icon">➜</span><span class="mk-label">Arrow</span></button>
-      <button class="mk-tool" data-tool="highlight" data-testid="mk-tool-highlight" title="Highlighter (H)"><span class="mk-icon">▤</span><span class="mk-label">Highlight</span></button>
-      <button class="mk-tool" data-tool="blur" data-testid="mk-tool-blur" title="Blur / redact (B)"><span class="mk-icon">▣</span><span class="mk-label">Blur</span></button>
-      <button class="mk-tool" data-tool="number" data-testid="mk-tool-number" title="Numbered step (N)"><span class="mk-icon">①</span><span class="mk-label">Number</span></button>
-      <button class="mk-tool" data-tool="text" data-testid="mk-tool-text" title="Text (T)"><span class="mk-icon">T</span><span class="mk-label">Text</span></button>
-      <button class="mk-tool" data-tool="crop" data-testid="mk-tool-crop" title="Crop (C)"><span class="mk-icon">⌗</span><span class="mk-label">Crop</span></button>
+      <button type="button" class="mk-tool" data-tool="select" data-testid="mk-tool-select" title="Select / move (V)">
+        <span class="mk-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-6 1.5L9.5 19z"/></svg></span>
+        <span class="mk-label">Select</span>
+      </button>
+      <button type="button" class="mk-tool" data-tool="pen" data-testid="mk-tool-pen" title="Pen (P)">
+        <span class="mk-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+        <span class="mk-label">Pen</span>
+      </button>
+      <button type="button" class="mk-tool" data-tool="rect" data-testid="mk-tool-rect" title="Rectangle (R)">
+        <span class="mk-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/></svg></span>
+        <span class="mk-label">Rect</span>
+      </button>
+      <button type="button" class="mk-tool" data-tool="arrow" data-testid="mk-tool-arrow" title="Arrow (A)">
+        <span class="mk-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="10 5 19 5 19 14"/></svg></span>
+        <span class="mk-label">Arrow</span>
+      </button>
+      <button type="button" class="mk-tool" data-tool="highlight" data-testid="mk-tool-highlight" title="Highlighter (H)">
+        <span class="mk-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></span>
+        <span class="mk-label">Highlight</span>
+      </button>
+      <button type="button" class="mk-tool" data-tool="blur" data-testid="mk-tool-blur" title="Blur / redact (B)">
+        <span class="mk-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/></svg></span>
+        <span class="mk-label">Blur</span>
+      </button>
+      <button type="button" class="mk-tool" data-tool="number" data-testid="mk-tool-number" title="Numbered step (N)">
+        <span class="mk-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10.5 9.5L12.5 8v8"/></svg></span>
+        <span class="mk-label">Number</span>
+      </button>
+      <button type="button" class="mk-tool" data-tool="text" data-testid="mk-tool-text" title="Text (T)">
+        <span class="mk-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg></span>
+        <span class="mk-label">Text</span>
+      </button>
+      <button type="button" class="mk-tool" data-tool="crop" data-testid="mk-tool-crop" title="Crop (C)">
+        <span class="mk-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.13 1L6 16a2 2 0 0 0 2 2h15"/><path d="M1 6.13L16 6a2 2 0 0 1 2 2v15"/></svg></span>
+        <span class="mk-label">Crop</span>
+      </button>
 
       <div class="mk-divider"></div>
 
-      <label class="mk-color-label" title="Color">
-        <input type="color" id="mkColor" data-testid="mk-color" value="#ff3b3b">
-      </label>
+      <div class="mk-color-section">
+        <label class="mk-color-label" title="Custom color">
+          <input type="color" id="mkColor" data-testid="mk-color" value="#ff3b3b">
+        </label>
+        <div class="mk-swatches" role="group" aria-label="Quick colors">
+          <button type="button" class="mk-swatch active" data-color="#ff3b3b" style="background:#ff3b3b" title="Red" aria-label="Red"></button>
+          <button type="button" class="mk-swatch" data-color="#10b981" style="background:#10b981" title="Emerald" aria-label="Emerald"></button>
+          <button type="button" class="mk-swatch" data-color="#3b82f6" style="background:#3b82f6" title="Blue" aria-label="Blue"></button>
+          <button type="button" class="mk-swatch" data-color="#f59e0b" style="background:#f59e0b" title="Amber" aria-label="Amber"></button>
+          <button type="button" class="mk-swatch" data-color="#ffffff" style="background:#ffffff" title="White" aria-label="White"></button>
+          <button type="button" class="mk-swatch" data-color="#111827" style="background:#111827" title="Ink" aria-label="Ink"></button>
+        </div>
+      </div>
 
       <div class="mk-size">
-        <label for="mkSize" title="Stroke size">Size</label>
+        <div class="mk-size-head">
+          <label for="mkSize" title="Stroke size">Size</label>
+          <span id="mkSizeVal" data-testid="mk-size-val">1</span>
+        </div>
         <input type="range" id="mkSize" data-testid="mk-size" min="1" max="20" value="1">
-        <span id="mkSizeVal" data-testid="mk-size-val">1</span>
       </div>
     </aside>
 

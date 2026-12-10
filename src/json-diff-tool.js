@@ -379,13 +379,19 @@ function renderDetail() {
     else valHtml = renderLeafValue(v);
 
     h += '<div class="qd-detail-row" ' + (drillPath ? 'data-drill-path="' + escapeHtml(drillPath) + '"' : '') + '>' +
-      '<div><span class="qd-key">' + (isArr ? '[' + k + ']' : escapeHtml(k)) + '</span></div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span class="qd-key">' + (isArr ? '[' + k + ']' : escapeHtml(k)) + '</span><button type="button" class="qd-btn qd-detail-copy" data-copy-val="' + escapeHtml(typeof v === 'string' ? v : JSON.stringify(v)) + '" title="Copy value" style="padding:1px 5px;font-size:10px">⎘</button></div>' +
       '<div>' + valHtml + '</div>' +
     '</div>';
   });
   if (!entries.length) h = '<div class="qd-empty">Empty ' + (isArr ? 'array' : 'object') + '</div>';
 
   detail.innerHTML = h;
+  detail.querySelectorAll('.qd-detail-copy').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      copy(btn.getAttribute('data-copy-val') || '');
+    });
+  });
   // Drill clicks
   detail.querySelectorAll('[data-drill-path]').forEach(row => {
     row.addEventListener('click', () => {
@@ -621,8 +627,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   const searchInp = document.getElementById('qdTreeFilter');
   const searchPrev = document.getElementById('qdTreeSearchPrev');
   const searchNext = document.getElementById('qdTreeSearchNext');
+  const searchClear = document.getElementById('qdTreeSearchClear');
   if (searchInp) {
     searchInp.addEventListener('input', debounce(() => {
+      if (searchClear) searchClear.style.display = searchInp.value ? '' : 'none';
       treeSearchIdx = 0;
       renderTree();
       // Auto-scroll to first match
@@ -636,6 +644,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     });
   }
+  searchClear?.addEventListener('click', () => {
+    if (!searchInp) return;
+    searchInp.value = '';
+    searchClear.style.display = 'none';
+    treeSearchIdx = 0;
+    renderTree();
+    searchInp.focus();
+  });
   searchPrev?.addEventListener('click', gotoPrevMatch);
   searchNext?.addEventListener('click', gotoNextMatch);
 

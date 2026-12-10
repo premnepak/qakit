@@ -27,6 +27,10 @@
   --btn-secondary-border: #c5cdd8;
   --btn-secondary-text:   #374151;
   --mono:         ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --text-xs:      10px;
+  --text-sm:      11px;
+  --text-md:      12px;
+  --text-base:    13px;
 }
 
 body.dark-theme {

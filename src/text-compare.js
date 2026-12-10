@@ -436,6 +436,15 @@ document.addEventListener('DOMContentLoaded',async()=>{
   rEl.addEventListener('scroll',syncRight,{passive:true});
 
   document.getElementById('tcCompare').addEventListener('click',runCompare);
+  let _tcJumpCursor = -1;
+  function jumpRelative(delta) {
+    const jumps = Array.from(document.querySelectorAll('#tcJumps .tc-jump'));
+    if (!jumps.length) return;
+    _tcJumpCursor = (_tcJumpCursor + delta + jumps.length) % jumps.length;
+    scrollToOp(parseInt(jumps[_tcJumpCursor].dataset.op, 10));
+  }
+  document.getElementById('tcPrevChange')?.addEventListener('click', () => jumpRelative(-1));
+  document.getElementById('tcNextChange')?.addEventListener('click', () => jumpRelative(1));
   document.getElementById('tcSwap').addEventListener('click',()=>{
     const tmp=lEl.value; lEl.value=rEl.value; rEl.value=tmp;
     tcSave({left:lEl.value,right:rEl.value});

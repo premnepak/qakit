@@ -643,47 +643,87 @@ async function renderDDL() {
 }
 
 // ── Console Errors rendering ─────────────────────────────────────────────────
+let _consoleLevelFilter = 'all';
+
 function renderConsoleErrors() {
   const list = document.getElementById('consoleList');
   if (!list) return;
   list.replaceChildren();
 
   // Update header label with configured paths
+  const paths = (typeof getSettings === 'function') ? (getSettings().consolePaths || '/scripts/,/blocks/') : '/scripts/,/blocks/';
   const labelEl = document.getElementById('consolePathsLabel');
-  if (labelEl && typeof getSettings === 'function') {
-    const paths = getSettings().consolePaths || '/scripts/,/blocks/';
-    labelEl.textContent = paths;
-  }
+  if (labelEl) labelEl.textContent = paths;
 
   const errors = allEvents.filter(e => e.category === 'console_error');
+  const searchQuery = (document.getElementById('consoleSearch')?.value || '').trim().toLowerCase();
+
+  const filtered = errors.filter(evt => {
+    const typeLabel = (evt.type || 'console.error').toLowerCase();
+    const isWarn = typeLabel.includes('warn');
+    if (_consoleLevelFilter === 'warn' && !isWarn) return false;
+    if (_consoleLevelFilter === 'error' && isWarn) return false;
+    if (!searchQuery) return true;
+    const msg = (evt.data?.message || '').toLowerCase();
+    const path = (evt.data?.path || '').toLowerCase();
+    return msg.includes(searchQuery) || path.includes(searchQuery) || typeLabel.includes(searchQuery);
+  });
+
+  const countEl = document.getElementById('consoleCount');
+  if (countEl) {
+    if (errors.length === 0) {
+      countEl.textContent = '';
+    } else if (filtered.length !== errors.length) {
+      countEl.textContent = filtered.length + ' of ' + errors.length;
+    } else {
+      countEl.textContent = errors.length + (errors.length === 1 ? ' item' : ' items');
+    }
+  }
 
   if (errors.length === 0) {
-    const paths = (typeof getSettings === 'function') ? (getSettings().consolePaths || '/scripts/,/blocks/') : '/scripts/,/blocks/';
-    list.innerHTML = '<div class="empty"><div class="empty-icon">🖥</div><div class="empty-text">No console errors from configured paths yet<br><span style="font-size:9px;opacity:.6">' + escapeHtml(paths) + '</span></div></div>';
+    list.innerHTML =
+      '<div class="empty">' +
+        '<div class="empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></div>' +
+        '<div class="empty-text">No console errors from configured paths yet<br><span class="empty-sub">' + escapeHtml(paths) + '</span></div>' +
+      '</div>';
     return;
   }
 
-  errors.slice(-60).reverse().forEach(evt => {
-    const div = document.createElement('div');
-    div.className = 'ddl-entry';
-    div.style.borderLeftColor = '#ff6b6b99';
+  if (filtered.length === 0) {
+    list.innerHTML =
+      '<div class="empty">' +
+        '<div class="empty-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></div>' +
+        '<div class="empty-text">No matching console entries<br><span class="empty-sub">Try clearing the filter or switching severity.</span></div>' +
+      '</div>';
+    return;
+  }
 
+  filtered.slice(-60).reverse().forEach(evt => {
     const typeLabel = evt.type || 'console.error';
+    const isWarn = typeLabel.toLowerCase().includes('warn');
     const msg = evt.data?.message || '';
     const path = evt.data?.path || '';
+
+    const div = document.createElement('div');
+    div.className = 'ddl-entry console-entry ' + (isWarn ? 'is-warn' : 'is-error');
 
     const copyId = 'copy-err-' + Date.now() + '-' + Math.random().toString(36).slice(2);
     div.innerHTML =
       '<div class="ddl-header">' +
-        '<span class="ddl-event-name" style="color:var(--warn)">' + escapeHtml(typeLabel) + '</span>' +
-        '<span class="ddl-toggle">▼ expand</span>' +
+        '<div class="console-entry-left">' +
+          '<span class="console-severity-badge">' + escapeHtml(typeLabel) + '</span>' +
+          (path ? '<span class="console-path-chip" title="' + escapeHtml(path) + '">' + escapeHtml(path) + '</span>' : '') +
+        '</div>' +
+        '<div class="console-entry-right">' +
+          '<span class="console-time">' + fmtTime(evt.timestamp) + '</span>' +
+          '<button type="button" class="ddl-toggle ddl-action-btn" aria-expanded="false">Expand</button>' +
+        '</div>' +
       '</div>' +
-      '<div class="ddl-meta">' + fmtTime(evt.timestamp) + ' · ' + escapeHtml(path) + '</div>' +
-      '<div class="ddl-preview-row" style="color:var(--warn);word-break:break-word">' + escapeHtml(msg.slice(0, 100)) + (msg.length > 100 ? '…' : '') + '</div>' +
-      '<pre class="ddl-full" style="display:none;color:var(--warn)">' + escapeHtml(evt.data?.message || '') + '</pre>' +
-      '<div class="ddl-expanded-actions" style="display:none;padding:4px 10px 6px;border-top:1px solid var(--border);display:none;gap:8px;align-items:center;">' +
-        '<button id="' + copyId + '" style="font-family:monospace;font-size:9px;padding:3px 8px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;">⎘ Copy</button>' +
-        '<span style="font-size:9px;color:var(--muted);flex:1">💡 F12 → Console and search for this message</span>' +
+      '<div class="ddl-preview-row console-preview">' + escapeHtml(msg) + '</div>' +
+      '<pre class="ddl-full console-full" style="display:none">' + escapeHtml(msg) + '</pre>' +
+      '<div class="ddl-expanded-actions console-expanded-actions" style="display:none">' +
+        '<button type="button" id="' + copyId + '" class="ddl-action-btn">Copy details</button>' +
+        '<span class="console-hint">DevTools (F12) → Console to inspect stack</span>' +
       '</div>';
 
     function toggleExpand(e) {
@@ -695,8 +735,9 @@ function renderConsoleErrors() {
       const isOpen  = full.style.display !== 'none';
       full.style.display    = isOpen ? 'none'  : 'block';
       actions.style.display = isOpen ? 'none'  : 'flex';
-      prev.style.display    = isOpen ? 'block' : 'none';
-      toggle.textContent    = isOpen ? '▼ expand' : '▲ collapse';
+      prev.style.display    = isOpen ? '' : 'none';
+      toggle.textContent    = isOpen ? 'Expand' : 'Collapse';
+      toggle.setAttribute('aria-expanded', String(!isOpen));
     }
     div.addEventListener('click', toggleExpand);
     div.querySelector('.ddl-toggle').addEventListener('click', toggleExpand);
@@ -714,7 +755,7 @@ function renderConsoleErrors() {
           'Path: ' + path,
           'URL:  ' + (evt.url || ''),
           '',
-          (evt.data?.message || ''),
+          msg,
         ].join('\n');
         navigator.clipboard?.writeText(fullMsg).catch(() => {
           const ta = document.createElement('textarea');
@@ -724,7 +765,7 @@ function renderConsoleErrors() {
         });
         copyBtn.textContent = '✓ Copied';
         copyBtn.style.color = 'var(--accent)';
-        setTimeout(() => { copyBtn.textContent = '⎘ Copy'; copyBtn.style.color = ''; }, 1500);
+        setTimeout(() => { copyBtn.textContent = 'Copy details'; copyBtn.style.color = ''; }, 1500);
       });
     }
   });
@@ -4849,6 +4890,33 @@ document.getElementById('lsToggleAllBtn')?.addEventListener('click', () => {
 });
 
 // ── Console tab controls ───────────────────────────────────────────────────────
+const consoleSearchEl = document.getElementById('consoleSearch');
+const consoleSearchClearEl = document.getElementById('consoleSearchClear');
+if (consoleSearchEl) {
+  consoleSearchEl.addEventListener('input', () => {
+    if (consoleSearchClearEl) {
+      consoleSearchClearEl.style.display = consoleSearchEl.value ? '' : 'none';
+    }
+    renderConsoleErrors();
+  });
+}
+if (consoleSearchClearEl) {
+  consoleSearchClearEl.addEventListener('click', () => {
+    if (consoleSearchEl) consoleSearchEl.value = '';
+    consoleSearchClearEl.style.display = 'none';
+    renderConsoleErrors();
+  });
+}
+document.querySelectorAll('#panel-console .console-level-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    _consoleLevelFilter = btn.dataset.level || 'all';
+    document.querySelectorAll('#panel-console .console-level-pill').forEach(b => {
+      b.classList.toggle('active', b === btn);
+    });
+    renderConsoleErrors();
+  });
+});
+
 document.getElementById('consoleRefreshBtn').addEventListener('click', () => {
   renderConsoleErrors();
   showToast('Console refreshed');
@@ -5059,6 +5127,19 @@ if (!isRulesWindow) {
   if (typeof initHeaders       === 'function') initHeaders();
   if (typeof initEnvMarker     === 'function') initEnvMarker();
 }
+
+// Close active modal overlays via top-right close button or Escape
+document.querySelectorAll('[data-modal-close]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const id = btn.getAttribute('data-modal-close');
+    if (id === 'envConfirmOverlay') {
+      document.getElementById('envConfirmCancel')?.click();
+      return;
+    }
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+});
 
 // Close active modal overlays on Escape; in popup mode, Escape on a sub-panel returns Home
 document.addEventListener('keydown', (e) => {

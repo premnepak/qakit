@@ -336,8 +336,8 @@
     _rulerSvg = svg;
 
     // Crosshair lines
-    _crossH = _svgLine(svg, 'rgba(10,110,80,0.5)', '4 4');
-    _crossV = _svgLine(svg, 'rgba(10,110,80,0.5)', '4 4');
+    _crossH = _svgLine(svg, 'rgba(0,229,160,0.55)', '4 4');
+    _crossV = _svgLine(svg, 'rgba(0,229,160,0.55)', '4 4');
 
     // Active measurement line (hidden until pt1 set)
     _activeLine = _svgLine(svg, '#f9c74f', null, '2');

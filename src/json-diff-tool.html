@@ -340,6 +340,7 @@
   .qd-tx-bool   { color: #534ab7; font-weight: 600; }
   .qd-tx-null   { color: #888; font-style: italic; }
   .qd-tx-punct  { color: #555; }
+  .qd-error-line { display: inline-block; width: 100%; background: rgba(192, 57, 43, 0.28); color: #f87171 !important; font-weight: 700; border-radius: 2px; }
 </style>
 </head>
 <body>
@@ -367,6 +368,7 @@
     <button class="qd-btn" id="qdTreeDownload" data-testid="qd-tree-download" title="Download as .json">⬇ Download</button>
     <span class="qd-divider"></span>
     <input class="qd-input" id="qdTreeFilter" data-testid="qd-tree-filter" placeholder="🔍 Search keys/values…" style="min-width:160px;max-width:220px" />
+    <button class="qd-btn" id="qdTreeSearchClear" data-testid="qd-tree-search-clear" title="Clear search" style="display:none">✕</button>
     <button class="qd-btn" id="qdTreeSearchPrev" data-testid="qd-tree-search-prev" title="Previous match">↑</button>
     <button class="qd-btn" id="qdTreeSearchNext" data-testid="qd-tree-search-next" title="Next match">↓</button>
     <span class="qd-status idle" id="qdTreeStatus" data-testid="qd-tree-status" style="margin-left:auto">Empty</span>
