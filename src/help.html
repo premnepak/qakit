@@ -355,6 +355,7 @@ tr:nth-child(even) td{background:#fafcfb}
 
   <h4>Toolbar actions</h4>
   <ul>
+    <li><strong>Zoom controls (− / 100% / + / Fit)</strong> — zoom out, reset to 100% actual size, zoom in, or <strong>Fit</strong> the screenshot to the markup screen width</li>
     <li><strong>Colour swatch</strong> — click to open a colour picker; applies to all tools except Blur</li>
     <li><strong>Size slider</strong> — adjusts stroke width or blur intensity; each tool remembers its own size</li>
     <li><strong>↩ Undo / ↪ Redo</strong> — step backwards and forwards through the annotation history</li>
@@ -878,6 +879,7 @@ tr:nth-child(even) td{background:#fafcfb}
   <p>Capture JavaScript errors and console output from the page's execution context.</p>
   <ul>
     <li>Captures errors, warnings, and uncaught exceptions from page scripts</li>
+    <li>Filter by severity level or search error messages and sources</li>
     <li>Shows the error message, source file, and line number</li>
     <li>Click any error to expand and see the full stack trace</li>
     <li><strong>↻ Refresh</strong> to reload the list</li>
@@ -977,10 +979,11 @@ tr:nth-child(even) td{background:#fafcfb}
     <li><strong>Minify</strong> — collapse to a single line</li>
     <li><strong>Sort keys</strong> — alphabetically sort all object keys recursively</li>
     <li><strong>Escape / Unescape</strong> — convert between raw and JSON-string representation</li>
+    <li><strong>Find (Ctrl+F)</strong> — search text in the Data editor with match count, <strong>Aa</strong> match-case toggle, and <strong>↑ / ↓</strong> navigation</li>
     <li><strong>⎘ Copy</strong> — copy current content to clipboard</li>
     <li><strong>⬇ Download</strong> — save as <code>.json</code> file</li>
     <li><strong>Clear</strong> — reset the editor</li>
-    <li>Status pill shows validation state and node count</li>
+    <li>Status pill shows validation state; valid JSON is syntax-highlighted live</li>
     <li>Typing in the Data tab live-syncs to Tree View</li>
   </ul>
 
@@ -988,12 +991,12 @@ tr:nth-child(even) td{background:#fafcfb}
   <ul>
     <li>Collapsible tree with <strong>[+] / [−]</strong> toggle boxes for every object and array</li>
     <li>Colour-coded by type: <span style="color:#8b3a3a">■</span> keys, <span style="color:#0a6e51">■</span> strings, <span style="color:#185fa5">■</span> numbers, <span style="color:#6b21a8">■</span> booleans, <span style="color:#888">■</span> null</li>
-    <li><strong>⊞ Expand all / ⊟ Collapse all</strong> buttons</li>
+    <li><strong>Expand all / Collapse all</strong> — single context-aware button that toggles between expanding all nodes and collapsing back to root</li>
     <li><strong>Sort keys / Copy / Download</strong> toolbar buttons</li>
     <li><strong>Search box</strong> — filters matching keys/values; auto-expands ancestors of matches</li>
     <li><strong>↑ / ↓ Next / Previous</strong> buttons to cycle through search matches</li>
     <li>Status shows match count (e.g. <code>3/12 matches</code>)</li>
-    <li>Click any node to see its full value in the detail pane on the right</li>
+    <li>Click any node to see its fields in the right detail pane, with an auto-sizing <strong>Name</strong> column and per-value copy buttons</li>
     <li>Resizable splitter between the tree and detail pane</li>
   </ul>
 
@@ -1030,12 +1033,20 @@ tr:nth-child(even) td{background:#fafcfb}
     <li>Click any tick to jump to that change</li>
   </ul>
 
+  <h4>Find / Search</h4>
+  <ul>
+    <li>Use the header search box (or press <kbd>Ctrl+F</kbd> / <kbd>⌘F</kbd>) to find any word or text across both panes</li>
+    <li>Toggle <strong>Aa</strong> for case-sensitive matching and use <strong>↑ / ↓</strong> (or <kbd>Shift+Enter</kbd> / <kbd>Enter</kbd>) to jump between matches</li>
+  </ul>
+
   <h4>Toolbar options</h4>
   <table>
     <tr><th>Option</th><th>Effect</th></tr>
     <tr><td>Ignore whitespace</td><td>Treats lines differing only in whitespace as equal</td></tr>
     <tr><td>Ignore case</td><td>Case-insensitive comparison</td></tr>
     <tr><td>Word highlight</td><td>Highlights word-level differences within changed lines</td></tr>
+    <tr><td>Word wrap</td><td>Wraps long lines inside both panes without horizontal scrolling</td></tr>
+    <tr><td>↑ Prev / ↓ Next</td><td>Jumps to the previous or next diff change and moves your cursor to that line</td></tr>
     <tr><td>⇄ Swap</td><td>Swaps left and right pane contents</td></tr>
     <tr><td>Clear</td><td>Empties both panes</td></tr>
   </table>
@@ -1131,6 +1142,7 @@ tr:nth-child(even) td{background:#fafcfb}
     <tr><td>Markup Editor</td><td><kbd>V</kbd> <kbd>P</kbd> <kbd>R</kbd> <kbd>A</kbd> <kbd>H</kbd> <kbd>B</kbd> <kbd>N</kbd> <kbd>T</kbd> <kbd>C</kbd></td><td>Switch between Select, Pen, Rect, Arrow, Highlight, Blur, Number, Text, and Crop tools</td></tr>
     <tr><td>Markup Editor</td><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd> / <kbd>Ctrl+S</kbd></td><td>Undo, Redo, and Save PNG</td></tr>
     <tr><td>QAKit Workspace</td><td><kbd>/</kbd> or <kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd></td><td>Focus the sidebar tool search</td></tr>
+    <tr><td>JSON Viewer &amp; Text Compare</td><td><kbd>Ctrl+F</kbd> / <kbd>⌘F</kbd></td><td>Focus the Find / Search box</td></tr>
   </table>
 </div>
 
