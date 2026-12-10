@@ -145,6 +145,7 @@ function openHdrModal(idx) {
   toggleValueField();
 
   modal.style.display = 'flex';
+  document.getElementById('hdrUrlFilter')?.focus();
 }
 
 function toggleValueField() {
@@ -159,6 +160,9 @@ document.getElementById('hdrAddBtn')?.addEventListener('click', () => openHdrMod
 
 document.getElementById('hdrModalCancel')?.addEventListener('click', () => {
   document.getElementById('hdrModal').style.display = 'none';
+});
+document.getElementById('hdrModal')?.addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) e.currentTarget.style.display = 'none';
 });
 
 document.getElementById('hdrModalSave')?.addEventListener('click', async () => {

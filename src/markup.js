@@ -1038,6 +1038,11 @@
       selectedIdx = null; render(); return;
     }
 
+    // Zoom shortcuts (+ / =, -, 0)
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomInBtn?.click(); return; }
+    if (e.key === '-') { e.preventDefault(); zoomOutBtn?.click(); return; }
+    if (e.key === '0') { e.preventDefault(); zoomValBtn?.click(); return; }
+
     const map = { v:'select', p:'pen', r:'rect', a:'arrow', h:'highlight', b:'blur', n:'number', t:'text', c:'crop' };
     const k = e.key.toLowerCase();
     if (map[k]) { setTool(map[k]); }

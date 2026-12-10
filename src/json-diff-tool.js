@@ -49,6 +49,16 @@ function copy(text) {
     ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
     document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
   });
+  const btn = document.activeElement;
+  if (btn && btn.tagName === 'BUTTON' && !btn.dataset.copying) {
+    const orig = btn.textContent;
+    btn.dataset.copying = '1';
+    btn.textContent = '✓ Copied';
+    setTimeout(() => {
+      btn.textContent = orig;
+      delete btn.dataset.copying;
+    }, 1200);
+  }
 }
 function download(text, filename) {
   const blob = new Blob([text], { type: 'application/json' });

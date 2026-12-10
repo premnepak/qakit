@@ -675,12 +675,12 @@ function renderConsoleErrors() {
     const copyId = 'copy-err-' + Date.now() + '-' + Math.random().toString(36).slice(2);
     div.innerHTML =
       '<div class="ddl-header">' +
-        '<span class="ddl-event-name" style="color:#ff6b6b">' + escapeHtml(typeLabel) + '</span>' +
+        '<span class="ddl-event-name" style="color:var(--warn)">' + escapeHtml(typeLabel) + '</span>' +
         '<span class="ddl-toggle">▼ expand</span>' +
       '</div>' +
       '<div class="ddl-meta">' + fmtTime(evt.timestamp) + ' · ' + escapeHtml(path) + '</div>' +
-      '<div class="ddl-preview-row" style="color:#ff9f9f;word-break:break-word">' + escapeHtml(msg.slice(0, 100)) + (msg.length > 100 ? '…' : '') + '</div>' +
-      '<pre class="ddl-full" style="display:none;color:#ff9f9f">' + escapeHtml(evt.data?.message || '') + '</pre>' +
+      '<div class="ddl-preview-row" style="color:var(--warn);word-break:break-word">' + escapeHtml(msg.slice(0, 100)) + (msg.length > 100 ? '…' : '') + '</div>' +
+      '<pre class="ddl-full" style="display:none;color:var(--warn)">' + escapeHtml(evt.data?.message || '') + '</pre>' +
       '<div class="ddl-expanded-actions" style="display:none;padding:4px 10px 6px;border-top:1px solid var(--border);display:none;gap:8px;align-items:center;">' +
         '<button id="' + copyId + '" style="font-family:monospace;font-size:9px;padding:3px 8px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;">⎘ Copy</button>' +
         '<span style="font-size:9px;color:var(--muted);flex:1">💡 F12 → Console and search for this message</span>' +
@@ -1132,10 +1132,13 @@ function renderLSCards(ls, tabId, currentUrl) {
 // showLsToast is also exposed as window.showLsToast for cross-module use
 function showLsToast(msg, isError) {
   const t = document.createElement('div');
+  t.setAttribute('role', 'status');
+  t.setAttribute('aria-live', 'polite');
   t.style.cssText = 'position:fixed;bottom:40px;left:50%;transform:translateX(-50%);' +
-    'background:' + (isError ? 'var(--warn)' : 'var(--accent)') + ';color:#000;' +
-    'font-weight:700;font-size:10px;padding:5px 14px;border-radius:6px;' +
-    'z-index:9999;white-space:nowrap;pointer-events:none;letter-spacing:.04em;';
+    'background:' + (isError ? 'var(--warn)' : 'var(--accent)') + ';color:#fff;' +
+    'font-weight:700;font-size:11px;padding:6px 14px;border-radius:6px;' +
+    'box-shadow:0 4px 12px rgba(0,0,0,.2);' +
+    'z-index:9999;white-space:nowrap;pointer-events:none;letter-spacing:.03em;';
   t.textContent = msg;
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 2000);
@@ -1367,15 +1370,18 @@ chrome.runtime.onMessage.addListener((msg) => {
 });
 
 // ── Toast ─────────────────────────────────────────────────────────────────────
-function showToast(msg) {
+function showToast(msg, isError) {
   const existing = document.getElementById('toast');
   if (existing) existing.remove();
   const toast = document.createElement('div');
   toast.id = 'toast';
+  toast.setAttribute('role', 'status');
+  toast.setAttribute('aria-live', 'polite');
   toast.textContent = msg;
   toast.style.cssText = 'position:fixed;bottom:52px;left:50%;transform:translateX(-50%);' +
-    'background:var(--accent);color:#000;font-weight:700;font-size:10px;letter-spacing:.06em;' +
-    'padding:6px 14px;border-radius:6px;animation:toastIn .2s ease-out;z-index:999;white-space:nowrap;';
+    'background:' + (isError ? 'var(--warn)' : 'var(--accent)') + ';color:#fff;font-weight:700;font-size:11px;letter-spacing:.03em;' +
+    'box-shadow:0 4px 12px rgba(0,0,0,.2);' +
+    'padding:6px 14px;border-radius:6px;animation:toastIn .2s ease-out;z-index:9999;white-space:nowrap;';
   document.body.appendChild(toast);
   setTimeout(() => toast.remove(), 2000);
 }
@@ -5059,6 +5065,25 @@ if (!isRulesWindow) {
   if (typeof initHeaders       === 'function') initHeaders();
   if (typeof initEnvMarker     === 'function') initEnvMarker();
 }
+
+// Close active modal overlays on Escape; in popup mode, Escape on a sub-panel returns Home
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  const modalIds = ['netModalOverlay', 'cookieEditOverlay', 'lsAddOverlay', 'hdrModal', 'rulesEditModal'];
+  for (const id of modalIds) {
+    const el = document.getElementById(id);
+    if (el && el.style.display && el.style.display !== 'none') {
+      el.style.display = 'none';
+      return;
+    }
+  }
+  if (!document.body.classList.contains('workspace-panel')) {
+    const activePanel = document.querySelector('.panel.active');
+    if (activePanel && activePanel.id !== 'panel-home' && typeof switchToTab === 'function') {
+      switchToTab('home');
+    }
+  }
+});
 if (typeof initSettings      === 'function') initSettings();
 
 // ── Option 2 nav init ───────────────────────────────────────────────────────

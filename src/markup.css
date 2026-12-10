@@ -69,6 +69,8 @@ html, body {
   flex-direction: column;
   gap: 2px;
   align-items: center;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 .mk-tool {
   width: 64px;
@@ -116,7 +118,7 @@ html, body {
   color: #8a9ab0;
 }
 .mk-size input[type="range"] {
-  width: 44px;
+  width: 54px;
 }
 #mkSizeVal { font-weight: 700; color: #c0c4d0; }
 

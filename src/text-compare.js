@@ -251,7 +251,12 @@ function updateMiniViewport() {
 }
 function scrollToOp(opIdx) {
   const span = document.querySelector(`[data-op="${opIdx}"]`);
-  if (span) { span.scrollIntoView({behavior:'smooth',block:'center'}); }
+  const left = document.getElementById('tcLeft');
+  const right = document.getElementById('tcRight');
+  if (!span || !left) return;
+  const targetTop = Math.max(0, span.offsetTop - Math.floor(left.clientHeight / 3));
+  left.scrollTo({ top: targetTop, behavior: 'smooth' });
+  if (right) right.scrollTo({ top: targetTop, behavior: 'smooth' });
 }
 
 // ── Jump strip ───────────────────────────────────────────────────────
@@ -445,7 +450,11 @@ document.addEventListener('DOMContentLoaded',async()=>{
   const liveChk=document.getElementById('tcLive');
   liveChk.addEventListener('change',()=>{isLive=liveChk.checked;tcSave({live:isLive});});
   ['tcIgnoreWs','tcIgnoreCase','tcWordHl'].forEach(id=>{
-    document.getElementById(id).addEventListener('change',()=>{if(lastFlat.length) runCompare();});
+    const el=document.getElementById(id);
+    el.addEventListener('change',()=>{
+      tcSave({ [id]: el.checked });
+      if(lastFlat.length) runCompare();
+    });
   });
 
   // Multi-select bar buttons
@@ -463,6 +472,9 @@ document.addEventListener('DOMContentLoaded',async()=>{
   if(ws.left!=null) lEl.value=ws.left;
   if(ws.right!=null) rEl.value=ws.right;
   if(ws.live!=null){isLive=!!ws.live;liveChk.checked=isLive;}
+  ['tcIgnoreWs','tcIgnoreCase','tcWordHl'].forEach(id=>{
+    if(ws[id]!=null) document.getElementById(id).checked=!!ws[id];
+  });
   if(ws.splitRatio){
     document.getElementById('tcLeftPane').style.flex=ws.splitRatio+' 1 0';
     document.getElementById('tcRightPane').style.flex=(100-ws.splitRatio)+' 1 0';

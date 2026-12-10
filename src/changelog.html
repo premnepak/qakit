@@ -4,10 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>QAKit v2.0.0 — What's New</title>
+<link rel="stylesheet" href="tokens.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f6f9;color:#12161c;line-height:1.65;font-size:14px}
+body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;font-size:14px}
+body.dark-theme .release{background:var(--surface);border-color:var(--border)}
+body.dark-theme .release-head{border-bottom-color:var(--border)}
+body.dark-theme .release-version{color:var(--accent)}
+body.dark-theme li, body.dark-theme p{color:var(--text-soft)}
 
 .hero{background:linear-gradient(135deg,#0f141d 0%,#0a4d37 100%);color:#fff;padding:40px 32px}
 .hero-inner{max-width:860px;margin:0 auto}
@@ -352,5 +357,6 @@ code{background:#f0f4f8;border-radius:3px;padding:1px 6px;font-family:monospace;
 
 </div>
 
+<script src="theme-sync.js"></script>
 </body>
 </html>

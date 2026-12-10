@@ -416,6 +416,8 @@ function confirmEnvAction({ title, message, confirmLabel }) {
   });
 }
 
+window.confirmEnvAction = confirmEnvAction;
+
 window.initEnvMarker = function() {
   renderEnvMarkerPanel();
 

@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QAKit Workspace</title>
+<link rel="stylesheet" href="tokens.css">
 <style>
   :root {
-    --ws-bg: #f4f7f6;
-    --ws-bg-glow: rgba(40, 185, 139, 0.10);
-    --ws-surface: #ffffff;
-    --ws-surface-hover: #fafdfc;
+    --ws-bg: var(--bg);
+    --ws-bg-glow: rgba(40, 185, 139, 0.08);
+    --ws-surface: var(--surface);
+    --ws-surface-hover: var(--card);
     --ws-hero-bg: linear-gradient(135deg, #ffffff 0%, #f6fbf8 58%, #eaf7f1 100%);
     --ws-hero-glow: rgba(11, 135, 99, 0.11);
     --ws-hero-shadow: 0 6px 24px rgba(17, 42, 48, 0.06), 0 1px 3px rgba(17, 42, 48, 0.04);
@@ -38,10 +39,10 @@
     --ws-sidebar-muted: #8ea9a7;
   }
   body.dark-theme {
-    --ws-bg: #0e171a;
-    --ws-bg-glow: rgba(40, 185, 139, 0.07);
-    --ws-surface: #152226;
-    --ws-surface-hover: #1a2a2f;
+    --ws-bg: var(--bg);
+    --ws-bg-glow: rgba(63, 182, 139, 0.07);
+    --ws-surface: var(--surface);
+    --ws-surface-hover: var(--card);
     --ws-hero-bg: linear-gradient(135deg, #162429 0%, #132024 58%, #0f2521 100%);
     --ws-hero-glow: rgba(61, 214, 163, 0.11);
     --ws-hero-shadow: 0 10px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.03);
@@ -237,17 +238,17 @@
     <a href="#home" data-testid="ws-nav-home">Home</a>
     </div>
     <div class="nav-group"><h2>Page tools</h2>
-    <a href="#inspect" data-icon="🔍" data-testid="ws-nav-inspect">Inspector &amp; Spacing</a>
-    <a href="#screenshots" data-icon="📷" data-testid="ws-nav-screenshots">Screenshots &amp; Markup</a>
-    <a href="#viewports" data-icon="📱" data-testid="ws-nav-viewports">Viewports</a>
-    <a href="#metadata" data-icon="🏷" data-testid="ws-nav-metadata">Metadata</a>
-    <a href="#audit" data-icon="🔬" data-testid="ws-nav-audit">Page Audit</a>
-    <a href="#analytics" data-icon="⚡" data-testid="ws-nav-analytics">Analytics</a>
-    <a href="#console" data-icon="⌗" data-testid="ws-nav-console">Console</a>
+    <a href="#inspect" data-testid="ws-nav-inspect">Inspector &amp; Spacing</a>
+    <a href="#screenshots" data-testid="ws-nav-screenshots">Screenshots &amp; Markup</a>
+    <a href="#viewports" data-testid="ws-nav-viewports">Viewports</a>
+    <a href="#metadata" data-testid="ws-nav-metadata">Metadata</a>
+    <a href="#audit" data-testid="ws-nav-audit">Page Audit</a>
+    <a href="#analytics" data-testid="ws-nav-analytics">Analytics</a>
+    <a href="#console" data-testid="ws-nav-console">Console</a>
     </div>
     <div class="nav-group"><h2>Network &amp; session</h2>
     <div class="nav-branch" data-testid="ws-nav-rules-branch">
-      <a href="#rules" data-icon="🧩" data-testid="ws-nav-rules" aria-expanded="false" aria-controls="rulesSubmenu">Network Rules<span class="nav-chevron" aria-hidden="true">▸</span></a>
+      <a href="#rules" data-testid="ws-nav-rules" aria-expanded="false" aria-controls="rulesSubmenu">Network Rules<span class="nav-chevron" aria-hidden="true">▸</span></a>
       <div class="nav-submenu" id="rulesSubmenu" data-testid="ws-rules-submenu" aria-label="Network rule types" hidden>
         <div class="nav-submenu-group">
           <div class="nav-submenu-label">URL rewrites</div>
@@ -293,11 +294,11 @@
         </div>
       </div>
     </div>
-    <a href="#network" data-icon="⟷" data-testid="ws-nav-network">Network Mock</a>
-    <a href="#headers" data-icon="🏷" data-testid="ws-nav-headers">Headers</a>
-    <a href="#cookies" data-icon="🍪" data-testid="ws-nav-cookies">Cookies</a>
+    <a href="#network" data-testid="ws-nav-network">Network Mock</a>
+    <a href="#headers" data-testid="ws-nav-headers">Headers</a>
+    <a href="#cookies" data-testid="ws-nav-cookies">Cookies</a>
     <div class="nav-branch" data-testid="ws-nav-storage-branch">
-      <a href="#storage" data-icon="🗄" data-testid="ws-nav-storage" aria-expanded="false" aria-controls="storageSubmenu">Storage<span class="nav-chevron" aria-hidden="true">▸</span></a>
+      <a href="#storage" data-testid="ws-nav-storage" aria-expanded="false" aria-controls="storageSubmenu">Storage<span class="nav-chevron" aria-hidden="true">▸</span></a>
       <div class="nav-submenu" id="storageSubmenu" data-testid="ws-storage-submenu" aria-label="Storage types" hidden>
         <div class="nav-submenu-group">
           <a href="#storage/local" class="nav-sublink" data-workspace-storage-type="local" data-testid="ws-nav-storage-local" data-tone="violet">
@@ -309,21 +310,21 @@
         </div>
       </div>
     </div>
-    <a href="#geolocation" data-icon="📍" data-testid="ws-nav-geolocation">Geolocation</a>
-    <a href="#environment" data-icon="🚩" data-testid="ws-nav-environment">Environment Marker</a>
+    <a href="#geolocation" data-testid="ws-nav-geolocation">Geolocation</a>
+    <a href="#environment" data-testid="ws-nav-environment">Environment Marker</a>
     </div>
     <div class="nav-group"><h2>Utilities</h2>
-    <a href="#json" data-icon="{ }" data-testid="ws-nav-json">JSON Viewer</a>
-    <a href="#encode" data-icon="🔐" data-testid="ws-nav-encode">Encoder / Decoder</a>
-    <a href="#compare" data-icon="⇄" data-testid="ws-nav-compare">Text Compare</a>
-    <a href="#time" data-icon="⏱" data-testid="ws-nav-time">Time &amp; Epoch</a>
+    <a href="#json" data-testid="ws-nav-json">JSON Viewer</a>
+    <a href="#encode" data-testid="ws-nav-encode">Encoder / Decoder</a>
+    <a href="#compare" data-testid="ws-nav-compare">Text Compare</a>
+    <a href="#time" data-testid="ws-nav-time">Time &amp; Epoch</a>
     </div>
     <div class="nav-group"><h2>QAKit</h2>
-    <a href="#settings" data-icon="⚙" data-testid="ws-nav-settings">Settings</a>
-    <a href="#help" data-icon="❓" data-testid="ws-nav-help">Help</a>
-    <a href="#changelog" data-icon="📋" data-testid="ws-nav-changelog">Changelog</a>
-    <a href="#privacy" data-icon="🛡" data-testid="ws-nav-privacy">Privacy Policy</a>
-    <a href="#welcome" data-icon="👋" data-testid="ws-nav-welcome">Welcome</a>
+    <a href="#settings" data-testid="ws-nav-settings">Settings</a>
+    <a href="#help" data-testid="ws-nav-help">Help</a>
+    <a href="#changelog" data-testid="ws-nav-changelog">Changelog</a>
+    <a href="#privacy" data-testid="ws-nav-privacy">Privacy Policy</a>
+    <a href="#welcome" data-testid="ws-nav-welcome">Welcome</a>
     </div>
     <p class="nav-empty" id="workspaceSearchEmpty" data-testid="workspace-search-empty" role="status" hidden>No tools found.</p>
     </nav>

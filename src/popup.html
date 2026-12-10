@@ -5,51 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <title>QAKit v2.0.0</title>
+<link rel="stylesheet" href="tokens.css">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@700;800&display=swap');
-
-  /* ── Light theme (default) ── */
-  :root {
-    color-scheme: light dark;
-    --bg:           #f4f6f9;
-    --surface:      #ffffff;
-    --card:         #f0f4f8;
-    --border:       #d1d9e0;
-    --accent:       #0a6e51;
-    --accent-hover: #085c44;
-    --warn:         #c0392b;
-    --warn-hover:   #a93226;
-    --text:         #12161c;
-    --muted:        #596270;
-    --accent-light: #dff2eb;
-    --warn-light:   #fce8e6;
-    --tab-bg:       #e8edf3;
-    --tab-active-bg:#ffffff;
-    --btn-secondary:#eef2f7;
-    --btn-secondary-border: #c5cdd8;
-    --btn-secondary-text:   #374151;
-  }
-
-  /* ── Dark theme ── */
-  body.dark-theme {
-    --bg:           #0d1117;
-    --surface:      #161b22;
-    --card:         #1c2128;
-    --border:       #30363d;
-    --accent:       #3fb68b;
-    --accent-hover: #2da373;
-    --warn:         #f85149;
-    --warn-hover:   #da3633;
-    --text:         #e6edf3;
-    --muted:        #8b949e;
-    --accent-light: #0d2b20;
-    --warn-light:   #2d1216;
-    --tab-bg:       #161b22;
-    --tab-active-bg:#1c2128;
-    --btn-secondary:#21262d;
-    --btn-secondary-border: #30363d;
-    --btn-secondary-text:   #c9d1d9;
-  }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -166,7 +123,7 @@
     background: var(--accent-light); color: var(--accent); border: 1px solid #b2d8ce;
   }
   .status-badge.paused   { background: var(--warn-light); color: var(--warn); border-color: #f5c6c3; }
-  .status-badge.inactive { background: #f3f4f6; color: var(--muted); border-color: var(--border); }
+  .status-badge.inactive { background: var(--card); color: var(--muted); border-color: var(--border); }
 
   /* ── Recording toggle (replaces static RECORDING pill) ── */
   .rec-toggle {
@@ -368,15 +325,15 @@
     background: var(--warn-light); border-color: #f5c6cc; border-left-color: var(--warn);
   }
   .home-alert.audit {
-    background: #fff9ec; border-color: #f3e4be; border-left-color: #ba7517;
+    background: var(--amber-light); border-color: var(--border); border-left-color: var(--amber);
   }
   .home-alert-icon { font-size: 13px; flex-shrink: 0; }
   .home-alert-title { font-size: 10px; font-weight: 700; }
   .home-alert-detail { font-size: 9px; }
-  .home-alert.err .home-alert-title   { color: #7a1818; }
-  .home-alert.err .home-alert-detail  { color: #a8594d; }
-  .home-alert.audit .home-alert-title { color: #633806; }
-  .home-alert.audit .home-alert-detail{ color: #854f0b; }
+  .home-alert.err .home-alert-title   { color: var(--warn); }
+  .home-alert.err .home-alert-detail  { color: var(--text-soft); }
+  .home-alert.audit .home-alert-title { color: var(--amber); }
+  .home-alert.audit .home-alert-detail{ color: var(--text-soft); }
 
   /* Section wrapper — provides the gap between groups */
   .home-section { margin-bottom: 6px; }
@@ -914,7 +871,7 @@
 
   .ls-card-header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 12px; background: #eef2f7; gap: 8px;
+    padding: 10px 12px; background: var(--card); gap: 8px;
     border-bottom: 1px solid var(--border);
   }
 
@@ -967,7 +924,7 @@
 
   .ls-value-raw {
     font-family: var(--mono, monospace); font-size: 9.5px;
-    color: #374151; line-height: 1.6; white-space: pre-wrap; word-break: break-all;
+    color: var(--text-soft); line-height: 1.6; white-space: pre-wrap; word-break: break-all;
   }
 
   .ls-ts-badge {
@@ -986,11 +943,11 @@
     color: #6b7280; white-space: nowrap; width: 38%;
     font-family: var(--mono, monospace); font-size: 9px;
   }
-  .ls-parsed-table .td-val { color: #1a1d23; word-break: break-word; }
+  .ls-parsed-table .td-val { color: var(--text); word-break: break-word; }
 
   /* Nested table for array items / sub-objects */
   .ls-nested-table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 0; }
-  .ls-nested-table tr { border-bottom: 1px solid #e5e7eb; }
+  .ls-nested-table tr { border-bottom: 1px solid var(--border); }
   .ls-nested-table tr:last-child { border-bottom: none; }
   .ls-nested-table td { padding: 3px 4px; vertical-align: top; line-height: 1.45; }
   .td-depth-1 { color: #9ca3af !important; padding-left: 10px !important; font-size: 8.5px !important; }
@@ -1105,7 +1062,7 @@
   }
   .net-rule-header {
     display: flex; align-items: center; gap: 8px;
-    padding: 8px 10px; background: #eef2f7;
+    padding: 8px 10px; background: var(--card);
   }
   .net-rule-toggle {
     width: 28px; height: 16px; border-radius: 8px;
@@ -1141,7 +1098,7 @@
 
   .net-rule-body {
     padding: 8px 10px; border-top: 1px solid var(--border);
-    font-size: 9px; color: #374151;
+    font-size: 9px; color: var(--text-soft);
     white-space: pre-wrap; word-break: break-all;
     max-height: 60px; overflow-y: auto;
     font-family: var(--mono, monospace); line-height: 1.5;
@@ -1171,11 +1128,11 @@
     animation: fadeIn .15s ease-out;
   }
   .net-log-time { color: var(--muted); }
-  .net-log-url  { color: #374151; word-break: break-all; line-height: 1.4; font-family: var(--mono, monospace); }
+  .net-log-url  { color: var(--text-soft); word-break: break-all; line-height: 1.4; font-family: var(--mono, monospace); }
   .net-log-status { font-weight: 700; font-size: 9px; padding: 1px 5px; border-radius: 3px; white-space: nowrap; }
   .net-log-status.ok   { background: var(--accent-light); color: var(--accent); }
   .net-log-status.err  { background: var(--warn-light); color: var(--warn); }
-  .net-log-status.mock { background: #f3e8ff; color: #7c3aed; }
+  .net-log-status.mock { background: var(--accent-light); color: var(--accent); }
 
   /* Modal overlay */
   .net-modal-overlay {
@@ -1769,7 +1726,7 @@
   /* scrollbar */
   ::-webkit-scrollbar { width: 3px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #c5cbd4; border-radius: 2px; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
   body:not(.workspace-panel) #rulesComposerBlock > .rules-composer-header {
     display: flex; align-items: center; justify-content: space-between;
@@ -1862,7 +1819,7 @@
   body.workspace-panel .panel { transition: none; }
   body.workspace-panel .panel.active { transform: none; }
   body.workspace-panel .net-input, body.workspace-panel .net-select,
-  body.workspace-panel .net-textarea, body.workspace-panel button { font-size: 13px !important; }
+  body.workspace-panel .net-textarea, body.workspace-panel button:not(.net-rule-btn):not(.ls-row-action):not(.home-status-action-btn):not(.pt-subtab):not(.time-subtab):not(.util-subtab) { font-size: 13px !important; }
   body.workspace-panel .panel-nav {
     min-height: 48px; padding: 10px 24px;
     background: var(--surface); border-bottom: 1px solid var(--border);
@@ -5215,10 +5172,10 @@
 <body>
 
 <!-- Download permission banner — shown each session until permission is granted -->
-<div id="dlPermBanner" data-testid="dl-perm-banner" style="display:none;background:#0a2d20;border-bottom:1px solid rgba(0,229,160,.3);padding:7px 12px;align-items:center;gap:8px;font-size:11px;color:#8b949e;flex-shrink:0">
-  <span style="flex:1;line-height:1.4">📥 <strong style="color:#e6edf3">Enable screenshot saving</strong> — your screenshots stay on your machine, nothing is transmitted.</span>
-  <button id="dlPermEnableBtn" data-testid="dl-perm-enable-btn" style="background:#0a6e51;color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap">Enable Now</button>
-  <button id="dlPermDismissBtn" data-testid="dl-perm-dismiss-btn" aria-label="Dismiss download permission banner" style="background:none;border:none;color:#8b949e;font-size:16px;line-height:1;cursor:pointer;padding:0 2px" title="Dismiss">✕</button>
+<div id="dlPermBanner" data-testid="dl-perm-banner" style="display:none;background:var(--accent-light);border-bottom:1px solid var(--border);padding:7px 12px;align-items:center;gap:8px;font-size:11px;color:var(--text-soft);flex-shrink:0">
+  <span style="flex:1;line-height:1.4">📥 <strong style="color:var(--text)">Enable screenshot saving</strong> — your screenshots stay on your machine, nothing is transmitted.</span>
+  <button id="dlPermEnableBtn" data-testid="dl-perm-enable-btn" style="background:var(--accent);color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap">Enable Now</button>
+  <button id="dlPermDismissBtn" data-testid="dl-perm-dismiss-btn" aria-label="Dismiss download permission banner" style="background:none;border:none;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;padding:0 2px" title="Dismiss">✕</button>
 </div>
 
 <!-- Header -->
@@ -5910,7 +5867,7 @@
 </div>
 
 <!-- Cookie Add/Edit Modal -->
-<div class="net-modal-overlay" id="cookieEditOverlay" data-testid="cookie-edit-overlay" role="dialog" aria-modal="true" aria-labelledby="cookieEditTitle" style="display:none">
+<div class="net-modal-overlay" id="cookieEditOverlay" data-testid="cookie-edit-overlay" role="dialog" aria-modal="true" aria-labelledby="ckModalTitle" style="display:none">
   <div class="net-modal" data-testid="cookie-edit-modal" style="width:340px">
     <div class="net-modal-title" id="ckModalTitle" data-testid="ck-modal-title">Edit Cookie</div>
     <label class="net-label" for="ckEditName">Name</label>
@@ -6647,7 +6604,7 @@
     <p id="envConfirmMessage" data-testid="env-confirm-message" style="margin:4px 0 2px;font-size:12.5px;line-height:1.5;color:var(--muted)"></p>
     <div class="net-modal-actions">
       <button type="button" class="btn-ghost" id="envConfirmCancel" data-testid="env-confirm-cancel">Cancel</button>
-      <button type="button" class="btn-accent" id="envConfirmOk" data-testid="env-confirm-ok" style="background:#e11d48;border-color:#e11d48;color:#fff">Delete</button>
+      <button type="button" class="btn-warn" id="envConfirmOk" data-testid="env-confirm-ok">Delete</button>
     </div>
   </div>
 </div>
@@ -6743,7 +6700,7 @@
       <div class="setting-group">
         <div class="setting-group-title">📋 Locator Output Style</div>
         <div class="setting-desc">Format used when copying locators from the right-click menu and as the inspector badge default. The badge has a per-session toggle to switch on the fly.</div>
-        <select class="net-input" id="settingLocatorOutput" data-testid="setting-locator-output">
+        <select class="net-select" id="settingLocatorOutput" data-testid="setting-locator-output">
           <option value="css">CSS Selector</option>
           <option value="xpath">XPath</option>
           <option value="playwright">Playwright (page.getBy* / page.locator)</option>
@@ -6766,7 +6723,7 @@
 
       <div class="setting-group">
         <div class="setting-group-title">⌨ Keyboard Shortcuts</div>
-        <div class="setting-desc">Shortcuts work when the popup is focused.</div>
+        <div class="setting-desc">Global Chrome extension shortcuts (configurable at chrome://extensions/shortcuts).</div>
         <div style="display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:9.5px;padding:4px 0">
           <span style="color:var(--text)">Element Inspector</span>
           <span style="color:var(--muted);font-family:monospace">⌘⇧Q / Ctrl⇧Q</span>

@@ -1258,10 +1258,10 @@ async function restoreAuditResults() {
     const a11yScore = pageInfo?.a11yScore;
 
     function gradeColor(s) {
-      if (s == null) return '#888';
-      if (s >= 75) return '#0a6e51';
-      if (s >= 45) return '#b45309';
-      return '#c0392b';
+      if (s == null) return 'var(--muted)';
+      if (s >= 75) return 'var(--accent)';
+      if (s >= 45) return 'var(--amber, #b45309)';
+      return 'var(--warn)';
     }
     function gradeFor(s) {
       if (s == null) return '–';
@@ -1271,19 +1271,19 @@ async function restoreAuditResults() {
     }
     function miniScore(label, score) {
       const c = gradeColor(score);
-      return '<div style="flex:1;background:white;border-radius:4px;padding:3px 5px;text-align:center;border:0.5px solid ' + c + '22">' +
-        '<div style="font-size:7px;color:#888">' + label + '</div>' +
-        '<div style="font-size:12px;font-weight:900;color:' + c + ';font-family:monospace">' + (score ?? '–') + '</div>' +
+      return '<div style="flex:1;background:var(--surface);border-radius:4px;padding:3px 5px;text-align:center;border:1px solid var(--border)">' +
+        '<div style="font-size:8px;color:var(--muted)">' + label + '</div>' +
+        '<div style="font-size:12px;font-weight:900;color:' + c + ';font-family:var(--mono, monospace)">' + (score ?? '–') + '</div>' +
       '</div>';
     }
     function chip(label, ok, count) {
-      const bg = ok ? 'background:#d3f0e1;color:#0a6e51' : 'background:#fcebeb;color:#c0392b';
-      return '<span style="padding:2px 7px;' + bg + ';border-radius:8px;font-size:8.5px;font-weight:700">' +
+      const bg = ok ? 'background:var(--accent-light);color:var(--accent)' : 'background:var(--warn-light);color:var(--warn)';
+      return '<span style="padding:2px 7px;' + bg + ';border-radius:8px;font-size:9px;font-weight:700">' +
         (ok ? '✓ ' : '⚠ ' + (count > 0 ? count + ' ' : '')) + label + '</span>';
     }
     function warnChip(label, count, color) {
       if (!count) return '';
-      return '<span style="padding:2px 7px;background:#fde8c8;color:' + color + ';border-radius:8px;font-size:8.5px;font-weight:700">⚠ ' + count + ' ' + label + '</span>';
+      return '<span style="padding:2px 7px;background:var(--amber-light, #fef3c7);color:' + color + ';border-radius:8px;font-size:9px;font-weight:700">⚠ ' + count + ' ' + label + '</span>';
     }
 
     const brokenLinks = Array.isArray(links.broken) ? links.broken.length : 0;
@@ -1297,22 +1297,22 @@ async function restoreAuditResults() {
     const ttfb = perf.ttfb != null ? perf.ttfb + 'ms' : null;
 
     el.innerHTML =
-      '<div id="auditPrevBanner" style="margin:7px 8px;background:#f0faf5;border:1px solid #00e5a0;border-radius:7px;overflow:hidden;font-size:10px">' +
+      '<div id="auditPrevBanner" style="margin:7px 8px;background:var(--accent-light);border:1px solid var(--accent);border-radius:7px;overflow:hidden;font-size:10px">' +
         // Header row
-        '<div style="padding:7px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(0,229,160,.25)">' +
+        '<div style="padding:7px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)">' +
           '<span style="font-size:14px;flex-shrink:0">⏱</span>' +
           '<div style="flex:1;min-width:0">' +
-            '<div style="font-weight:700;color:#0a6e51;font-size:10px">Previous scan available</div>' +
-            '<div style="color:#555;font-size:8.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + lastUrl.replace(/"/g,'&quot;') + '">' + truncUrl + (ago ? ' · ' + ago : '') + '</div>' +
+            '<div style="font-weight:700;color:var(--accent);font-size:10.5px">Previous scan available</div>' +
+            '<div style="color:var(--muted);font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + lastUrl.replace(/"/g,'&quot;') + '">' + truncUrl + (ago ? ' · ' + ago : '') + '</div>' +
           '</div>' +
-          '<button id="auditDismissPrevBtn" title="Dismiss" style="background:none;border:none;color:#888;cursor:pointer;font-size:15px;padding:0 2px;flex-shrink:0">×</button>' +
+          '<button id="auditDismissPrevBtn" title="Dismiss" aria-label="Dismiss previous scan banner" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:0 2px;flex-shrink:0">×</button>' +
         '</div>' +
         // Score row
         '<div style="padding:7px 10px;display:flex;align-items:center;gap:8px">' +
           (lastGrade ? '<div style="background:' + gradeColor(lastScore) + ';color:#fff;border-radius:5px;padding:4px 10px;text-align:center;flex-shrink:0">' +
-            '<div style="font-size:7px;opacity:.8;letter-spacing:.06em">GRADE</div>' +
+            '<div style="font-size:8px;opacity:.85;letter-spacing:.06em">GRADE</div>' +
             '<div style="font-size:18px;font-weight:900;line-height:1">' + lastGrade + '</div>' +
-            '<div style="font-size:8px;font-family:monospace;font-weight:700">' + (lastScore ?? '') + '</div>' +
+            '<div style="font-size:8.5px;font-family:var(--mono, monospace);font-weight:700">' + (lastScore ?? '') + '</div>' +
           '</div>' : '') +
           '<div style="flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px">' +
             miniScore('⚡ Perf', perfScore) + miniScore('🔒 Sec', secScore) + miniScore('♿ A11y', a11yScore) +
@@ -1322,16 +1322,16 @@ async function restoreAuditResults() {
         '<div style="padding:0 10px 6px;display:flex;gap:4px;flex-wrap:wrap">' +
           chip('Links', brokenLinks === 0, brokenLinks) +
           chip('Images', brokenImages === 0, brokenImages) +
-          (spellingIssues ? '<span style="padding:2px 7px;background:#fcebeb;color:#c0392b;border-radius:8px;font-size:8.5px;font-weight:700">⚠ ' + spellingIssues + ' Spelling</span>' : '<span style="padding:2px 7px;background:#d3f0e1;color:#0a6e51;border-radius:8px;font-size:8.5px;font-weight:700">✓ Spelling</span>') +
-          (a11yIssues ? '<span style="padding:2px 7px;background:#fcebeb;color:#c0392b;border-radius:8px;font-size:8.5px;font-weight:700">⚠ ' + a11yIssues + ' A11y</span>' : '') +
-          (secIssues ? '<span style="padding:2px 7px;background:#fde8c8;color:#b45309;border-radius:8px;font-size:8.5px;font-weight:700">⚠ ' + secIssues + ' Security</span>' : '') +
+          (spellingIssues ? '<span style="padding:2px 7px;background:var(--warn-light);color:var(--warn);border-radius:8px;font-size:9px;font-weight:700">⚠ ' + spellingIssues + ' Spelling</span>' : '<span style="padding:2px 7px;background:var(--accent-light);color:var(--accent);border-radius:8px;font-size:9px;font-weight:700">✓ Spelling</span>') +
+          (a11yIssues ? '<span style="padding:2px 7px;background:var(--warn-light);color:var(--warn);border-radius:8px;font-size:9px;font-weight:700">⚠ ' + a11yIssues + ' A11y</span>' : '') +
+          (secIssues ? '<span style="padding:2px 7px;background:var(--amber-light, #fef3c7);color:var(--amber, #b45309);border-radius:8px;font-size:9px;font-weight:700">⚠ ' + secIssues + ' Security</span>' : '') +
         '</div>' +
         // CWV quick stats + view button
-        '<div style="padding:5px 10px;border-top:1px solid rgba(0,229,160,.2);display:flex;align-items:center;justify-content:space-between;background:rgba(0,229,160,.06)">' +
-          '<span style="font-size:8px;color:#888;font-family:monospace">' +
+        '<div style="padding:5px 10px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface)">' +
+          '<span style="font-size:9px;color:var(--muted);font-family:var(--mono, monospace)">' +
             [lcp ? 'LCP ' + lcp : null, cls ? 'CLS ' + cls : null, fcp ? 'FCP ' + fcp : null, ttfb ? 'TTFB ' + ttfb : null].filter(Boolean).join(' · ') +
           '</span>' +
-          '<button id="auditShowPrevBtn" style="background:#00e5a0;border:none;border-radius:4px;padding:4px 12px;color:#0f141d;font-size:9.5px;font-weight:700;cursor:pointer">View full results →</button>' +
+          '<button id="auditShowPrevBtn" style="background:var(--accent);border:none;border-radius:4px;padding:4px 12px;color:#fff;font-size:10px;font-weight:700;cursor:pointer">View full results →</button>' +
         '</div>' +
       '</div>' +
       '<div class="empty" style="padding:22px 12px"><div class="empty-icon">🔍</div>' +

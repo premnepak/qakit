@@ -26,7 +26,7 @@
   }
 
   function copyText(text, btn) {
-    if (!text) return;
+    if (!text || String(text).startsWith('Error:')) return;
     navigator.clipboard?.writeText(text).catch(() => {
       const ta = document.createElement('textarea');
       ta.value = text;
@@ -115,6 +115,14 @@
     applyTheme(next);
     try {
       localStorage.setItem('qakit_ed_theme', next);
+    } catch { /* ignore */ }
+    try {
+      if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+        chrome.storage.local.get('qa_tools_settings', data => {
+          const cur = data?.qa_tools_settings || {};
+          chrome.storage.local.set({ qa_tools_settings: { ...cur, theme: next } });
+        });
+      }
     } catch { /* ignore */ }
   });
 
