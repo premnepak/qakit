@@ -181,8 +181,8 @@ test.describe('JSON Viewer standalone tab', () => {
     const page = viewer.page;
     // Switch to Tree mode
     await viewer.mode('tree').click();
-    await expect(viewer.expandAll).toBeVisible();
-    await expect(viewer.collapseAll).toBeVisible();
+    await expect(viewer.toggleExpand).toBeVisible();
+    await expect(viewer.treeSortKeys).toBeVisible();
     await expect(viewer.treeCopy).toBeVisible();
     await expect(viewer.treeFilter).toBeVisible();
     await page.close();
