@@ -4,6 +4,11 @@ let allCookies = [];
 let cookieEditingOriginal = null;
 let cookieAttributeFilter = 'all';
 let _cookieRefreshTimer = null;
+const expandedCookieKeys = new Set();
+
+function getCookieKey(cookie) {
+  return `${cookie.name}\0${cookie.domain}\0${cookie.path}`;
+}
 
 function escapeCookieHtml(str) {
   return String(str ?? '')
@@ -99,11 +104,13 @@ function renderCookies(cookies, errorMsg) {
   }
 
   const toggleAllBtn = document.getElementById('cookieToggleAllBtn');
-  if (toggleAllBtn) toggleAllBtn.textContent = '⊞ Expand';
 
   filtered.forEach(cookie => {
+    const cookieKey = getCookieKey(cookie);
+    const isExpanded = expandedCookieKeys.has(cookieKey);
     const card = document.createElement('div');
-    card.className = 'ls-card';
+    card.className = isExpanded ? 'ls-card expanded' : 'ls-card';
+    card.dataset.cookieKey = cookieKey;
 
     const isSession = !cookie.expirationDate;
     const expiry = isSession ? 'Session' : new Date(cookie.expirationDate * 1000).toLocaleString();
@@ -125,7 +132,7 @@ function renderCookies(cookies, errorMsg) {
 
     card.innerHTML =
       '<div class="ls-card-header ck-toggle-header" data-testid="ck-toggle-header" style="cursor:pointer;display:flex;align-items:center;gap:6px">' +
-        '<span class="ls-row-toggle" style="font-size:9px;color:var(--muted);flex-shrink:0">▸</span>' +
+        '<span class="ls-row-toggle" style="font-size:9px;color:var(--muted);flex-shrink:0">' + (isExpanded ? '▾' : '▸') + '</span>' +
         '<span class="ls-key" style="flex:1">' + safeName + '</span>' +
         '<span class="ck-preview" style="font-size:8.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:80px">' + safePreview + '</span>' +
         (badges ? '<span class="ck-badges">' + badges + '</span>' : '') +
@@ -141,7 +148,7 @@ function renderCookies(cookies, errorMsg) {
           '</button>' +
         '</div>' +
       '</div>' +
-      '<div class="ck-details" data-testid="ck-details" style="display:none;padding:6px 10px;">' +
+      '<div class="ck-details" data-testid="ck-details" style="display:' + (isExpanded ? 'block' : 'none') + ';padding:6px 10px;">' +
         '<table class="ls-parsed-table">' +
           '<tr><td class="td-key">value</td><td class="td-val" style="word-break:break-all">' + safeVal + '</td></tr>' +
           '<tr><td class="td-key">domain</td><td class="td-val">' + safeDomain + '</td></tr>' +
@@ -159,9 +166,12 @@ function renderCookies(cookies, errorMsg) {
       const details = card.querySelector('.ck-details');
       const tog = card.querySelector('.ls-row-toggle');
       const expanded = details.style.display !== 'none';
-      details.style.display = expanded ? 'none' : '';
-      if (tog) tog.textContent = expanded ? '▸' : '▾';
-      card.classList.toggle('expanded', !expanded);
+      const nextExpanded = !expanded;
+      details.style.display = nextExpanded ? 'block' : 'none';
+      if (tog) tog.textContent = nextExpanded ? '▾' : '▸';
+      card.classList.toggle('expanded', nextExpanded);
+      if (nextExpanded) expandedCookieKeys.add(cookieKey);
+      else expandedCookieKeys.delete(cookieKey);
     });
 
     card.querySelector('.ck-copy').addEventListener('click', async () => {
@@ -389,9 +399,14 @@ window.initCookieManager = function() {
   document.getElementById('cookieToggleAllBtn')?.addEventListener('click', () => {
     _ckAllExpanded = !_ckAllExpanded;
     document.querySelectorAll('#cookieList .ls-card').forEach(card => {
+      const key = card.dataset.cookieKey;
+      if (key) {
+        if (_ckAllExpanded) expandedCookieKeys.add(key);
+        else expandedCookieKeys.delete(key);
+      }
       const details = card.querySelector('.ck-details');
       const tog = card.querySelector('.ls-row-toggle');
-      if (details) details.style.display = _ckAllExpanded ? '' : 'none';
+      if (details) details.style.display = _ckAllExpanded ? 'block' : 'none';
       if (tog) tog.textContent = _ckAllExpanded ? '▾' : '▸';
       card.classList.toggle('expanded', _ckAllExpanded);
     });
@@ -416,9 +431,19 @@ window.initCookieManager = function() {
     }
   });
 
-  chrome.cookies?.onChanged?.addListener(() => {
+  chrome.cookies?.onChanged?.addListener(async (changeInfo) => {
     const panel = document.getElementById('panel-cookies');
     if (!panel?.classList.contains('active')) return;
+    const cookieDomain = (changeInfo?.cookie?.domain || '').replace(/^\./, '').toLowerCase();
+    if (cookieDomain) {
+      const tab = await getCookieTab().catch(() => null);
+      if (tab?.url) {
+        try {
+          const host = new URL(tab.url).hostname.toLowerCase();
+          if (host !== cookieDomain && !host.endsWith('.' + cookieDomain)) return;
+        } catch (_) {}
+      }
+    }
     clearTimeout(_cookieRefreshTimer);
     _cookieRefreshTimer = setTimeout(loadCookies, 150);
   });

@@ -49,37 +49,12 @@ if ! echo "$NEW_VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
 fi
 
 # ─────────────────────────────────────────────────────────────
-# Bump version across all files
+# Bump version across package.json and manifests
 # ─────────────────────────────────────────────────────────────
 echo ""
 echo -e "${BLUE}── Bumping version ${CURRENT_VERSION} → ${NEW_VERSION} ──${NC}"
 
-# 1. Update manifest.json (single source of truth)
-python3 -c "
-import json, sys
-with open('$SRC_DIR/manifest.json') as f: m = json.load(f)
-m['version'] = '$NEW_VERSION'
-with open('$SRC_DIR/manifest.json', 'w') as f: json.dump(m, f, indent=2)
-print('  ✓ manifest.json updated')
-"
-
-# 2. Update root package.json
-python3 -c "
-import json
-with open('package.json') as f: p = json.load(f)
-p['version'] = '$NEW_VERSION'
-with open('package.json', 'w') as f: json.dump(p, f, indent=2)
-print('  ✓ package.json updated')
-"
-
-# 3. Targeted updates for static HTML pages (no JS runtime)
-#    privacy-policy.html — version appears in title, meta, and body text
-sed -i.bak "s|v${CURRENT_VERSION}|v${NEW_VERSION}|g; s|Version ${CURRENT_VERSION}|Version ${NEW_VERSION}|g" "$SRC_DIR/privacy-policy.html" && rm -f "$SRC_DIR/privacy-policy.html.bak"
-echo "  ✓ privacy-policy.html updated"
-
-#    popup.html <title> tag (Chrome uses it for window/tab title)
-sed -i.bak "s|<title>QAKit v${CURRENT_VERSION}</title>|<title>QAKit v${NEW_VERSION}</title>|" "$SRC_DIR/popup.html" && rm -f "$SRC_DIR/popup.html.bak"
-echo "  ✓ popup.html title updated"
+node "$SCRIPTS_DIR/set-version.js" "$NEW_VERSION"
 
 NEW_MANIFEST_VERSION=$(python3 -c "import json; print(json.load(open('$SRC_DIR/manifest.json'))['version'])")
 if [ "$NEW_MANIFEST_VERSION" != "$NEW_VERSION" ]; then

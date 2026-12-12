@@ -90,11 +90,12 @@ If any of these fail, do not commit. Fix the issue first.
 ## 📦 Packaging
 
 ```bash
+node scripts/set-version.js 2.1.0    # bump package.json, manifest.json, manifest.firefox.json
 ./scripts/package.sh                 # auto-bumps patch version (1.0.0 → 1.0.1)
 ./scripts/package.sh --version 1.1.0 # specific version
 ```
 
-The script handles version bumping across all files, validation, and zip creation in `releases/`.
+`scripts/set-version.js` updates only the top-level `"version"` in `package.json`, `src/manifest.json`, and `src/manifest.firefox.json`; all live UI surfaces read `chrome.runtime.getManifest().version` at runtime (via `theme-sync.js` `[data-qakit-version]`, `popup.js`, `workspace.js`, and tool scripts) so historical changelog versions stay untouched. `./scripts/package.sh` runs `set-version.js`, validation, and builds both Chrome and Firefox zips in `releases/`.
 
 ## 🗂 File ownership
 

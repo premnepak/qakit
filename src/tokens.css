@@ -9,6 +9,7 @@
   --accent:       #0a6e51;
   --accent-hover: #085c44;
   --accent-light: #dff2eb;
+  --accent-fg:    #ffffff;
   --warn:         #c0392b;
   --warn-hover:   #a93226;
   --warn-light:   #fce8e6;
@@ -26,6 +27,8 @@
   --btn-secondary:#eef2f7;
   --btn-secondary-border: #c5cdd8;
   --btn-secondary-text:   #374151;
+  --btn-radius:   7px;
+  --focus-ring:   0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
   --mono:         ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --text-xs:      10px;
   --text-sm:      11px;
@@ -34,14 +37,16 @@
 }
 
 body.dark-theme {
-  --bg:           #0d1117;
-  --surface:      #161b22;
-  --card:         #1c2128;
-  --border:       #30363d;
-  --border-strong:#444c56;
+  color-scheme: dark;
+  --bg:           #0b0f14;
+  --surface:      #151c24;
+  --card:         #1d2632;
+  --border:       #303d4d;
+  --border-strong:#46576c;
   --accent:       #3fb68b;
   --accent-hover: #2da373;
   --accent-light: #0d2b20;
+  --accent-fg:    #081c15;
   --warn:         #f85149;
   --warn-hover:   #da3633;
   --warn-light:   #2d1216;
@@ -54,9 +59,14 @@ body.dark-theme {
   --text:         #e6edf3;
   --text-soft:    #c9d1d9;
   --muted:        #8b949e;
-  --tab-bg:       #161b22;
-  --tab-active-bg:#1c2128;
-  --btn-secondary:#21262d;
-  --btn-secondary-border: #30363d;
-  --btn-secondary-text:   #c9d1d9;
+  --tab-bg:       #151c24;
+  --tab-active-bg:#1d2632;
+  --btn-secondary:#222c3a;
+  --btn-secondary-border: #3b4a5e;
+  --btn-secondary-text:   #e2e8f0;
+}
+
+:where(button, input, select, textarea, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

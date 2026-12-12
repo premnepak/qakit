@@ -144,7 +144,8 @@ function openHdrModal(idx) {
   // Show/hide value field based on op
   toggleValueField();
 
-  modal.style.display = 'flex';
+  modal.style.display = 'block';
+  modal.scrollIntoView?.({ block: 'nearest' });
   document.getElementById('hdrUrlFilter')?.focus();
 }
 

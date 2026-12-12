@@ -426,24 +426,16 @@ function updateStatus() {
   const dot      = document.getElementById('dot');
   const badge    = document.getElementById('statusBadge');      // legacy (removed from DOM)
   const pauseBtn = document.getElementById('pauseBtn');
-  const toggle   = document.getElementById('recToggle');
-  const recLabel = document.getElementById('recLabel');
 
   if (!isAllowedTab) {
     dot.className = 'dot inactive';
     if (badge) { badge.className = 'status-badge inactive'; badge.textContent = 'INACTIVE'; }
-    if (toggle) { toggle.classList.toggle('paused', paused); toggle.title = 'Domain not in scope — click to pause/resume global recording'; }
-    if (recLabel) recLabel.textContent = 'OFF';
   } else if (paused) {
     dot.className = 'dot paused';
     if (badge) { badge.className = 'status-badge paused'; badge.textContent = 'PAUSED'; }
-    if (toggle) { toggle.classList.add('paused'); toggle.title = 'Recording paused — click to resume'; }
-    if (recLabel) recLabel.textContent = 'REC';
   } else {
     dot.className = 'dot';
     if (badge) { badge.className = 'status-badge'; badge.textContent = 'RECORDING'; }
-    if (toggle) { toggle.classList.remove('paused'); toggle.title = 'Recording ON — click to pause'; }
-    if (recLabel) recLabel.textContent = 'REC';
   }
   if (pauseBtn) {
     pauseBtn.disabled = false;
@@ -1201,7 +1193,37 @@ async function openWorkspace(route, sub) {
 }
 
 document.getElementById('openWorkspaceBtn')?.addEventListener('click', () => openWorkspace());
-document.getElementById('rulesOpenWindowBtn')?.addEventListener('click', () => openWorkspace('rules'));
+document.getElementById('homeWorkspaceBanner')?.addEventListener('click', () => openWorkspace());
+document.getElementById('rulesOpenWindowBtn')?.addEventListener('click', async () => {
+  try {
+    const type = document.getElementById('rulesQuickType')?.value || 'redirect-request';
+    const draft = { type };
+    if (type === 'redirect-request') {
+      draft.urlPattern = (document.getElementById('rulesRedirectPattern')?.value || '').trim();
+      draft.matchType = document.getElementById('rulesRedirectMatchType')?.value || 'wildcard';
+      draft.redirectUrl = (document.getElementById('rulesQuickRedirectUrl')?.value || '').trim();
+      draft.groupId = (document.getElementById('rulesRedirectGroupId')?.value || '').trim();
+      draft.preserveQueryParams = !!document.getElementById('rulesRedirectPreserveQuery')?.checked;
+      draft.bypassCors = !!document.getElementById('rulesRedirectBypassCors')?.checked;
+    } else if (type === 'cancel-request') {
+      draft.urlPattern = (document.getElementById('rulesBlockPattern')?.value || '').trim();
+      draft.matchType = document.getElementById('rulesBlockMatchType')?.value || 'wildcard';
+      draft.groupId = (document.getElementById('rulesBlockGroupId')?.value || '').trim();
+    } else if (type === 'modify-header') {
+      draft.urlPattern = (document.getElementById('rulesHeaderPattern')?.value || '').trim();
+      draft.matchType = document.getElementById('rulesHeaderMatchType')?.value || 'wildcard';
+      draft.header = (document.getElementById('rulesQuickHeader')?.value || '').trim();
+      draft.op = document.getElementById('rulesQuickHeaderOp')?.value || 'set';
+      draft.target = document.getElementById('rulesQuickTarget')?.value || 'request';
+      draft.value = (document.getElementById('rulesQuickHeaderValue')?.value || '').trim();
+      draft.groupId = (document.getElementById('rulesHeaderGroupId')?.value || '').trim();
+    }
+    if (draft.urlPattern || draft.redirectUrl || draft.header) {
+      await chrome.storage.session?.set?.({ qakitWorkspaceRuleDraft: draft });
+    }
+  } catch {}
+  openWorkspace('rules');
+});
 document.getElementById('openUtilsTabBtn')?.addEventListener('click', () => {
   const sub = document.querySelector('.util-subtab.active')?.dataset.sub || 'jwt';
   openWorkspace('encode', sub);
@@ -1255,7 +1277,70 @@ function ensurePanelNav(panelEl, tabId) {
   }
 }
 
+const _scriptPromises = new Map();
+function loadScriptOnce(src) {
+  if (_scriptPromises.has(src)) return _scriptPromises.get(src);
+  const promise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = false;
+    s.onload = () => resolve();
+    s.onerror = () => {
+      _scriptPromises.delete(src);
+      reject(new Error('Failed to load ' + src));
+    };
+    document.body.appendChild(s);
+  });
+  _scriptPromises.set(src, promise);
+  return promise;
+}
+
+const _panelReadyPromises = new Map();
+const PANEL_MODULE_MAP = {
+  pagetools: { src: 'pagetools.js', init: 'initPageTools' },
+  meta:      { src: 'pagetools.js', init: 'initPageTools' },
+  audit:     { src: 'page-audit.js', init: 'initPageAudit' },
+  cookies:   { src: 'cookie-manager.js', init: 'initCookieManager' },
+  geo:       { src: 'geolocation.js', init: 'initGeolocation' },
+  time:      { src: 'time.js', init: 'initTime' },
+  utils:     { src: 'utils.js', init: 'initUtils' },
+  headers:   { src: 'headers.js', init: 'initHeaders' },
+  envmarker: { src: 'envmarker.js', init: 'initEnvMarker' },
+};
+
+function ensurePanelReady(tabId) {
+  const spec = PANEL_MODULE_MAP[tabId];
+  if (!spec) return Promise.resolve();
+  const key = spec.init;
+  if (_panelReadyPromises.has(key)) return _panelReadyPromises.get(key);
+  if (typeof window[spec.init] === 'function') {
+    try { window[spec.init](); } catch (e) { console.error('[QAKit] Failed to initialize', spec.src, e); }
+    const resolved = Promise.resolve();
+    _panelReadyPromises.set(key, resolved);
+    return resolved;
+  }
+  const promise = loadScriptOnce(spec.src).then(() => {
+    const fn = window[spec.init];
+    if (typeof fn === 'function') fn();
+  }).catch((e) => {
+    _panelReadyPromises.delete(key);
+    console.error('[QAKit] Failed to initialize', spec.src, e);
+  });
+  _panelReadyPromises.set(key, promise);
+  return promise;
+}
+
+function ensureBeautifyLoaded() {
+  return loadScriptOnce('vendor/js-beautify/beautify.js')
+    .then(() => loadScriptOnce('vendor/js-beautify/beautify-css.js'));
+}
+
 function switchToTab(tabId) {
+  const rulesPopover = document.getElementById('homeRulesSubPopover');
+  if (tabId !== 'home' && rulesPopover?.matches(':popover-open')) {
+    try { rulesPopover.hidePopover(); } catch (_) {}
+  }
+
   // Deactivate all panels (slide back off-screen)
   document.querySelectorAll('.panel').forEach(p => {
     if (p.id !== 'panel-home') p.classList.remove('active');
@@ -1296,6 +1381,13 @@ function switchToTab(tabId) {
 
   if (tabId === 'rules' && typeof refreshUnifiedRulesPanel === 'function') {
     setTimeout(refreshUnifiedRulesPanel, 80);
+  }
+  if (PANEL_MODULE_MAP[tabId]) {
+    ensurePanelReady(tabId).then(() => {
+      if (tabId === 'cookies' && activeTab === 'cookies' && typeof loadCookies === 'function') {
+        loadCookies();
+      }
+    });
   }
 }
 
@@ -1389,6 +1481,12 @@ async function loadEvents() {
 
 // ── Listen for new events ─────────────────────────────────────────────────────
 chrome.runtime.onMessage.addListener((msg) => {
+  if (msg.action === 'DELIVER_CROPPED_SCREENSHOT' && msg.dataUrl && !window.__qakitPageToolsReady) {
+    ensurePanelReady('pagetools').then(() => {
+      window.__qakitShowScreenshotToast?.(msg.dataUrl, msg.label || 'Screenshot captured');
+    });
+    return;
+  }
   if (msg.action === 'NEW_EVENT') {
     allEvents.push(msg.event);
     if (activeTab === 'ddl') renderDDL();
@@ -1449,66 +1547,67 @@ function updateHomePanel() {
   const panel = document.getElementById('panel-home');
   if (!panel) return;
 
-  // Domain + scope badge
-  try {
-    chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
-      const domainEl = document.getElementById('homeDomain');
-      const scopeEl  = document.getElementById('homeScopeBadge');
-      if (!domainEl || !scopeEl) return;
-      if (!tab || !tab.url || tab.url.startsWith('chrome://')) {
-        domainEl.textContent = 'no page';
-        scopeEl.textContent = 'OUT OF SCOPE';
-        scopeEl.classList.add('out');
-      } else {
-        try {
-          domainEl.textContent = new URL(tab.url).hostname;
-        } catch { domainEl.textContent = tab.url; }
-        if (isAllowedTab) {
-          scopeEl.textContent = 'IN SCOPE';
-          scopeEl.classList.remove('out');
-        } else {
-          scopeEl.textContent = 'OUT OF SCOPE';
-          scopeEl.classList.add('out');
-        }
-      }
-    }).catch(() => {});
-  } catch (_) {}
-
-  // Session age
-  const sessionEl = document.getElementById('homeSession');
-  if (sessionEl) sessionEl.textContent = 'session · ' + formatSessionAge();
-
   // Metrics — read from existing allEvents state
   const evs = (typeof allEvents !== 'undefined' && Array.isArray(allEvents)) ? allEvents : [];
-  const clicks = evs.filter(e => e.event === 'click' || e.category === 'click').length;
   const errors = evs.filter(e =>
     e.type === 'console.error' || e.type === 'window.error' ||
     e.type === 'unhandledrejection' || e.category === 'console' ||
     e.event === 'console.error'
   ).length;
 
-  const evEl = document.getElementById('homeEvents');
-  const erEl = document.getElementById('homeErrors');
-  if (evEl) evEl.textContent = evs.length;
-  if (erEl) erEl.textContent = errors;
-
-  // Status strip — show errors only when count > 0
-  const errStrip   = document.getElementById('homeStatErrors');
-  const errSep     = document.getElementById('homeStatErrorsSep');
-  if (errStrip) errStrip.style.display = errors > 0 ? '' : 'none';
-  if (errSep)   errSep.style.display   = errors > 0 ? '' : 'none';
-
   // Tile hint for analytics events
   const hintEvents = document.getElementById('homeHintEvents');
   if (hintEvents) hintEvents.textContent = evs.length + (evs.length === 1 ? ' event' : ' events');
 
-  // Mocks — show dot on Net Mock tile when active count > 0
-  chrome.storage.local.get('qnet_rules').then(s => {
+  // Batch Home storage reads into a single round-trip
+  chrome.storage.local.get([
+    'qnet_rules',
+    'qa_audit_last',
+    'qakit_geo_override',
+    'qakit_env_marker_envs',
+  ]).then(s => {
     const activeMocks = (s.qnet_rules || []).filter(r => r.active).length;
     const hintMocks = document.getElementById('homeHintMocks');
     if (hintMocks) hintMocks.textContent = activeMocks + (activeMocks === 1 ? ' rule active' : ' rules active');
     const mockDot = document.getElementById('homeMockDot');
     if (mockDot) mockDot.style.display = activeMocks > 0 ? '' : 'none';
+
+    const last = s.qa_audit_last;
+    const tilePill  = document.getElementById('homeAuditTilePill');
+    const hintAudit = document.getElementById('homeHintAudit');
+    if (last && last.score != null && last.grade) {
+      if (tilePill) {
+        tilePill.style.display = '';
+        tilePill.textContent = last.grade;
+        tilePill.className = 'audit-pill grade-' + last.grade.toLowerCase();
+      }
+      if (hintAudit) hintAudit.textContent = last.grade + ' · ' + last.score;
+    } else {
+      if (tilePill) tilePill.style.display = 'none';
+      if (hintAudit) hintAudit.textContent = 'a11y · perf · sec';
+    }
+
+    const override = s.qakit_geo_override;
+    const hintGeo2 = document.getElementById('homeHintGeo2');
+    const isActive = override && override.active && override.label;
+    if (hintGeo2) {
+      if (isActive) {
+        hintGeo2.textContent = override.label + ' override';
+        hintGeo2.className = 'home-list-hint active';
+      } else {
+        hintGeo2.textContent = 'no override';
+        hintGeo2.className = 'home-list-hint';
+      }
+    }
+
+    const envs = s.qakit_env_marker_envs || [];
+    const enabledCount = envs.filter(e => e.enabled).length;
+    const hintEnv = document.getElementById('homeHintEnv');
+    const envDot  = document.getElementById('homeEnvDot');
+    if (hintEnv) {
+      hintEnv.textContent = enabledCount + (enabledCount === 1 ? ' env' : ' envs') + ' enabled';
+    }
+    if (envDot) envDot.style.display = enabledCount > 0 ? '' : 'none';
   }).catch(() => {});
 
   chrome.runtime.sendMessage({ action: 'GET_UNIFIED_RULES' }, (res) => {
@@ -1522,98 +1621,28 @@ function updateHomePanel() {
     hintUnified.textContent = count + (count === 1 ? ' unified rule' : ' unified rules');
   });
 
-  // Last audit grade — show pill in status strip + tile when present
-  chrome.storage.local.get('qa_audit_last').then(s => {
-    const last = s.qa_audit_last;
-    const auditStrip = document.getElementById('homeStatAudit');
-    const auditSep   = document.getElementById('homeStatAuditSep');
-    const stripPill  = document.getElementById('homeAuditPill');
-    const tilePill   = document.getElementById('homeAuditTilePill');
-    const hintAudit  = document.getElementById('homeHintAudit');
-    if (last && last.score != null && last.grade) {
-      if (auditStrip) auditStrip.style.display = '';
-      if (auditSep)   auditSep.style.display   = '';
-      if (stripPill) {
-        stripPill.textContent = last.grade + ' ' + last.score;
-        stripPill.className = 'audit-pill grade-' + last.grade.toLowerCase();
-      }
-      if (tilePill) {
-        tilePill.style.display = '';
-        tilePill.textContent = last.grade;
-        tilePill.className = 'audit-pill grade-' + last.grade.toLowerCase();
-      }
-      if (hintAudit) hintAudit.textContent = last.grade + ' · ' + last.score;
-    } else {
-      if (auditStrip) auditStrip.style.display = 'none';
-      if (auditSep)   auditSep.style.display   = 'none';
-      if (tilePill)   tilePill.style.display   = 'none';
-      if (hintAudit)  hintAudit.textContent = 'a11y · perf · sec';
-    }
-  }).catch(() => {});
-
-  // Cookies count — strip + list tile
+  // Single active-tab query for Cookies count & Storage key count
   chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
-    if (!tab?.url) return;
-    try {
-      const domain = new URL(tab.url).hostname;
-      chrome.cookies.getAll({ domain }).then(cookies => {
-        const hintCookies  = document.getElementById('homeHintCookies');
-        const hintCookies2 = document.getElementById('homeHintCookies2');
-        if (hintCookies)  hintCookies.textContent  = '🍪 ' + cookies.length;
-        if (hintCookies2) hintCookies2.textContent = cookies.length + (cookies.length === 1 ? ' cookie' : ' cookies');
+    if (tab?.url) {
+      try {
+        const domain = new URL(tab.url).hostname;
+        chrome.cookies.getAll({ domain }).then(cookies => {
+          const hintCookies2 = document.getElementById('homeHintCookies2');
+          if (hintCookies2) hintCookies2.textContent = cookies.length + (cookies.length === 1 ? ' cookie' : ' cookies');
+        }).catch(() => {});
+      } catch (_) {}
+    }
+    if (tab?.id) {
+      chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        func: () => Object.keys(localStorage).length,
+      }).then(([res]) => {
+        const hintStorage = document.getElementById('homeHintStorage');
+        if (hintStorage && res?.result != null) {
+          hintStorage.textContent = res.result + (res.result === 1 ? ' key' : ' keys');
+        }
       }).catch(() => {});
-    } catch (_) {}
-  }).catch(() => {});
-
-  // Geo override — show in strip only when active
-  chrome.storage.local.get('qakit_geo_override').then(s => {
-    const override = s.qakit_geo_override;
-    const geoStrip   = document.getElementById('homeStatGeo');
-    const geoSep     = document.getElementById('homeStatGeoSep');
-    const hintGeo    = document.getElementById('homeHintGeo');
-    const hintGeo2   = document.getElementById('homeHintGeo2');
-    const isActive = override && override.active && override.label;
-    if (geoStrip) geoStrip.style.display = isActive ? '' : 'none';
-    if (geoSep)   geoSep.style.display   = isActive ? '' : 'none';
-    if (isActive) {
-      if (hintGeo)  hintGeo.textContent  = override.label;
-      if (hintGeo2) {
-        hintGeo2.textContent = override.label + ' override';
-        hintGeo2.className = 'home-list-hint active';
-      }
-    } else {
-      if (hintGeo)  hintGeo.textContent  = '—';
-      if (hintGeo2) {
-        hintGeo2.textContent = 'no override';
-        hintGeo2.className = 'home-list-hint';
-      }
     }
-  }).catch(() => {});
-
-  // Storage key count
-  chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
-    if (!tab?.id) return;
-    chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      func: () => Object.keys(localStorage).length,
-    }).then(([res]) => {
-      const hintStorage = document.getElementById('homeHintStorage');
-      if (hintStorage && res?.result != null) {
-        hintStorage.textContent = res.result + (res.result === 1 ? ' key' : ' keys');
-      }
-    }).catch(() => {});
-  }).catch(() => {});
-
-  // Env Marker — show dot when any enabled env matches the current URL
-  chrome.storage.local.get(['qakit_env_marker_envs']).then(s => {
-    const envs = s.qakit_env_marker_envs || [];
-    const enabledCount = envs.filter(e => e.enabled).length;
-    const hintEnv = document.getElementById('homeHintEnv');
-    const envDot  = document.getElementById('homeEnvDot');
-    if (hintEnv) {
-      hintEnv.textContent = enabledCount + (enabledCount === 1 ? ' env' : ' envs') + ' enabled';
-    }
-    if (envDot) envDot.style.display = enabledCount > 0 ? '' : 'none';
   }).catch(() => {});
 
   // Contextual alerts
@@ -2248,6 +2277,7 @@ function workspaceRuleFieldMarkup(field) {
   if (field.type === 'checkbox' && field.checkboxCard) {
     return `<label class="rules-ws-checkbox-card" for="${id}"><input ${common} type="checkbox"${field.value ? ' checked' : ''}><span class="rules-ws-checkbox-card-copy"><strong>${field.label}</strong>${field.help ? `<span>${field.help}</span>` : ''}</span></label>`;
   }
+  const errorId = `${id}_error`;
   let control;
   if (field.type === 'select') {
     const options = field.options.map(([value, label]) =>
@@ -2255,13 +2285,13 @@ function workspaceRuleFieldMarkup(field) {
     ).join('');
     control = `<select ${common}>${options}</select>`;
   } else if (field.type === 'textarea') {
-    control = `<textarea ${common} placeholder="${field.placeholder || ''}"${field.required ? ' required' : ''}>${escapeHtml(field.value || '')}</textarea>`;
+    control = `<textarea ${common} placeholder="${field.placeholder || ''}"${field.required ? ' required' : ''} data-error="${errorId}" aria-invalid="false">${escapeHtml(field.value || '')}</textarea>`;
   } else if (field.type === 'checkbox') {
     control = `<input ${common} type="checkbox"${field.value ? ' checked' : ''}>`;
   } else {
-    control = `<input ${common} type="${field.type || 'text'}" value="${field.value || ''}" placeholder="${field.placeholder || ''}"${field.min ? ` min="${field.min}"` : ''}${field.max ? ` max="${field.max}"` : ''}${field.required ? ' required' : ''}>`;
+    control = `<input ${common} type="${field.type || 'text'}" value="${escapeHtml(String(field.value ?? ''))}" placeholder="${field.placeholder || ''}"${field.min ? ` min="${field.min}"` : ''}${field.max ? ` max="${field.max}"` : ''}${field.required ? ' required' : ''} data-error="${errorId}" aria-invalid="false">`;
   }
-  return `<div class="rules-workspace-field${field.wide ? ' wide' : ''}"><label for="${id}">${field.label}</label>${control}${field.help ? `<span class="help">${field.help}</span>` : ''}</div>`;
+  return `<div class="rules-workspace-field${field.wide ? ' wide' : ''}"><label for="${id}">${field.label}</label>${control}<span id="${errorId}" class="rules-field-error" hidden></span>${field.help ? `<span class="help">${field.help}</span>` : ''}</div>`;
 }
 
 function initWorkspaceScriptEditor(fields, existingScripts = null) {
@@ -2348,6 +2378,7 @@ function initWorkspaceScriptEditor(fields, existingScripts = null) {
             await navigator.clipboard.writeText(editor.value);
             status.textContent = 'Code copied.';
           } else if (action === 'format') {
+            await ensureBeautifyLoaded();
             const formatter = language.value === 'css' ? window.css_beautify : window.js_beautify;
             if (typeof formatter !== 'function') throw new Error('The local code formatter could not be loaded.');
             editor.value = formatter(editor.value, { indent_size: 2, end_with_newline: true });
@@ -2387,6 +2418,25 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
   title.textContent = definition.title;
   description.textContent = definition.description;
   message.textContent = '';
+  if (isWorkspacePanel && typeof applyWorkspaceHeaderIcon === 'function') {
+    const ruleToneMap = {
+      'redirect-request': 'emerald',
+      'replace-string': 'blue',
+      'query-param': 'indigo',
+      'modify-request-body': 'violet',
+      'modify-api-response': 'amber',
+      'modify-header': 'cyan',
+      'user-agent': 'slate',
+      'insert-scripts': 'emerald',
+      'cancel-request': 'rose',
+      'delay-request': 'amber',
+    };
+    applyWorkspaceHeaderIcon(
+      document.querySelector('#panel-rules .rules-workspace-page-header > div:first-child'),
+      type,
+      ruleToneMap[type] || 'emerald'
+    );
+  }
 
   const isRedirect = type === 'redirect-request';
   const isReplaceString = type === 'replace-string';
@@ -2465,17 +2515,21 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
   const bypassCorsChecked = existingAct.bypassCors === true ? ' checked' : '';
   const redirectExtraHtml = isRedirect
     ? '<span class="rules-redirect-options">' +
+        '<span class="rules-mode-segmented" role="radiogroup" aria-label="Redirect mode" data-testid="workspace-rule-redirect-mode">' +
+          '<label class="rules-mode-seg" title="Replace URL using pattern and $1, $2 capture groups">' +
+            '<input type="radio" name="redirectMode" value="url" data-testid="workspace-rule-redirect-mode-url"' + (redirectModeVal !== 'map_remote' ? ' checked' : '') + '>' +
+            '<span>Pattern ($1)</span>' +
+          '</label>' +
+          '<label class="rules-mode-seg" title="Swap only the origin/base path while keeping the request path">' +
+            '<input type="radio" name="redirectMode" value="map_remote" data-testid="workspace-rule-redirect-mode-map"' + (redirectModeVal === 'map_remote' ? ' checked' : '') + '>' +
+            '<span>Host Swap</span>' +
+          '</label>' +
+        '</span>' +
         '<label class="rules-redirect-toggle-pill" title="Preserve original URL query parameters on the redirected destination">' +
           '<input type="checkbox" name="preserveQueryParams" id="workspaceRule_preserveQueryParams" data-testid="workspace-rule-preserve-query"' + preserveQueryChecked + '> Preserve query' +
         '</label>' +
         '<label class="rules-redirect-toggle-pill" title="Inject Access-Control-Allow-Origin headers on the redirected destination so local/cross-origin calls succeed">' +
           '<input type="checkbox" name="bypassCors" id="workspaceRule_bypassCors" data-testid="workspace-rule-bypass-cors"' + bypassCorsChecked + '> Auto-fix CORS' +
-        '</label>' +
-        '<label class="rules-redirect-toggle-pill" title="Switch between URL template substitution ($1) and Map Remote origin/host swap">' +
-          '<select name="redirectMode" id="workspaceRule_redirectMode" data-testid="workspace-rule-redirect-mode" style="border:0;background:transparent;color:inherit;font:inherit;padding:0;cursor:pointer">' +
-            '<option value="url"' + (redirectModeVal === 'url' ? ' selected' : '') + '>URL / Template ($1)</option>' +
-            '<option value="map_remote"' + (redirectModeVal === 'map_remote' ? ' selected' : '') + '>Host Swap (Map Remote)</option>' +
-          '</select>' +
         '</label>' +
       '</span>'
     : '';
@@ -2494,12 +2548,13 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
     ['other', 'Other'],
   ];
   const hasDnrTargeting = DNR_TARGETING_RULE_TYPES.has(type);
+  const advInitiallyOpen = !!(existingSrc.initiatorDomains || existingSrc.excludedRequestDomains || existingRtypes.length);
   const advTargetingHtml = hasDnrTargeting
-    ? '<div class="rules-redirect-adv" id="rulesRedirectAdv"' + ((existingSrc.initiatorDomains || existingSrc.excludedRequestDomains || existingRtypes.length) ? '' : ' hidden') + '>' +
+    ? '<div class="rules-redirect-adv" id="rulesRedirectAdv"' + (advInitiallyOpen ? '' : ' hidden') + '>' +
         '<div class="rules-redirect-adv-body">' +
           '<div class="rules-rtype-chips" role="group" aria-label="Specific resource types">' +
             allAdvRtypes.map(([val, lbl]) =>
-              '<label class="rules-rtype-chip"><input type="checkbox" name="advResourceType" value="' + val + '"' + (existingRtypes.includes(val) ? ' checked' : '') + '> ' + lbl + '</label>'
+              '<label class="rules-rtype-chip"><input type="checkbox" name="advResourceType" value="' + val + '"' + (existingRtypes.includes(val) ? ' checked' : '') + '> <span>' + lbl + '</span></label>'
             ).join('') +
           '</div>' +
           '<label class="rules-workspace-field"><span class="label">Initiator domains (optional)</span>' +
@@ -2520,15 +2575,16 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
       '<div class="rules-ws-stage-head">' +
         '<span class="rules-ws-stage-title">1 · When Request Matches</span>' +
         '<span style="display:inline-flex;align-items:center;gap:6px">' +
-          (hasDnrTargeting ? '<button type="button" class="btn-ghost rules-ws-test-toggle" id="rulesAdvToggleBtn" data-testid="rules-adv-toggle-btn">+ Targeting</button>' : '') +
-          '<button type="button" class="btn-ghost rules-ws-test-toggle" id="rulesTestToggleBtn" data-testid="rules-test-toggle-btn">Test URL</button>' +
+          (hasDnrTargeting ? '<button type="button" class="btn-ghost rules-ws-test-toggle" id="rulesAdvToggleBtn" data-testid="rules-adv-toggle-btn" aria-expanded="' + String(advInitiallyOpen) + '" aria-controls="rulesRedirectAdv">+ Targeting</button>' : '') +
+          '<button type="button" class="btn-ghost rules-ws-test-toggle" id="rulesTestToggleBtn" data-testid="rules-test-toggle-btn" aria-expanded="false" aria-controls="rulesPatternTester">Test URL</button>' +
         '</span>' +
       '</div>' +
       '<div class="rules-workspace-match-row' + matchColClass + '">' + matchFields.map(workspaceRuleFieldMarkup).join('') + '</div>' +
       advTargetingHtml +
       '<div class="rules-pattern-tester-wrap" id="rulesPatternTester" data-testid="rules-pattern-tester" hidden>' +
         '<div class="rules-pattern-tester">' +
-          '<input type="url" id="workspaceRuleTestUrl" data-testid="workspace-rule-test-url" placeholder="Paste sample URL to test match &amp; resolved output (e.g. https://api.example.com/v1/users?page=2)" aria-label="Test sample URL">' +
+          '<input type="url" class="net-input" id="workspaceRuleTestUrl" data-testid="workspace-rule-test-url" placeholder="Paste sample URL to test match &amp; resolved output (e.g. https://api.example.com/v1/users?page=2)" aria-label="Test sample URL">' +
+          '<button type="button" class="btn-ghost rules-ws-test-toggle" id="rulesTestUseTabBtn" data-testid="rules-test-use-tab-btn" title="Fill with the active browser tab URL">Use tab URL</button>' +
           '<span class="rules-pattern-badge" id="workspaceRuleTestResult" data-testid="workspace-rule-test-result">Enter URL to test</span>' +
         '</div>' +
         (isUrlRewrite
@@ -2566,10 +2622,68 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
     renderWorkspaceRuleForm(type, null);
   });
 
-  fields.querySelector('#rulesAdvToggleBtn')?.addEventListener('click', () => {
-    const advEl = fields.querySelector('#rulesRedirectAdv');
-    if (advEl) advEl.hidden = !advEl.hidden;
+  const advToggleBtn = fields.querySelector('#rulesAdvToggleBtn');
+  const advEl = fields.querySelector('#rulesRedirectAdv');
+  const syncTargetingCount = () => {
+    if (!advToggleBtn || !advEl) return;
+    const checkedTypes = advEl.querySelectorAll('input[name="advResourceType"]:checked').length;
+    const initVal = (advEl.querySelector('#workspaceRule_initiatorDomains')?.value || '').trim();
+    const exclVal = (advEl.querySelector('#workspaceRule_excludedRequestDomains')?.value || '').trim();
+    const activeCount = checkedTypes + (initVal ? 1 : 0) + (exclVal ? 1 : 0);
+    advToggleBtn.textContent = activeCount ? `+ Targeting (${activeCount})` : '+ Targeting';
+    advToggleBtn.classList.toggle('has-active', activeCount > 0);
+    advToggleBtn.setAttribute('aria-expanded', String(!advEl.hidden));
+  };
+  advToggleBtn?.addEventListener('click', () => {
+    if (!advEl) return;
+    advEl.hidden = !advEl.hidden;
+    syncTargetingCount();
   });
+  advEl?.addEventListener('change', syncTargetingCount);
+  advEl?.addEventListener('input', syncTargetingCount);
+  syncTargetingCount();
+
+  const getRedirectMode = () =>
+    fields.querySelector('input[name="redirectMode"]:checked')?.value || 'url';
+
+  let syncRedirectModeUI = () => {};
+  if (isRedirect) {
+    const destInput = fields.querySelector('#workspaceRule_redirectUrl');
+    const destField = destInput?.closest('.rules-workspace-field');
+    const destLabel = destField?.querySelector('label');
+    const bypassCorsInput = fields.querySelector('#workspaceRule_bypassCors');
+    let corsHintEl = destField?.querySelector('.rules-cors-origin-hint');
+    if (destField && !corsHintEl) {
+      corsHintEl = document.createElement('span');
+      corsHintEl.className = 'help rules-cors-origin-hint';
+      corsHintEl.hidden = true;
+      destField.appendChild(corsHintEl);
+    }
+    syncRedirectModeUI = () => {
+      const mode = getRedirectMode();
+      const isMap = mode === 'map_remote';
+      if (destLabel) destLabel.textContent = isMap ? 'Target host / base URL' : 'Redirect destination';
+      if (destInput) {
+        destInput.placeholder = isMap
+          ? 'https://staging.example.com (or https://staging.example.com/api)'
+          : 'http://localhost:3000/v1/$1 (or static URL)';
+      }
+      const chipsEl = fields.querySelector('#workspaceRedirectCaptureChips');
+      if (chipsEl) chipsEl.hidden = isMap;
+      if (corsHintEl) {
+        const destVal = (destInput?.value || '').trim();
+        const dynamicOrigin = !isMap && bypassCorsInput?.checked && /^https?:\/\/[^/]*\$[1-9]/i.test(destVal);
+        corsHintEl.hidden = !dynamicOrigin;
+        if (dynamicOrigin) {
+          corsHintEl.textContent = 'Tip: Auto-fix CORS works best with an explicit destination host (e.g. http://localhost:3000/$1) rather than a capture group in the domain.';
+        }
+      }
+    };
+    fields.querySelectorAll('input[name="redirectMode"]').forEach(r => r.addEventListener('change', syncRedirectModeUI));
+    destInput?.addEventListener('input', syncRedirectModeUI);
+    bypassCorsInput?.addEventListener('change', syncRedirectModeUI);
+    syncRedirectModeUI();
+  }
 
   if (isUrlRewrite) {
     const patternInput = fields.querySelector('#workspaceRule_urlPattern');
@@ -2618,6 +2732,11 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
       const presetId = btn.getAttribute('data-rule-preset');
       const preset = (activePresets || []).find(p => p.id === presetId);
       if (!preset) return;
+      fields.querySelectorAll('[data-rule-preset]').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
       const setVal = (sel, val) => {
         const el = fields.querySelector(sel);
         if (el && val !== undefined) el.value = val;
@@ -2626,12 +2745,15 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
       if (preset.matchType) setVal('#workspaceRule_matchType', preset.matchType);
       setVal('#workspaceRule_urlPattern', preset.urlPattern);
       if (isRedirect) {
-        setVal('#workspaceRule_redirectMode', preset.redirectMode);
+        const targetMode = preset.redirectMode || 'url';
+        const radio = fields.querySelector(`input[name="redirectMode"][value="${targetMode}"]`);
+        if (radio) radio.checked = true;
         setVal('#workspaceRule_redirectUrl', preset.redirectUrl);
         const pq = fields.querySelector('#workspaceRule_preserveQueryParams');
         const bc = fields.querySelector('#workspaceRule_bypassCors');
         if (pq) pq.checked = !!preset.preserveQueryParams;
         if (bc) bc.checked = !!preset.bypassCors;
+        syncRedirectModeUI();
       } else if (isReplaceString) {
         setVal('#workspaceRule_replacement', preset.replacement);
       } else if (isQueryParam) {
@@ -2729,18 +2851,19 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
     const matchSelect = fields.querySelector('#workspaceRule_matchType');
     const redirectInput = fields.querySelector('#workspaceRule_redirectUrl');
     const replacementInput = fields.querySelector('#workspaceRule_replacement');
-    const redirectModeEl = fields.querySelector('#workspaceRule_redirectMode');
     const preserveQueryEl = fields.querySelector('#workspaceRule_preserveQueryParams');
     const queryModeEl = fields.querySelector('#workspaceRule_queryMode');
     const paramNameEl = fields.querySelector('#workspaceRule_paramName');
     const paramValueEl = fields.querySelector('#workspaceRule_paramValue');
     const sampleInput = tester.querySelector('#workspaceRuleTestUrl');
+    const useTabBtn = tester.querySelector('#rulesTestUseTabBtn');
     const badge = tester.querySelector('#workspaceRuleTestResult');
     const outputBox = tester.querySelector('#workspaceRuleTestOutput');
     const groupsEl = tester.querySelector('#workspaceRuleTestGroups');
     const resolvedEl = tester.querySelector('#workspaceRuleTestResolved');
     testToggle.addEventListener('click', () => {
       tester.hidden = !tester.hidden;
+      testToggle.setAttribute('aria-expanded', String(!tester.hidden));
       if (!tester.hidden) sampleInput.focus();
     });
     const updateMatchPreview = () => {
@@ -2758,7 +2881,7 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
           pattern,
           isReplaceString ? 'regex' : mode,
           ((isRedirect ? redirectInput?.value : replacementInput?.value) || '').trim(),
-          isRedirect ? (redirectModeEl?.value || 'url') : 'url',
+          isRedirect ? getRedirectMode() : 'url',
           isRedirect ? (preserveQueryEl?.checked === true) : false,
           sample
         );
@@ -2815,17 +2938,97 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
       badge.className = 'rules-pattern-badge ' + (matched ? 'match' : 'nomatch');
       badge.textContent = matched ? '✓ Matches' : '✕ No match';
     };
+    useTabBtn?.addEventListener('click', async () => {
+      try {
+        const tab = await window.qakitGetTargetTab?.();
+        if (tab?.url && /^https?:/.test(tab.url)) {
+          sampleInput.value = tab.url;
+          updateMatchPreview();
+          sampleInput.focus();
+        } else {
+          badge.className = 'rules-pattern-badge';
+          badge.textContent = 'No http(s) tab active';
+        }
+      } catch {
+        badge.className = 'rules-pattern-badge';
+        badge.textContent = 'Tab URL unavailable';
+      }
+    });
     patternInput?.addEventListener('input', updateMatchPreview);
     matchSelect?.addEventListener('change', updateMatchPreview);
     redirectInput?.addEventListener('input', updateMatchPreview);
     replacementInput?.addEventListener('input', updateMatchPreview);
-    redirectModeEl?.addEventListener('change', updateMatchPreview);
+    fields.querySelectorAll('input[name="redirectMode"]').forEach(r => r.addEventListener('change', updateMatchPreview));
     preserveQueryEl?.addEventListener('change', updateMatchPreview);
     queryModeEl?.addEventListener('change', updateMatchPreview);
     paramNameEl?.addEventListener('input', updateMatchPreview);
     paramValueEl?.addEventListener('input', updateMatchPreview);
     sampleInput.addEventListener('input', updateMatchPreview);
   }
+
+  // Accessible inline validation: sync :user-invalid + custom RE2/URL checks with aria-invalid & aria-describedby
+  const syncFieldValidity = (el, customMsg = '') => {
+    if (!el || !el.dataset?.error) return;
+    if (typeof el.setCustomValidity === 'function') el.setCustomValidity(customMsg);
+    const errEl = fields.querySelector('#' + el.dataset.error);
+    const isInvalid = Boolean(customMsg) || (typeof el.matches === 'function' && el.matches(':user-invalid'));
+    el.setAttribute('aria-invalid', isInvalid ? 'true' : 'false');
+    if (errEl) {
+      const msgText = customMsg || (isInvalid ? (el.validationMessage || 'This field is required.') : '');
+      errEl.textContent = msgText;
+      errEl.hidden = !isInvalid || !msgText;
+      const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== el.dataset.error);
+      if (isInvalid && msgText) ids.push(el.dataset.error);
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+      else el.removeAttribute('aria-describedby');
+    }
+  };
+  fields._syncFieldValidity = syncFieldValidity;
+
+  const patternFieldEl = fields.querySelector('#workspaceRule_urlPattern');
+  const matchFieldEl = fields.querySelector('#workspaceRule_matchType');
+  const validateRegexPattern = async () => {
+    if (!patternFieldEl) return;
+    const mode = definition.matchType || matchFieldEl?.value || 'wildcard';
+    const val = patternFieldEl.value.trim();
+    if (mode !== 'regex' || !val) {
+      syncFieldValidity(patternFieldEl, '');
+      return;
+    }
+    try {
+      new RegExp(val);
+    } catch {
+      syncFieldValidity(patternFieldEl, 'Enter a valid regular expression.');
+      return;
+    }
+    if (chrome.declarativeNetRequest?.isRegexSupported) {
+      try {
+        const re2Check = await chrome.declarativeNetRequest.isRegexSupported({ regex: val, isCaseSensitive: true });
+        if (re2Check && !re2Check.isSupported) {
+          syncFieldValidity(patternFieldEl, 'Not RE2-compatible: ' + (re2Check.reason || 'unsupported syntax'));
+          return;
+        }
+      } catch {}
+    }
+    syncFieldValidity(patternFieldEl, '');
+  };
+  patternFieldEl?.addEventListener('input', validateRegexPattern);
+  matchFieldEl?.addEventListener('change', validateRegexPattern);
+
+  fields.querySelectorAll('[data-error]').forEach(el => {
+    const onCheck = () => {
+      if (el === patternFieldEl && (definition.matchType || matchFieldEl?.value) === 'regex') {
+        validateRegexPattern();
+        return;
+      }
+      syncFieldValidity(el, '');
+    };
+    el.addEventListener('blur', onCheck);
+    el.addEventListener('change', onCheck);
+    el.addEventListener('input', () => {
+      if (el.getAttribute('aria-invalid') === 'true') onCheck();
+    });
+  });
 
   if (type === 'insert-scripts') initWorkspaceScriptEditor(fields, existingAct.scripts);
 
@@ -2900,22 +3103,30 @@ async function saveWorkspaceRule(event) {
   const definition = WORKSPACE_RULE_TYPES[type];
   const form = document.getElementById('rulesWorkspaceForm');
   const message = document.getElementById('rulesWorkspaceMessage');
+  const fieldsWrap = document.getElementById('rulesWorkspaceFields');
   const read = key => form.elements.namedItem(key)?.value?.trim() || '';
-  const fail = text => {
+  const fail = (text, fieldKey = '') => {
     message.textContent = text;
     message.style.color = 'var(--warn)';
+    if (fieldKey) {
+      const targetEl = form.elements.namedItem(fieldKey);
+      if (targetEl && typeof targetEl.focus === 'function') {
+        fieldsWrap?._syncFieldValidity?.(targetEl, text);
+        targetEl.focus();
+      }
+    }
   };
   const urlPattern = read('urlPattern');
   const matchType = definition.matchType || read('matchType') || 'wildcard';
-  if (!read('name')) return fail('Enter a rule name.');
-  if (!urlPattern) return fail('Enter a URL pattern.');
+  if (!read('name')) return fail('Enter a rule name.', 'name');
+  if (!urlPattern) return fail('Enter a URL pattern.', 'urlPattern');
   if (matchType === 'regex') {
-    try { new RegExp(urlPattern); } catch { return fail('Enter a valid regular expression.'); }
+    try { new RegExp(urlPattern); } catch { return fail('Enter a valid regular expression.', 'urlPattern'); }
     if (chrome.declarativeNetRequest?.isRegexSupported) {
       try {
         const re2Check = await chrome.declarativeNetRequest.isRegexSupported({ regex: urlPattern, isCaseSensitive: true });
         if (re2Check && !re2Check.isSupported) {
-          return fail('Regex is not RE2-compatible for browser rules: ' + (re2Check.reason || 'unsupported syntax'));
+          return fail('Regex is not RE2-compatible for browser rules: ' + (re2Check.reason || 'unsupported syntax'), 'urlPattern');
         }
       } catch {}
     }
@@ -2930,7 +3141,7 @@ async function saveWorkspaceRule(event) {
       const sampleDest = destination.replace(/\$[1-9]\d*/g, 'sample');
       const parsed = new URL(sampleDest);
       if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('scheme');
-    } catch { return fail('Enter a valid http or https redirect destination (capture groups like $1 are supported).'); }
+    } catch { return fail('Enter a valid http or https redirect destination (capture groups like $1 are supported).', 'redirectUrl'); }
     action = {
       redirectUrl: destination,
       redirectMode,
@@ -3102,7 +3313,36 @@ function initWorkspaceRulesUi() {
     mount.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   const requestedType = new URLSearchParams(location.search).get('ruleType');
-  renderWorkspaceRuleForm(WORKSPACE_RULE_TYPES[requestedType] ? requestedType : 'redirect-request');
+  const initialType = WORKSPACE_RULE_TYPES[requestedType] ? requestedType : 'redirect-request';
+  renderWorkspaceRuleForm(initialType);
+
+  chrome.storage.session?.get?.('qakitWorkspaceRuleDraft').then(res => {
+    const draft = res?.qakitWorkspaceRuleDraft;
+    if (!draft || !WORKSPACE_RULE_TYPES[draft.type]) return;
+    chrome.storage.session?.remove?.('qakitWorkspaceRuleDraft').catch(() => {});
+    const fakeExisting = {
+      name: draft.type === 'redirect-request' && draft.urlPattern ? ('Redirect ' + draft.urlPattern) : undefined,
+      groupId: draft.groupId || 'default',
+      source: {
+        urlPattern: draft.urlPattern || '',
+        matchType: draft.matchType || 'wildcard',
+      },
+      action: draft.type === 'redirect-request'
+        ? {
+            redirectUrl: draft.redirectUrl || '',
+            preserveQueryParams: !!draft.preserveQueryParams,
+            bypassCors: !!draft.bypassCors,
+          }
+        : draft.type === 'modify-header'
+          ? { header: draft.header || '', op: draft.op || 'set', target: draft.target || 'request', value: draft.value || '' }
+          : {},
+    };
+    renderWorkspaceRuleForm(draft.type, fakeExisting);
+    // Clear _editingWorkspaceRuleId since this is a new draft, not an existing saved rule
+    _editingWorkspaceRuleId = null;
+    const banner = document.querySelector('[data-testid="rules-editing-banner"]');
+    if (banner) banner.remove();
+  }).catch(() => {});
 }
 
 function refreshAllUnifiedRulesViews() {
@@ -3928,7 +4168,11 @@ async function createUnifiedQuickRule(config) {
     name = 'Block ' + urlPattern;
   } else if (type === 'redirect-request') {
     name = 'Redirect ' + urlPattern;
-    action = { redirectUrl };
+    action = {
+      redirectUrl,
+      ...(cfg.preserveQueryParams ? { preserveQueryParams: true } : {}),
+      ...(cfg.bypassCors ? { bypassCors: true } : {}),
+    };
   } else if (type === 'modify-header') {
     name = 'Header ' + op + ' ' + header;
     action = {
@@ -4121,6 +4365,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             ? ((rulesRedirectGroupId?.value || '').trim() || 'default')
             : ((rulesBlockGroupId?.value || '').trim() || 'default');
       const redirectUrl = (rulesQuickRedirectUrl?.value || '').trim();
+      const preserveQueryParams = !!document.getElementById('rulesRedirectPreserveQuery')?.checked;
+      const bypassCors = !!document.getElementById('rulesRedirectBypassCors')?.checked;
       const header = (rulesQuickHeader?.value || '').trim();
       const op = (rulesQuickHeaderOp?.value || 'set').trim();
       const target = (rulesQuickTarget?.value || 'request').trim();
@@ -4137,6 +4383,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         urlPattern,
         groupId,
         redirectUrl,
+        preserveQueryParams,
+        bypassCors,
         header,
         op,
         target,
@@ -4293,12 +4541,15 @@ document.querySelectorAll('#panel-home .home-tile, #panel-home .home-list-tile')
     switch (action) {
       case 'annotate':
         persistActiveTab('home');
-        document.getElementById('ss-annotatePageBtn')?.click();
-        window.close();
+        ensurePanelReady('pagetools').then(() => {
+          document.getElementById('ss-annotatePageBtn')?.click();
+        });
         break;
       case 'region':
         persistActiveTab('home');
-        document.getElementById('ss-regionBtn')?.click();
+        ensurePanelReady('pagetools').then(() => {
+          document.getElementById('ss-regionBtn')?.click();
+        });
         break;
       case 'fullpage':
         // Background does capture+stitch+toast; popup closes immediately (Fix 70)
@@ -4317,26 +4568,34 @@ document.querySelectorAll('#panel-home .home-tile, #panel-home .home-list-tile')
       // Inspect tools — open Page Kit to the inspect sub-tab
       case 'inspect':
         switchToTab('pagetools');
-        setTimeout(() => {
-          document.querySelector('.pt-subtab[data-sub="inspect"]')?.click();
-          setTimeout(() => document.getElementById('pt-inspectBtn')?.click(), 80);
-        }, 60);
+        ensurePanelReady('pagetools').then(() => {
+          setTimeout(() => {
+            document.querySelector('.pt-subtab[data-sub="inspect"]')?.click();
+            setTimeout(() => document.getElementById('pt-inspectBtn')?.click(), 80);
+          }, 60);
+        });
         break;
       case 'spacing':
         switchToTab('pagetools');
-        setTimeout(() => {
-          document.querySelector('.pt-subtab[data-sub="inspect"]')?.click();
-          setTimeout(() => document.getElementById('pt-spacingBtn')?.click(), 80);
-        }, 60);
+        ensurePanelReady('pagetools').then(() => {
+          setTimeout(() => {
+            document.querySelector('.pt-subtab[data-sub="inspect"]')?.click();
+            setTimeout(() => document.getElementById('pt-spacingBtn')?.click(), 80);
+          }, 60);
+        });
         break;
 
       case 'viewports':
         switchToTab('pagetools');
-        setTimeout(() => document.querySelector('.pt-subtab[data-sub="responsive"]')?.click(), 60);
+        ensurePanelReady('pagetools').then(() => {
+          setTimeout(() => document.querySelector('.pt-subtab[data-sub="responsive"]')?.click(), 60);
+        });
         break;
       case 'metadata':
         switchToTab('meta');
-        setTimeout(() => { document.getElementById('metaRefreshBtn2')?.click(); }, 200);
+        ensurePanelReady('meta').then(() => {
+          setTimeout(() => { document.getElementById('metaRefreshBtn2')?.click(); }, 100);
+        });
         break;
       case 'open-jsondiff':
         chrome.tabs.create({ url: chrome.runtime.getURL('json-diff-tool.html') });
@@ -4350,6 +4609,112 @@ document.querySelectorAll('#panel-home .home-tile, #panel-home .home-list-tile')
     }
   });
 });
+
+// Network Rules tile hover/focus popover with quick inner-functionality tiles
+(function initHomeRulesHoverPopover() {
+  const trigger = document.getElementById('homeTileRules');
+  const popover = document.getElementById('homeRulesSubPopover');
+  if (!trigger || !popover) return;
+
+  let showTimer = null;
+  let hideTimer = null;
+
+  function clearTimers() {
+    if (showTimer) { clearTimeout(showTimer); showTimer = null; }
+    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+  }
+
+  function positionPopover() {
+    const rect = trigger.getBoundingClientRect();
+    const pad = 8;
+    const popWidth = popover.offsetWidth || 246;
+    const popHeight = popover.offsetHeight || 90;
+    const left = Math.min(
+      Math.max(pad, rect.left),
+      Math.max(pad, window.innerWidth - popWidth - pad)
+    );
+    const fitsBelow = rect.bottom + 4 + popHeight <= window.innerHeight - pad;
+    const top = fitsBelow ? rect.bottom + 4 : Math.max(pad, rect.top - popHeight - 4);
+    popover.style.left = `${Math.round(left)}px`;
+    popover.style.top = `${Math.round(top)}px`;
+    popover.style.transformOrigin = fitsBelow ? 'top left' : 'bottom left';
+  }
+
+  function showPopover() {
+    clearTimers();
+    if (document.querySelector('.panel.active:not(#panel-home)')) return;
+    if (!popover.matches(':popover-open')) {
+      try { popover.showPopover(); } catch (_) { return; }
+    }
+    positionPopover();
+  }
+
+  function hidePopoverNow() {
+    clearTimers();
+    if (popover.matches(':popover-open')) {
+      try { popover.hidePopover(); } catch (_) {}
+    }
+  }
+
+  function scheduleShow(delay = 90) {
+    clearTimers();
+    showTimer = setTimeout(showPopover, delay);
+  }
+
+  function scheduleHide(delay = 160) {
+    clearTimers();
+    hideTimer = setTimeout(hidePopoverNow, delay);
+  }
+
+  trigger.addEventListener('mouseenter', () => scheduleShow(90));
+  trigger.addEventListener('mouseleave', () => scheduleHide(160));
+  popover.addEventListener('mouseenter', () => clearTimers());
+  popover.addEventListener('mouseleave', () => scheduleHide(160));
+
+  trigger.addEventListener('focusin', () => showPopover());
+  trigger.addEventListener('focusout', (e) => {
+    const next = e.relatedTarget;
+    if (next && (trigger.contains(next) || popover.contains(next))) return;
+    scheduleHide(120);
+  });
+  popover.addEventListener('focusout', (e) => {
+    const next = e.relatedTarget;
+    if (next && (trigger.contains(next) || popover.contains(next))) return;
+    scheduleHide(120);
+  });
+
+  trigger.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      hidePopoverNow();
+      switchToTab('rules');
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && popover.matches(':popover-open')) {
+      hidePopoverNow();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!popover.matches(':popover-open')) return;
+    const target = e.target;
+    if (target instanceof Element && (trigger.contains(target) || popover.contains(target))) return;
+    hidePopoverNow();
+  });
+
+  popover.querySelectorAll('.home-subtile[data-rules-type]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const ruleType = btn.getAttribute('data-rules-type') || 'redirect-request';
+      hidePopoverNow();
+      switchToTab('rules');
+      if (typeof setRulesComposerOpen === 'function') setRulesComposerOpen(true);
+      if (typeof setRulesQuickType === 'function') setRulesQuickType(ruleType);
+    });
+  });
+})();
 
 // Alert click handlers (delegated to parent since alerts re-render)
 document.getElementById('homeAlerts')?.addEventListener('click', (e) => {
@@ -4637,9 +5002,6 @@ async function toggleAnalyticsPaused() {
 }
 
 document.getElementById('pauseBtn')?.addEventListener('click', toggleAnalyticsPaused);
-
-// New header recording toggle (iOS-style switch) — same behaviour as pauseBtn
-document.getElementById('recToggle')?.addEventListener('click', toggleAnalyticsPaused);
 
 document.getElementById('clearBtn').addEventListener('click', () => {
   const btn = document.getElementById('clearBtn');
@@ -5102,30 +5464,13 @@ document.getElementById('spacingBtn').addEventListener('click', async () => {
 // ── Init all modules ─────────────────────────────────────────────────────────
 // Set version from manifest (single source of truth)
 (function() {
+  const version = chrome.runtime.getManifest().version;
   const vEl = document.querySelector('.logo-version');
-  if (vEl) vEl.textContent = 'v' + chrome.runtime.getManifest().version;
+  if (vEl) vEl.textContent = 'v' + version;
+  document.title = 'QAKit v' + version;
 })();
 if (!isRulesWindow) {
-  try {
-    if (typeof initPageTools === 'function') initPageTools();
-  } catch(e) {
-    console.error('[QAKit] initPageTools failed:', e);
-    const pt = document.getElementById('panel-pagetools');
-    if (pt) {
-      const errDiv = document.createElement('div');
-      errDiv.style.cssText = 'padding:20px;color:var(--warn);font-size:10px';
-      errDiv.textContent = '⚠ Page Kit failed to load: ' + (e?.message || String(e));
-      pt.replaceChildren(errDiv);
-    }
-  }
-  if (typeof initNetworkMock   === 'function') initNetworkMock();
-  if (typeof initPageAudit     === 'function') initPageAudit();
-  if (typeof initCookieManager === 'function') initCookieManager();
-  if (typeof initGeolocation   === 'function') initGeolocation();
-  if (typeof initTime          === 'function') initTime();
-  if (typeof initUtils         === 'function') initUtils();
-  if (typeof initHeaders       === 'function') initHeaders();
-  if (typeof initEnvMarker     === 'function') initEnvMarker();
+  if (typeof initNetworkMock === 'function') initNetworkMock();
 }
 
 // Close active modal overlays via top-right close button or Escape
@@ -5266,25 +5611,115 @@ document.getElementById('settingsCloseBtn')?.addEventListener('click', closeSett
 // ── Init ──────────────────────────────────────────────────────────────────────
 if (!isRulesWindow && !isWorkspacePanel) {
   checkCurrentTab();
-  loadEvents();
   checkInspectorState();
   restoreLastTab(); // open on the tab the user was last on
 
   // Initial Home panel populate + 30s tick so session age stays fresh
   updateHomePanel();
+  setTimeout(loadEvents, 0);
   setInterval(updateHomePanel, 30_000);
 }
+const WS_HEAD_ICON_PATHS = {
+  inspect: ['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'M21 21l-4.35-4.35'],
+  screenshots: ['M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z', 'M12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z'],
+  viewports: ['M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z', 'M12 18h.01'],
+  metadata: ['M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z', 'M7 7h.01'],
+  audit: ['M9 11l3 3L22 4', 'M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'],
+  analytics: ['M13 2L3 14h9l-1 8 10-12h-9l1-8z'],
+  console: ['M4 17l6-6-6-6', 'M12 19h8'],
+  network: ['M17 1l4 4-4 4', 'M3 11V9a4 4 0 0 1 4-4h14', 'M7 23l-4-4 4-4', 'M21 13v2a4 4 0 0 1-4 4H3'],
+  headers: ['M4 6h16', 'M4 12h16', 'M4 18h10'],
+  cookies: ['M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5', 'M8.5 8.5h.01', 'M16 15.5h.01', 'M12 12h.01', 'M11 17h.01'],
+  geolocation: ['M12 22s7-7.75 7-13a7 7 0 1 0-14 0c0 5.25 7 13 7 13z', 'M12 9m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0'],
+  environment: ['M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z', 'M4 22v-7'],
+  settings: ['M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'],
+  storage: ['M4 6c0-1.66 3.58-3 8-3s8 1.34 8 3-3.58 3-8 3-8-1.34-8-3z', 'M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6', 'M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6'],
+  'storage-session': ['M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z', 'M12 6v6l4 2'],
+  clock: ['M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z', 'M2 12h20', 'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'],
+  timestamp: ['M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z', 'M12 6v6l4 2'],
+  'redirect-request': ['M7 17L17 7', 'M7 7h10v10'],
+  'replace-string': ['M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'],
+  'query-param': ['M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3', 'M12 17h.01', 'M4 7h2', 'M4 17h2', 'M18 7h2', 'M18 17h2'],
+  'modify-request-body': ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6', 'M9 15h6'],
+  'modify-api-response': ['M16 18l6-6-6-6', 'M8 6l-6 6 6 6'],
+  'modify-header': ['M4 6h16', 'M4 12h16', 'M4 18h10'],
+  'user-agent': ['M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z', 'M2 12h20'],
+  'insert-scripts': ['M13 2L3 14h9l-1 8 10-12h-9l1-8z'],
+  'cancel-request': ['M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z', 'M4.93 4.93l14.14 14.14'],
+  'delay-request': ['M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z', 'M12 6v6l4 2'],
+};
+
+function applyWorkspaceHeaderIcon(container, iconKey, tone) {
+  if (!container) return;
+  const paths = WS_HEAD_ICON_PATHS[iconKey];
+  if (!paths) return;
+  let iconWrap = container.querySelector(':scope > .ws-head-icon');
+  if (!iconWrap) {
+    const textEls = Array.from(container.children).filter(el => /^(H1|H2|P)$/.test(el.tagName));
+    if (textEls.length > 1) {
+      const copy = document.createElement('div');
+      copy.className = 'ws-head-copy';
+      textEls.forEach(el => copy.appendChild(el));
+      container.appendChild(copy);
+    }
+    iconWrap = document.createElement('span');
+    iconWrap.className = 'ws-head-icon';
+    iconWrap.setAttribute('aria-hidden', 'true');
+    container.prepend(iconWrap);
+  }
+  if (tone) iconWrap.dataset.tone = tone;
+  else iconWrap.removeAttribute('data-tone');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  paths.forEach(d => {
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', d);
+    svg.appendChild(p);
+  });
+  iconWrap.replaceChildren(svg);
+}
+
 if (isWorkspacePanel) {
   const params = new URLSearchParams(location.search);
   const panel = params.get('panel');
   const sub = params.get('sub');
+  applyWorkspaceHeaderIcon(document.querySelector('#ptsub-inspect .pt-ws-header'), 'inspect', 'emerald');
+  applyWorkspaceHeaderIcon(document.querySelector('#ptsub-screenshot .pt-ws-header'), 'screenshots', 'blue');
+  applyWorkspaceHeaderIcon(document.querySelector('#ptsub-responsive .pt-ws-header'), 'viewports', 'indigo');
+  applyWorkspaceHeaderIcon(document.querySelector('#ptsub-meta .pt-ws-header'), 'metadata', 'amber');
+  applyWorkspaceHeaderIcon(document.querySelector('#panel-audit .pt-ws-header'), 'audit', 'emerald');
+  applyWorkspaceHeaderIcon(document.querySelector('#panel-ddl .pt-ddl-title-wrap'), 'analytics', 'violet');
+  applyWorkspaceHeaderIcon(document.querySelector('#panel-console .pt-ws-header'), 'console', 'rose');
+  applyWorkspaceHeaderIcon(document.querySelector('#panel-net .pt-net-title-wrap'), 'network', 'blue');
+  applyWorkspaceHeaderIcon(document.querySelector('#panel-headers .pt-hdr-title-wrap'), 'headers', 'cyan');
+  applyWorkspaceHeaderIcon(document.querySelector('#panel-cookies .pt-cookies-title-wrap'), 'cookies', 'amber');
+  applyWorkspaceHeaderIcon(document.querySelector('#panel-geo .pt-geo-head'), 'geolocation', 'rose');
+  applyWorkspaceHeaderIcon(document.querySelector('#panel-envmarker .pt-env-title-wrap'), 'environment', 'orange');
+  applyWorkspaceHeaderIcon(document.querySelector('#panel-settings .pt-settings-title-wrap'), 'settings', 'slate');
+  applyWorkspaceHeaderIcon(
+    document.querySelector('#panel-ls .pt-ls-title-wrap'),
+    sub === 'session' ? 'storage-session' : 'storage',
+    sub === 'session' ? 'blue' : 'violet'
+  );
+  applyWorkspaceHeaderIcon(
+    document.querySelector('#panel-time .pt-ws-header'),
+    sub === 'timestamp' ? 'timestamp' : 'clock',
+    sub === 'timestamp' ? 'amber' : 'blue'
+  );
   if (panel && Object.hasOwn(PANEL_LABELS, panel)) {
     if (panel === 'ls') {
       syncStoreTypeUi(sub === 'session' ? 'session' : 'local');
     }
     switchToTab(panel);
     if (panel === 'pagetools' && ['inspect', 'screenshot', 'responsive', 'meta'].includes(sub)) {
-      document.querySelector('#panel-pagetools .pt-subtab[data-sub="' + sub + '"]')?.click();
+      ensurePanelReady('pagetools').then(() => {
+        document.querySelector('#panel-pagetools .pt-subtab[data-sub="' + sub + '"]')?.click();
+      });
+    }
+    if (panel === 'time' && ['clock', 'timestamp'].includes(sub)) {
+      ensurePanelReady('time').then(() => {
+        document.querySelector('#panel-time .time-subtab[data-sub="' + sub + '"]')?.click();
+      });
     }
     checkCurrentTab();
     loadEvents();
@@ -5314,12 +5749,10 @@ async function processPendingAction() {
     if (action === 'run-audit') {
       // Switch to Page Audit tab and kick off the scan.
       switchToTab('audit');
-      // runPageAudit is exposed globally by page-audit.js (via window.initPageAudit
-      // binding the click handler); we can also invoke it programmatically by
-      // clicking the Run button once the tab DOM is settled.
+      await ensurePanelReady('audit');
       setTimeout(() => {
         document.getElementById('auditRunBtn')?.click();
-      }, 80);
+      }, 40);
     }
   } catch (e) {
     console.warn('[QAKit] pending action failed:', e.message);

@@ -1,6 +1,8 @@
 // @ts-check
 const { test, expect } = require('./fixtures');
+const fs = require('fs');
 const http = require('http');
+const path = require('path');
 
 async function openWorkspace(popupPage, context) {
   const [workspace] = await Promise.all([
@@ -32,12 +34,13 @@ test('workspace launcher fits in the popup header without pushing down tools', a
   const header = await popupPage.locator('.header').boundingBox();
   const launcher = await popupPage.getByTestId('open-workspace-btn').boundingBox();
   const settings = await popupPage.getByTestId('settings-btn').boundingBox();
-  const strip = await popupPage.getByTestId('home-status-strip').boundingBox();
+  const strip = await popupPage.getByTestId('home-workspace-banner').boundingBox();
   const scroll = await popupPage.locator('.home-scroll').boundingBox();
   const help = await popupPage.getByTestId('home-tile-open-help').boundingBox();
   expect(header.height).toBeLessThanOrEqual(50);
   expect(launcher.x + launcher.width).toBeLessThanOrEqual(settings.x);
-  expect(strip.y).toBeCloseTo(header.y + header.height, 0);
+  expect(strip.y).toBeGreaterThanOrEqual(header.y + header.height);
+  expect(strip.y).toBeLessThanOrEqual(header.y + header.height + 10);
   expect(help.y).toBeLessThanOrEqual(scroll.y + scroll.height - 20);
   await popupPage.getByTestId('home-tile-open-help').scrollIntoViewIfNeeded();
   await expect(popupPage.getByTestId('home-tile-open-help')).toBeInViewport({ ratio: 0.99 });
@@ -49,16 +52,47 @@ test('workspace lists all destinations and keeps header links accessible', async
   const logo = page.locator('.brand-mark');
   await expect(logo).toHaveAttribute('src', 'icons/icon48.png');
   await expect.poll(() => logo.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
-  const navLinks = await page.locator('nav .nav-group:has(h2) a:not(.nav-sublink)').evaluateAll(links => links.map(link => link.getAttribute('href')));
+  await expect(page.getByTestId('workspace-version')).toHaveText(/^v\d+\.\d+\.\d+/);
+  const sectionTitles = await page.locator('#homeDirectory .home-section').allTextContents();
+  expect(sectionTitles).toEqual(['Page tools', 'Network Rules', 'Cookie & Session', 'Utilities', 'QAKit']);
+  const expectedHomeLinks = await page.locator('nav .nav-group:has(h2) a:not(.nav-sublink):not([href="#rules"]), #rulesSubmenu .nav-sublink').evaluateAll(links => {
+    const byHref = href => links.find(l => l.getAttribute('href') === href)?.getAttribute('href');
+    const ruleSubLinks = links.filter(l => l.classList.contains('nav-sublink')).map(l => l.getAttribute('href'));
+    const topLinks = links.filter(l => !l.classList.contains('nav-sublink')).map(l => l.getAttribute('href'));
+    const consoleIdx = topLinks.indexOf('#console');
+    return [
+      ...topLinks.slice(0, consoleIdx + 1),
+      ...ruleSubLinks,
+      byHref('#network'),
+      byHref('#headers'),
+      byHref('#cookies'),
+      byHref('#storage'),
+      byHref('#geolocation'),
+      byHref('#environment'),
+      ...topLinks.slice(topLinks.indexOf('#json')),
+    ];
+  });
   const homeLinks = await page.locator('#homeDirectory a').evaluateAll(links => links.map(link => link.getAttribute('href')));
-  expect(homeLinks).toEqual(navLinks);
-  for (const link of await page.locator('nav .nav-group:has(h2) a:not(.nav-sublink)').all()) {
+  expect(homeLinks).toEqual(expectedHomeLinks);
+  for (const link of await page.locator('nav .nav-group:has(h2) a:not(.nav-sublink):not([href="#rules"]), #rulesSubmenu .nav-sublink').all()) {
     const href = await link.getAttribute('href');
     const card = page.locator(`#homeDirectory a[href="${href}"]`);
-    await expect(card).toHaveAccessibleName(await link.textContent());
+    const label = href === '#rules/modify-request-body'
+      ? 'Modify Req. Body'
+      : await link.evaluate(el => {
+        const clone = el.cloneNode(true);
+        clone.querySelectorAll('.nav-branch-meta, .nav-chevron').forEach(c => c.remove());
+        return clone.textContent.trim();
+      });
+    await expect(card).toHaveAccessibleName(label);
     await expect(card.locator('.card-icon')).toHaveAttribute('aria-hidden', 'true');
     await expect(card.locator('.card-icon svg')).toBeVisible();
   }
+  await page.getByTestId('ws-home-card-rules-delay-request').click();
+  await expect(page).toHaveURL(/#rules\/delay-request$/);
+  await expect(page.frameLocator('[data-testid="workspace-page"]').locator('#workspaceRule_delayMs')).toBeVisible();
+  await page.evaluate(() => { location.hash = 'home'; });
+  await expect(page.getByTestId('workspace-home')).toBeVisible();
   await page.getByTestId('ws-home-card-json').click();
   await expect(page.frameLocator('[data-testid="workspace-page"]').getByTestId('qd-text-area')).toBeVisible();
   await page.evaluate(() => { location.hash = 'home'; });
@@ -652,5 +686,96 @@ test('Cookies page refreshes when target page changes and supports filters and a
     if (betaPage && !betaPage.isClosed()) await betaPage.close();
     server.closeAllConnections();
     await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('home target connected note shows full short URL or domain and last node for long URLs', async ({ popupPage, context }) => {
+  const longPath = '/browse/drinks/soft-drinks/sugar-free/cola-zero-sugar-1-25l-bottle';
+  const server = http.createServer((req, res) => {
+    res.setHeader('Content-Type', 'text/html');
+    const title = req.url === longPath ? 'Long URL Page' : 'Short URL Page';
+    res.end(`<!doctype html><title>${title}</title><body>Target</body>`);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  const shortUrl = `http://127.0.0.1:${port}/short`;
+  const longUrl = `http://127.0.0.1:${port}${longPath}`;
+  let shortPage;
+  let longPage;
+  try {
+    shortPage = await context.newPage();
+    await shortPage.goto(shortUrl);
+    longPage = await context.newPage();
+    await longPage.goto(longUrl);
+
+    const workspace = await openWorkspace(popupPage, context);
+    await workspace.locator('#targetTab').selectOption({ label: 'Short URL Page' });
+    await expect(workspace.getByTestId('ws-home-note-text')).toContainText(`Target connected: Short URL Page (${shortUrl}).`);
+    await expect(workspace.getByTestId('ws-home-note-text')).toHaveAttribute('title', shortUrl);
+
+    await workspace.locator('#targetTab').selectOption({ label: 'Long URL Page' });
+    await expect(workspace.getByTestId('ws-home-note-text')).toContainText(
+      `Target connected: Long URL Page (127.0.0.1:${port}/.../cola-zero-sugar-1-25l-bottle).`
+    );
+    await expect(workspace.getByTestId('ws-home-note-text')).toHaveAttribute('title', longUrl);
+  } finally {
+    if (shortPage && !shortPage.isClosed()) await shortPage.close();
+    if (longPage && !longPage.isClosed()) await longPage.close();
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('version stays in sync across manifests, package.json, and docs pages', async ({ context, extensionId }) => {
+  const root = path.resolve(__dirname, '..');
+  const pkgVer = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+  const chromeVer = JSON.parse(fs.readFileSync(path.join(root, 'src', 'manifest.json'), 'utf8')).version;
+  const firefoxVer = JSON.parse(fs.readFileSync(path.join(root, 'src', 'manifest.firefox.json'), 'utf8')).version;
+  expect(pkgVer).toBe(chromeVer);
+  expect(firefoxVer).toBe(chromeVer);
+
+  for (const doc of ['help.html', 'privacy-policy.html', 'welcome.html']) {
+    const page = await context.newPage();
+    await page.goto(`chrome-extension://${extensionId}/${doc}`);
+    const versions = await page.locator('[data-qakit-version]').allTextContents();
+    expect(versions.length).toBeGreaterThan(0);
+    for (const text of versions) {
+      expect(text).toContain(chromeVer);
+    }
+    await expect(page).toHaveTitle(new RegExp(chromeVer.replace(/\./g, '\\.')));
+    await page.close();
+  }
+});
+
+test('Time & Epoch separates World Clock and Epoch & Timezone into submenu sub-pages', async ({ popupPage, context }) => {
+  const workspace = await openWorkspace(popupPage, context);
+  await workspace.getByTestId('ws-nav-time').click();
+  await expect(workspace.getByTestId('ws-time-submenu')).toBeVisible();
+  const frame = workspace.frameLocator('#workspacePage');
+  await expect(frame.getByTestId('time-workspace-title')).toHaveText('World Clock');
+  await expect(frame.locator('#panel-time .time-subtab-bar')).toBeHidden();
+  await expect(frame.getByTestId('timesub-clock')).toBeVisible();
+  await expect(frame.getByTestId('timesub-timestamp')).toBeHidden();
+
+  await workspace.getByTestId('ws-nav-time-timestamp').click();
+  await expect(workspace).toHaveURL(/#time\/timestamp$/);
+  await expect(frame.getByTestId('time-workspace-title')).toHaveText('Epoch & Timezone');
+  await expect(frame.getByTestId('timesub-timestamp')).toBeVisible();
+  await expect(frame.getByTestId('timesub-clock')).toBeHidden();
+});
+
+test('workspace header icons sit inline beside titles on Console, Time, Audit, and Page Tools', async ({ popupPage, context }) => {
+  const workspace = await openWorkspace(popupPage, context);
+  const routesToCheck = ['#console', '#time', '#audit', '#inspect', '#rules', '#cookies'];
+  for (const hash of routesToCheck) {
+    await workspace.locator(`nav a[href="${hash}"]`).click();
+    const frame = workspace.frameLocator('#workspacePage');
+    const icon = frame.locator('.panel.active .ws-head-icon').first();
+    await expect(icon).toBeVisible();
+    const iconBox = await icon.boundingBox();
+    const titleBox = await frame.locator('.panel.active h1, .panel.active h2').first().boundingBox();
+    expect(iconBox && titleBox).toBeTruthy();
+    expect(iconBox.x).toBeLessThan(titleBox.x);
+    expect(Math.abs((iconBox.y + iconBox.height / 2) - (titleBox.y + titleBox.height / 2))).toBeLessThan(20);
   }
 });

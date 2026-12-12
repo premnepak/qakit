@@ -26,6 +26,11 @@ const frame = document.getElementById('workspacePage');
 const home = document.getElementById('workspaceHome');
 const layout = document.querySelector('.layout');
 const menuButton = document.getElementById('workspaceMenuBtn');
+const workspaceVersion = document.getElementById('workspaceVersion');
+if (workspaceVersion) {
+  const version = chrome.runtime?.getManifest?.()?.version;
+  if (version) workspaceVersion.textContent = `v${version}`;
+}
 const search = document.getElementById('workspaceSearch');
 const searchKbd = document.querySelector('.nav-search-kbd');
 const searchEmpty = document.getElementById('workspaceSearchEmpty');
@@ -33,6 +38,8 @@ const rulesNavLink = document.querySelector('[data-testid="ws-nav-rules"]');
 const rulesSubmenu = document.getElementById('rulesSubmenu');
 const storageNavLink = document.querySelector('[data-testid="ws-nav-storage"]');
 const storageSubmenu = document.getElementById('storageSubmenu');
+const timeNavLink = document.querySelector('[data-testid="ws-nav-time"]');
+const timeSubmenu = document.getElementById('timeSubmenu');
 const RULE_TYPES = [
   'redirect-request', 'replace-string', 'query-param',
   'modify-request-body', 'modify-api-response',
@@ -40,6 +47,7 @@ const RULE_TYPES = [
   'insert-scripts', 'cancel-request', 'delay-request',
 ];
 const STORAGE_TYPES = ['local', 'session'];
+const TIME_TABS = ['clock', 'timestamp'];
 let selectedId = new URLSearchParams(location.search).get('target') || '';
 try {
   chrome.storage?.local?.set({ qakit_analytics_all_tabs: true });
@@ -82,6 +90,16 @@ const CARD_DESCRIPTIONS = {
   analytics: 'Monitor GTM, GA4, and dataLayer events',
   console: 'Capture page logs, warnings, and errors',
   rules: 'Rewrite URLs, headers, responses, and scripts',
+  'rules/redirect-request': 'Reroute matching requests to another URL or environment',
+  'rules/replace-string': 'Rewrite parts of a URL using RE2 regular expressions',
+  'rules/query-param': 'Add, replace, or remove URL query parameters',
+  'rules/modify-request-body': 'Override bodies on matching POST, PUT, or PATCH requests',
+  'rules/modify-api-response': 'Replace responses from matching Fetch and XHR calls',
+  'rules/modify-header': 'Set, append, or remove request and response headers',
+  'rules/user-agent': 'Override User-Agent headers with presets or custom values',
+  'rules/insert-scripts': 'Run custom JS/CSS or load external scripts on pages',
+  'rules/cancel-request': 'Block matching requests before they reach the server',
+  'rules/delay-request': 'Add artificial latency to matching Fetch and XHR calls',
   network: 'Mock Fetch and XMLHttpRequest payloads',
   headers: 'Modify request and response headers',
   cookies: 'Inspect, edit, and create site cookies',
@@ -128,7 +146,9 @@ function createIconSvg(routeKey, size) {
 }
 
 function applyWorkspaceTheme(theme) {
-  document.body.classList.toggle('dark-theme', theme === 'dark');
+  const isDark = theme === 'dark';
+  document.body.classList.toggle('dark-theme', isDark);
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', isDark ? 'dark' : 'light');
 }
 
 chrome.storage?.local?.get('qa_tools_settings', data => {
@@ -150,46 +170,105 @@ document.querySelectorAll('nav a:not(.nav-sublink)').forEach(link => {
   link.prepend(iconWrap);
 });
 
+const HOME_CARD_LABELS = {
+  'rules/modify-request-body': 'Modify Req. Body',
+};
+
+function getNavLinkLabel(link) {
+  const clone = link.cloneNode(true);
+  clone.querySelectorAll('.nav-branch-meta, .nav-chevron').forEach(el => el.remove());
+  return clone.textContent.trim();
+}
+
+function createHomeCard({ href, testId, tone, iconSvg, labelText, description }) {
+  const card = document.createElement('a');
+  card.className = 'home-card';
+  card.href = href;
+  card.dataset.testid = testId;
+  const icon = document.createElement('span');
+  icon.className = 'card-icon';
+  if (tone) icon.dataset.tone = tone;
+  icon.setAttribute('aria-hidden', 'true');
+  icon.appendChild(iconSvg);
+  const copy = document.createElement('span');
+  copy.className = 'card-copy';
+  const label = document.createElement('span');
+  label.className = 'card-label';
+  label.textContent = labelText;
+  copy.appendChild(label);
+  if (description) {
+    const desc = document.createElement('span');
+    desc.className = 'card-desc';
+    desc.setAttribute('aria-hidden', 'true');
+    desc.textContent = description;
+    copy.appendChild(desc);
+  }
+  const arrow = document.createElement('span');
+  arrow.className = 'card-arrow';
+  arrow.setAttribute('aria-hidden', 'true');
+  arrow.textContent = '→';
+  card.append(icon, copy, arrow);
+  return card;
+}
+
+function createHomeCardFromNavLink(link) {
+  const key = (link.getAttribute('href') || '').slice(1);
+  if (link.classList.contains('nav-sublink')) {
+    const subSvg = link.querySelector('svg');
+    const iconSvg = subSvg ? subSvg.cloneNode(true) : createIconSvg('rules', 18);
+    iconSvg.setAttribute('width', '18');
+    iconSvg.setAttribute('height', '18');
+    return createHomeCard({
+      href: link.getAttribute('href'),
+      testId: 'ws-home-card-' + key.replace('/', '-'),
+      tone: link.dataset.tone,
+      iconSvg,
+      labelText: HOME_CARD_LABELS[key] || getNavLinkLabel(link),
+      description: CARD_DESCRIPTIONS[key],
+    });
+  }
+  return createHomeCard({
+    href: link.getAttribute('href'),
+    testId: 'ws-home-card-' + key,
+    tone: ICON_TONES[key],
+    iconSvg: createIconSvg(key, 18),
+    labelText: getNavLinkLabel(link),
+    description: CARD_DESCRIPTIONS[key],
+  });
+}
+
+function appendHomeSection(sectionTitle, navLinks) {
+  if (!navLinks.length) return;
+  const heading = document.createElement('h2');
+  heading.className = 'home-section';
+  heading.textContent = sectionTitle;
+  const links = document.createElement('div');
+  links.className = 'home-links';
+  navLinks.forEach(link => links.appendChild(createHomeCardFromNavLink(link)));
+  homeDirectory.append(heading, links);
+}
+
+const homeDirectory = document.getElementById('homeDirectory');
 document.querySelectorAll('nav .nav-group').forEach(group => {
   const title = group.querySelector('h2');
   if (!title) return;
-  const heading = document.createElement('h2');
-  heading.className = 'home-section';
-  heading.textContent = title.textContent;
-  const links = document.createElement('div');
-  links.className = 'home-links';
-  group.querySelectorAll(':scope > a, :scope > .nav-branch > a').forEach(link => {
-    const key = (link.getAttribute('href') || '').slice(1);
-    const card = document.createElement('a');
-    card.className = 'home-card';
-    card.href = link.getAttribute('href');
-    card.dataset.testid = 'ws-home-card-' + key;
-    const icon = document.createElement('span');
-    icon.className = 'card-icon';
-    if (ICON_TONES[key]) icon.dataset.tone = ICON_TONES[key];
-    icon.setAttribute('aria-hidden', 'true');
-    icon.appendChild(createIconSvg(key, 18));
-    const copy = document.createElement('span');
-    copy.className = 'card-copy';
-    const label = document.createElement('span');
-    label.className = 'card-label';
-    label.textContent = link.textContent;
-    copy.appendChild(label);
-    if (CARD_DESCRIPTIONS[key]) {
-      const desc = document.createElement('span');
-      desc.className = 'card-desc';
-      desc.setAttribute('aria-hidden', 'true');
-      desc.textContent = CARD_DESCRIPTIONS[key];
-      copy.appendChild(desc);
-    }
-    const arrow = document.createElement('span');
-    arrow.className = 'card-arrow';
-    arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = '→';
-    card.append(icon, copy, arrow);
-    links.appendChild(card);
-  });
-  document.getElementById('homeDirectory').append(heading, links);
+  const groupRulesSubmenu = group.querySelector('#rulesSubmenu');
+  if (groupRulesSubmenu) {
+    const networkLinks = [
+      ...groupRulesSubmenu.querySelectorAll('.nav-sublink'),
+      ...['#network', '#headers'].map(href => group.querySelector(`a[href="${href}"]`)).filter(Boolean),
+    ];
+    const sessionLinks = ['#cookies', '#storage', '#geolocation', '#environment']
+      .map(href => group.querySelector(`a[href="${href}"]`))
+      .filter(Boolean);
+    appendHomeSection('Network Rules', networkLinks);
+    appendHomeSection('Cookie & Session', sessionLinks);
+    return;
+  }
+  appendHomeSection(
+    title.textContent,
+    [...group.querySelectorAll(':scope > a, :scope > .nav-branch > a')],
+  );
 });
 
 function setMenuOpen(open) {
@@ -232,6 +311,10 @@ function isStorageRouteName(name) {
   return name === 'storage' || (name.startsWith('storage/') && STORAGE_TYPES.includes(name.slice('storage/'.length)));
 }
 
+function isTimeRouteName(name) {
+  return name === 'time' || (name.startsWith('time/') && TIME_TABS.includes(name.slice('time/'.length)));
+}
+
 function setSubmenuOpen(parentLink, submenu, open) {
   if (!submenu || !parentLink) return;
   submenu.hidden = !open;
@@ -245,6 +328,10 @@ function setRulesSubmenuOpen(open) {
 
 function setStorageSubmenuOpen(open) {
   setSubmenuOpen(storageNavLink, storageSubmenu, open);
+}
+
+function setTimeSubmenuOpen(open) {
+  setSubmenuOpen(timeNavLink, timeSubmenu, open);
 }
 
 function syncSubmenuSelection(submenu, dataKey, selectedValue) {
@@ -265,6 +352,10 @@ function syncStorageSubmenuSelection(storageType) {
   syncSubmenuSelection(storageSubmenu, 'workspaceStorageType', storageType);
 }
 
+function syncTimeSubmenuSelection(timeTab) {
+  syncSubmenuSelection(timeSubmenu, 'workspaceTimeTab', timeTab);
+}
+
 function bindBranchToggle(parentLink, submenu, setOpenFn, isRouteActiveFn) {
   parentLink?.addEventListener('click', event => {
     if (!submenu) return;
@@ -278,6 +369,7 @@ function bindBranchToggle(parentLink, submenu, setOpenFn, isRouteActiveFn) {
 
 bindBranchToggle(rulesNavLink, rulesSubmenu, setRulesSubmenuOpen, isRulesRouteName);
 bindBranchToggle(storageNavLink, storageSubmenu, setStorageSubmenuOpen, isStorageRouteName);
+bindBranchToggle(timeNavLink, timeSubmenu, setTimeSubmenuOpen, isTimeRouteName);
 
 function applySearchFilter() {
   const query = search.value.trim().toLowerCase();
@@ -338,6 +430,7 @@ search.addEventListener('keydown', event => {
 function routeUsesTarget() {
   const name = location.hash.slice(1);
   if (isStorageRouteName(name)) return true;
+  if (isTimeRouteName(name)) return false;
   return Array.isArray(routes[name]) && name !== 'rules' && name !== 'time';
 }
 
@@ -345,13 +438,17 @@ function showRoute() {
   const name = location.hash.slice(1) || 'home';
   const isRules = isRulesRouteName(name);
   const isStorage = isStorageRouteName(name);
+  const isTime = isTimeRouteName(name);
   const ruleType = isRules
     ? (name.startsWith('rules/') ? name.slice('rules/'.length) : 'redirect-request')
     : null;
   const storageType = isStorage
     ? (name.startsWith('storage/') ? name.slice('storage/'.length) : 'local')
     : null;
-  const route = isRules ? routes.rules : isStorage ? routes.storage : routes[name];
+  const timeTab = isTime
+    ? (name.startsWith('time/') ? name.slice('time/'.length) : 'clock')
+    : null;
+  const route = isRules ? routes.rules : isStorage ? routes.storage : isTime ? routes.time : routes[name];
   if (name !== 'home' && !route) {
     status.textContent = 'Unknown workspace page.';
     return;
@@ -361,15 +458,19 @@ function showRoute() {
       ? link === rulesNavLink
       : isStorage
         ? link === storageNavLink
-        : link.hash === '#' + name;
+        : isTime
+          ? link === timeNavLink
+          : link.hash === '#' + name;
     link.classList.toggle('active', active);
-    if (active && !isRules && !isStorage) link.setAttribute('aria-current', 'page');
+    if (active && !isRules && !isStorage && !isTime) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
   setRulesSubmenuOpen(isRules);
   setStorageSubmenuOpen(isStorage);
+  setTimeSubmenuOpen(isTime);
   syncRulesSubmenuSelection(ruleType);
   syncStorageSubmenuSelection(storageType);
+  syncTimeSubmenuSelection(timeTab);
   home.hidden = name !== 'home';
   frame.hidden = name === 'home';
   if (name === 'home') return;
@@ -377,15 +478,17 @@ function showRoute() {
     const params = new URLSearchParams({ workspace: 'panel', panel: route[0], target: selectedId });
     if (route[1]) params.set('sub', route[1]);
     if (storageType) params.set('sub', storageType);
+    if (timeTab) params.set('sub', timeTab);
     if (ruleType) params.set('ruleType', ruleType);
     frame.src = 'popup.html?' + params;
   } else {
     const sub = new URLSearchParams(location.search).get('sub');
     frame.src = route + (name === 'encode' && ['jwt', 'url', 'base64'].includes(sub) ? '#' + sub : '');
   }
-  const activeSublink = (isRules || isStorage) ? document.querySelector('.nav-sublink.active') : null;
+  const activeSublink = (isRules || isStorage || isTime) ? document.querySelector('.nav-sublink.active') : null;
+  const branchLabel = isRules ? 'Network Rules' : isStorage ? 'Storage' : 'Time & Epoch';
   frame.title = activeSublink
-    ? `${isRules ? 'Network Rules' : 'Storage'} — ${activeSublink.textContent.trim()}`
+    ? `${branchLabel} — ${activeSublink.textContent.trim()}`
     : document.querySelector('nav a.active').textContent;
 }
 
@@ -419,9 +522,28 @@ homeTargetBtn?.addEventListener('click', () => {
   setTimeout(() => targetPicker.classList.remove('pulse'), 900);
 });
 
+function formatTargetUrl(rawUrl, maxLength = 60) {
+  if (!rawUrl) return '';
+  if (rawUrl.length <= maxLength) return rawUrl;
+  try {
+    const parsed = new URL(rawUrl);
+    const segments = parsed.pathname.split('/').filter(Boolean);
+    if (!segments.length) return parsed.host;
+    const lastNode = segments[segments.length - 1];
+    return segments.length > 1
+      ? `${parsed.host}/.../${lastNode}`
+      : `${parsed.host}/${lastNode}`;
+  } catch (_) {
+    return `${rawUrl.slice(0, maxLength - 3)}...`;
+  }
+}
+
 function updateTargetUi() {
   const connected = Boolean(selectedId);
-  const label = target.selectedOptions?.[0]?.textContent || '';
+  const selectedOption = target.selectedOptions?.[0];
+  const label = selectedOption?.textContent || '';
+  const tabUrl = selectedOption?.dataset?.url || '';
+  const formattedUrl = formatTargetUrl(tabUrl);
   targetPicker?.classList.toggle('connected', connected);
   homeNote?.classList.toggle('connected', connected);
   homeTargetCard?.classList.toggle('connected', connected);
@@ -429,13 +551,15 @@ function updateTargetUi() {
   if (homeTargetBtn) homeTargetBtn.textContent = connected ? 'Switch' : 'Select';
   if (homeTargetName) {
     homeTargetName.textContent = connected ? label : 'Select a web tab';
-    homeTargetName.title = connected ? label : '';
+    homeTargetName.title = connected ? (tabUrl ? `${label} (${tabUrl})` : label) : '';
   }
   status.textContent = connected ? '' : 'Select a web tab for page-specific tools.';
   if (homeNoteText) {
+    const targetSummary = formattedUrl && formattedUrl !== label ? `${label} (${formattedUrl})` : label;
     homeNoteText.textContent = connected
-      ? `Target connected: ${label}. Interactive tools and screenshots bring that page to the foreground.`
+      ? `Target connected: ${targetSummary}. Interactive tools and screenshots bring that page to the foreground.`
       : 'Select a target page above for page-specific tools. Interactive tools and screenshots bring that page to the foreground. Switching tools, or changing the target in a page-specific tool, clears unsaved input.';
+    homeNoteText.title = connected && tabUrl ? tabUrl : '';
   }
 }
 
@@ -445,7 +569,11 @@ async function refreshTargets() {
     const tabs = await chrome.tabs.query({});
     const webTabs = tabs.filter(tab => tab.id && /^https?:/.test(tab.url || ''));
     target.replaceChildren(new Option('Select a web tab', ''));
-    webTabs.forEach(tab => target.add(new Option(tab.title || tab.url, String(tab.id))));
+    webTabs.forEach(tab => {
+      const option = new Option(tab.title || tab.url, String(tab.id));
+      option.dataset.url = tab.url || '';
+      target.add(option);
+    });
     if (!webTabs.some(tab => String(tab.id) === selectedId)) selectedId = '';
     target.value = selectedId;
     updateTargetUi();

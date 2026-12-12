@@ -38,7 +38,6 @@
   }
 
   button, input, select, textarea { font: inherit; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* ── Header ─────────────────────────────────────────────────────────────── */
   header {
@@ -47,9 +46,13 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 12px;
-    padding: 10px 24px;
+    max-width: 1280px;
+    width: calc(100% - 48px);
+    margin: 14px auto 0;
+    padding: 10px 14px;
     background: var(--surface);
-    border-bottom: 1px solid var(--border);
+    border: 1px solid var(--border);
+    border-radius: 10px;
     flex-shrink: 0;
   }
 
@@ -124,13 +127,9 @@
   }
 
   .util-subtab.active {
-    color: #fff;
+    color: var(--accent-fg);
     background: var(--accent);
     box-shadow: 0 1px 3px rgba(11, 135, 99, 0.25);
-  }
-
-  body.dark-theme .util-subtab.active {
-    color: #0b1315;
   }
 
   .ed-header-actions {
@@ -365,7 +364,7 @@
 
   .ed-select {
     padding: 5px 10px;
-    border-radius: 7px;
+    border-radius: var(--btn-radius, 7px);
     border: 1px solid var(--border);
     background: var(--card);
     color: var(--text);
@@ -406,7 +405,7 @@
   .btn-accent, .btn-ghost, .btn-sm {
     min-height: 31px;
     padding: 5px 12px;
-    border-radius: 7px;
+    border-radius: var(--btn-radius, 7px);
     cursor: pointer;
     font-size: 12.5px;
     font-weight: 600;
@@ -423,9 +422,9 @@
   }
 
   .btn-ghost {
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    color: var(--text-soft);
+    border: 1px solid var(--btn-secondary-border);
+    background: var(--btn-secondary);
+    color: var(--btn-secondary-text);
     box-shadow: 0 1px 2px rgba(17, 42, 48, 0.04);
   }
 
@@ -439,12 +438,8 @@
   .btn-accent {
     border: 1px solid var(--accent);
     background: var(--accent);
-    color: #fff;
+    color: var(--accent-fg);
     box-shadow: 0 1px 2px rgba(11, 135, 99, 0.22);
-  }
-
-  body.dark-theme .btn-accent {
-    color: #0b1315;
   }
 
   .btn-accent:hover {
@@ -771,7 +766,7 @@
   pre { margin: 0; }
 
   @media (max-width: 980px) {
-    header { padding: 10px 16px; }
+    header { width: calc(100% - 32px); margin: 12px auto 0; padding: 10px 14px; }
     .util-sub { padding: 14px 16px 20px; }
     .ed-split { grid-template-columns: minmax(0, 1fr); }
     .io-textarea { min-height: 150px; }
@@ -781,7 +776,7 @@
 <body id="encoder-decoder">
 <header data-testid="ed-header">
   <div class="ed-brand">
-    <div class="ed-brand-badge" aria-hidden="true">{%}</div>
+    <div class="ed-brand-badge" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14v10H5z"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg></div>
     <div class="ed-brand-copy">
       <strong>Encoder / Decoder</strong>
       <span class="ed-privacy-pill" title="All transformations run locally in your browser">Local · Offline</span>
