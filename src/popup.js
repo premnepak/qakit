@@ -643,9 +643,10 @@ function renderConsoleErrors() {
   list.replaceChildren();
 
   // Update header label with configured paths
-  const paths = (typeof getSettings === 'function') ? (getSettings().consolePaths || '/scripts/,/blocks/') : '/scripts/,/blocks/';
+  const paths = (typeof getSettings === 'function') ? (getSettings().consolePaths ?? '/scripts/,/blocks/') : '/scripts/,/blocks/';
+  const displayPaths = paths || 'All paths';
   const labelEl = document.getElementById('consolePathsLabel');
-  if (labelEl) labelEl.textContent = paths;
+  if (labelEl) labelEl.textContent = displayPaths;
 
   const errors = allEvents.filter(e => e.category === 'console_error');
   const searchQuery = (document.getElementById('consoleSearch')?.value || '').trim().toLowerCase();
@@ -676,7 +677,7 @@ function renderConsoleErrors() {
     list.innerHTML =
       '<div class="empty">' +
         '<div class="empty-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></div>' +
-        '<div class="empty-text">No console errors from configured paths yet<br><span class="empty-sub">' + escapeHtml(paths) + '</span></div>' +
+        '<div class="empty-text">No console errors from configured paths yet<br><span class="empty-sub">' + escapeHtml(displayPaths) + '</span></div>' +
       '</div>';
     return;
   }

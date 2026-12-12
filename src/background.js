@@ -1750,6 +1750,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
+  if (msg.action === 'UPDATE_CONSOLE_PATHS') {
+    (async () => {
+      const tabId = msg.tabId || sender.tab?.id;
+      if (!tabId) { sendResponse({ ok: false }); return; }
+      await injectConsoleShim(tabId);
+      sendResponse({ ok: true });
+    })().catch(e => sendResponse({ ok: false, error: e.message }));
+    return true;
+  }
+
   // Header modifier rules — apply via declarativeNetRequest dynamic rules
   if (msg.action === 'APPLY_HEADER_RULES') {
     (async () => {
@@ -3029,7 +3039,7 @@ async function injectConsoleShim(tabId) {
   try {
     // Read configured paths from settings
     const stored = await chrome.storage.local.get('qa_tools_settings');
-    const rawPaths = stored.qa_tools_settings?.consolePaths || '/scripts/,/blocks/';
+    const rawPaths = stored.qa_tools_settings?.consolePaths ?? '/scripts/,/blocks/';
     const paths = rawPaths.split(',').map(s => s.trim()).filter(Boolean);
 
     // First: set the paths in MAIN world

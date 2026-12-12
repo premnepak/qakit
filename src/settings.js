@@ -128,7 +128,7 @@ function renderSettingsPanel() {
   document.getElementById('settingLsKeys').value          = s.lsKeys || '';
   document.getElementById('settingSsKeys').value          = s.ssKeys || '';
   document.getElementById('settingCookieFilter').value    = s.cookieFilter || '';
-  document.getElementById('settingConsolePaths').value    = s.consolePaths || DEFAULT_SETTINGS.consolePaths;
+  document.getElementById('settingConsolePaths').value    = s.consolePaths ?? DEFAULT_SETTINGS.consolePaths;
   const lo = document.getElementById('settingLocatorOutput');
   if (lo) lo.value = s.locatorOutput || DEFAULT_SETTINGS.locatorOutput;
 
@@ -193,17 +193,19 @@ async function handleSaveSettings() {
   applySettingsToUI();
   showLsToast('Settings saved ✓');
 
-  // Re-inject analytics interceptor on current tab so the new providers list
-  // takes effect for subsequent events (display-time filter catches the rest).
+  // Re-inject analytics interceptor and update console paths on current tab
+  // so the new settings take effect immediately for subsequent events.
   try {
     const tab = await window.qakitGetTargetTab();
     if (tab?.id) {
       chrome.runtime.sendMessage({ action: 'REINJECT_ANALYTICS', tabId: tab.id }).catch(() => {});
+      chrome.runtime.sendMessage({ action: 'UPDATE_CONSOLE_PATHS', tabId: tab.id }).catch(() => {});
     }
   } catch(_) {}
 
-  // Also re-render Analytics panel if it exists so filter applies immediately
+  // Also re-render Analytics and Console panels if they exist so filters apply immediately
   if (typeof renderDDL === 'function') renderDDL();
+  if (typeof renderConsoleErrors === 'function') renderConsoleErrors();
 
   // S-4 Auto-return to previous tab after save — also update tab bar active state
   setTimeout(() => {

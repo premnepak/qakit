@@ -72,6 +72,31 @@ test('theme toggle switches body back to light', async ({ popup, popupPage }) =>
   await expect(popup.body).not.toHaveClass(/dark/);
 });
 
+test('Console Error Paths setting persists custom and empty values after save', async ({ popup, popupPage }) => {
+  await popup.settingsBtn.click();
+  const input = popupPage.getByTestId('setting-console-paths');
+  const saveBtn = popupPage.getByTestId('setting-save-btn');
+
+  // 1. Custom value persists across reload and updates Console panel label
+  await input.fill('/custom/,/app/');
+  await saveBtn.click();
+  await popupPage.reload({ waitUntil: 'domcontentloaded' });
+  await popup.settingsBtn.click();
+  await expect(input).toHaveValue('/custom/,/app/');
+  await popupPage.evaluate(() => window.switchToTab('console'));
+  await expect(popupPage.getByTestId('console-paths-label')).toHaveText('/custom/,/app/');
+
+  // 2. Empty value persists across reload (does not revert to /scripts/,/blocks/)
+  await popup.settingsBtn.click();
+  await input.fill('');
+  await saveBtn.click();
+  await popupPage.reload({ waitUntil: 'domcontentloaded' });
+  await popup.settingsBtn.click();
+  await expect(input).toHaveValue('');
+  await popupPage.evaluate(() => window.switchToTab('console'));
+  await expect(popupPage.getByTestId('console-paths-label')).toHaveText('All paths');
+});
+
 // ─── JSON Diff & Text Compare open in new tab ────────────────────────────────
 
 test('JSON Viewer tile launches json-diff-tool.html in a new tab', async ({ popup, popupPage, context }) => {
