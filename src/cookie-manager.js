@@ -440,7 +440,7 @@ window.initCookieManager = function() {
       if (tab?.url) {
         try {
           const host = new URL(tab.url).hostname.toLowerCase();
-          if (host !== cookieDomain && !host.endsWith('.' + cookieDomain)) return;
+          if (host !== cookieDomain && !host.endsWith('.' + cookieDomain) && !cookieDomain.endsWith('.' + host)) return;
         } catch (_) {}
       }
     }

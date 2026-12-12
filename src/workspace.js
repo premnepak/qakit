@@ -407,7 +407,9 @@ function applySearchFilter() {
       } else {
         const openByRoute = submenu === rulesSubmenu
           ? isRulesRouteName(activeRouteName)
-          : isStorageRouteName(activeRouteName);
+          : submenu === timeSubmenu
+            ? isTimeRouteName(activeRouteName)
+            : isStorageRouteName(activeRouteName);
         setSubmenuOpen(parentLink, submenu, openByRoute);
       }
       if (branchVisible) groupMatches += (parentMatches ? 1 : 0) + subMatches;

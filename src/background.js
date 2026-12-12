@@ -1262,7 +1262,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
               return ok;
             } catch (_) { return false; }
           };
-          navigator.clipboard.writeText(selector).then(() => {
+          Promise.resolve().then(() => navigator.clipboard.writeText(selector)).then(() => {
             showToast('⎘ ' + (selector.length > 60 ? selector.slice(0, 60) + '…' : selector));
           }).catch(() => {
             if (fallbackCopy(selector)) showToast('⎘ ' + (selector.length > 60 ? selector.slice(0, 60) + '…' : selector));
@@ -1347,7 +1347,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
               return ok;
             } catch (_) { return false; }
           };
-          navigator.clipboard.writeText(xpath).then(() => {
+          Promise.resolve().then(() => navigator.clipboard.writeText(xpath)).then(() => {
             showToast('⎘ ' + (xpath.length > 60 ? xpath.slice(0, 60) + '…' : xpath));
           }).catch(() => {
             if (fallbackCopy(xpath)) showToast('⎘ ' + (xpath.length > 60 ? xpath.slice(0, 60) + '…' : xpath));
@@ -1521,7 +1521,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
             } catch (_) { return false; }
           };
           const okMsg = label + '  →  ' + (copy.length > 80 ? copy.slice(0, 80) + '…' : copy);
-          navigator.clipboard.writeText(copy).then(() => {
+          Promise.resolve().then(() => navigator.clipboard.writeText(copy)).then(() => {
             showToast(okMsg);
           }).catch(() => {
             if (fallbackCopy(copy)) showToast(okMsg);
@@ -1562,7 +1562,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
           const bytes = new Blob([el.outerHTML]).size;
           const human = bytes < 1024 ? bytes + 'B' : (bytes / 1024).toFixed(1) + 'KB';
           const okMsg = '⎘ ' + (el.tagName.toLowerCase()) + ' outer HTML (' + human + ')';
-          navigator.clipboard.writeText(el.outerHTML).then(() => {
+          Promise.resolve().then(() => navigator.clipboard.writeText(el.outerHTML)).then(() => {
             showToast(okMsg);
           }).catch(() => {
             if (fallbackCopy(el.outerHTML)) showToast(okMsg);
@@ -1617,7 +1617,14 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       try {
         const url = new URL(tab.url);
         const domain = url.hostname;
-        const cookies = await chrome.cookies.getAll({ url: tab.url });
+        const host = domain.toLowerCase();
+        const allCookies = await chrome.cookies.getAll(
+          tab.cookieStoreId ? { storeId: tab.cookieStoreId } : {}
+        );
+        const cookies = allCookies.filter(c => {
+          const cookieDomain = (c.domain || '').replace(/^\./, '').toLowerCase();
+          return cookieDomain && (host === cookieDomain || host.endsWith('.' + cookieDomain));
+        });
         let removed = 0;
         for (const c of cookies) {
           try {

@@ -7,7 +7,7 @@
 <title>QAKit v2.0.0 — Privacy Policy</title>
 <link rel="stylesheet" href="tokens.css">
 <style>
-  :root {
+  body {
     --p-bg: var(--bg);
     --p-surface: var(--surface);
     --p-card: var(--card);
@@ -389,7 +389,15 @@
     }
 
     thead {
-      display: none;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
     }
 
     tbody tr {
@@ -415,6 +423,12 @@
       font-size: 0.875rem;
       margin-block-end: 0.25rem;
       white-space: normal;
+    }
+
+    tbody td:not(:first-child)[data-label]::before {
+      content: attr(data-label) ": ";
+      font-weight: 700;
+      color: var(--p-text);
     }
   }
 
@@ -591,17 +605,17 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td>Element Inspector / Spacing</td><td>DOM elements, computed CSS, test attributes</td><td>To display element info on hover</td></tr>
-          <tr><td>Page Audit</td><td>Page HTML, links, images, CSS, performance metrics</td><td>To run quality checks (broken links, a11y, perf)</td></tr>
-          <tr><td>Analytics</td><td><code>dataLayer</code>, <code>adobeDataLayer</code>, <code>gtag</code>, Adobe, Tealium, Segment events</td><td>To display analytics events fired by the page</td></tr>
-          <tr><td>Network Mock</td><td>Outgoing HTTP requests on the active tab</td><td>To match request URLs against your mock rules</td></tr>
-          <tr><td>Headers Modifier</td><td>HTTP request and response headers</td><td>To inject / modify headers per your rules</td></tr>
-          <tr><td>Cookie Manager</td><td>Cookies for the current domain</td><td>To list, edit, and delete cookies</td></tr>
-          <tr><td>Local Storage</td><td><code>localStorage</code> keys for the current origin</td><td>To browse, edit, delete keys</td></tr>
-          <tr><td>Console Errors</td><td>JavaScript errors from page scripts</td><td>To display errors in the QAKit console panel</td></tr>
-          <tr><td>Screenshots</td><td>Visible page area or full-page rendered content</td><td>To produce the screenshot you requested</td></tr>
-          <tr><td>Geolocation Override</td><td>None (only writes a custom location)</td><td>To override the geolocation API for testing</td></tr>
-          <tr><td>Page Metadata</td><td>HTML <code>&lt;meta&gt;</code>, Open Graph, JSON-LD tags</td><td>To extract and display SEO metadata</td></tr>
+          <tr><td data-label="Feature">Element Inspector / Spacing</td><td data-label="Data accessed">DOM elements, computed CSS, test attributes</td><td data-label="Why">To display element info on hover</td></tr>
+          <tr><td data-label="Feature">Page Audit</td><td data-label="Data accessed">Page HTML, links, images, CSS, performance metrics</td><td data-label="Why">To run quality checks (broken links, a11y, perf)</td></tr>
+          <tr><td data-label="Feature">Analytics</td><td data-label="Data accessed"><code>dataLayer</code>, <code>adobeDataLayer</code>, <code>gtag</code>, Adobe, Tealium, Segment events</td><td data-label="Why">To display analytics events fired by the page</td></tr>
+          <tr><td data-label="Feature">Network Mock</td><td data-label="Data accessed">Outgoing HTTP requests on the active tab</td><td data-label="Why">To match request URLs against your mock rules</td></tr>
+          <tr><td data-label="Feature">Headers Modifier</td><td data-label="Data accessed">HTTP request and response headers</td><td data-label="Why">To inject / modify headers per your rules</td></tr>
+          <tr><td data-label="Feature">Cookie Manager</td><td data-label="Data accessed">Cookies for the current domain</td><td data-label="Why">To list, edit, and delete cookies</td></tr>
+          <tr><td data-label="Feature">Local Storage</td><td data-label="Data accessed"><code>localStorage</code> keys for the current origin</td><td data-label="Why">To browse, edit, delete keys</td></tr>
+          <tr><td data-label="Feature">Console Errors</td><td data-label="Data accessed">JavaScript errors from page scripts</td><td data-label="Why">To display errors in the QAKit console panel</td></tr>
+          <tr><td data-label="Feature">Screenshots</td><td data-label="Data accessed">Visible page area or full-page rendered content</td><td data-label="Why">To produce the screenshot you requested</td></tr>
+          <tr><td data-label="Feature">Geolocation Override</td><td data-label="Data accessed">None (only writes a custom location)</td><td data-label="Why">To override the geolocation API for testing</td></tr>
+          <tr><td data-label="Feature">Page Metadata</td><td data-label="Data accessed">HTML <code>&lt;meta&gt;</code>, Open Graph, JSON-LD tags</td><td data-label="Why">To extract and display SEO metadata</td></tr>
         </tbody>
       </table>
     </div>
@@ -667,17 +681,17 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>activeTab</code></td><td>Reading content of the currently active tab when you open the popup</td></tr>
-          <tr><td><code>scripting</code></td><td>Injecting inspection / capture scripts into the active tab</td></tr>
-          <tr><td><code>userScripts</code> (optional)</td><td>Running user-configured Insert Scripts rules on matching pages, including loading explicitly chosen JavaScript/CSS source URLs</td></tr>
-          <tr><td><code>storage</code></td><td>Saving your settings and rules to <code>chrome.storage.local</code></td></tr>
-          <tr><td><code>tabs</code></td><td>Identifying the active tab and capturing its visible area for screenshots</td></tr>
-          <tr><td><code>cookies</code></td><td>Listing / editing / deleting cookies via Cookie Manager</td></tr>
-          <tr><td><code>debugger</code></td><td>Element / spacing inspection requires DevTools-level access for some metrics</td></tr>
-          <tr><td><code>declarativeNetRequest</code> / <code>declarativeNetRequestWithHostAccess</code></td><td>Implementing Network Mock and Headers Modifier rules</td></tr>
-          <tr><td><code>windows</code></td><td>Opening JSON Viewer / Text Compare / Help in new browser tabs</td></tr>
-          <tr><td><code>contextMenus</code></td><td>Adding QAKit shortcuts to the right-click menu</td></tr>
-          <tr><td><code>&lt;all_urls&gt;</code> host permission</td><td>So the above features work on whichever site you are testing — you control which sites in Settings &rarr; Allowed Domains</td></tr>
+          <tr><td data-label="Permission"><code>activeTab</code></td><td data-label="Used for">Reading content of the currently active tab when you open the popup</td></tr>
+          <tr><td data-label="Permission"><code>scripting</code></td><td data-label="Used for">Injecting inspection / capture scripts into the active tab</td></tr>
+          <tr><td data-label="Permission"><code>userScripts</code> (optional)</td><td data-label="Used for">Running user-configured Insert Scripts rules on matching pages, including loading explicitly chosen JavaScript/CSS source URLs</td></tr>
+          <tr><td data-label="Permission"><code>storage</code></td><td data-label="Used for">Saving your settings and rules to <code>chrome.storage.local</code></td></tr>
+          <tr><td data-label="Permission"><code>tabs</code></td><td data-label="Used for">Identifying the active tab and capturing its visible area for screenshots</td></tr>
+          <tr><td data-label="Permission"><code>cookies</code></td><td data-label="Used for">Listing / editing / deleting cookies via Cookie Manager</td></tr>
+          <tr><td data-label="Permission"><code>debugger</code></td><td data-label="Used for">Element / spacing inspection requires DevTools-level access for some metrics</td></tr>
+          <tr><td data-label="Permission"><code>declarativeNetRequest</code> / <code>declarativeNetRequestWithHostAccess</code></td><td data-label="Used for">Implementing Network Mock and Headers Modifier rules</td></tr>
+          <tr><td data-label="Permission"><code>windows</code></td><td data-label="Used for">Opening JSON Viewer / Text Compare / Help in new browser tabs</td></tr>
+          <tr><td data-label="Permission"><code>contextMenus</code></td><td data-label="Used for">Adding QAKit shortcuts to the right-click menu</td></tr>
+          <tr><td data-label="Permission"><code>&lt;all_urls&gt;</code> host permission</td><td data-label="Used for">So the above features work on whichever site you are testing — you control which sites in Settings &rarr; Allowed Domains</td></tr>
         </tbody>
       </table>
     </div>

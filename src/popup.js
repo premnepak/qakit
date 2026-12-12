@@ -1195,6 +1195,7 @@ async function openWorkspace(route, sub) {
 document.getElementById('openWorkspaceBtn')?.addEventListener('click', () => openWorkspace());
 document.getElementById('homeWorkspaceBanner')?.addEventListener('click', () => openWorkspace());
 document.getElementById('rulesOpenWindowBtn')?.addEventListener('click', async () => {
+  let targetRoute = 'rules';
   try {
     const type = document.getElementById('rulesQuickType')?.value || 'redirect-request';
     const draft = { type };
@@ -1220,9 +1221,12 @@ document.getElementById('rulesOpenWindowBtn')?.addEventListener('click', async (
     }
     if (draft.urlPattern || draft.redirectUrl || draft.header) {
       await chrome.storage.session?.set?.({ qakitWorkspaceRuleDraft: draft });
+      if (['cancel-request', 'modify-header'].includes(type)) {
+        targetRoute = 'rules/' + type;
+      }
     }
   } catch {}
-  openWorkspace('rules');
+  openWorkspace(targetRoute);
 });
 document.getElementById('openUtilsTabBtn')?.addEventListener('click', () => {
   const sub = document.querySelector('.util-subtab.active')?.dataset.sub || 'jwt';
@@ -2987,8 +2991,10 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
 
   const patternFieldEl = fields.querySelector('#workspaceRule_urlPattern');
   const matchFieldEl = fields.querySelector('#workspaceRule_matchType');
+  let regexValidationSeq = 0;
   const validateRegexPattern = async () => {
     if (!patternFieldEl) return;
+    const seq = ++regexValidationSeq;
     const mode = definition.matchType || matchFieldEl?.value || 'wildcard';
     const val = patternFieldEl.value.trim();
     if (mode !== 'regex' || !val) {
@@ -3004,12 +3010,16 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
     if (chrome.declarativeNetRequest?.isRegexSupported) {
       try {
         const re2Check = await chrome.declarativeNetRequest.isRegexSupported({ regex: val, isCaseSensitive: true });
+        if (seq !== regexValidationSeq) return;
+        const currentMode = definition.matchType || matchFieldEl?.value || 'wildcard';
+        if (currentMode !== 'regex' || patternFieldEl.value.trim() !== val) return;
         if (re2Check && !re2Check.isSupported) {
           syncFieldValidity(patternFieldEl, 'Not RE2-compatible: ' + (re2Check.reason || 'unsupported syntax'));
           return;
         }
       } catch {}
     }
+    if (seq !== regexValidationSeq) return;
     syncFieldValidity(patternFieldEl, '');
   };
   patternFieldEl?.addEventListener('input', validateRegexPattern);

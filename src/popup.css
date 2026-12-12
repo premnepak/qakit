@@ -1,4 +1,4 @@
-﻿
+
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
@@ -1342,7 +1342,13 @@
     backdrop-filter: none;
     z-index: auto;
     padding: 8px 8px 0;
-    flex-shrink: 0;
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    align-items: stretch;
+    justify-content: flex-start;
   }
   #netModalOverlay .net-modal,
   #hdrModal .net-modal {
@@ -5688,6 +5694,9 @@
     border: 1px solid var(--border);
     border-radius: 9px;
     background: var(--surface);
+  }
+  body:not(.workspace-panel) #netModalOverlay .net-textarea {
+    max-height: 220px;
   }
   body:not(.workspace-panel) #netRuleList {
     border: 1px solid var(--border);
