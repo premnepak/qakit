@@ -115,3 +115,39 @@ test('Base64 encode produces encoded output', async ({ popup, popupPage }) => {
   const output = await popup.b64Output.inputValue();
   expect(output).toBe(Buffer.from('qakit').toString('base64'));
 });
+
+// ─── Network Rules home tile & hover sub-tiles ──────────────────────────────
+
+test('Network Rules is the first tile in DATA & NETWORK and shows sub-tiles on hover', async ({ popup, popupPage }) => {
+  const dataNetSection = popupPage.locator('.home-section', { hasText: 'DATA & NETWORK' });
+  const firstTile = dataNetSection.locator('.home-tile').first();
+  await expect(firstTile).toHaveAttribute('data-testid', 'home-tile-rules');
+  await expect(firstTile.locator('.home-tile-name')).toHaveText('Network Rules');
+  await expect(popupPage.getByTestId('home-tile-net-legacy')).toHaveText('Legacy');
+  await expect(popupPage.getByTestId('home-tile-headers-legacy')).toHaveText('Legacy');
+
+  const popover = popupPage.getByTestId('home-rules-sub-popover');
+  await expect(popover).not.toBeVisible();
+
+  await firstTile.hover();
+  await expect(popover).toBeVisible();
+  await expect(popupPage.getByTestId('home-subtile-redirect')).toBeVisible();
+  await expect(popupPage.getByTestId('home-subtile-headers')).toBeVisible();
+  await expect(popupPage.getByTestId('home-subtile-block')).toBeVisible();
+
+  // Hovering into the popover keeps it open; Escape dismisses it
+  await popupPage.getByTestId('home-subtile-redirect').hover();
+  await expect(popover).toBeVisible();
+  await popupPage.keyboard.press('Escape');
+  await expect(popover).not.toBeVisible();
+});
+
+test('clicking Redirect sub-tile from Network Rules hover opens panel-rules with Redirect selected', async ({ popup, popupPage }) => {
+  await popup.homeTile('rules').hover();
+  const redirectBtn = popupPage.getByTestId('home-subtile-redirect');
+  await expect(redirectBtn).toBeVisible();
+  await redirectBtn.click();
+
+  await expect(popup.panel('rules')).toHaveClass(/active/);
+  await expect(popupPage.getByTestId('rules-builder-redirect')).toBeVisible();
+});

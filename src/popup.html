@@ -493,6 +493,7 @@
   }
   .home-list-dot.warn { background: #ea580c; }
   .home-tile {
+    position: relative;
     background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
     padding: 6px 4px; text-align: center; cursor: pointer;
     transition: border-color .12s, transform .12s, background-color .12s, box-shadow .12s;
@@ -514,6 +515,115 @@
   .home-tile-name { font-size: 9px; font-weight: 700; color: var(--text); }
   .home-tile-hint { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
   .home-tile-hint.err { color: var(--warn); font-weight: 700; }
+  .home-tile-legacy-tag {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    pointer-events: none;
+  }
+  body.dark-theme .home-tile-legacy-tag {
+    background: var(--surface);
+    color: var(--text-soft);
+    border-color: var(--border);
+  }
+
+  /* ── Network Rules hover sub-tiles popover ── */
+  .home-tile-has-sub { position: relative; }
+  .home-subtiles-popover[popover] {
+    inset: auto;
+    margin: 0;
+    position: fixed;
+    padding: 7px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+    width: 246px;
+    max-width: calc(100vw - 16px);
+    opacity: 0;
+    transform: translateY(-4px) scale(.97);
+    transform-origin: top left;
+  }
+  .home-subtiles-popover[popover]:is(:popover-open, .\:popover-open) {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  @starting-style {
+    .home-subtiles-popover[popover]:is(:popover-open, .\:popover-open) {
+      opacity: 0;
+      transform: translateY(-4px) scale(.97);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .home-subtiles-popover[popover] {
+      transition: opacity .16s ease, transform .16s ease, display .16s ease, overlay .16s ease;
+      transition-behavior: allow-discrete;
+    }
+  }
+  body.dark-theme .home-subtiles-popover[popover] {
+    background: var(--card);
+    border-color: var(--border);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .45);
+  }
+  .home-subtiles-header {
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .home-subtiles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .home-subtile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 4px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    font: inherit;
+    transition: border-color .12s, background-color .12s, transform .12s;
+  }
+  .home-subtile:hover,
+  .home-subtile:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    color: var(--accent);
+    transform: translateY(-1px);
+    outline: none;
+  }
+  body.dark-theme .home-subtile {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+  body.dark-theme .home-subtile:hover,
+  body.dark-theme .home-subtile:focus-visible {
+    background: #232e3d;
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .home-subtile-icon { font-size: 13px; line-height: 1; }
+  .home-subtile-name { font-size: 9px; font-weight: 700; line-height: 1.15; }
 
   .home-recent {
     background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
@@ -6680,13 +6790,35 @@
       </div>
     </div>
 
-    <!-- ── DATA & NETWORK ── Net Mock, Rules, Headers -->
+    <!-- ── DATA & NETWORK ── Network Rules, Net Mock, Headers -->
     <div class="home-section">
       <div class="home-section-label">DATA &amp; NETWORK</div>
       <div class="home-grid home-grid-3">
-        <div class="home-tile" data-tab="net" data-testid="home-tile-net"><div class="home-tile-icon">⟷</div><div class="home-tile-name">Net Mock</div><div class="home-tile-hint" id="homeHintMocks">0 rules</div></div>
-        <div class="home-tile" data-tab="rules" data-testid="home-tile-rules"><div class="home-tile-icon">🧩</div><div class="home-tile-name">Net Rules</div><div class="home-tile-hint" id="homeHintUnifiedRules">0 unified rules</div></div>
-        <div class="home-tile" data-tab="headers" data-testid="home-tile-headers"><div class="home-tile-icon">🏷</div><div class="home-tile-name">Headers</div><div class="home-tile-hint">inject</div></div>
+        <div class="home-tile home-tile-has-sub" data-tab="rules" data-testid="home-tile-rules" id="homeTileRules" tabindex="0" aria-describedby="homeRulesSubPopover">
+          <div class="home-tile-icon">🧩</div>
+          <div class="home-tile-name">Network Rules</div>
+          <div class="home-tile-hint" id="homeHintUnifiedRules">0 unified rules</div>
+        </div>
+        <div class="home-tile" data-tab="net" data-testid="home-tile-net"><span class="home-tile-legacy-tag" data-testid="home-tile-net-legacy">Legacy</span><div class="home-tile-icon">⟷</div><div class="home-tile-name">Net Mock</div><div class="home-tile-hint" id="homeHintMocks">0 rules</div></div>
+        <div class="home-tile" data-tab="headers" data-testid="home-tile-headers"><span class="home-tile-legacy-tag" data-testid="home-tile-headers-legacy">Legacy</span><div class="home-tile-icon">🏷</div><div class="home-tile-name">Headers</div><div class="home-tile-hint">inject</div></div>
+      </div>
+    </div>
+
+    <div id="homeRulesSubPopover" popover="manual" class="home-subtiles-popover" data-testid="home-rules-sub-popover" role="region" aria-label="Network Rules actions">
+      <div class="home-subtiles-header">Network Rules</div>
+      <div class="home-subtiles-grid">
+        <button type="button" class="home-subtile" data-rules-type="redirect-request" data-testid="home-subtile-redirect">
+          <span class="home-subtile-icon" aria-hidden="true">↗</span>
+          <span class="home-subtile-name">Redirect</span>
+        </button>
+        <button type="button" class="home-subtile" data-rules-type="modify-header" data-testid="home-subtile-headers">
+          <span class="home-subtile-icon" aria-hidden="true">↔</span>
+          <span class="home-subtile-name">Headers</span>
+        </button>
+        <button type="button" class="home-subtile" data-rules-type="cancel-request" data-testid="home-subtile-block">
+          <span class="home-subtile-icon" aria-hidden="true">⊘</span>
+          <span class="home-subtile-name">Block</span>
+        </button>
       </div>
     </div>
 

@@ -1285,6 +1285,11 @@ function ensurePanelNav(panelEl, tabId) {
 }
 
 function switchToTab(tabId) {
+  const rulesPopover = document.getElementById('homeRulesSubPopover');
+  if (tabId !== 'home' && rulesPopover?.matches(':popover-open')) {
+    try { rulesPopover.hidePopover(); } catch (_) {}
+  }
+
   // Deactivate all panels (slide back off-screen)
   document.querySelectorAll('.panel').forEach(p => {
     if (p.id !== 'panel-home') p.classList.remove('active');
@@ -4596,6 +4601,112 @@ document.querySelectorAll('#panel-home .home-tile, #panel-home .home-list-tile')
     }
   });
 });
+
+// Network Rules tile hover/focus popover with quick inner-functionality tiles
+(function initHomeRulesHoverPopover() {
+  const trigger = document.getElementById('homeTileRules');
+  const popover = document.getElementById('homeRulesSubPopover');
+  if (!trigger || !popover) return;
+
+  let showTimer = null;
+  let hideTimer = null;
+
+  function clearTimers() {
+    if (showTimer) { clearTimeout(showTimer); showTimer = null; }
+    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+  }
+
+  function positionPopover() {
+    const rect = trigger.getBoundingClientRect();
+    const pad = 8;
+    const popWidth = popover.offsetWidth || 246;
+    const popHeight = popover.offsetHeight || 90;
+    const left = Math.min(
+      Math.max(pad, rect.left),
+      Math.max(pad, window.innerWidth - popWidth - pad)
+    );
+    const fitsBelow = rect.bottom + 4 + popHeight <= window.innerHeight - pad;
+    const top = fitsBelow ? rect.bottom + 4 : Math.max(pad, rect.top - popHeight - 4);
+    popover.style.left = `${Math.round(left)}px`;
+    popover.style.top = `${Math.round(top)}px`;
+    popover.style.transformOrigin = fitsBelow ? 'top left' : 'bottom left';
+  }
+
+  function showPopover() {
+    clearTimers();
+    if (document.querySelector('.panel.active:not(#panel-home)')) return;
+    if (!popover.matches(':popover-open')) {
+      try { popover.showPopover(); } catch (_) { return; }
+    }
+    positionPopover();
+  }
+
+  function hidePopoverNow() {
+    clearTimers();
+    if (popover.matches(':popover-open')) {
+      try { popover.hidePopover(); } catch (_) {}
+    }
+  }
+
+  function scheduleShow(delay = 90) {
+    clearTimers();
+    showTimer = setTimeout(showPopover, delay);
+  }
+
+  function scheduleHide(delay = 160) {
+    clearTimers();
+    hideTimer = setTimeout(hidePopoverNow, delay);
+  }
+
+  trigger.addEventListener('mouseenter', () => scheduleShow(90));
+  trigger.addEventListener('mouseleave', () => scheduleHide(160));
+  popover.addEventListener('mouseenter', () => clearTimers());
+  popover.addEventListener('mouseleave', () => scheduleHide(160));
+
+  trigger.addEventListener('focusin', () => showPopover());
+  trigger.addEventListener('focusout', (e) => {
+    const next = e.relatedTarget;
+    if (next && (trigger.contains(next) || popover.contains(next))) return;
+    scheduleHide(120);
+  });
+  popover.addEventListener('focusout', (e) => {
+    const next = e.relatedTarget;
+    if (next && (trigger.contains(next) || popover.contains(next))) return;
+    scheduleHide(120);
+  });
+
+  trigger.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      hidePopoverNow();
+      switchToTab('rules');
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && popover.matches(':popover-open')) {
+      hidePopoverNow();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!popover.matches(':popover-open')) return;
+    const target = e.target;
+    if (target instanceof Element && (trigger.contains(target) || popover.contains(target))) return;
+    hidePopoverNow();
+  });
+
+  popover.querySelectorAll('.home-subtile[data-rules-type]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const ruleType = btn.getAttribute('data-rules-type') || 'redirect-request';
+      hidePopoverNow();
+      switchToTab('rules');
+      if (typeof setRulesComposerOpen === 'function') setRulesComposerOpen(true);
+      if (typeof setRulesQuickType === 'function') setRulesQuickType(ruleType);
+    });
+  });
+})();
 
 // Alert click handlers (delegated to parent since alerts re-render)
 document.getElementById('homeAlerts')?.addEventListener('click', (e) => {
