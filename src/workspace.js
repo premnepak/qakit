@@ -488,9 +488,28 @@ homeTargetBtn?.addEventListener('click', () => {
   setTimeout(() => targetPicker.classList.remove('pulse'), 900);
 });
 
+function formatTargetUrl(rawUrl, maxLength = 60) {
+  if (!rawUrl) return '';
+  if (rawUrl.length <= maxLength) return rawUrl;
+  try {
+    const parsed = new URL(rawUrl);
+    const segments = parsed.pathname.split('/').filter(Boolean);
+    if (!segments.length) return parsed.host;
+    const lastNode = segments[segments.length - 1];
+    return segments.length > 1
+      ? `${parsed.host}/.../${lastNode}`
+      : `${parsed.host}/${lastNode}`;
+  } catch (_) {
+    return `${rawUrl.slice(0, maxLength - 3)}...`;
+  }
+}
+
 function updateTargetUi() {
   const connected = Boolean(selectedId);
-  const label = target.selectedOptions?.[0]?.textContent || '';
+  const selectedOption = target.selectedOptions?.[0];
+  const label = selectedOption?.textContent || '';
+  const tabUrl = selectedOption?.dataset?.url || '';
+  const formattedUrl = formatTargetUrl(tabUrl);
   targetPicker?.classList.toggle('connected', connected);
   homeNote?.classList.toggle('connected', connected);
   homeTargetCard?.classList.toggle('connected', connected);
@@ -498,13 +517,15 @@ function updateTargetUi() {
   if (homeTargetBtn) homeTargetBtn.textContent = connected ? 'Switch' : 'Select';
   if (homeTargetName) {
     homeTargetName.textContent = connected ? label : 'Select a web tab';
-    homeTargetName.title = connected ? label : '';
+    homeTargetName.title = connected ? (tabUrl ? `${label} (${tabUrl})` : label) : '';
   }
   status.textContent = connected ? '' : 'Select a web tab for page-specific tools.';
   if (homeNoteText) {
+    const targetSummary = formattedUrl && formattedUrl !== label ? `${label} (${formattedUrl})` : label;
     homeNoteText.textContent = connected
-      ? `Target connected: ${label}. Interactive tools and screenshots bring that page to the foreground.`
+      ? `Target connected: ${targetSummary}. Interactive tools and screenshots bring that page to the foreground.`
       : 'Select a target page above for page-specific tools. Interactive tools and screenshots bring that page to the foreground. Switching tools, or changing the target in a page-specific tool, clears unsaved input.';
+    homeNoteText.title = connected && tabUrl ? tabUrl : '';
   }
 }
 
@@ -514,7 +535,11 @@ async function refreshTargets() {
     const tabs = await chrome.tabs.query({});
     const webTabs = tabs.filter(tab => tab.id && /^https?:/.test(tab.url || ''));
     target.replaceChildren(new Option('Select a web tab', ''));
-    webTabs.forEach(tab => target.add(new Option(tab.title || tab.url, String(tab.id))));
+    webTabs.forEach(tab => {
+      const option = new Option(tab.title || tab.url, String(tab.id));
+      option.dataset.url = tab.url || '';
+      target.add(option);
+    });
     if (!webTabs.some(tab => String(tab.id) === selectedId)) selectedId = '';
     target.value = selectedId;
     updateTargetUi();

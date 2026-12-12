@@ -684,3 +684,40 @@ test('Cookies page refreshes when target page changes and supports filters and a
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+test('home target connected note shows full short URL or domain and last node for long URLs', async ({ popupPage, context }) => {
+  const longPath = '/browse/drinks/soft-drinks/sugar-free/cola-zero-sugar-1-25l-bottle';
+  const server = http.createServer((req, res) => {
+    res.setHeader('Content-Type', 'text/html');
+    const title = req.url === longPath ? 'Long URL Page' : 'Short URL Page';
+    res.end(`<!doctype html><title>${title}</title><body>Target</body>`);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  const shortUrl = `http://127.0.0.1:${port}/short`;
+  const longUrl = `http://127.0.0.1:${port}${longPath}`;
+  let shortPage;
+  let longPage;
+  try {
+    shortPage = await context.newPage();
+    await shortPage.goto(shortUrl);
+    longPage = await context.newPage();
+    await longPage.goto(longUrl);
+
+    const workspace = await openWorkspace(popupPage, context);
+    await workspace.locator('#targetTab').selectOption({ label: 'Short URL Page' });
+    await expect(workspace.getByTestId('ws-home-note-text')).toContainText(`Target connected: Short URL Page (${shortUrl}).`);
+    await expect(workspace.getByTestId('ws-home-note-text')).toHaveAttribute('title', shortUrl);
+
+    await workspace.locator('#targetTab').selectOption({ label: 'Long URL Page' });
+    await expect(workspace.getByTestId('ws-home-note-text')).toContainText(
+      `Target connected: Long URL Page (127.0.0.1:${port}/.../cola-zero-sugar-1-25l-bottle).`
+    );
+    await expect(workspace.getByTestId('ws-home-note-text')).toHaveAttribute('title', longUrl);
+  } finally {
+    if (shortPage && !shortPage.isClosed()) await shortPage.close();
+    if (longPage && !longPage.isClosed()) await longPage.close();
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
