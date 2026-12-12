@@ -1023,42 +1023,93 @@ async function injectAndExecOnTab(tabId, func, args) {
 
 // ── Context menus ─────────────────────────────────────────────────────────────
 function setupContextMenus() {
-  chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({ id: 'qakit-root',          title: 'QAKit',                    contexts: ['all'] });
+  const finishSetup = (isMac) => {
+    const mod = isMac ? '⌘⇧' : 'Ctrl+⇧+';
+    const pageUrls = ['http://*/*', 'https://*/*'];
+    const ignoreErr = () => { void chrome.runtime.lastError; };
+    const add = (opts) => chrome.contextMenus.create(opts, ignoreErr);
 
-    // ── Core QA actions ─────────────────────────────────────────────────────
-    chrome.contextMenus.create({ id: 'qakit-inspect',       title: '🔍 Inspect Element  (Ctrl+⇧+Q)',        contexts: ['all'], parentId: 'qakit-root' });
-    chrome.contextMenus.create({ id: 'qakit-spacing',       title: '📐 Spacing Inspector  (Ctrl+⇧+Y)',      contexts: ['all'], parentId: 'qakit-root' });
-    chrome.contextMenus.create({ id: 'qakit-region',        title: '⬚ Region Screenshot  (Ctrl+⇧+Z)',       contexts: ['all'], parentId: 'qakit-root' });
-    chrome.contextMenus.create({ id: 'qakit-fullpage',      title: '📄 Full Page Screenshot  (Ctrl+⇧+F)',   contexts: ['all'], parentId: 'qakit-root' });
-    chrome.contextMenus.create({ id: 'qakit-element-shot',  title: '🖼 Capture Element',   contexts: ['all'], parentId: 'qakit-root' });
-    chrome.contextMenus.create({ id: 'sep1',                type:  'separator',                 contexts: ['all'], parentId: 'qakit-root' });
-    chrome.contextMenus.create({ id: 'qakit-audit',         title: '📋 Run Page Audit',         contexts: ['all'], parentId: 'qakit-root' });
-    chrome.contextMenus.create({ id: 'qakit-annotate',      title: '✏ Annotate Page',           contexts: ['all'], parentId: 'qakit-root' });
+    chrome.contextMenus.removeAll(() => {
+      void chrome.runtime.lastError;
+      add({ id: 'qakit-root', title: 'QAKit', contexts: ['all'] });
 
-    // ── Copy ────────────────────────────────────────────────────────────────
-    chrome.contextMenus.create({ id: 'sep2',                type:  'separator',                 contexts: ['all'], parentId: 'qakit-root' });
-    chrome.contextMenus.create({ id: 'qakit-copy-testid',   title: '⎘ Copy Best Test Locator',  contexts: ['all'], parentId: 'qakit-root' });
-    chrome.contextMenus.create({ id: 'qakit-copy-selector', title: '⎘ Copy CSS Selector',       contexts: ['all'], parentId: 'qakit-root' });
-    chrome.contextMenus.create({ id: 'qakit-copy-xpath',    title: '⎘ Copy XPath',              contexts: ['all'], parentId: 'qakit-root' });
-    chrome.contextMenus.create({ id: 'qakit-copy-html',     title: '⎘ Copy Outer HTML',         contexts: ['all'], parentId: 'qakit-root' });
+      // ── Core QA actions (web pages only) ────────────────────────────────────
+      add({ id: 'qakit-inspect',      title: `🔍 Inspect Element  (${mod}Q)`,       contexts: ['all'], parentId: 'qakit-root', documentUrlPatterns: pageUrls });
+      add({ id: 'qakit-spacing',      title: `📐 Spacing Inspector  (${mod}Y)`,     contexts: ['all'], parentId: 'qakit-root', documentUrlPatterns: pageUrls });
+      add({ id: 'qakit-region',       title: `⬚ Region Screenshot  (${mod}Z)`,      contexts: ['all'], parentId: 'qakit-root', documentUrlPatterns: pageUrls });
+      add({ id: 'qakit-fullpage',     title: `📄 Full Page Screenshot  (${mod}F)`,  contexts: ['all'], parentId: 'qakit-root', documentUrlPatterns: pageUrls });
+      add({ id: 'qakit-element-shot', title: '🖼 Capture Element',                  contexts: ['all'], parentId: 'qakit-root', documentUrlPatterns: pageUrls });
+      add({ id: 'sep1',               type:  'separator',                           contexts: ['all'], parentId: 'qakit-root', documentUrlPatterns: pageUrls });
+      add({ id: 'qakit-audit',        title: '📋 Run Page Audit',                   contexts: ['all'], parentId: 'qakit-root', documentUrlPatterns: pageUrls });
+      add({ id: 'qakit-annotate',     title: '✏ Annotate Page',                     contexts: ['all'], parentId: 'qakit-root', documentUrlPatterns: pageUrls });
 
-    // ── Utilities ───────────────────────────────────────────────────────────
-    chrome.contextMenus.create({ id: 'sep3',                type:  'separator',                 contexts: ['all'], parentId: 'qakit-root' });
-    chrome.contextMenus.create({ id: 'qakit-jsondiff',      title: '{ } Open JSON Viewer',    contexts: ['all'], parentId: 'qakit-root' });
-    chrome.contextMenus.create({ id: 'qakit-textcompare',   title: '⇄ Open Text Compare',     contexts: ['all'], parentId: 'qakit-root' });
-    chrome.contextMenus.create({ id: 'qakit-clear-cookies', title: '🍪 Clear Site Cookies',     contexts: ['all'], parentId: 'qakit-root' });
-    chrome.contextMenus.create({ id: 'qakit-hard-reload',   title: '🔄 Hard Reload (bypass cache)', contexts: ['all'], parentId: 'qakit-root' });
-  });
+      // ── Copy submenu (web pages only) ───────────────────────────────────────
+      add({ id: 'sep2',                type:  'separator',               contexts: ['all'], parentId: 'qakit-root', documentUrlPatterns: pageUrls });
+      add({ id: 'qakit-copy-menu',     title: '⎘ Copy',                  contexts: ['all'], parentId: 'qakit-root', documentUrlPatterns: pageUrls });
+      add({ id: 'qakit-copy-testid',   title: 'Copy Best Test Locator',  contexts: ['all'], parentId: 'qakit-copy-menu', documentUrlPatterns: pageUrls });
+      add({ id: 'qakit-copy-selector', title: 'Copy CSS Selector',       contexts: ['all'], parentId: 'qakit-copy-menu', documentUrlPatterns: pageUrls });
+      add({ id: 'qakit-copy-xpath',    title: 'Copy XPath',              contexts: ['all'], parentId: 'qakit-copy-menu', documentUrlPatterns: pageUrls });
+      add({ id: 'qakit-copy-html',     title: 'Copy Outer HTML',         contexts: ['all'], parentId: 'qakit-copy-menu', documentUrlPatterns: pageUrls });
+
+      // ── Selection handoffs ──────────────────────────────────────────────────
+      add({ id: 'qakit-selection-jsondiff',    title: '{ } Open Selection in JSON Viewer', contexts: ['selection'], parentId: 'qakit-root' });
+      add({ id: 'qakit-selection-textcompare', title: '⇄ Open Selection in Text Compare', contexts: ['selection'], parentId: 'qakit-root' });
+
+      // ── Utilities ───────────────────────────────────────────────────────────
+      add({ id: 'sep3',                type:  'separator',                    contexts: ['all'], parentId: 'qakit-root' });
+      add({ id: 'qakit-workspace',     title: '⊞ Open QAKit Workspace',       contexts: ['all'], parentId: 'qakit-root' });
+      add({ id: 'qakit-jsondiff',      title: '{ } Open JSON Viewer',         contexts: ['all'], parentId: 'qakit-root' });
+      add({ id: 'qakit-textcompare',   title: '⇄ Open Text Compare',          contexts: ['all'], parentId: 'qakit-root' });
+      add({ id: 'qakit-clear-cookies', title: '🍪 Clear Site Cookies',        contexts: ['all'], parentId: 'qakit-root', documentUrlPatterns: pageUrls });
+      add({ id: 'qakit-hard-reload',   title: '🔄 Hard Reload (bypass cache)', contexts: ['all'], parentId: 'qakit-root', documentUrlPatterns: pageUrls });
+    });
+  };
+
+  if (typeof chrome.runtime.getPlatformInfo === 'function') {
+    chrome.runtime.getPlatformInfo((info) => {
+      void chrome.runtime.lastError;
+      finishSetup(info?.os === 'mac');
+    });
+  } else {
+    finishSetup(false);
+  }
 }
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  // JSON Viewer + Text Compare — work regardless of current page (no injection)
+  // Workspace, JSON Viewer, Text Compare & selection handoffs — work regardless of current page
+  if (info.menuItemId === 'qakit-workspace') {
+    chrome.tabs.create({ url: chrome.runtime.getURL('workspace.html') });
+    return;
+  }
   if (info.menuItemId === 'qakit-jsondiff') {
     chrome.tabs.create({ url: chrome.runtime.getURL('json-diff-tool.html') });
     return;
   }
   if (info.menuItemId === 'qakit-textcompare') {
+    chrome.tabs.create({ url: chrome.runtime.getURL('text-compare.html') });
+    return;
+  }
+  if (info.menuItemId === 'qakit-selection-jsondiff') {
+    const sel = String(info.selectionText || '');
+    try {
+      const s = await chrome.storage.local.get('qakit_json_diff_workspace');
+      const cur = s.qakit_json_diff_workspace || {};
+      await chrome.storage.local.set({
+        qakit_json_diff_workspace: { ...cur, textValue: sel, treeText: sel },
+      });
+    } catch (_) {}
+    chrome.tabs.create({ url: chrome.runtime.getURL('json-diff-tool.html') });
+    return;
+  }
+  if (info.menuItemId === 'qakit-selection-textcompare') {
+    const sel = String(info.selectionText || '');
+    try {
+      const s = await chrome.storage.local.get('qakit_text_compare_workspace');
+      const cur = s.qakit_text_compare_workspace || {};
+      await chrome.storage.local.set({
+        qakit_text_compare_workspace: { ...cur, left: sel },
+      });
+    } catch (_) {}
     chrome.tabs.create({ url: chrome.runtime.getURL('text-compare.html') });
     return;
   }
@@ -1191,13 +1242,32 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
           }
 
           const selector = buildCss(el);
-          navigator.clipboard.writeText(selector).then(() => {
+          const showToast = (msg, err) => {
             const t = document.createElement('div');
-            t.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:2147483647;background:#0a6e51;color:#fff;padding:8px 14px;border-radius:6px;font-family:sans-serif;font-size:13px;font-weight:600;max-width:360px;word-break:break-all';
-            t.textContent = '⎘ ' + (selector.length > 60 ? selector.slice(0, 60) + '…' : selector);
+            t.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:2147483647;background:' + (err ? '#b91c1c' : '#0a6e51') + ';color:#fff;padding:8px 14px;border-radius:6px;font-family:sans-serif;font-size:13px;font-weight:600;max-width:360px;word-break:break-all';
+            t.textContent = msg;
             document.body.appendChild(t);
             setTimeout(() => t.remove(), 2500);
-          }).catch(() => {});
+          };
+          const fallbackCopy = (text) => {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              ta.setAttribute('readonly', '');
+              ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+              document.body.appendChild(ta);
+              ta.select();
+              const ok = document.execCommand('copy');
+              ta.remove();
+              return ok;
+            } catch (_) { return false; }
+          };
+          navigator.clipboard.writeText(selector).then(() => {
+            showToast('⎘ ' + (selector.length > 60 ? selector.slice(0, 60) + '…' : selector));
+          }).catch(() => {
+            if (fallbackCopy(selector)) showToast('⎘ ' + (selector.length > 60 ? selector.slice(0, 60) + '…' : selector));
+            else showToast('⚠ Copy failed — clipboard blocked', true);
+          });
         },
       }).catch(() => {});
       break;
@@ -1257,13 +1327,32 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
           }
 
           const xpath = buildXPath(el);
-          navigator.clipboard.writeText(xpath).then(() => {
+          const showToast = (msg, err) => {
             const t = document.createElement('div');
-            t.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:2147483647;background:#0a6e51;color:#fff;padding:8px 14px;border-radius:6px;font-family:sans-serif;font-size:13px;font-weight:600;max-width:360px;word-break:break-all';
-            t.textContent = '⎘ ' + (xpath.length > 60 ? xpath.slice(0, 60) + '…' : xpath);
+            t.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:2147483647;background:' + (err ? '#b91c1c' : '#0a6e51') + ';color:#fff;padding:8px 14px;border-radius:6px;font-family:sans-serif;font-size:13px;font-weight:600;max-width:360px;word-break:break-all';
+            t.textContent = msg;
             document.body.appendChild(t);
             setTimeout(() => t.remove(), 2500);
-          }).catch(() => {});
+          };
+          const fallbackCopy = (text) => {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              ta.setAttribute('readonly', '');
+              ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+              document.body.appendChild(ta);
+              ta.select();
+              const ok = document.execCommand('copy');
+              ta.remove();
+              return ok;
+            } catch (_) { return false; }
+          };
+          navigator.clipboard.writeText(xpath).then(() => {
+            showToast('⎘ ' + (xpath.length > 60 ? xpath.slice(0, 60) + '…' : xpath));
+          }).catch(() => {
+            if (fallbackCopy(xpath)) showToast('⎘ ' + (xpath.length > 60 ? xpath.slice(0, 60) + '…' : xpath));
+            else showToast('⚠ Copy failed — clipboard blocked', true);
+          });
         },
       }).catch(() => {});
       break;
@@ -1411,13 +1500,33 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
             copy  = startEl.tagName.toLowerCase();
             label = '⎘ tag (no locator found)';
           }
-          navigator.clipboard.writeText(copy).then(() => {
+          const showToast = (msg, err) => {
             const t = document.createElement('div');
-            t.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:2147483647;background:#0a6e51;color:#fff;padding:8px 14px;border-radius:6px;font-family:sans-serif;font-size:13px;font-weight:600;max-width:400px;word-break:break-all';
-            t.textContent = label + '  →  ' + (copy.length > 80 ? copy.slice(0, 80) + '…' : copy);
+            t.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:2147483647;background:' + (err ? '#b91c1c' : '#0a6e51') + ';color:#fff;padding:8px 14px;border-radius:6px;font-family:sans-serif;font-size:13px;font-weight:600;max-width:400px;word-break:break-all';
+            t.textContent = msg;
             document.body.appendChild(t);
             setTimeout(() => t.remove(), 3000);
-          }).catch(() => {});
+          };
+          const fallbackCopy = (text) => {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              ta.setAttribute('readonly', '');
+              ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+              document.body.appendChild(ta);
+              ta.select();
+              const ok = document.execCommand('copy');
+              ta.remove();
+              return ok;
+            } catch (_) { return false; }
+          };
+          const okMsg = label + '  →  ' + (copy.length > 80 ? copy.slice(0, 80) + '…' : copy);
+          navigator.clipboard.writeText(copy).then(() => {
+            showToast(okMsg);
+          }).catch(() => {
+            if (fallbackCopy(copy)) showToast(okMsg);
+            else showToast('⚠ Copy failed — clipboard blocked', true);
+          });
         },
         args: [customAttrs, outputStyle],
       }).catch(() => {});
@@ -1430,15 +1539,35 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
         func: () => {
           const el = window.__qkitLastContextTarget || document.activeElement;
           if (!el || !el.outerHTML) return;
-          navigator.clipboard.writeText(el.outerHTML).then(() => {
-            const bytes = new Blob([el.outerHTML]).size;
-            const human = bytes < 1024 ? bytes + 'B' : (bytes / 1024).toFixed(1) + 'KB';
+          const showToast = (msg, err) => {
             const t = document.createElement('div');
-            t.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:2147483647;background:#0a6e51;color:#fff;padding:8px 14px;border-radius:6px;font-family:sans-serif;font-size:13px;font-weight:600';
-            t.textContent = '⎘ ' + (el.tagName.toLowerCase()) + ' outer HTML (' + human + ')';
+            t.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:2147483647;background:' + (err ? '#b91c1c' : '#0a6e51') + ';color:#fff;padding:8px 14px;border-radius:6px;font-family:sans-serif;font-size:13px;font-weight:600';
+            t.textContent = msg;
             document.body.appendChild(t);
             setTimeout(() => t.remove(), 2000);
-          }).catch(() => {});
+          };
+          const fallbackCopy = (text) => {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              ta.setAttribute('readonly', '');
+              ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+              document.body.appendChild(ta);
+              ta.select();
+              const ok = document.execCommand('copy');
+              ta.remove();
+              return ok;
+            } catch (_) { return false; }
+          };
+          const bytes = new Blob([el.outerHTML]).size;
+          const human = bytes < 1024 ? bytes + 'B' : (bytes / 1024).toFixed(1) + 'KB';
+          const okMsg = '⎘ ' + (el.tagName.toLowerCase()) + ' outer HTML (' + human + ')';
+          navigator.clipboard.writeText(el.outerHTML).then(() => {
+            showToast(okMsg);
+          }).catch(() => {
+            if (fallbackCopy(el.outerHTML)) showToast(okMsg);
+            else showToast('⚠ Copy failed — clipboard blocked', true);
+          });
         },
       }).catch(() => {});
       break;
@@ -1462,8 +1591,21 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
                 }
                 state.storedRegionScreenshot = dataUrl;
                 state.pendingRegionTabId     = tab.id;
-                // Launch the picker (no callback → it dispatches CustomEvent on click)
-                injectAndExecOnTab(tab.id, () => { window.__qkitStartElementCapture?.(); });
+                // Capture the right-clicked element directly if available; otherwise fall back to picker
+                injectAndExecOnTab(tab.id, () => {
+                  const el = window.__qkitLastContextTarget;
+                  if (el && el.getBoundingClientRect) {
+                    const r = el.getBoundingClientRect();
+                    if (r.width > 0 && r.height > 0) {
+                      const dpr = window.devicePixelRatio || 1;
+                      window.dispatchEvent(new CustomEvent('__qkitElementSelected', {
+                        detail: { x: r.left * dpr, y: r.top * dpr, w: r.width * dpr, h: r.height * dpr, dpr },
+                      }));
+                      return;
+                    }
+                  }
+                  window.__qkitStartElementCapture?.();
+                });
               });
             }, 200);
           });
@@ -1475,7 +1617,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       try {
         const url = new URL(tab.url);
         const domain = url.hostname;
-        const cookies = await chrome.cookies.getAll({ domain });
+        const cookies = await chrome.cookies.getAll({ url: tab.url });
         let removed = 0;
         for (const c of cookies) {
           try {
@@ -1492,7 +1634,9 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
           func: (n, host) => {
             const t = document.createElement('div');
             t.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:2147483647;background:#0a6e51;color:#fff;padding:8px 14px;border-radius:6px;font-family:sans-serif;font-size:13px;font-weight:600';
-            t.textContent = '🍪 Cleared ' + n + ' cookies for ' + host;
+            t.textContent = n === 0
+              ? '🍪 No cookies to clear for ' + host
+              : '🍪 Cleared ' + n + (n === 1 ? ' cookie' : ' cookies') + ' for ' + host;
             document.body.appendChild(t);
             setTimeout(() => t.remove(), 2500);
           },
