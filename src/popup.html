@@ -1851,10 +1851,8 @@
     align-content: start; align-items: start; gap: 20px;
     padding: 24px clamp(20px, 3vw, 48px); overflow: auto;
   }
-  body.workspace-panel #panel-time .time-head,
   body.workspace-panel #panel-time .time-sub {
-    padding-left: clamp(20px, 3vw, 48px);
-    padding-right: clamp(20px, 3vw, 48px);
+    padding: 0;
   }
   body.workspace-panel #rulesComposerBlock,
   body.workspace-panel #rulesManageSection {
@@ -2660,7 +2658,8 @@
   /* Workspace Analytics panel */
   .pt-ddl-head, .pt-ddl-filters { display: contents; }
   body.workspace-panel #panel-ddl > .panel-nav,
-  body.workspace-panel #panel-console > .panel-nav {
+  body.workspace-panel #panel-console > .panel-nav,
+  body.workspace-panel #panel-time > .panel-nav {
     display: none !important;
   }
   body.workspace-panel #panel-ddl.active {
@@ -4049,15 +4048,15 @@
     background: var(--bg);
   }
   body.workspace-panel .rules-workspace-main {
-    min-width: 0; min-height: 0; padding: 0 18px 16px;
+    min-width: 0; min-height: 0; padding: 14px 24px 16px;
     overflow: auto;
   }
   body.workspace-panel .rules-workspace-page-header {
     position: sticky; top: 0; z-index: 5;
     display: flex; align-items: center; justify-content: space-between;
     gap: 12px; flex-wrap: wrap;
-    margin: 0 -18px 10px; padding: 9px 18px;
-    background: var(--surface); border-bottom: 1px solid var(--border);
+    max-width: 1080px; margin: 0 auto 10px; padding: 10px 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
   }
   body.workspace-panel .rules-workspace-page-header > div:first-child {
     min-width: 0; flex: 1 1 260px;
@@ -5759,8 +5758,45 @@
     border-bottom: 1px solid var(--border);
     flex-shrink: 0;
   }
+  body.workspace-panel #panel-time.active {
+    display: flex !important;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 24px 16px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  body.workspace-panel #panel-time .time-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    flex-shrink: 0;
+  }
   body.workspace-panel #panel-time .pt-ws-header {
-    padding: 18px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+  }
+  body.workspace-panel #panel-time .pt-ws-header .pt-ws-eyebrow,
+  body.workspace-panel #panel-time .pt-ws-header p {
+    display: none;
+  }
+  body.workspace-panel #panel-time .pt-ws-header h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
   }
   .time-subtab-bar {
     display: flex;
@@ -5770,8 +5806,11 @@
     background: var(--surface);
   }
   body.workspace-panel .time-subtab-bar {
-    padding: 0;
-    gap: 6px;
+    padding: 3px;
+    gap: 3px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
   }
   #panel-time .time-subtab {
     flex: 1;
@@ -5788,12 +5827,18 @@
     font-weight: 650;
     letter-spacing: .01em;
     text-transform: none;
-    transition: color .15s, border-color .15s;
+    transition: color .15s, border-color .15s, background-color .15s;
   }
   body.workspace-panel #panel-time .time-subtab {
     flex: 0 0 auto;
-    padding: 10px 14px;
-    font-size: 13px;
+    padding: 5px 12px;
+    border: 0;
+    border-radius: 6px;
+    font-size: 12.5px;
+  }
+  body.workspace-panel #panel-time .time-subtab.active {
+    background: var(--accent);
+    color: var(--accent-fg);
   }
   #panel-time .time-subtab svg {
     width: 14px;

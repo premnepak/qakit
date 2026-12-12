@@ -46,9 +46,13 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 12px;
-    padding: 10px 24px;
+    max-width: 1280px;
+    width: calc(100% - 48px);
+    margin: 14px auto 0;
+    padding: 10px 14px;
     background: var(--surface);
-    border-bottom: 1px solid var(--border);
+    border: 1px solid var(--border);
+    border-radius: 10px;
     flex-shrink: 0;
   }
 
@@ -762,7 +766,7 @@
   pre { margin: 0; }
 
   @media (max-width: 980px) {
-    header { padding: 10px 16px; }
+    header { width: calc(100% - 32px); margin: 12px auto 0; padding: 10px 14px; }
     .util-sub { padding: 14px 16px 20px; }
     .ed-split { grid-template-columns: minmax(0, 1fr); }
     .io-textarea { min-height: 150px; }
