@@ -168,11 +168,12 @@ python3 << PYEOF
 import json, sys
 sys.stdout.reconfigure(encoding='utf-8')
 manifest_ver = json.load(open('$SRC_DIR/manifest.json'))['version']
+ff_ver = json.load(open('$SRC_DIR/manifest.firefox.json')).get('version','')
 pkg_ver = json.load(open('package.json')).get('version','')
-if manifest_ver == pkg_ver:
-    print(f'  ✓ manifest.json and package.json both at v{manifest_ver}')
+if manifest_ver == ff_ver == pkg_ver:
+    print(f'  ✓ manifest.json, manifest.firefox.json, and package.json all at v{manifest_ver}')
 else:
-    print(f'  ✗ version mismatch: manifest={manifest_ver}, package.json={pkg_ver}')
+    print(f'  ✗ version mismatch: manifest={manifest_ver}, firefox={ff_ver}, package.json={pkg_ver}')
     sys.exit(1)
 PYEOF
 if [ $? -ne 0 ]; then FAIL=1; fi

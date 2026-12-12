@@ -8,7 +8,7 @@
 
 - **Source code:** `src/`
 - **Manifest:** `src/manifest.json`
-- **Current version:** 2.0.0 (1.0.2 was reverted on CWS, resubmitted as 1.0.3)
+- **Current version:** 2.1.0 (1.0.2 was reverted on CWS, resubmitted as 1.0.3)
 - **Documentation:** `docs/`
 - **Tech stack:** Vanilla JavaScript (no framework), Chrome Extension APIs (v3), HTML, CSS
 - **Browser Support:** Chrome Extension (Manifest V3) — target modern Chromium; Baseline Widely & Newly Available features supported in Chrome are safe to use without Safari/Firefox polyfills.
@@ -90,11 +90,12 @@ If any of these fail, do not commit. Fix the issue first.
 ## 📦 Packaging
 
 ```bash
+node scripts/set-version.js 2.1.0    # bump package.json, manifest.json, manifest.firefox.json
 ./scripts/package.sh                 # auto-bumps patch version (1.0.0 → 1.0.1)
 ./scripts/package.sh --version 1.1.0 # specific version
 ```
 
-The script handles version bumping across all files, validation, and zip creation in `releases/`.
+`scripts/set-version.js` updates only the top-level `"version"` in `package.json`, `src/manifest.json`, and `src/manifest.firefox.json`; all live UI surfaces read `chrome.runtime.getManifest().version` at runtime (via `theme-sync.js` `[data-qakit-version]`, `popup.js`, `workspace.js`, and tool scripts) so historical changelog versions stay untouched. `./scripts/package.sh` runs `set-version.js`, validation, and builds both Chrome and Firefox zips in `releases/`.
 
 ## 🗂 File ownership
 

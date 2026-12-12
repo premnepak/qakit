@@ -28,4 +28,18 @@
   } catch (_) {
     // Ignore storage access errors in restricted contexts
   }
+  try {
+    const version = typeof chrome !== 'undefined' && chrome.runtime?.getManifest?.()?.version;
+    if (version) {
+      document.querySelectorAll('[data-qakit-version]').forEach(el => {
+        const prefix = el.getAttribute('data-qakit-version-prefix') || '';
+        el.textContent = `${prefix}${version}`;
+      });
+      if (document.title && document.documentElement.hasAttribute('data-qakit-title-version')) {
+        document.title = document.title.replace(/v?\d+\.\d+\.\d+/, match => (match.startsWith('v') ? `v${version}` : version));
+      }
+    }
+  } catch (_) {
+    // Ignore manifest lookup errors outside extension runtime
+  }
 })();

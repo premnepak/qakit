@@ -259,7 +259,8 @@ function openModal(ruleId = null) {
     switchBodyTab('text');
   }
 
-  overlay.style.display = 'flex';
+  overlay.style.display = 'block';
+  overlay.scrollIntoView?.({ block: 'nearest' });
   nameEl.focus();
 }
 

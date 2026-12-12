@@ -418,6 +418,7 @@ window.initTime = function () {
   // Scope to panel-time only — audit sub-tabs also have .time-subtab class
   // so a global querySelectorAll would interfere with them.
   const timePanel = document.getElementById('panel-time');
+  const wsTitle = document.getElementById('timeWorkspaceTitle');
   timePanel?.querySelectorAll('.time-subtab').forEach(btn => {
     btn.addEventListener('click', () => {
       timePanel.querySelectorAll('.time-subtab').forEach(b => {
@@ -430,6 +431,9 @@ window.initTime = function () {
         p.classList.toggle('active', isActive);
         p.style.display = isActive ? '' : 'none';
       });
+      if (wsTitle) {
+        wsTitle.textContent = btn.dataset.sub === 'timestamp' ? 'Epoch & Timezone' : 'World Clock';
+      }
     });
   });
 

@@ -25,6 +25,7 @@ Desktop.ini
 node_modules/
 npm-debug.log
 yarn-error.log
+debug.log
 
 # Playwright test artifacts
 playwright-report/

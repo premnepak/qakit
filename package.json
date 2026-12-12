@@ -1,6 +1,6 @@
 {
   "name": "qakit-repo",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "All-in-one browser toolkit for QA engineers and web developers.",
   "main": "playwright.config.js",
   "directories": {

@@ -113,3 +113,34 @@ test.describe('Cookie Manager — filter', () => {
     await expect(popup.cookieSearch).toHaveValue('');
   });
 });
+
+// ─── Row expand / collapse ───────────────────────────────────────────────────
+
+test.describe('Cookie Manager — row expand/collapse', () => {
+  test('clicking an individual cookie row expands it and preserves state across re-render', async ({ popup, popupPage }) => {
+    await openCookiePanel(popup);
+    await popupPage.evaluate(() => {
+      allCookies = [
+        { name: 'session_id', value: 'abc123', domain: 'example.com', path: '/', secure: true, httpOnly: true, sameSite: 'lax' },
+        { name: 'theme', value: 'dark', domain: 'example.com', path: '/', secure: false, httpOnly: false, sameSite: 'unspecified' },
+      ];
+      renderCookies(allCookies);
+    });
+
+    const firstHeader = popupPage.getByTestId('ck-toggle-header').first();
+    const firstDetails = popupPage.getByTestId('ck-details').first();
+    await expect(firstDetails).toBeHidden();
+
+    // Click to expand
+    await firstHeader.click();
+    await expect(firstDetails).toBeVisible();
+
+    // Simulate a background refresh re-rendering the cookie list
+    await popupPage.evaluate(() => renderCookies(allCookies));
+    await expect(popupPage.getByTestId('ck-details').first()).toBeVisible();
+
+    // Click again to collapse
+    await popupPage.getByTestId('ck-toggle-header').first().click();
+    await expect(popupPage.getByTestId('ck-details').first()).toBeHidden();
+  });
+});
