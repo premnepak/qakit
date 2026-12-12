@@ -762,3 +762,19 @@ test('Time & Epoch separates World Clock and Epoch & Timezone into submenu sub-p
   await expect(frame.getByTestId('timesub-timestamp')).toBeVisible();
   await expect(frame.getByTestId('timesub-clock')).toBeHidden();
 });
+
+test('workspace header icons sit inline beside titles on Console, Time, Audit, and Page Tools', async ({ popupPage, context }) => {
+  const workspace = await openWorkspace(popupPage, context);
+  const routesToCheck = ['#console', '#time', '#audit', '#inspect', '#rules', '#cookies'];
+  for (const hash of routesToCheck) {
+    await workspace.locator(`nav a[href="${hash}"]`).click();
+    const frame = workspace.frameLocator('#workspacePage');
+    const icon = frame.locator('.panel.active .ws-head-icon').first();
+    await expect(icon).toBeVisible();
+    const iconBox = await icon.boundingBox();
+    const titleBox = await frame.locator('.panel.active h1, .panel.active h2').first().boundingBox();
+    expect(iconBox && titleBox).toBeTruthy();
+    expect(iconBox.x).toBeLessThan(titleBox.x);
+    expect(Math.abs((iconBox.y + iconBox.height / 2) - (titleBox.y + titleBox.height / 2))).toBeLessThan(20);
+  }
+});

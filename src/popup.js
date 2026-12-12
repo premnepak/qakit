@@ -2417,6 +2417,25 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
   title.textContent = definition.title;
   description.textContent = definition.description;
   message.textContent = '';
+  if (isWorkspacePanel && typeof applyWorkspaceHeaderIcon === 'function') {
+    const ruleToneMap = {
+      'redirect-request': 'emerald',
+      'replace-string': 'blue',
+      'query-param': 'indigo',
+      'modify-request-body': 'violet',
+      'modify-api-response': 'amber',
+      'modify-header': 'cyan',
+      'user-agent': 'slate',
+      'insert-scripts': 'emerald',
+      'cancel-request': 'rose',
+      'delay-request': 'amber',
+    };
+    applyWorkspaceHeaderIcon(
+      document.querySelector('#panel-rules .rules-workspace-page-header > div:first-child'),
+      type,
+      ruleToneMap[type] || 'emerald'
+    );
+  }
 
   const isRedirect = type === 'redirect-request';
   const isReplaceString = type === 'replace-string';
@@ -5503,10 +5522,93 @@ if (!isRulesWindow && !isWorkspacePanel) {
   updateHomePanel();
   setInterval(updateHomePanel, 30_000);
 }
+const WS_HEAD_ICON_PATHS = {
+  inspect: ['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'M21 21l-4.35-4.35'],
+  screenshots: ['M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z', 'M12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z'],
+  viewports: ['M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z', 'M12 18h.01'],
+  metadata: ['M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z', 'M7 7h.01'],
+  audit: ['M9 11l3 3L22 4', 'M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'],
+  analytics: ['M13 2L3 14h9l-1 8 10-12h-9l1-8z'],
+  console: ['M4 17l6-6-6-6', 'M12 19h8'],
+  network: ['M17 1l4 4-4 4', 'M3 11V9a4 4 0 0 1 4-4h14', 'M7 23l-4-4 4-4', 'M21 13v2a4 4 0 0 1-4 4H3'],
+  headers: ['M4 6h16', 'M4 12h16', 'M4 18h10'],
+  cookies: ['M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5', 'M8.5 8.5h.01', 'M16 15.5h.01', 'M12 12h.01', 'M11 17h.01'],
+  geolocation: ['M12 22s7-7.75 7-13a7 7 0 1 0-14 0c0 5.25 7 13 7 13z', 'M12 9m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0'],
+  environment: ['M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z', 'M4 22v-7'],
+  settings: ['M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'],
+  storage: ['M4 6c0-1.66 3.58-3 8-3s8 1.34 8 3-3.58 3-8 3-8-1.34-8-3z', 'M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6', 'M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6'],
+  'storage-session': ['M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z', 'M12 6v6l4 2'],
+  clock: ['M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z', 'M2 12h20', 'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'],
+  timestamp: ['M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z', 'M12 6v6l4 2'],
+  'redirect-request': ['M7 17L17 7', 'M7 7h10v10'],
+  'replace-string': ['M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'],
+  'query-param': ['M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3', 'M12 17h.01', 'M4 7h2', 'M4 17h2', 'M18 7h2', 'M18 17h2'],
+  'modify-request-body': ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6', 'M9 15h6'],
+  'modify-api-response': ['M16 18l6-6-6-6', 'M8 6l-6 6 6 6'],
+  'modify-header': ['M4 6h16', 'M4 12h16', 'M4 18h10'],
+  'user-agent': ['M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z', 'M2 12h20'],
+  'insert-scripts': ['M13 2L3 14h9l-1 8 10-12h-9l1-8z'],
+  'cancel-request': ['M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z', 'M4.93 4.93l14.14 14.14'],
+  'delay-request': ['M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z', 'M12 6v6l4 2'],
+};
+
+function applyWorkspaceHeaderIcon(container, iconKey, tone) {
+  if (!container) return;
+  const paths = WS_HEAD_ICON_PATHS[iconKey];
+  if (!paths) return;
+  let iconWrap = container.querySelector(':scope > .ws-head-icon');
+  if (!iconWrap) {
+    const textEls = Array.from(container.children).filter(el => /^(H1|H2|P)$/.test(el.tagName));
+    if (textEls.length > 1) {
+      const copy = document.createElement('div');
+      copy.className = 'ws-head-copy';
+      textEls.forEach(el => copy.appendChild(el));
+      container.appendChild(copy);
+    }
+    iconWrap = document.createElement('span');
+    iconWrap.className = 'ws-head-icon';
+    iconWrap.setAttribute('aria-hidden', 'true');
+    container.prepend(iconWrap);
+  }
+  if (tone) iconWrap.dataset.tone = tone;
+  else iconWrap.removeAttribute('data-tone');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  paths.forEach(d => {
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', d);
+    svg.appendChild(p);
+  });
+  iconWrap.replaceChildren(svg);
+}
+
 if (isWorkspacePanel) {
   const params = new URLSearchParams(location.search);
   const panel = params.get('panel');
   const sub = params.get('sub');
+  applyWorkspaceHeaderIcon(document.querySelector('#ptsub-inspect .pt-ws-header'), 'inspect', 'emerald');
+  applyWorkspaceHeaderIcon(document.querySelector('#ptsub-screenshot .pt-ws-header'), 'screenshots', 'blue');
+  applyWorkspaceHeaderIcon(document.querySelector('#ptsub-responsive .pt-ws-header'), 'viewports', 'indigo');
+  applyWorkspaceHeaderIcon(document.querySelector('#ptsub-meta .pt-ws-header'), 'metadata', 'amber');
+  applyWorkspaceHeaderIcon(document.querySelector('#panel-audit .pt-ws-header'), 'audit', 'emerald');
+  applyWorkspaceHeaderIcon(document.querySelector('#panel-ddl .pt-ddl-title-wrap'), 'analytics', 'violet');
+  applyWorkspaceHeaderIcon(document.querySelector('#panel-console .pt-ws-header'), 'console', 'rose');
+  applyWorkspaceHeaderIcon(document.querySelector('#panel-net .pt-net-title-wrap'), 'network', 'blue');
+  applyWorkspaceHeaderIcon(document.querySelector('#panel-headers .pt-hdr-title-wrap'), 'headers', 'cyan');
+  applyWorkspaceHeaderIcon(document.querySelector('#panel-cookies .pt-cookies-title-wrap'), 'cookies', 'amber');
+  applyWorkspaceHeaderIcon(document.querySelector('#panel-geo .pt-geo-head'), 'geolocation', 'rose');
+  applyWorkspaceHeaderIcon(document.querySelector('#panel-envmarker .pt-env-title-wrap'), 'environment', 'orange');
+  applyWorkspaceHeaderIcon(document.querySelector('#panel-settings .pt-settings-title-wrap'), 'settings', 'slate');
+  applyWorkspaceHeaderIcon(
+    document.querySelector('#panel-ls .pt-ls-title-wrap'),
+    sub === 'session' ? 'storage-session' : 'storage',
+    sub === 'session' ? 'blue' : 'violet'
+  );
+  applyWorkspaceHeaderIcon(
+    document.querySelector('#panel-time .pt-ws-header'),
+    sub === 'timestamp' ? 'timestamp' : 'clock',
+    sub === 'timestamp' ? 'amber' : 'blue'
+  );
   if (panel && Object.hasOwn(PANEL_LABELS, panel)) {
     if (panel === 'ls') {
       syncStoreTypeUi(sub === 'session' ? 'session' : 'local');
