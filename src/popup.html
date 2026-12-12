@@ -2005,13 +2005,41 @@
     display: none !important;
   }
   body.workspace-panel #ptsub-inspect .pt-inspect-scroll {
-    padding: 20px 28px !important;
-    gap: 14px !important;
+    padding: 14px 24px 16px !important;
+    gap: 10px !important;
+  }
+  .pt-ws-topbar {
+    display: contents;
+  }
+  body.workspace-panel #panel-pagetools .pt-ws-header,
+  body.workspace-panel #panel-pagetools .pt-ws-topbar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  body.workspace-panel #panel-pagetools .pt-ws-topbar > .pt-ws-header {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    flex: 1 1 240px;
+    min-width: 0;
   }
   body.workspace-panel .pt-ws-header {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
+  }
+  body.workspace-panel #panel-pagetools .pt-ws-eyebrow {
+    display: none;
   }
   body.workspace-panel .pt-ws-eyebrow {
     color: var(--accent);
@@ -2023,17 +2051,17 @@
   body.workspace-panel .pt-ws-header h2 {
     margin: 0;
     color: var(--text);
-    font-size: 20px;
-    font-weight: 750;
-    letter-spacing: -.02em;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -.01em;
     line-height: 1.2;
   }
   body.workspace-panel .pt-ws-header p {
     margin: 0;
     max-width: 640px;
     color: var(--muted);
-    font-size: 13px;
-    line-height: 1.5;
+    font-size: 12px;
+    line-height: 1.35;
   }
   body.workspace-panel .pt-inspect-grid {
     display: grid !important;
@@ -2170,14 +2198,11 @@
   }
   /* Workspace Responsive tab */
   body.workspace-panel #ptsub-responsive {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto;
-    align-content: start;
-    align-items: start;
-    gap: 14px 18px;
-    padding: 20px 28px;
-    overflow-y: auto;
+    display: flex !important;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 24px 16px;
+    overflow: hidden;
   }
   body.workspace-panel #ptsub-responsive.pt-sub:not(.active) {
     display: none !important;
@@ -2289,11 +2314,11 @@
     display: none !important;
   }
   body.workspace-panel #ptsub-meta {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: 12px 16px;
-    padding: 18px 26px;
+    display: flex !important;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 24px 16px;
+    overflow: hidden;
   }
   body.workspace-panel #ptsub-meta.pt-sub:not(.active) {
     display: none !important;
@@ -2773,8 +2798,8 @@
   /* Workspace Screenshot & Markup tab */
   .pt-ss-export { display: contents; }
   body.workspace-panel #ptsub-screenshot {
-    padding: 20px 28px;
-    gap: 12px;
+    padding: 14px 24px 16px;
+    gap: 10px;
     overflow-y: auto !important;
   }
   body.workspace-panel .pt-ss-actions {
@@ -6598,17 +6623,19 @@
 
   <!-- Responsive Viewer sub-panel -->
   <div class="pt-sub" id="ptsub-responsive" data-testid="ptsub-responsive" style="flex-direction:column;flex:1;min-height:0">
-    <div class="pt-ws-only pt-ws-header">
-      <span class="pt-ws-eyebrow">Responsive Preview</span>
-      <h2>Viewport Presets</h2>
-      <p>Choose up to 6 screen sizes, rotate or edit dimensions inline, or add custom viewports to preview side by side.</p>
-    </div>
-    <!-- Top toolbar -->
-    <div class="pt-vp-toolbar" style="padding:7px 10px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--surface);display:flex;gap:7px;align-items:center">
-      <span class="vp-toolbar-hint" style="font-size:11.5px;color:var(--muted);flex:1;font-weight:600">Select up to 6 viewports</span>
-      <span class="vp-sel-badge" id="vpSelectedBadge" data-testid="vp-selected-badge">0 / 6</span>
-      <button class="btn-ghost" id="vpResetBtn" data-testid="vp-reset-btn" type="button" title="Reset presets to default devices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reset</span></button>
-      <button class="btn-accent" id="vpLaunchBtn" data-testid="vp-launch-btn" type="button" title="Launch responsive preview overlay — shows selected viewports side by side" style="white-space:nowrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="14" height="11" rx="2"/><rect x="14" y="9" width="8" height="11" rx="1.5"/><path d="M6 19h5"/></svg><span>Launch Preview</span></button>
+    <div class="pt-ws-topbar">
+      <div class="pt-ws-only pt-ws-header">
+        <span class="pt-ws-eyebrow">Responsive Preview</span>
+        <h2>Viewport Presets</h2>
+        <p>Choose up to 6 screen sizes, rotate or edit dimensions inline, or add custom viewports to preview side by side.</p>
+      </div>
+      <!-- Top toolbar -->
+      <div class="pt-vp-toolbar" style="padding:7px 10px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--surface);display:flex;gap:7px;align-items:center">
+        <span class="vp-toolbar-hint" style="font-size:11.5px;color:var(--muted);flex:1;font-weight:600">Select up to 6 viewports</span>
+        <span class="vp-sel-badge" id="vpSelectedBadge" data-testid="vp-selected-badge">0 / 6</span>
+        <button class="btn-ghost" id="vpResetBtn" data-testid="vp-reset-btn" type="button" title="Reset presets to default devices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reset</span></button>
+        <button class="btn-accent" id="vpLaunchBtn" data-testid="vp-launch-btn" type="button" title="Launch responsive preview overlay — shows selected viewports side by side" style="white-space:nowrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="14" height="11" rx="2"/><rect x="14" y="9" width="8" height="11" rx="1.5"/><path d="M6 19h5"/></svg><span>Launch Preview</span></button>
+      </div>
     </div>
 
     <!-- Viewport list with checkboxes -->
@@ -6730,23 +6757,25 @@
 
   <!-- Metadata sub-panel -->
   <div class="pt-sub" id="ptsub-meta" data-testid="ptsub-meta" style="flex-direction:column;flex:1;min-height:0">
-    <div class="pt-ws-only pt-ws-header">
-      <span class="pt-ws-eyebrow">SEO &amp; Social</span>
-      <h2>Page Metadata</h2>
-      <p>Inspect Core SEO tags, SERP &amp; Open Graph previews, Twitter Cards, JSON-LD blocks, and page stats.</p>
-    </div>
-    <div class="pt-meta-toolbar" style="padding:7px 10px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:6px;background:var(--surface);flex-wrap:wrap">
-      <div class="meta-toolbar-search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input id="metaSearchInput" data-testid="meta-search-input" type="text" placeholder="Filter tags (e.g. og:, canonical, robots)…" />
+    <div class="pt-ws-topbar">
+      <div class="pt-ws-only pt-ws-header">
+        <span class="pt-ws-eyebrow">SEO &amp; Social</span>
+        <h2>Page Metadata</h2>
+        <p>Inspect Core SEO tags, SERP &amp; Open Graph previews, Twitter Cards, JSON-LD blocks, and page stats.</p>
       </div>
-      <button class="btn-accent" id="metaRefreshBtn" data-testid="meta-refresh-btn" title="Load page metadata — SEO tags, OG, page stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>Load</span></button>
-      <button class="btn-ghost"  id="metaCopyBtn" data-testid="meta-copy-btn" title="Copy all metadata as text" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
-      <div style="position:relative;display:inline-block">
-        <button class="btn-ghost" id="metaExportBtn" data-testid="meta-export-btn" title="Export metadata" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Export</span></button>
-        <div id="metaExportMenu" data-testid="meta-export-menu" style="display:none;position:absolute;top:100%;right:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.14);z-index:100;min-width:120px;padding:4px">
-          <div data-meta-format="text" data-testid="meta-export-text" style="padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;border-radius:6px" class="audit-export-item">Text (.txt)</div>
-          <div data-meta-format="json" data-testid="meta-export-json" style="padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;border-radius:6px" class="audit-export-item">JSON (.json)</div>
+      <div class="pt-meta-toolbar" style="padding:7px 10px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:6px;background:var(--surface);flex-wrap:wrap">
+        <div class="meta-toolbar-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="metaSearchInput" data-testid="meta-search-input" type="text" placeholder="Filter tags (e.g. og:, canonical, robots)…" />
+        </div>
+        <button class="btn-accent" id="metaRefreshBtn" data-testid="meta-refresh-btn" title="Load page metadata — SEO tags, OG, page stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>Load</span></button>
+        <button class="btn-ghost"  id="metaCopyBtn" data-testid="meta-copy-btn" title="Copy all metadata as text" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
+        <div style="position:relative;display:inline-block">
+          <button class="btn-ghost" id="metaExportBtn" data-testid="meta-export-btn" title="Export metadata" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Export</span></button>
+          <div id="metaExportMenu" data-testid="meta-export-menu" style="display:none;position:absolute;top:100%;right:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.14);z-index:100;min-width:120px;padding:4px">
+            <div data-meta-format="text" data-testid="meta-export-text" style="padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;border-radius:6px" class="audit-export-item">Text (.txt)</div>
+            <div data-meta-format="json" data-testid="meta-export-json" style="padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;border-radius:6px" class="audit-export-item">JSON (.json)</div>
+          </div>
         </div>
       </div>
     </div>
