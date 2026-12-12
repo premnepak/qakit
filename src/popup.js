@@ -5515,6 +5515,9 @@ if (isWorkspacePanel) {
     if (panel === 'pagetools' && ['inspect', 'screenshot', 'responsive', 'meta'].includes(sub)) {
       document.querySelector('#panel-pagetools .pt-subtab[data-sub="' + sub + '"]')?.click();
     }
+    if (panel === 'time' && ['clock', 'timestamp'].includes(sub)) {
+      document.querySelector('#panel-time .time-subtab[data-sub="' + sub + '"]')?.click();
+    }
     checkCurrentTab();
     loadEvents();
   }

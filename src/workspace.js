@@ -38,6 +38,8 @@ const rulesNavLink = document.querySelector('[data-testid="ws-nav-rules"]');
 const rulesSubmenu = document.getElementById('rulesSubmenu');
 const storageNavLink = document.querySelector('[data-testid="ws-nav-storage"]');
 const storageSubmenu = document.getElementById('storageSubmenu');
+const timeNavLink = document.querySelector('[data-testid="ws-nav-time"]');
+const timeSubmenu = document.getElementById('timeSubmenu');
 const RULE_TYPES = [
   'redirect-request', 'replace-string', 'query-param',
   'modify-request-body', 'modify-api-response',
@@ -45,6 +47,7 @@ const RULE_TYPES = [
   'insert-scripts', 'cancel-request', 'delay-request',
 ];
 const STORAGE_TYPES = ['local', 'session'];
+const TIME_TABS = ['clock', 'timestamp'];
 let selectedId = new URLSearchParams(location.search).get('target') || '';
 try {
   chrome.storage?.local?.set({ qakit_analytics_all_tabs: true });
@@ -306,6 +309,10 @@ function isStorageRouteName(name) {
   return name === 'storage' || (name.startsWith('storage/') && STORAGE_TYPES.includes(name.slice('storage/'.length)));
 }
 
+function isTimeRouteName(name) {
+  return name === 'time' || (name.startsWith('time/') && TIME_TABS.includes(name.slice('time/'.length)));
+}
+
 function setSubmenuOpen(parentLink, submenu, open) {
   if (!submenu || !parentLink) return;
   submenu.hidden = !open;
@@ -319,6 +326,10 @@ function setRulesSubmenuOpen(open) {
 
 function setStorageSubmenuOpen(open) {
   setSubmenuOpen(storageNavLink, storageSubmenu, open);
+}
+
+function setTimeSubmenuOpen(open) {
+  setSubmenuOpen(timeNavLink, timeSubmenu, open);
 }
 
 function syncSubmenuSelection(submenu, dataKey, selectedValue) {
@@ -339,6 +350,10 @@ function syncStorageSubmenuSelection(storageType) {
   syncSubmenuSelection(storageSubmenu, 'workspaceStorageType', storageType);
 }
 
+function syncTimeSubmenuSelection(timeTab) {
+  syncSubmenuSelection(timeSubmenu, 'workspaceTimeTab', timeTab);
+}
+
 function bindBranchToggle(parentLink, submenu, setOpenFn, isRouteActiveFn) {
   parentLink?.addEventListener('click', event => {
     if (!submenu) return;
@@ -352,6 +367,7 @@ function bindBranchToggle(parentLink, submenu, setOpenFn, isRouteActiveFn) {
 
 bindBranchToggle(rulesNavLink, rulesSubmenu, setRulesSubmenuOpen, isRulesRouteName);
 bindBranchToggle(storageNavLink, storageSubmenu, setStorageSubmenuOpen, isStorageRouteName);
+bindBranchToggle(timeNavLink, timeSubmenu, setTimeSubmenuOpen, isTimeRouteName);
 
 function applySearchFilter() {
   const query = search.value.trim().toLowerCase();
@@ -412,6 +428,7 @@ search.addEventListener('keydown', event => {
 function routeUsesTarget() {
   const name = location.hash.slice(1);
   if (isStorageRouteName(name)) return true;
+  if (isTimeRouteName(name)) return false;
   return Array.isArray(routes[name]) && name !== 'rules' && name !== 'time';
 }
 
@@ -419,13 +436,17 @@ function showRoute() {
   const name = location.hash.slice(1) || 'home';
   const isRules = isRulesRouteName(name);
   const isStorage = isStorageRouteName(name);
+  const isTime = isTimeRouteName(name);
   const ruleType = isRules
     ? (name.startsWith('rules/') ? name.slice('rules/'.length) : 'redirect-request')
     : null;
   const storageType = isStorage
     ? (name.startsWith('storage/') ? name.slice('storage/'.length) : 'local')
     : null;
-  const route = isRules ? routes.rules : isStorage ? routes.storage : routes[name];
+  const timeTab = isTime
+    ? (name.startsWith('time/') ? name.slice('time/'.length) : 'clock')
+    : null;
+  const route = isRules ? routes.rules : isStorage ? routes.storage : isTime ? routes.time : routes[name];
   if (name !== 'home' && !route) {
     status.textContent = 'Unknown workspace page.';
     return;
@@ -435,15 +456,19 @@ function showRoute() {
       ? link === rulesNavLink
       : isStorage
         ? link === storageNavLink
-        : link.hash === '#' + name;
+        : isTime
+          ? link === timeNavLink
+          : link.hash === '#' + name;
     link.classList.toggle('active', active);
-    if (active && !isRules && !isStorage) link.setAttribute('aria-current', 'page');
+    if (active && !isRules && !isStorage && !isTime) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
   setRulesSubmenuOpen(isRules);
   setStorageSubmenuOpen(isStorage);
+  setTimeSubmenuOpen(isTime);
   syncRulesSubmenuSelection(ruleType);
   syncStorageSubmenuSelection(storageType);
+  syncTimeSubmenuSelection(timeTab);
   home.hidden = name !== 'home';
   frame.hidden = name === 'home';
   if (name === 'home') return;
@@ -451,15 +476,17 @@ function showRoute() {
     const params = new URLSearchParams({ workspace: 'panel', panel: route[0], target: selectedId });
     if (route[1]) params.set('sub', route[1]);
     if (storageType) params.set('sub', storageType);
+    if (timeTab) params.set('sub', timeTab);
     if (ruleType) params.set('ruleType', ruleType);
     frame.src = 'popup.html?' + params;
   } else {
     const sub = new URLSearchParams(location.search).get('sub');
     frame.src = route + (name === 'encode' && ['jwt', 'url', 'base64'].includes(sub) ? '#' + sub : '');
   }
-  const activeSublink = (isRules || isStorage) ? document.querySelector('.nav-sublink.active') : null;
+  const activeSublink = (isRules || isStorage || isTime) ? document.querySelector('.nav-sublink.active') : null;
+  const branchLabel = isRules ? 'Network Rules' : isStorage ? 'Storage' : 'Time & Epoch';
   frame.title = activeSublink
-    ? `${isRules ? 'Network Rules' : 'Storage'} — ${activeSublink.textContent.trim()}`
+    ? `${branchLabel} — ${activeSublink.textContent.trim()}`
     : document.querySelector('nav a.active').textContent;
 }
 

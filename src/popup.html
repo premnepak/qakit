@@ -5806,11 +5806,7 @@
     background: var(--surface);
   }
   body.workspace-panel .time-subtab-bar {
-    padding: 3px;
-    gap: 3px;
-    border-radius: 8px;
-    background: var(--card);
-    border: 1px solid var(--border);
+    display: none !important;
   }
   #panel-time .time-subtab {
     flex: 1;
@@ -7495,7 +7491,7 @@
   <div class="time-head">
     <div class="pt-ws-only pt-ws-header">
       <span class="pt-ws-eyebrow">Utilities</span>
-      <h2>Time &amp; Epoch</h2>
+      <h2 id="timeWorkspaceTitle" data-testid="time-workspace-title">World Clock</h2>
       <p>World clock, epoch timestamp converter, and timezone comparison</p>
     </div>
     <!-- Sub-tabs: World Clock first (default), Epoch & Timezone second -->

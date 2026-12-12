@@ -745,3 +745,20 @@ test('version stays in sync across manifests, package.json, and docs pages', asy
     await page.close();
   }
 });
+
+test('Time & Epoch separates World Clock and Epoch & Timezone into submenu sub-pages', async ({ popupPage, context }) => {
+  const workspace = await openWorkspace(popupPage, context);
+  await workspace.getByTestId('ws-nav-time').click();
+  await expect(workspace.getByTestId('ws-time-submenu')).toBeVisible();
+  const frame = workspace.frameLocator('#workspacePage');
+  await expect(frame.getByTestId('time-workspace-title')).toHaveText('World Clock');
+  await expect(frame.locator('#panel-time .time-subtab-bar')).toBeHidden();
+  await expect(frame.getByTestId('timesub-clock')).toBeVisible();
+  await expect(frame.getByTestId('timesub-timestamp')).toBeHidden();
+
+  await workspace.getByTestId('ws-nav-time-timestamp').click();
+  await expect(workspace).toHaveURL(/#time\/timestamp$/);
+  await expect(frame.getByTestId('time-workspace-title')).toHaveText('Epoch & Timezone');
+  await expect(frame.getByTestId('timesub-timestamp')).toBeVisible();
+  await expect(frame.getByTestId('timesub-clock')).toBeHidden();
+});

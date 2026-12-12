@@ -329,7 +329,19 @@
     <a href="#json" data-testid="ws-nav-json">JSON Viewer</a>
     <a href="#encode" data-testid="ws-nav-encode">Encoder / Decoder</a>
     <a href="#compare" data-testid="ws-nav-compare">Text Compare</a>
-    <a href="#time" data-testid="ws-nav-time">Time &amp; Epoch</a>
+    <div class="nav-branch" data-testid="ws-nav-time-branch">
+      <a href="#time" data-testid="ws-nav-time" aria-expanded="false" aria-controls="timeSubmenu">Time &amp; Epoch<span class="nav-branch-meta" aria-hidden="true"><span class="nav-subcount">2</span><span class="nav-chevron"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></span></a>
+      <div class="nav-submenu" id="timeSubmenu" data-testid="ws-time-submenu" aria-label="Time &amp; Epoch tools" hidden>
+        <div class="nav-submenu-group">
+          <a href="#time/clock" class="nav-sublink" data-workspace-time-tab="clock" data-testid="ws-nav-time-clock" data-tone="blue">
+            <span class="nav-subicon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><span>World Clock</span>
+          </a>
+          <a href="#time/timestamp" class="nav-sublink" data-workspace-time-tab="timestamp" data-testid="ws-nav-time-timestamp" data-tone="amber">
+            <span class="nav-subicon" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span>Epoch &amp; Timezone</span>
+          </a>
+        </div>
+      </div>
+    </div>
     </div>
     <div class="nav-group"><h2>QAKit</h2>
     <a href="#settings" data-testid="ws-nav-settings">Settings</a>
