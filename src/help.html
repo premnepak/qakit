@@ -3,35 +3,48 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>QAKit v2.0.0 — Help &amp; User Guide</title>
+<meta name="color-scheme" content="light dark">
+<title>QAKit v2.1.0 — Help &amp; User Guide</title>
 <link rel="stylesheet" href="tokens.css">
 <style>
 :root {
   --bg: #f4f7f6; --surface: #ffffff; --card: #f8faf9; --border: #dce6e3;
   --accent: #0b8763; --accent-light: #e4f6ee; --text: #152b31; --muted: #566e73;
+  --hero-bg: linear-gradient(135deg, #ffffff 0%, #f6fbf8 58%, #eaf7f1 100%);
+  --hero-shadow: 0 8px 24px rgba(17, 42, 48, 0.07), 0 1px 4px rgba(17, 42, 48, 0.04);
+  --badge-text: #064e3b;
+}
+body.dark-theme {
+  color-scheme: dark;
+  --hero-bg: linear-gradient(135deg, #161f24 0%, #141b22 58%, #0f241f 100%);
+  --hero-shadow: 0 12px 30px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --badge-text: #5eead4;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--text);line-height:1.6;font-size:14px}
 
 /* Hero */
-.hero{background:linear-gradient(135deg,#10262b 0%,#123c37 60%,#0b5c46 100%);color:#fff;padding:34px 28px;border-bottom:1px solid #223d44}
-.hero-inner{max-width:1040px;margin:0 auto}
-.hero h1{font-size:clamp(24px,3vw,30px);font-weight:800;letter-spacing:-.025em;display:flex;align-items:center;gap:12px;margin-bottom:8px}
-.hero-badge{background:#28b98b;color:#0b231e;border-radius:9px;padding:4px 10px;font-size:13px;font-weight:800;letter-spacing:.03em;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-.hero-sub{font-size:15px;color:#d7e6e3;margin-bottom:4px}
-.hero-meta{font-size:12px;color:#9bb7b4}
-.hero-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
-.chip{background:rgba(40,185,139,.14);border:1px solid rgba(40,185,139,.32);border-radius:999px;padding:3px 11px;font-size:11.5px;color:#8ff0cc;font-weight:600}
+.hero-wrap{max-width:1120px;margin:20px auto 14px;padding:0 24px}
+.hero{background:var(--hero-bg);border:1px solid var(--border);border-radius:16px;padding:20px 24px;box-shadow:var(--hero-shadow);display:flex;flex-direction:column;gap:14px}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
+.hero-main{display:flex;align-items:center;gap:16px;min-width:0;flex:1 1 320px}
+.brand-logo{width:40px;height:40px;border-radius:10px;box-shadow:0 1px 3px rgba(17,42,48,.08);display:block;flex-shrink:0}
+.hero h1{font-size:clamp(22px,2.4vw,26px);font-weight:800;letter-spacing:-.025em;line-height:1.2;color:var(--text);margin-bottom:3px}
+.hero-meta{font-size:13px;color:var(--muted)}
+.hero-pill{display:inline-flex;align-items:center;gap:6px;background:var(--accent-light);color:var(--badge-text);border:1px solid color-mix(in oklab,var(--accent) 28%,transparent);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;transition:border-color .15s,background-color .15s}
+.hero-pill:hover{border-color:var(--accent)}
+.hero-chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{background:var(--accent-light);border:1px solid color-mix(in oklab,var(--accent) 24%,transparent);border-radius:999px;padding:3px 11px;font-size:11.5px;color:var(--badge-text);font-weight:600}
 
 /* Nav */
-nav{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--border);padding:6px 20px;overflow-x:auto;white-space:nowrap;display:flex;gap:4px;scrollbar-width:none;box-shadow:0 2px 8px rgba(17,42,48,.04)}
-nav::-webkit-scrollbar{display:none}
-nav a{display:inline-block;padding:6px 11px;border-radius:7px;font-size:12px;font-weight:600;color:var(--muted);text-decoration:none;transition:background-color .12s,color .12s}
+.nav-wrap{max-width:1120px;margin:0 auto;padding:0 24px;position:sticky;top:10px;z-index:100}
+nav{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:6px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:4px;box-shadow:0 2px 8px rgba(17,42,48,.05)}
+nav a{display:inline-block;padding:5px 10px;border-radius:7px;font-size:12px;font-weight:600;color:var(--muted);text-decoration:none;white-space:nowrap;transition:background-color .12s,color .12s}
 nav a:hover{color:var(--accent);background:var(--accent-light)}
 
 /* Content */
-.content{max-width:1040px;margin:0 auto;padding:0 24px 64px}
+.content{max-width:1120px;margin:0 auto;padding:0 24px 64px}
 .section{padding:32px 0 0;border-top:1px solid var(--border);margin-top:34px}
 .section:first-child{margin-top:26px;border-top:none;padding-top:0}
 h2{font-size:21px;font-weight:750;letter-spacing:-.02em;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:9px}
@@ -90,7 +103,9 @@ tr:nth-child(even) td{background:#fafcfb}
 
 @media(max-width:600px){
   .feat-grid{grid-template-columns:1fr}
-  .hero{padding:24px 18px}
+  .hero-wrap{margin:14px auto 10px;padding:0 16px}
+  .hero{padding:16px 18px}
+  .nav-wrap{padding:0 16px;top:6px}
   .content{padding:0 16px 48px}
   h2{font-size:18px}
 }
@@ -99,11 +114,18 @@ tr:nth-child(even) td{background:#fafcfb}
 <body>
 
 <!-- ═══════════════════════════════════════════════════════════════════════ HERO -->
-<div class="hero">
-  <div class="hero-inner">
-    <h1><span class="hero-badge">QK</span> QAKit User Guide</h1>
-    <div class="hero-sub">Your complete QA &amp; developer toolkit for testing web applications</div>
-    <div class="hero-meta">Version <span data-qakit-version>2.0.0</span> · Built by Prem Nepak · QAKit Extension · <a href="changelog.html" style="color:#00e5a0;font-weight:700;text-decoration:none">What's new →</a></div>
+<div class="hero-wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="hero-main">
+        <img class="brand-logo" src="icons/icon48.png" alt="QAKit">
+        <div>
+          <h1>QAKit User Guide</h1>
+          <p class="hero-meta">Your complete QA &amp; developer toolkit · Version <span data-qakit-version>2.1.0</span> · Built by Prem Nepak</p>
+        </div>
+      </div>
+      <a class="hero-pill" href="changelog.html">What's new →</a>
+    </div>
     <div class="hero-chips">
       <span class="chip">Inspect &amp; Measure</span>
       <span class="chip">Screenshots</span>
@@ -113,10 +135,11 @@ tr:nth-child(even) td{background:#fafcfb}
       <span class="chip">Session Tools</span>
       <span class="chip">Developer Utilities</span>
     </div>
-  </div>
+  </header>
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════════════ NAV -->
+<div class="nav-wrap">
 <nav>
   <a href="#overview">Overview</a>
   <a href="#navigation">Navigation</a>
@@ -133,6 +156,7 @@ tr:nth-child(even) td{background:#fafcfb}
   <a href="#settings">Settings</a>
   <a href="#shortcuts">Shortcuts</a>
 </nav>
+</div>
 
 <div class="content">
 
