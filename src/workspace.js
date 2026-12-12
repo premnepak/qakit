@@ -26,6 +26,11 @@ const frame = document.getElementById('workspacePage');
 const home = document.getElementById('workspaceHome');
 const layout = document.querySelector('.layout');
 const menuButton = document.getElementById('workspaceMenuBtn');
+const workspaceVersion = document.getElementById('workspaceVersion');
+if (workspaceVersion) {
+  const version = chrome.runtime?.getManifest?.()?.version;
+  if (version) workspaceVersion.textContent = `v${version}`;
+}
 const search = document.getElementById('workspaceSearch');
 const searchKbd = document.querySelector('.nav-search-kbd');
 const searchEmpty = document.getElementById('workspaceSearchEmpty');

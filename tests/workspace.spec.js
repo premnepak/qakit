@@ -49,6 +49,7 @@ test('workspace lists all destinations and keeps header links accessible', async
   const logo = page.locator('.brand-mark');
   await expect(logo).toHaveAttribute('src', 'icons/icon48.png');
   await expect.poll(() => logo.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  await expect(page.getByTestId('workspace-version')).toHaveText(/^v\d+\.\d+\.\d+/);
   const sectionTitles = await page.locator('#homeDirectory .home-section').allTextContents();
   expect(sectionTitles).toEqual(['Page tools', 'Network Rules', 'Cookie & Session', 'Utilities', 'QAKit']);
   const expectedHomeLinks = await page.locator('nav .nav-group:has(h2) a:not(.nav-sublink):not([href="#rules"]), #rulesSubmenu .nav-sublink').evaluateAll(links => {

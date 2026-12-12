@@ -78,9 +78,12 @@
   .workspace-header { display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; row-gap: 8px; min-height: 60px; padding: 10px 24px; background: var(--ws-chrome-bg); color: #fff; border-bottom: 1px solid var(--ws-chrome-border); }
   .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; text-decoration: none; color: inherit; }
   .brand-mark { display: block; width: 32px; height: 32px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .brand-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .brand-copy { display: flex; align-items: baseline; gap: 7px; line-height: 1.2; }
   .brand-copy strong { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
   .brand-copy span { color: #7be0bc; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 2px 6px; border-radius: 5px; background: rgba(40, 185, 139, 0.14); border: 1px solid rgba(40, 185, 139, 0.25); }
+  .brand-version { color: #8da9ab; font-size: 10.5px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .brand-version:empty { display: none; }
   .target-picker { display: flex; align-items: center; gap: 10px; margin-left: auto; min-width: 0; }
   .target-label { display: flex; align-items: center; gap: 6px; color: #dbe9e7; font-size: 12px; font-weight: 600; white-space: nowrap; }
   .target-dot { width: 7px; height: 7px; border-radius: 50%; background: #6b878c; flex-shrink: 0; transition: background-color .15s, box-shadow .15s; }
@@ -220,7 +223,10 @@
   <button class="menu-toggle" id="workspaceMenuBtn" data-testid="workspace-menu-btn" aria-controls="workspaceSidebar" aria-expanded="false">☰ Menu</button>
   <div class="brand" data-testid="workspace-brand">
     <img class="brand-mark" src="icons/icon48.png" alt="">
-    <div class="brand-copy"><strong>QAKit</strong><span>Workspace</span></div>
+    <div class="brand-text">
+      <div class="brand-copy"><strong>QAKit</strong><span>Workspace</span></div>
+      <div class="brand-version" id="workspaceVersion" data-testid="workspace-version"></div>
+    </div>
   </div>
   <div class="target-picker" id="targetPicker" data-testid="target-picker">
     <label class="target-label" for="targetTab"><span class="target-dot" aria-hidden="true"></span>Target page<span>For page tools</span></label>
