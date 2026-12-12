@@ -408,6 +408,16 @@
   }
   .home-status-action-btn:hover { color: var(--text); background: var(--card); }
   .home-status-action-btn.home-status-danger:hover { color: #fff; background: var(--warn); border-color: var(--warn); }
+  body.dark-theme .home-status-action-btn {
+    background: var(--btn-secondary);
+    border-color: var(--btn-secondary-border);
+    color: var(--text-soft);
+  }
+  body.dark-theme .home-status-action-btn:hover {
+    background: var(--card);
+    border-color: var(--accent);
+    color: var(--text);
+  }
 
   /* ── Audit pill (used in status strip + tiles) ── */
   .audit-pill {
@@ -485,9 +495,21 @@
   .home-tile {
     background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
     padding: 6px 4px; text-align: center; cursor: pointer;
-    transition: border-color .12s, transform .12s;
+    transition: border-color .12s, transform .12s, background-color .12s, box-shadow .12s;
   }
   .home-tile:hover { border-color: var(--accent); transform: translateY(-1px); }
+  body.dark-theme .home-tile,
+  body.dark-theme .home-list-tile {
+    background: var(--card);
+    border-color: var(--border);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .04);
+  }
+  body.dark-theme .home-tile:hover,
+  body.dark-theme .home-list-tile:hover {
+    background: #232e3d;
+    border-color: var(--accent);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .06);
+  }
   .home-tile-icon { font-size: 15px; margin-bottom: 2px; }
   .home-tile-name { font-size: 9px; font-weight: 700; color: var(--text); }
   .home-tile-hint { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
@@ -765,7 +787,8 @@
   button {
     font-family: inherit;
     font-size: 10px; font-weight: 600; letter-spacing: .02em;
-    padding: 6px 10px; border-radius: var(--btn-radius, 7px); border: 1px solid var(--border);
+    padding: 6px 10px; border-radius: var(--btn-radius, 7px); border: 1px solid var(--btn-secondary-border);
+    background: var(--btn-secondary); color: var(--btn-secondary-text);
     cursor: pointer; transition: all .12s; white-space: nowrap;
   }
   button:disabled {
@@ -2166,12 +2189,20 @@
     box-shadow: 0 2px 10px rgba(17, 42, 48, .04);
     transition: border-color .15s, box-shadow .15s, transform .15s, background-color .15s;
   }
+  body.dark-theme.workspace-panel #ptsub-inspect .pt-tool-btn {
+    background: var(--card);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .04);
+  }
   body.workspace-panel #ptsub-inspect .pt-tool-btn:hover {
     border-color: var(--accent);
     background: var(--surface);
     color: var(--text);
     box-shadow: 0 8px 22px rgba(17, 42, 48, .08);
     transform: translateY(-1px);
+  }
+  body.dark-theme.workspace-panel #ptsub-inspect .pt-tool-btn:hover {
+    background: #232e3d;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .06);
   }
   body.workspace-panel #ptsub-inspect .pt-tool-btn.active {
     background: var(--accent-light);
@@ -2217,12 +2248,17 @@
     color: var(--muted);
     border: 1px solid var(--border);
   }
+  body.dark-theme.workspace-panel .pt-ws-card-status {
+    background: var(--btn-secondary);
+    border-color: var(--btn-secondary-border);
+    color: var(--text-soft);
+  }
   body.workspace-panel .pt-ws-card-status::after { content: 'Launch'; }
   body.workspace-panel #ptsub-inspect .pt-tool-btn.active .pt-ws-card-status::after { content: 'Active'; }
   body.workspace-panel #ptsub-inspect .pt-tool-btn.active .pt-ws-card-status {
     background: var(--accent);
     border-color: var(--accent);
-    color: #fff;
+    color: var(--accent-fg);
   }
   body.workspace-panel .pt-ws-card-title {
     font-size: 14px;
@@ -3556,6 +3592,10 @@
   body.dark-theme.workspace-panel #envmarkerList .env-delete {
     background: rgba(251, 113, 133, .14) !important; color: #fb7185 !important; border-color: rgba(251, 113, 133, .28) !important;
   }
+  body.dark-theme.workspace-panel #lsContent .ls-btn-delete:hover,
+  body.dark-theme.workspace-panel #envmarkerList .env-delete:hover {
+    background: rgba(251, 113, 133, .24) !important;
+  }
   body.workspace-panel #lsContent .empty { padding: 44px 20px; }
   body.workspace-panel #lsContent .empty-text { font-size: 13.5px; }
   /* Workspace Geolocation panel */
@@ -4742,12 +4782,20 @@
     box-shadow: 0 2px 8px rgba(17, 42, 48, .04);
     transition: border-color .15s, box-shadow .15s, transform .15s, background-color .15s;
   }
+  body.dark-theme:not(.workspace-panel) #ptsub-inspect .pt-tool-btn {
+    background: var(--card);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .04);
+  }
   body:not(.workspace-panel) #ptsub-inspect .pt-tool-btn:hover {
     border-color: var(--accent);
     background: var(--surface);
     color: var(--text);
     box-shadow: 0 6px 16px rgba(17, 42, 48, .08);
     transform: translateY(-1px);
+  }
+  body.dark-theme:not(.workspace-panel) #ptsub-inspect .pt-tool-btn:hover {
+    background: #232e3d;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .06);
   }
   body:not(.workspace-panel) #ptsub-inspect .pt-tool-btn.active {
     background: var(--accent-light);
@@ -4800,12 +4848,17 @@
     color: var(--muted);
     border: 1px solid var(--border);
   }
+  body.dark-theme:not(.workspace-panel) #ptsub-inspect .pt-ws-card-status {
+    background: var(--btn-secondary);
+    border-color: var(--btn-secondary-border);
+    color: var(--text-soft);
+  }
   body:not(.workspace-panel) #ptsub-inspect .pt-ws-card-status::after { content: 'Launch'; }
   body:not(.workspace-panel) #ptsub-inspect .pt-tool-btn.active .pt-ws-card-status::after { content: 'Active'; }
   body:not(.workspace-panel) #ptsub-inspect .pt-tool-btn.active .pt-ws-card-status {
     background: var(--accent);
     border-color: var(--accent);
-    color: #fff;
+    color: var(--accent-fg);
   }
   body:not(.workspace-panel) #ptsub-inspect .pt-ws-card-title {
     font-size: 11.5px;
@@ -5364,6 +5417,10 @@
     background: rgba(251, 113, 133, .14) !important;
     color: #fb7185 !important;
     border-color: rgba(251, 113, 133, .28) !important;
+  }
+  body.dark-theme:not(.workspace-panel) #lsContent .ls-btn-delete:hover,
+  body.dark-theme:not(.workspace-panel) #envmarkerList .env-delete:hover {
+    background: rgba(251, 113, 133, .24) !important;
   }
 
   /* Environment Marker panel */
@@ -6515,7 +6572,7 @@
 <!-- Download permission banner — shown each session until permission is granted -->
 <div id="dlPermBanner" data-testid="dl-perm-banner" style="display:none;background:var(--accent-light);border-bottom:1px solid var(--border);padding:7px 12px;align-items:center;gap:8px;font-size:11px;color:var(--text-soft);flex-shrink:0">
   <span style="flex:1;line-height:1.4">📥 <strong style="color:var(--text)">Enable screenshot saving</strong> — your screenshots stay on your machine, nothing is transmitted.</span>
-  <button id="dlPermEnableBtn" data-testid="dl-perm-enable-btn" style="background:var(--accent);color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap">Enable Now</button>
+  <button id="dlPermEnableBtn" data-testid="dl-perm-enable-btn" style="background:var(--accent);color:var(--accent-fg);border:none;border-radius:5px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap">Enable Now</button>
   <button id="dlPermDismissBtn" data-testid="dl-perm-dismiss-btn" aria-label="Dismiss download permission banner" style="background:none;border:none;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;padding:0 2px" title="Dismiss">✕</button>
 </div>
 

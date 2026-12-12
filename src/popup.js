@@ -2582,7 +2582,7 @@ function renderWorkspaceRuleForm(type, existingRule = null) {
       advTargetingHtml +
       '<div class="rules-pattern-tester-wrap" id="rulesPatternTester" data-testid="rules-pattern-tester" hidden>' +
         '<div class="rules-pattern-tester">' +
-          '<input type="url" id="workspaceRuleTestUrl" data-testid="workspace-rule-test-url" placeholder="Paste sample URL to test match &amp; resolved output (e.g. https://api.example.com/v1/users?page=2)" aria-label="Test sample URL">' +
+          '<input type="url" class="net-input" id="workspaceRuleTestUrl" data-testid="workspace-rule-test-url" placeholder="Paste sample URL to test match &amp; resolved output (e.g. https://api.example.com/v1/users?page=2)" aria-label="Test sample URL">' +
           '<button type="button" class="btn-ghost rules-ws-test-toggle" id="rulesTestUseTabBtn" data-testid="rules-test-use-tab-btn" title="Fill with the active browser tab URL">Use tab URL</button>' +
           '<span class="rules-pattern-badge" id="workspaceRuleTestResult" data-testid="workspace-rule-test-result">Enter URL to test</span>' +
         '</div>' +

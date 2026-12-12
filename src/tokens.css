@@ -37,11 +37,12 @@
 }
 
 body.dark-theme {
-  --bg:           #0d1117;
-  --surface:      #161b22;
-  --card:         #1c2128;
-  --border:       #30363d;
-  --border-strong:#444c56;
+  color-scheme: dark;
+  --bg:           #0b0f14;
+  --surface:      #151c24;
+  --card:         #1d2632;
+  --border:       #303d4d;
+  --border-strong:#46576c;
   --accent:       #3fb68b;
   --accent-hover: #2da373;
   --accent-light: #0d2b20;
@@ -58,11 +59,11 @@ body.dark-theme {
   --text:         #e6edf3;
   --text-soft:    #c9d1d9;
   --muted:        #8b949e;
-  --tab-bg:       #161b22;
-  --tab-active-bg:#1c2128;
-  --btn-secondary:#21262d;
-  --btn-secondary-border: #30363d;
-  --btn-secondary-text:   #c9d1d9;
+  --tab-bg:       #151c24;
+  --tab-active-bg:#1d2632;
+  --btn-secondary:#222c3a;
+  --btn-secondary-border: #3b4a5e;
+  --btn-secondary-text:   #e2e8f0;
 }
 
 :where(button, input, select, textarea, a, [tabindex]):focus-visible {

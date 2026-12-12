@@ -146,7 +146,9 @@ function createIconSvg(routeKey, size) {
 }
 
 function applyWorkspaceTheme(theme) {
-  document.body.classList.toggle('dark-theme', theme === 'dark');
+  const isDark = theme === 'dark';
+  document.body.classList.toggle('dark-theme', isDark);
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', isDark ? 'dark' : 'light');
 }
 
 chrome.storage?.local?.get('qa_tools_settings', data => {
