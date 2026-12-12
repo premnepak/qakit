@@ -8,7 +8,7 @@
 
 - **Source code:** `src/`
 - **Manifest:** `src/manifest.json`
-- **Current version:** 2.0.0 (1.0.2 was reverted on CWS, resubmitted as 1.0.3)
+- **Current version:** 2.1.0 (1.0.2 was reverted on CWS, resubmitted as 1.0.3)
 - **Documentation:** `docs/`
 - **Tech stack:** Vanilla JavaScript (no framework), Chrome Extension APIs (v3), HTML, CSS
 - **Browser Support:** Chrome Extension (Manifest V3) — target modern Chromium; Baseline Widely & Newly Available features supported in Chrome are safe to use without Safari/Firefox polyfills.

@@ -199,14 +199,14 @@ tr:nth-child(even) td{background:#fafcfb}
   <h3>Opening Settings</h3>
   <p>Click the <strong>⚙ Settings</strong> button in the QAKit header bar. Settings slides in as a panel. Use ← Home to close it.</p>
 
-  <h3>Tools that open in a new tab</h3>
-  <p>JSON Viewer, Text Compare, and Help open in a new browser tab rather than inside the popup. This gives them more screen space for editing-style work.</p>
+  <h3>Tools that open in Workspace or a new tab</h3>
+  <p>JSON Viewer and Text Compare open directly inside <strong>QAKit Workspace</strong> from Home (or in their own full browser tab), and Help opens in a new browser tab. This gives them more screen space for editing-style work.</p>
 
   <h3>Active tool highlights</h3>
   <p>When Inspect, Spacing, or Ruler is currently active on the page, its Home tile shows a green highlight border so you can see at a glance which tool is running.</p>
 
   <h3>QAKit Workspace (Full-Tab Mode)</h3>
-  <p>Click <strong>Workspace ↗</strong> in the popup header (or <strong>Open in Workspace</strong> inside supported panels) to open QAKit in a full browser tab with a persistent sidebar:</p>
+  <p>Click the <strong>Workspace banner</strong> on Home, <strong>Workspace ↗</strong> in the popup header (or <strong>Open in Workspace</strong> inside supported panels) to open QAKit in a full browser tab with a persistent sidebar:</p>
   <ul>
     <li><strong>Sidebar navigation</strong> — jump directly between Page Tools, Data &amp; Network, Session &amp; Environment, Utilities, and Documentation without reopening the popup.</li>
     <li><strong>Quick search</strong> — press <kbd>/</kbd> or <kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd> in Workspace to filter tools by name or description.</li>
@@ -304,7 +304,7 @@ tr:nth-child(even) td{background:#fafcfb}
     <li><strong>⎘ Copy XPath</strong> — copies a robust XPath (uses <code>normalize-space()</code> for text-based locators)</li>
     <li><strong>⎘ Copy Outer HTML</strong> — copies the element's full outer HTML</li>
   </ul>
-  <p>The same submenu also offers quick-launch actions for Inspect, Spacing, Region / Full Page / Element screenshots, Page Audit, Annotate, JSON Viewer, and Text Compare.</p>
+  <p>The same submenu also offers quick-launch actions for Inspect, Spacing, Region / Full Page / Element screenshots (capturing the right-clicked element directly when available), Page Audit, Annotate, JSON Viewer, and Text Compare. When text is selected on the page, you can right-click it to send the selection straight into <strong>JSON Viewer</strong> or <strong>Text Compare</strong>.</p>
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════════════ CAPTURE -->
@@ -452,7 +452,7 @@ tr:nth-child(even) td{background:#fafcfb}
   <p>Open <strong>QAKit Workspace</strong> from Home to access tools and documentation in one browser tab. Select a target web tab for page-specific tools. Interactive tools and screenshots bring that tab to the foreground. Switching tools, or changing the target in a page-specific tool, clears unsaved input.</p>
 
   <h3>Rule functionalities &amp; field examples</h3>
-  <p>In the popup, you can quickly create <strong>Modify Headers</strong>, <strong>Redirect</strong>, and <strong>Block</strong> rules (with one-click templates like <em>Add Authorization</em>, <em>Remove CSP</em>, <em>Prod → localhost</em>, and <em>Block tracking pixels</em>). Open <strong>↗ Open in Workspace</strong> (or click <strong>Network Rules</strong> in the workspace sidebar to expand/collapse its submenu) for the full set of 10 rule functionalities. Every rule subpage includes one-click <strong>Presets</strong>, a <strong>Test URL</strong> matcher, and <strong>inline editing</strong>; click <strong>Existing Rules</strong> in the header (or <strong>Manage Existing Rules</strong> at the bottom) whenever you want to expand and manage saved rules.</p>
+  <p>In the popup, you can quickly create <strong>Modify Headers</strong>, <strong>Redirect</strong>, and <strong>Block</strong> rules (with one-click templates like <em>Add Authorization</em>, <em>Remove CSP</em>, <em>Prod → localhost</em>, and <em>Block tracking pixels</em>), or hover the <strong>Net Rules</strong> tile on Home for quick-jump sub-tiles straight to a specific rule type. Open <strong>↗ Open in Workspace</strong> (or click <strong>Network Rules</strong> in the workspace sidebar to expand/collapse its submenu) for the full set of 10 rule functionalities. Every rule subpage includes one-click <strong>Presets</strong>, a <strong>Test URL</strong> matcher, and <strong>inline editing</strong>; click <strong>Existing Rules</strong> in the header (or <strong>Manage Existing Rules</strong> at the bottom) whenever you want to expand and manage saved rules.</p>
 
   <h4>1. URL Rewrites</h4>
   <table>
@@ -1172,7 +1172,7 @@ tr:nth-child(even) td{background:#fafcfb}
 
 <!-- ═══════════════════════════════════════════════════════════════════════ FOOTER -->
 <div class="footer">
-  <p><strong>QAKit <span data-qakit-version data-qakit-version-prefix="v">v2.0.0</span></strong> · Built with passion for QAs &amp; developers<br>
+  <p><strong>QAKit <span data-qakit-version data-qakit-version-prefix="v">v2.1.0</span></strong> · Built with passion for QAs &amp; developers<br>
   By <strong>Prem Nepak</strong> · QAKit Extension<br>
   <span style="font-size:12px"><a href="changelog.html" style="color:#0a6e51;font-weight:600">What's new →</a> · <a href="privacy-policy.html" style="color:#0a6e51;font-weight:600">Privacy Policy</a> · Questions or feedback? <a href="mailto:qakit.extension@gmail.com" style="color:#0a6e51;font-weight:600">qakit.extension@gmail.com</a></span></p>
 </div>

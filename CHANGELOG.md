@@ -7,26 +7,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ---
 
 
-## [Unreleased]
+## [2.1.0] — 2026-12-13
 
 ### Added
+- **Home Workspace Banner & Network Rules Quick-Jump** — added a Workspace banner on the Home panel and a hover popover on the **Network Rules** tile with sub-tiles to jump directly to specific rule types.
+- **Context Menu Selection Handoff** — right-click selected text on any web page to send it straight into **JSON Viewer** or **Text Compare**; **Capture Element** now captures the right-clicked element directly when available, and page-only context menu actions are scoped to `http(s)://` pages with OS-appropriate shortcut labels (`⌘⇧` on macOS).
+- **Network Rules Workspace Submenu** — moved the 10 Network Rules types into a collapsible Workspace submenu with unified rule subpages, one-click presets, a **Test URL** matcher, inline editing, and collapsible **Existing Rules**.
+- **Time & Epoch Submenu** — separated **World Clock** and **Epoch & Timezone** into dedicated Workspace submenu subpages and included them in Workspace search.
 - **JSON Viewer (Data tab)** — added **Find / Search** (`Ctrl+F`, match count, `Aa` match case, `↑`/`↓` navigation, and syntax-safe highlight overlay) plus live syntax coloring on valid JSON edits.
 - **Text Compare** — added **Find / Search** across both panes (`Ctrl+F`, match count, `Aa` match case, `↑`/`↓` navigation) and a persisted **Word wrap** toggle.
-- **Console Errors** — added severity-level filtering and search.
+- **Console Errors** — added severity-level filtering, search, and improved panel layout and controls.
 - **Page Audit** — added a streaming local AI summary button.
 - **Encoder / Decoder Workbench** — added HTML entities, JSON/Unicode escape, Hex/Binary converters, SHA-256/HMAC-SHA256 hash generation, and JWT HMAC verification.
-- **Analytics** — added a persisted **All Tabs** filter toggle and syntax-highlighted nested JSON payload rendering.
+- **Analytics** — added a persisted **All Tabs** filter toggle, syntax-highlighted nested JSON payload rendering, and confirmation dialogs for Analytics settings.
 - **Page Metadata & Page Audit** — added metadata validation checks with SERP/Open Graph previews, expanded Page Audit checks, and viewport rotation, custom viewports, and reset controls.
 - **Workspace Storage** — added Local/Session Storage submenu navigation, inline JSON formatting, raw value copying, and Clear All confirmation.
 
 ### Changed
-- **Live Theme Sync & Design Tokens** — added shared `tokens.css` and `theme-sync.js` for live light/dark theme synchronization across popup and standalone pages.
+- **Live Theme Sync & Design Tokens** — added shared `tokens.css` and `theme-sync.js` for live light/dark theme synchronization across popup and standalone pages, plus `color-scheme` meta tags and dark-mode contrast refinements.
+- **Popup Performance & Navigation** — lazy-loaded popup tool scripts on demand, removed the unused recording toggle, and updated **JSON Viewer** / **Text Compare** Home tiles to open in Workspace.
+- **Permissions & Welcome Page** — moved `userScripts` to upfront extension permissions and refreshed the Welcome page layout.
+- **Workspace UI & Accessibility** — refreshed the Workspace hero, target tab selector, target URL formatting, and version badge; added inline header icons on Console, Time, Audit, and Page Tools; and improved modal focus behavior and focus-visible states.
 - **JSON Viewer** — unified UI with `tokens.css` (full dark-mode support), converted mode tabs to keyboard-accessible `role="tab"` buttons, combined **Expand all / Collapse all** into a single context-aware toggle, and redesigned the Tree View detail panel with a dynamic auto-sizing **Name** column and compact SVG copy buttons.
 - **Text Compare** — unified UI with `tokens.css` (full dark-mode diff palettes), auto-sized line-number gutters, and improved action-column scroll sync.
-- **Markup Editor** — refreshed UI and updated **Fit** mode to scale screenshots to the markup screen width without horizontal overflow.
-- **UI & UX Polish** — redesigned the Cookie Manager, refreshed the Workspace hero/target selector and Page Audit dashboard, and added URL pattern validation, delete/reset confirmation modals, and geolocation quick-city chip syncing.
+- **Markup Editor** — refreshed editor styling and updated **Fit** mode to scale screenshots to the markup screen width without horizontal overflow.
+- **UI & UX Polish** — redesigned the Cookie Manager, refreshed the Page Audit dashboard, and added URL pattern validation, delete/reset confirmation modals, and geolocation quick-city chip syncing.
 
 ### Fixed
+- **Cookie Manager, Clipboard & Base64** — improved subdomain cookie retrieval and domain matching, added clipboard fallback/error feedback on copy actions, improved Base64 decoding compatibility, and added clearer `userScripts` access error handling.
+- **Workspace Subtab & Panel Switching** — fixed subtab bar visibility in Workspace and refreshed target data when switching tabs or panels.
 - **JSON Viewer** — fixed Expand All throwing on `const treeExpanded` reassignment and preserved SVG icons on Copy buttons.
 - **Text Compare** — fixed **Prev / Next** change navigation to reset between diffs, scroll both panes without smooth-scroll fighting, flash target lines, and move the textarea cursor to the changed line.
 

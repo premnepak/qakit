@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
-<title>QAKit v2.0.0 — Privacy Policy</title>
+<title>QAKit v2.1.0 — Privacy Policy</title>
 <link rel="stylesheet" href="tokens.css">
 <style>
   body {
@@ -532,7 +532,7 @@
       <img class="brand-logo" src="icons/icon48.png" alt="QAKit">
       <div>
         <h1>Privacy Policy</h1>
-        <p class="hero-meta">QAKit Browser Extension · Version <span data-qakit-version>2.0.0</span> · Last updated: December 2026</p>
+        <p class="hero-meta">QAKit Browser Extension · Version <span data-qakit-version>2.1.0</span> · Last updated: December 2026</p>
       </div>
     </div>
     <span class="hero-pill">
@@ -611,7 +611,7 @@
           <tr><td data-label="Feature">Network Mock</td><td data-label="Data accessed">Outgoing HTTP requests on the active tab</td><td data-label="Why">To match request URLs against your mock rules</td></tr>
           <tr><td data-label="Feature">Headers Modifier</td><td data-label="Data accessed">HTTP request and response headers</td><td data-label="Why">To inject / modify headers per your rules</td></tr>
           <tr><td data-label="Feature">Cookie Manager</td><td data-label="Data accessed">Cookies for the current domain</td><td data-label="Why">To list, edit, and delete cookies</td></tr>
-          <tr><td data-label="Feature">Local Storage</td><td data-label="Data accessed"><code>localStorage</code> keys for the current origin</td><td data-label="Why">To browse, edit, delete keys</td></tr>
+          <tr><td data-label="Feature">Storage (Local &amp; Session)</td><td data-label="Data accessed"><code>localStorage</code> and <code>sessionStorage</code> keys for the current origin</td><td data-label="Why">To browse, edit, format, and delete keys</td></tr>
           <tr><td data-label="Feature">Console Errors</td><td data-label="Data accessed">JavaScript errors from page scripts</td><td data-label="Why">To display errors in the QAKit console panel</td></tr>
           <tr><td data-label="Feature">Screenshots</td><td data-label="Data accessed">Visible page area or full-page rendered content</td><td data-label="Why">To produce the screenshot you requested</td></tr>
           <tr><td data-label="Feature">Geolocation Override</td><td data-label="Data accessed">None (only writes a custom location)</td><td data-label="Why">To override the geolocation API for testing</td></tr>
@@ -683,13 +683,14 @@
         <tbody>
           <tr><td data-label="Permission"><code>activeTab</code></td><td data-label="Used for">Reading content of the currently active tab when you open the popup</td></tr>
           <tr><td data-label="Permission"><code>scripting</code></td><td data-label="Used for">Injecting inspection / capture scripts into the active tab</td></tr>
-          <tr><td data-label="Permission"><code>userScripts</code> (optional)</td><td data-label="Used for">Running user-configured Insert Scripts rules on matching pages, including loading explicitly chosen JavaScript/CSS source URLs</td></tr>
+          <tr><td data-label="Permission"><code>userScripts</code></td><td data-label="Used for">Running user-configured Insert Scripts rules on matching pages, including loading explicitly chosen JavaScript/CSS source URLs</td></tr>
           <tr><td data-label="Permission"><code>storage</code></td><td data-label="Used for">Saving your settings and rules to <code>chrome.storage.local</code></td></tr>
           <tr><td data-label="Permission"><code>tabs</code></td><td data-label="Used for">Identifying the active tab and capturing its visible area for screenshots</td></tr>
           <tr><td data-label="Permission"><code>cookies</code></td><td data-label="Used for">Listing / editing / deleting cookies via Cookie Manager</td></tr>
           <tr><td data-label="Permission"><code>debugger</code></td><td data-label="Used for">Element / spacing inspection requires DevTools-level access for some metrics</td></tr>
+          <tr><td data-label="Permission"><code>downloads</code></td><td data-label="Used for">Saving captured screenshots and exported JSON, rule packs, or audit files to your downloads folder</td></tr>
           <tr><td data-label="Permission"><code>declarativeNetRequest</code> / <code>declarativeNetRequestWithHostAccess</code></td><td data-label="Used for">Implementing Network Mock and Headers Modifier rules</td></tr>
-          <tr><td data-label="Permission"><code>windows</code></td><td data-label="Used for">Opening JSON Viewer / Text Compare / Help in new browser tabs</td></tr>
+          <tr><td data-label="Permission"><code>windows</code></td><td data-label="Used for">Opening Workspace / JSON Viewer / Text Compare / Markup Editor / Help in browser tabs</td></tr>
           <tr><td data-label="Permission"><code>contextMenus</code></td><td data-label="Used for">Adding QAKit shortcuts to the right-click menu</td></tr>
           <tr><td data-label="Permission"><code>&lt;all_urls&gt;</code> host permission</td><td data-label="Used for">So the above features work on whichever site you are testing — you control which sites in Settings &rarr; Allowed Domains</td></tr>
         </tbody>
@@ -816,7 +817,7 @@
   </div>
 
   <footer class="footer">
-    <span><strong>QAKit <span data-qakit-version data-qakit-version-prefix="v">v2.0.0</span></strong> · Privacy-respecting QA &amp; developer toolkit</span>
+    <span><strong>QAKit <span data-qakit-version data-qakit-version-prefix="v">v2.1.0</span></strong> · Privacy-respecting QA &amp; developer toolkit</span>
     <nav class="footer-links" aria-label="Related pages">
       <a href="help.html">Help &amp; User Guide</a>
       <a href="changelog.html">Changelog</a>
