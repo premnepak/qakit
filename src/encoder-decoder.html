@@ -38,7 +38,6 @@
   }
 
   button, input, select, textarea { font: inherit; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* ── Header ─────────────────────────────────────────────────────────────── */
   header {
@@ -124,13 +123,9 @@
   }
 
   .util-subtab.active {
-    color: #fff;
+    color: var(--accent-fg);
     background: var(--accent);
     box-shadow: 0 1px 3px rgba(11, 135, 99, 0.25);
-  }
-
-  body.dark-theme .util-subtab.active {
-    color: #0b1315;
   }
 
   .ed-header-actions {
@@ -365,7 +360,7 @@
 
   .ed-select {
     padding: 5px 10px;
-    border-radius: 7px;
+    border-radius: var(--btn-radius, 7px);
     border: 1px solid var(--border);
     background: var(--card);
     color: var(--text);
@@ -406,7 +401,7 @@
   .btn-accent, .btn-ghost, .btn-sm {
     min-height: 31px;
     padding: 5px 12px;
-    border-radius: 7px;
+    border-radius: var(--btn-radius, 7px);
     cursor: pointer;
     font-size: 12.5px;
     font-weight: 600;
@@ -423,9 +418,9 @@
   }
 
   .btn-ghost {
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    color: var(--text-soft);
+    border: 1px solid var(--btn-secondary-border);
+    background: var(--btn-secondary);
+    color: var(--btn-secondary-text);
     box-shadow: 0 1px 2px rgba(17, 42, 48, 0.04);
   }
 
@@ -439,12 +434,8 @@
   .btn-accent {
     border: 1px solid var(--accent);
     background: var(--accent);
-    color: #fff;
+    color: var(--accent-fg);
     box-shadow: 0 1px 2px rgba(11, 135, 99, 0.22);
-  }
-
-  body.dark-theme .btn-accent {
-    color: #0b1315;
   }
 
   .btn-accent:hover {

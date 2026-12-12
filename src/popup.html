@@ -760,12 +760,12 @@
     font-size: 12px; padding: 6px 10px; outline: none;
     transition: border-color .14s, box-shadow .14s;
   }
-  .search:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(11, 135, 99, .15); }
+  .search:focus { border-color: var(--accent); box-shadow: var(--focus-ring); }
 
   button {
     font-family: inherit;
     font-size: 10px; font-weight: 600; letter-spacing: .02em;
-    padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+    padding: 6px 10px; border-radius: var(--btn-radius, 7px); border: 1px solid var(--border);
     cursor: pointer; transition: all .12s; white-space: nowrap;
   }
   button:disabled {
@@ -780,9 +780,9 @@
     border-color: var(--btn-secondary-border);
   }
   .btn-ghost:hover {
-    background: var(--border);
-    color: var(--text);
-    border-color: var(--muted);
+    background: var(--accent-light);
+    color: var(--accent);
+    border-color: var(--accent);
   }
   .btn-warn {
     background: var(--warn-light);
@@ -793,7 +793,7 @@
   .btn-warn:hover { background: var(--warn); color: #fff; border-color: var(--warn-hover); }
   .btn-accent {
     background: var(--accent);
-    color: #fff;
+    color: var(--accent-fg);
     border-color: var(--accent);
     font-weight: 700;
     box-shadow: 0 1px 3px rgba(0,0,0,.15);
@@ -1242,16 +1242,16 @@
   }
 
   .inspect-btn {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9px; font-weight: 700; letter-spacing: .06em;
-    padding: 4px 9px; border-radius: 5px; cursor: pointer;
-    border: 1px solid #b2d8ce;
-    background: transparent; color: var(--muted);
+    font-family: inherit;
+    font-size: 10px; font-weight: 700; letter-spacing: .03em;
+    padding: 4px 9px; border-radius: var(--btn-radius, 7px); cursor: pointer;
+    border: 1px solid var(--btn-secondary-border);
+    background: var(--btn-secondary); color: var(--btn-secondary-text);
     transition: all .15s; white-space: nowrap;
   }
   .inspect-btn:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-light); }
   .inspect-btn.active {
-    background: var(--accent); color: #fff;
+    background: var(--accent); color: var(--accent-fg);
     border-color: var(--accent);
     box-shadow: 0 2px 8px rgba(0,122,90,.3);
     animation: inspectPulse 2s ease-in-out infinite;
@@ -1413,15 +1413,15 @@
 
   /* ── Page Kit tab ── */
   .pt-tool-btn {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9px; font-weight: 700; letter-spacing: .04em;
-    border-radius: 6px; border: 1.5px solid var(--btn-secondary-border);
+    font-family: inherit;
+    font-size: 10px; font-weight: 700; letter-spacing: .02em;
+    border-radius: var(--btn-radius, 7px); border: 1px solid var(--btn-secondary-border);
     background: var(--btn-secondary); color: var(--btn-secondary-text);
     cursor: pointer; transition: all .15s; white-space: nowrap;
   }
   .pt-tool-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
   .pt-tool-btn.active {
-    background: var(--accent); color: #fff; border-color: var(--accent);
+    background: var(--accent); color: var(--accent-fg); border-color: var(--accent);
     box-shadow: 0 2px 8px rgba(0,122,90,.3);
     animation: inspectPulse 2s ease-in-out infinite;
   }
@@ -4240,7 +4240,7 @@
     position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none;
   }
   body.workspace-panel .rules-mode-seg:has(input:checked) {
-    background: var(--accent); color: #fff;
+    background: var(--accent); color: var(--accent-fg);
   }
   body.workspace-panel .rules-mode-seg:has(input:focus-visible),
   body.workspace-panel .rules-redirect-toggle-pill:has(input:focus-visible),

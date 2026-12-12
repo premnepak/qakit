@@ -165,7 +165,7 @@
   .home-intro { margin: 5px 0 0; color: var(--ws-muted); font-size: 13px; line-height: 1.45; }
   .home-hero-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 12px; border-top: 1px solid var(--ws-border); }
   .home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .home-action-btn, .home-action-link { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid var(--ws-border); border-radius: 8px; background: var(--ws-surface); color: var(--ws-text); font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; box-shadow: var(--ws-shadow); transition: border-color .15s, background-color .15s, transform .15s, color .15s; }
+  .home-action-btn, .home-action-link { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid var(--ws-border); border-radius: var(--btn-radius, 7px); background: var(--ws-surface); color: var(--ws-text); font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; box-shadow: var(--ws-shadow); transition: border-color .15s, background-color .15s, transform .15s, color .15s; }
   .home-action-btn { border-color: var(--ws-note-border); background: var(--ws-accent-soft); color: var(--ws-accent); }
   .home-action-btn:hover, .home-action-link:hover { border-color: var(--ws-border-hover); transform: translateY(-1px); }
   .home-action-link:hover { background: var(--ws-surface-hover); color: var(--ws-accent); }
@@ -178,7 +178,7 @@
   .home-target-card.connected .home-target-dot { background: #28b98b; box-shadow: 0 0 0 3px rgba(40, 185, 139, 0.22); }
   .home-target-name { margin: 0; max-width: 240px; color: var(--ws-text); font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .home-target-card:not(.connected) .home-target-name { color: var(--ws-muted); font-weight: 500; }
-  .home-target-btn { padding: 4px 9px; border: 1px solid var(--ws-border); border-radius: 6px; background: var(--ws-surface-hover); color: var(--ws-text); font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: border-color .15s, color .15s, background-color .15s; }
+  .home-target-btn { padding: 4px 9px; border: 1px solid var(--ws-border); border-radius: var(--btn-radius, 7px); background: var(--ws-surface-hover); color: var(--ws-text); font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: border-color .15s, color .15s, background-color .15s; }
   .home-target-btn:hover { border-color: var(--ws-border-hover); color: var(--ws-accent); }
   .home-trust-pill { display: inline-flex; align-items: center; gap: 5px; color: var(--ws-muted); font-size: 11.5px; font-weight: 500; }
   .home-trust-pill svg { color: var(--ws-accent); flex-shrink: 0; }
