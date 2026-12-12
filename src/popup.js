@@ -426,24 +426,16 @@ function updateStatus() {
   const dot      = document.getElementById('dot');
   const badge    = document.getElementById('statusBadge');      // legacy (removed from DOM)
   const pauseBtn = document.getElementById('pauseBtn');
-  const toggle   = document.getElementById('recToggle');
-  const recLabel = document.getElementById('recLabel');
 
   if (!isAllowedTab) {
     dot.className = 'dot inactive';
     if (badge) { badge.className = 'status-badge inactive'; badge.textContent = 'INACTIVE'; }
-    if (toggle) { toggle.classList.toggle('paused', paused); toggle.title = 'Domain not in scope — click to pause/resume global recording'; }
-    if (recLabel) recLabel.textContent = 'OFF';
   } else if (paused) {
     dot.className = 'dot paused';
     if (badge) { badge.className = 'status-badge paused'; badge.textContent = 'PAUSED'; }
-    if (toggle) { toggle.classList.add('paused'); toggle.title = 'Recording paused — click to resume'; }
-    if (recLabel) recLabel.textContent = 'REC';
   } else {
     dot.className = 'dot';
     if (badge) { badge.className = 'status-badge'; badge.textContent = 'RECORDING'; }
-    if (toggle) { toggle.classList.remove('paused'); toggle.title = 'Recording ON — click to pause'; }
-    if (recLabel) recLabel.textContent = 'REC';
   }
   if (pauseBtn) {
     pauseBtn.disabled = false;
@@ -5010,9 +5002,6 @@ async function toggleAnalyticsPaused() {
 }
 
 document.getElementById('pauseBtn')?.addEventListener('click', toggleAnalyticsPaused);
-
-// New header recording toggle (iOS-style switch) — same behaviour as pauseBtn
-document.getElementById('recToggle')?.addEventListener('click', toggleAnalyticsPaused);
 
 document.getElementById('clearBtn').addEventListener('click', () => {
   const btn = document.getElementById('clearBtn');
