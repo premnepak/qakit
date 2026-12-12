@@ -151,3 +151,18 @@ test('clicking Redirect sub-tile from Network Rules hover opens panel-rules with
   await expect(popup.panel('rules')).toHaveClass(/active/);
   await expect(popupPage.getByTestId('rules-builder-redirect')).toBeVisible();
 });
+
+test('Workspace banner replaces status strip at top of Home and opens workspace.html', async ({ popupPage, context }) => {
+  await expect(popupPage.getByTestId('home-status-strip')).toHaveCount(0);
+  const banner = popupPage.getByTestId('home-workspace-banner');
+  await expect(banner).toBeVisible();
+  await expect(banner).toContainText('QAKit Workspace');
+
+  const [newPage] = await Promise.all([
+    context.waitForEvent('page'),
+    banner.click(),
+  ]);
+  await newPage.waitForLoadState('domcontentloaded');
+  expect(newPage.url()).toMatch(/workspace\.html/);
+  await newPage.close();
+});

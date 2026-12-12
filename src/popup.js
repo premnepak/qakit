@@ -1201,6 +1201,7 @@ async function openWorkspace(route, sub) {
 }
 
 document.getElementById('openWorkspaceBtn')?.addEventListener('click', () => openWorkspace());
+document.getElementById('homeWorkspaceBanner')?.addEventListener('click', () => openWorkspace());
 document.getElementById('rulesOpenWindowBtn')?.addEventListener('click', async () => {
   try {
     const type = document.getElementById('rulesQuickType')?.value || 'redirect-request';
