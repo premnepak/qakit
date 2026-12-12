@@ -5329,8 +5329,10 @@ document.getElementById('spacingBtn').addEventListener('click', async () => {
 // ── Init all modules ─────────────────────────────────────────────────────────
 // Set version from manifest (single source of truth)
 (function() {
+  const version = chrome.runtime.getManifest().version;
   const vEl = document.querySelector('.logo-version');
-  if (vEl) vEl.textContent = 'v' + chrome.runtime.getManifest().version;
+  if (vEl) vEl.textContent = 'v' + version;
+  document.title = 'QAKit v' + version;
 })();
 if (!isRulesWindow) {
   try {

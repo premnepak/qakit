@@ -1,6 +1,8 @@
 // @ts-check
 const { test, expect } = require('./fixtures');
+const fs = require('fs');
 const http = require('http');
+const path = require('path');
 
 async function openWorkspace(popupPage, context) {
   const [workspace] = await Promise.all([
@@ -720,5 +722,26 @@ test('home target connected note shows full short URL or domain and last node fo
     if (longPage && !longPage.isClosed()) await longPage.close();
     server.closeAllConnections();
     await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('version stays in sync across manifests, package.json, and docs pages', async ({ context, extensionId }) => {
+  const root = path.resolve(__dirname, '..');
+  const pkgVer = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+  const chromeVer = JSON.parse(fs.readFileSync(path.join(root, 'src', 'manifest.json'), 'utf8')).version;
+  const firefoxVer = JSON.parse(fs.readFileSync(path.join(root, 'src', 'manifest.firefox.json'), 'utf8')).version;
+  expect(pkgVer).toBe(chromeVer);
+  expect(firefoxVer).toBe(chromeVer);
+
+  for (const doc of ['help.html', 'privacy-policy.html', 'welcome.html']) {
+    const page = await context.newPage();
+    await page.goto(`chrome-extension://${extensionId}/${doc}`);
+    const versions = await page.locator('[data-qakit-version]').allTextContents();
+    expect(versions.length).toBeGreaterThan(0);
+    for (const text of versions) {
+      expect(text).toContain(chromeVer);
+    }
+    await expect(page).toHaveTitle(new RegExp(chromeVer.replace(/\./g, '\\.')));
+    await page.close();
   }
 });
