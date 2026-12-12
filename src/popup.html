@@ -1156,6 +1156,25 @@
     display: flex; flex-direction: column; gap: 6px;
     box-shadow: 0 20px 44px rgba(15, 23, 42, 0.16), 0 2px 10px rgba(15, 23, 42, 0.06);
   }
+  /* Network Mock & Headers in-page Add/Edit Rule forms */
+  #netModalOverlay,
+  #hdrModal {
+    position: static;
+    inset: auto;
+    background: transparent;
+    backdrop-filter: none;
+    z-index: auto;
+    padding: 8px 8px 0;
+    flex-shrink: 0;
+  }
+  #netModalOverlay .net-modal,
+  #hdrModal .net-modal {
+    width: 100%;
+    max-height: none;
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
   .net-modal-head {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
@@ -1208,16 +1227,25 @@
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
   }
 
+  .net-form-row,
+  .net-form-field { display: contents; }
+  .net-body-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-top: 6px; margin-bottom: 4px;
+  }
+  .net-body-head .net-label { margin-top: 0; }
   .net-body-tabs {
-    display: flex; gap: 4px; margin-bottom: 4px;
+    display: inline-flex; gap: 2px; padding: 2px;
+    border-radius: 8px; background: var(--card); border: 1px solid var(--border);
   }
   .net-body-tab {
-    font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700;
-    padding: 4px 10px; border-radius: 4px; cursor: pointer;
-    border: 1px solid var(--border); background: transparent; color: var(--muted);
-    transition: all .12s;
+    font-family: inherit; font-size: 11px; font-weight: 600;
+    padding: 3px 9px; border-radius: 6px; cursor: pointer;
+    border: 0; background: transparent; color: var(--muted);
+    transition: background-color .12s, color .12s;
   }
-  .net-body-tab.active { background: var(--accent); color: #000; border-color: var(--accent); }
+  .net-body-tab:hover:not(.active) { color: var(--text); }
+  .net-body-tab.active { background: var(--accent); color: var(--accent-fg); }
 
   .net-file-drop {
     border: 2px dashed var(--border); border-radius: 8px;
@@ -3815,13 +3843,13 @@
     overflow: hidden;
   }
   body.workspace-panel #panel-net > .net-panel {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(290px, .9fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
     gap: 12px;
     padding: 0;
     background: transparent;
     min-height: 0;
+    overflow-y: auto;
   }
   body.workspace-panel .pt-net-head {
     grid-column: 1 / -1;
@@ -3870,10 +3898,9 @@
     background: var(--surface);
     padding: 12px;
     min-width: 0;
-    min-height: 0;
-    overflow-y: auto;
+    flex-shrink: 0;
   }
-  body.workspace-panel #netRuleList .empty { padding: 44px 20px; }
+  body.workspace-panel #netRuleList .empty { padding: 36px 20px; }
   body.workspace-panel #netRuleList .empty-text { font-size: 13.5px; }
   body.workspace-panel .pt-net-log-card {
     display: flex;
@@ -3882,7 +3909,7 @@
     border-radius: 11px;
     background: var(--surface);
     min-width: 0;
-    min-height: 0;
+    flex-shrink: 0;
     overflow: hidden;
   }
   body.workspace-panel #panel-net .net-log-header {
@@ -3894,24 +3921,83 @@
     font-weight: 700;
   }
   body.workspace-panel #netLog {
-    flex: 1;
-    max-height: none !important;
+    max-height: 220px !important;
     padding: 10px 12px;
     overflow-y: auto;
   }
   body.workspace-panel #netLog .net-log-empty {
-    padding: 28px 12px;
+    padding: 20px 12px;
     font-size: 12.5px;
   }
-  body.workspace-panel #netModalOverlay .net-modal {
-    width: min(540px, 92vw) !important;
-    padding: 20px !important;
-    border-radius: 12px;
+  body.workspace-panel #netModalOverlay,
+  body.workspace-panel #hdrModal {
+    padding: 0;
+    flex-shrink: 0;
+  }
+  body.workspace-panel #netModalOverlay .net-modal,
+  body.workspace-panel #hdrModal .net-modal {
+    width: 100% !important;
+    padding: 14px 16px !important;
+    border-radius: 11px;
+    box-shadow: none;
+    gap: 8px;
+  }
+  body.workspace-panel #netModalOverlay .net-modal-title,
+  body.workspace-panel #hdrModal .net-modal-title {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: 0;
+  }
+  body.workspace-panel #netModalOverlay .net-modal-head,
+  body.workspace-panel #hdrModal .net-modal-head {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  body.workspace-panel #netModalOverlay .net-form-row,
+  body.workspace-panel #hdrModal .net-form-row {
+    display: grid;
+    grid-template-columns: minmax(170px, 1.1fr) minmax(240px, 2fr) 110px;
+    gap: 10px;
+    align-items: end;
+  }
+  body.workspace-panel #hdrModal .net-form-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  body.workspace-panel #netModalOverlay .net-form-field,
+  body.workspace-panel #hdrModal .net-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  body.workspace-panel #netModalOverlay .net-label,
+  body.workspace-panel #hdrModal .net-label {
+    margin-top: 0;
+    font-size: 11.5px;
+    color: var(--text-soft);
+  }
+  body.workspace-panel #netModalOverlay .net-textarea {
+    min-height: 92px;
+    max-height: 200px;
+    font-size: 12.5px;
+  }
+  body.workspace-panel #netModalOverlay .net-modal-actions,
+  body.workspace-panel #hdrModal .net-modal-actions {
+    padding-top: 10px;
+    margin-top: 2px;
+  }
+  body.workspace-panel #netModalOverlay .net-modal-actions button,
+  body.workspace-panel #hdrModal .net-modal-actions button {
+    min-height: 32px;
+    padding: 6px 14px !important;
+    border-radius: var(--btn-radius, 7px);
+    font-size: 12.5px !important;
+    font-weight: 600;
   }
   @media (max-width: 820px) {
-    body.workspace-panel #panel-net > .net-panel {
+    body.workspace-panel #netModalOverlay .net-form-row,
+    body.workspace-panel #hdrModal .net-form-row {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto minmax(180px, 1fr) minmax(160px, .8fr);
     }
   }
   /* Workspace Headers Modifier panel */
@@ -3970,11 +4056,6 @@
   }
   body.workspace-panel #hdrRuleList .empty { padding: 44px 20px; }
   body.workspace-panel #hdrRuleList .empty-text { font-size: 13.5px; }
-  body.workspace-panel #hdrModal .net-modal {
-    width: min(480px, 92vw) !important;
-    padding: 20px !important;
-    border-radius: 12px;
-  }
   /* Workspace Settings panel */
   .pt-settings-head { display: contents; }
   .pt-settings-col { display: contents; }
@@ -6977,6 +7058,63 @@
       </div>
     </div>
 
+    <!-- In-page Add/Edit Rule form (hidden by default) -->
+    <div class="net-modal-overlay" id="netModalOverlay" data-testid="net-modal-overlay" aria-labelledby="netModalTitle" style="display:none">
+      <div class="net-modal" data-testid="net-modal">
+        <div class="net-modal-head">
+          <div class="net-modal-title" id="netModalTitle" data-testid="net-modal-title">New Mock Rule</div>
+          <button type="button" class="net-modal-close" data-modal-close="netModalOverlay" aria-label="Close form">✕</button>
+        </div>
+
+        <div class="net-form-row">
+          <div class="net-form-field">
+            <label class="net-label" for="netRuleName">Rule Name</label>
+            <input class="net-input" id="netRuleName" data-testid="net-rule-name" placeholder="e.g. Mock flights API" />
+          </div>
+          <div class="net-form-field">
+            <label class="net-label" for="netPattern">URL Pattern</label>
+            <div class="net-match-row">
+              <select class="net-select" id="netMatchType" data-testid="net-match-type" aria-label="URL Match Type">
+                <option value="contains">Contains</option>
+                <option value="exact">Exact</option>
+                <option value="regex">Regex</option>
+                <option value="path">Path only</option>
+              </select>
+              <input class="net-input" id="netPattern" data-testid="net-pattern" placeholder="e.g. /api/flights" style="flex:1" />
+            </div>
+          </div>
+          <div class="net-form-field">
+            <label class="net-label" for="netStatus">Response Status</label>
+            <input class="net-input" id="netStatus" data-testid="net-status" type="number" value="200" />
+          </div>
+        </div>
+
+        <div class="net-body-head">
+          <label class="net-label" for="netBodyPaste">Response Body</label>
+          <div class="net-body-tabs">
+            <button class="net-body-tab active" data-bodytab="text" data-testid="net-body-tab-text">Paste JSON</button>
+            <button class="net-body-tab" data-bodytab="file" data-testid="net-body-tab-file">Upload File</button>
+          </div>
+        </div>
+        <div id="netBodyText" data-testid="net-body-text">
+          <textarea class="net-textarea" id="netBodyPaste" data-testid="net-body-paste" placeholder='{"key": "value"}' rows="4"></textarea>
+        </div>
+        <div id="netBodyFile" data-testid="net-body-file" style="display:none">
+          <div class="net-file-drop" id="netFileDrop" data-testid="net-file-drop">
+            <div class="net-file-icon">📂</div>
+            <div class="net-file-label">Drop a .json file here or click to browse</div>
+            <input type="file" id="netFileInput" data-testid="net-file-input" accept=".json,.txt" style="display:none" />
+          </div>
+          <div class="net-file-name" id="netFileName" data-testid="net-file-name" style="display:none"></div>
+        </div>
+
+        <div class="net-modal-actions">
+          <button class="btn-ghost" id="netModalCancel" data-testid="net-modal-cancel">Cancel</button>
+          <button class="btn-accent" id="netModalSave" data-testid="net-modal-save">Save Rule</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Rule list -->
     <div id="netRuleList" data-testid="net-rule-list">
       <div class="empty" id="netEmpty" data-testid="net-empty">
@@ -6996,55 +7134,6 @@
       </div>
     </div>
 
-  </div>
-</div>
-
-<!-- Add/Edit Rule Modal (hidden by default) -->
-<div class="net-modal-overlay" id="netModalOverlay" data-testid="net-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="netModalTitle" style="display:none">
-  <div class="net-modal" data-testid="net-modal">
-    <div class="net-modal-head">
-      <div class="net-modal-title" id="netModalTitle" data-testid="net-modal-title">New Mock Rule</div>
-      <button type="button" class="net-modal-close" data-modal-close="netModalOverlay" aria-label="Close modal">✕</button>
-    </div>
-
-    <label class="net-label" for="netRuleName">Rule Name</label>
-    <input class="net-input" id="netRuleName" data-testid="net-rule-name" placeholder="e.g. Mock flights API" />
-
-    <label class="net-label" for="netPattern">URL Pattern</label>
-    <div class="net-match-row">
-      <select class="net-select" id="netMatchType" data-testid="net-match-type" aria-label="URL Match Type">
-        <option value="contains">Contains</option>
-        <option value="exact">Exact</option>
-        <option value="regex">Regex</option>
-        <option value="path">Path only</option>
-      </select>
-      <input class="net-input" id="netPattern" data-testid="net-pattern" placeholder="e.g. /api/flights" style="flex:1" />
-    </div>
-
-    <label class="net-label" for="netStatus">Response Status</label>
-    <input class="net-input" id="netStatus" data-testid="net-status" type="number" value="200" style="width:100px" />
-
-    <label class="net-label" for="netBodyPaste">Response Body</label>
-    <div class="net-body-tabs">
-      <button class="net-body-tab active" data-bodytab="text" data-testid="net-body-tab-text">Paste JSON</button>
-      <button class="net-body-tab" data-bodytab="file" data-testid="net-body-tab-file">Upload File</button>
-    </div>
-    <div id="netBodyText" data-testid="net-body-text">
-      <textarea class="net-textarea" id="netBodyPaste" data-testid="net-body-paste" placeholder='{"key": "value"}' rows="6"></textarea>
-    </div>
-    <div id="netBodyFile" data-testid="net-body-file" style="display:none">
-      <div class="net-file-drop" id="netFileDrop" data-testid="net-file-drop">
-        <div class="net-file-icon">📂</div>
-        <div class="net-file-label">Drop a .json file here or click to browse</div>
-        <input type="file" id="netFileInput" data-testid="net-file-input" accept=".json,.txt" style="display:none" />
-      </div>
-      <div class="net-file-name" id="netFileName" data-testid="net-file-name" style="display:none"></div>
-    </div>
-
-    <div class="net-modal-actions">
-      <button class="btn-ghost" id="netModalCancel" data-testid="net-modal-cancel">Cancel</button>
-      <button class="btn-accent" id="netModalSave" data-testid="net-modal-save">Save Rule</button>
-    </div>
   </div>
 </div>
 
@@ -7829,49 +7918,62 @@
     <button class="btn-ghost" id="hdrClearAllBtn" data-testid="hdr-clear-all-btn" style="padding:3px 8px;font-size:8px">✕ Clear All</button>
     <button class="btn-accent" id="hdrAddBtn" data-testid="hdr-add-btn" style="padding:4px 10px;font-size:9px">+ Add Rule</button>
   </div>
-  <div id="hdrRuleList" data-testid="hdr-rule-list" style="overflow-y:auto;flex:1;padding:6px"></div>
-</div>
-
-<!-- Header Rule Modal -->
-<div class="net-modal-overlay" id="hdrModal" data-testid="hdr-modal" role="dialog" aria-modal="true" aria-labelledby="hdrModalTitle" style="display:none">
-  <div class="net-modal" style="width:360px">
-    <div class="net-modal-head">
-      <div class="net-modal-title" id="hdrModalTitle" data-testid="hdr-modal-title">Add Header Rule</div>
-      <button type="button" class="net-modal-close" data-modal-close="hdrModal" aria-label="Close modal">✕</button>
-    </div>
-    <label class="net-label" for="hdrUrlFilter">URL Filter (use * as wildcard)</label>
-    <input class="net-input" id="hdrUrlFilter" data-testid="hdr-url-filter" placeholder="*example.com*  or  https://api.example.com/*" />
-    <label class="net-label" for="hdrHeaderName">Header Name</label>
-    <input class="net-input" id="hdrHeaderName" data-testid="hdr-header-name" placeholder="e.g. Authorization, X-Custom-Header" />
-    <label class="net-label" for="hdrOp">Operation</label>
-    <select class="net-select" id="hdrOp" data-testid="hdr-op" style="width:100%">
-      <option value="set">Set (create or overwrite)</option>
-      <option value="add">Add (append if exists)</option>
-      <option value="remove">Remove (delete header)</option>
-    </select>
-    <div id="hdrValueRow" data-testid="hdr-value-row">
-      <label class="net-label" for="hdrHeaderValue">Header Value</label>
-      <input class="net-input" id="hdrHeaderValue" data-testid="hdr-header-value" placeholder="e.g. Bearer token123" />
-    </div>
-    <label class="net-label" for="hdrReqType">Apply to Request Type</label>
-    <select class="net-select" id="hdrReqType" data-testid="hdr-req-type" style="width:100%">
-      <option value="all">All requests</option>
-      <option value="xhr">XHR / Fetch only</option>
-      <option value="doc">Documents only</option>
-      <option value="script">Scripts only</option>
-      <option value="image">Images only</option>
-    </select>
-    <label class="net-label" for="hdrTarget">Modify</label>
-    <select class="net-select" id="hdrTarget" data-testid="hdr-target" style="width:100%">
-      <option value="request">Request headers</option>
-      <option value="response">Response headers</option>
-      <option value="both">Both request and response headers</option>
-    </select>
-    <div class="net-modal-actions">
-      <button class="btn-ghost" id="hdrModalCancel" data-testid="hdr-modal-cancel">Cancel</button>
-      <button class="btn-accent" id="hdrModalSave" data-testid="hdr-modal-save">Save Rule</button>
+  <!-- In-page Header Rule Form -->
+  <div class="net-modal-overlay" id="hdrModal" data-testid="hdr-modal" aria-labelledby="hdrModalTitle" style="display:none">
+    <div class="net-modal">
+      <div class="net-modal-head">
+        <div class="net-modal-title" id="hdrModalTitle" data-testid="hdr-modal-title">Add Header Rule</div>
+        <button type="button" class="net-modal-close" data-modal-close="hdrModal" aria-label="Close form">✕</button>
+      </div>
+      <div class="net-form-row">
+        <div class="net-form-field">
+          <label class="net-label" for="hdrUrlFilter">URL Filter (use * as wildcard)</label>
+          <input class="net-input" id="hdrUrlFilter" data-testid="hdr-url-filter" placeholder="*example.com*  or  https://api.example.com/*" />
+        </div>
+        <div class="net-form-field">
+          <label class="net-label" for="hdrHeaderName">Header Name</label>
+          <input class="net-input" id="hdrHeaderName" data-testid="hdr-header-name" placeholder="e.g. Authorization, X-Custom-Header" />
+        </div>
+        <div class="net-form-field">
+          <label class="net-label" for="hdrOp">Operation</label>
+          <select class="net-select" id="hdrOp" data-testid="hdr-op" style="width:100%">
+            <option value="set">Set (create or overwrite)</option>
+            <option value="add">Add (append if exists)</option>
+            <option value="remove">Remove (delete header)</option>
+          </select>
+        </div>
+      </div>
+      <div class="net-form-row">
+        <div class="net-form-field" id="hdrValueRow" data-testid="hdr-value-row">
+          <label class="net-label" for="hdrHeaderValue">Header Value</label>
+          <input class="net-input" id="hdrHeaderValue" data-testid="hdr-header-value" placeholder="e.g. Bearer token123" />
+        </div>
+        <div class="net-form-field">
+          <label class="net-label" for="hdrReqType">Apply to Request Type</label>
+          <select class="net-select" id="hdrReqType" data-testid="hdr-req-type" style="width:100%">
+            <option value="all">All requests</option>
+            <option value="xhr">XHR / Fetch only</option>
+            <option value="doc">Documents only</option>
+            <option value="script">Scripts only</option>
+            <option value="image">Images only</option>
+          </select>
+        </div>
+        <div class="net-form-field">
+          <label class="net-label" for="hdrTarget">Modify</label>
+          <select class="net-select" id="hdrTarget" data-testid="hdr-target" style="width:100%">
+            <option value="request">Request headers</option>
+            <option value="response">Response headers</option>
+            <option value="both">Both request and response headers</option>
+          </select>
+        </div>
+      </div>
+      <div class="net-modal-actions">
+        <button class="btn-ghost" id="hdrModalCancel" data-testid="hdr-modal-cancel">Cancel</button>
+        <button class="btn-accent" id="hdrModalSave" data-testid="hdr-modal-save">Save Rule</button>
+      </div>
     </div>
   </div>
+  <div id="hdrRuleList" data-testid="hdr-rule-list" style="overflow-y:auto;flex:1;padding:6px"></div>
 </div>
 
 <!-- Unified Rule Edit Modal -->
