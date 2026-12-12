@@ -1851,11 +1851,6 @@
     align-content: start; align-items: start; gap: 20px;
     padding: 24px clamp(20px, 3vw, 48px); overflow: auto;
   }
-  body.workspace-panel #panel-console .console-head,
-  body.workspace-panel #panel-console #consoleList {
-    padding-left: clamp(20px, 3vw, 48px);
-    padding-right: clamp(20px, 3vw, 48px);
-  }
   body.workspace-panel #panel-time .time-head,
   body.workspace-panel #panel-time .time-sub {
     padding-left: clamp(20px, 3vw, 48px);
@@ -2664,7 +2659,8 @@
   }
   /* Workspace Analytics panel */
   .pt-ddl-head, .pt-ddl-filters { display: contents; }
-  body.workspace-panel #panel-ddl > .panel-nav {
+  body.workspace-panel #panel-ddl > .panel-nav,
+  body.workspace-panel #panel-console > .panel-nav {
     display: none !important;
   }
   body.workspace-panel #panel-ddl.active {
@@ -5401,8 +5397,73 @@
     border-bottom: 1px solid var(--border);
     flex-shrink: 0;
   }
+  .console-controls {
+    display: contents;
+  }
+  body.workspace-panel #panel-console.active {
+    display: flex !important;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 24px 16px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  body.workspace-panel #panel-console .console-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 12px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    flex-shrink: 0;
+  }
   body.workspace-panel #panel-console .pt-ws-header {
-    padding: 18px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+  }
+  body.workspace-panel #panel-console .pt-ws-header .pt-ws-eyebrow,
+  body.workspace-panel #panel-console .pt-ws-header p {
+    display: none;
+  }
+  body.workspace-panel #panel-console .pt-ws-header h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  body.workspace-panel .console-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 480px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  body.workspace-panel .console-toolbar,
+  body.workspace-panel .console-filter-bar {
+    display: contents;
+  }
+  body.workspace-panel .console-toolbar-actions {
+    margin-left: 0;
+  }
+  body.workspace-panel .console-search-wrap {
+    flex: 1 1 180px;
+    max-width: 280px;
+  }
+  body.workspace-panel #consoleSearch {
+    min-height: 32px;
+    padding: 6px 26px 6px 28px !important;
+    border-radius: 8px;
+    font-size: 12.5px !important;
   }
   .console-toolbar {
     display: flex;
@@ -5412,7 +5473,7 @@
     flex-wrap: wrap;
   }
   body.workspace-panel .console-toolbar {
-    padding: 0 0 12px;
+    padding: 0;
   }
   .console-paths-pill {
     display: inline-flex;
@@ -5495,7 +5556,7 @@
     padding: 0 10px 8px;
   }
   body.workspace-panel .console-filter-bar {
-    padding: 0 0 14px;
+    padding: 0;
   }
   .console-search-wrap {
     position: relative;
@@ -5584,8 +5645,10 @@
     background: var(--surface);
   }
   body.workspace-panel #consoleList {
-    padding-top: 18px;
-    padding-bottom: 24px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    padding: 12px 14px 16px;
     gap: 10px;
   }
   .console-entry {
@@ -6864,34 +6927,36 @@
       <h2>Console Errors</h2>
       <p>Captured page console errors and warnings matching configured paths</p>
     </div>
-    <div class="console-toolbar">
-      <div class="console-paths-pill" title="Configured console capture paths">
-        <span class="console-paths-dot" aria-hidden="true"></span>
-        <span class="console-paths-prefix">Paths</span>
-        <span id="consolePathsLabel" data-testid="console-paths-label">Configured paths</span>
+    <div class="console-controls">
+      <div class="console-toolbar">
+        <div class="console-paths-pill" title="Configured console capture paths">
+          <span class="console-paths-dot" aria-hidden="true"></span>
+          <span class="console-paths-prefix">Paths</span>
+          <span id="consolePathsLabel" data-testid="console-paths-label">Configured paths</span>
+        </div>
+        <span class="console-count-pill" id="consoleCount" data-testid="console-count"></span>
+        <div class="console-toolbar-actions">
+          <button type="button" class="btn-accent console-tool-btn" id="consoleRefreshBtn" data-testid="console-refresh-btn" title="Refresh console errors">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            <span>Refresh</span>
+          </button>
+          <button type="button" class="btn-ghost console-tool-btn" id="consoleClearBtn" data-testid="console-clear-btn" title="Clear captured console errors">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            <span>Clear</span>
+          </button>
+        </div>
       </div>
-      <span class="console-count-pill" id="consoleCount" data-testid="console-count"></span>
-      <div class="console-toolbar-actions">
-        <button type="button" class="btn-accent console-tool-btn" id="consoleRefreshBtn" data-testid="console-refresh-btn" title="Refresh console errors">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-          <span>Refresh</span>
-        </button>
-        <button type="button" class="btn-ghost console-tool-btn" id="consoleClearBtn" data-testid="console-clear-btn" title="Clear captured console errors">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
-          <span>Clear</span>
-        </button>
-      </div>
-    </div>
-    <div class="console-filter-bar">
-      <div class="console-search-wrap">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-        <input class="search" id="consoleSearch" data-testid="console-search" placeholder="Filter messages or script paths…" />
-        <button type="button" class="console-search-clear" id="consoleSearchClear" data-testid="console-search-clear" title="Clear filter" aria-label="Clear filter" style="display:none">✕</button>
-      </div>
-      <div class="console-level-pills" role="group" aria-label="Filter by severity">
-        <button type="button" class="console-level-pill active" data-level="all" data-testid="console-filter-all">All</button>
-        <button type="button" class="console-level-pill" data-level="error" data-testid="console-filter-error">Errors</button>
-        <button type="button" class="console-level-pill" data-level="warn" data-testid="console-filter-warn">Warnings</button>
+      <div class="console-filter-bar">
+        <div class="console-search-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input class="search" id="consoleSearch" data-testid="console-search" placeholder="Filter messages or script paths…" />
+          <button type="button" class="console-search-clear" id="consoleSearchClear" data-testid="console-search-clear" title="Clear filter" aria-label="Clear filter" style="display:none">✕</button>
+        </div>
+        <div class="console-level-pills" role="group" aria-label="Filter by severity">
+          <button type="button" class="console-level-pill active" data-level="all" data-testid="console-filter-all">All</button>
+          <button type="button" class="console-level-pill" data-level="error" data-testid="console-filter-error">Errors</button>
+          <button type="button" class="console-level-pill" data-level="warn" data-testid="console-filter-warn">Warnings</button>
+        </div>
       </div>
     </div>
   </div>
