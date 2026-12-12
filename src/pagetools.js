@@ -552,6 +552,8 @@ window.initPageTools = function () {
   });
 
   // Receive cropped/annotated screenshot delivered from background
+  window.__qakitPageToolsReady = true;
+  window.__qakitShowScreenshotToast = showScreenshotToast;
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg.action === 'DELIVER_CROPPED_SCREENSHOT' && msg.dataUrl) {
       // Don't navigate to screenshot tab — show a toast with download button instead

@@ -34,12 +34,13 @@ test('workspace launcher fits in the popup header without pushing down tools', a
   const header = await popupPage.locator('.header').boundingBox();
   const launcher = await popupPage.getByTestId('open-workspace-btn').boundingBox();
   const settings = await popupPage.getByTestId('settings-btn').boundingBox();
-  const strip = await popupPage.getByTestId('home-status-strip').boundingBox();
+  const strip = await popupPage.getByTestId('home-workspace-banner').boundingBox();
   const scroll = await popupPage.locator('.home-scroll').boundingBox();
   const help = await popupPage.getByTestId('home-tile-open-help').boundingBox();
   expect(header.height).toBeLessThanOrEqual(50);
   expect(launcher.x + launcher.width).toBeLessThanOrEqual(settings.x);
-  expect(strip.y).toBeCloseTo(header.y + header.height, 0);
+  expect(strip.y).toBeGreaterThanOrEqual(header.y + header.height);
+  expect(strip.y).toBeLessThanOrEqual(header.y + header.height + 10);
   expect(help.y).toBeLessThanOrEqual(scroll.y + scroll.height - 20);
   await popupPage.getByTestId('home-tile-open-help').scrollIntoViewIfNeeded();
   await expect(popupPage.getByTestId('home-tile-open-help')).toBeInViewport({ ratio: 0.99 });

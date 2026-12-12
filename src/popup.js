@@ -1285,6 +1285,64 @@ function ensurePanelNav(panelEl, tabId) {
   }
 }
 
+const _scriptPromises = new Map();
+function loadScriptOnce(src) {
+  if (_scriptPromises.has(src)) return _scriptPromises.get(src);
+  const promise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = false;
+    s.onload = () => resolve();
+    s.onerror = () => {
+      _scriptPromises.delete(src);
+      reject(new Error('Failed to load ' + src));
+    };
+    document.body.appendChild(s);
+  });
+  _scriptPromises.set(src, promise);
+  return promise;
+}
+
+const _panelReadyPromises = new Map();
+const PANEL_MODULE_MAP = {
+  pagetools: { src: 'pagetools.js', init: 'initPageTools' },
+  meta:      { src: 'pagetools.js', init: 'initPageTools' },
+  audit:     { src: 'page-audit.js', init: 'initPageAudit' },
+  cookies:   { src: 'cookie-manager.js', init: 'initCookieManager' },
+  geo:       { src: 'geolocation.js', init: 'initGeolocation' },
+  time:      { src: 'time.js', init: 'initTime' },
+  utils:     { src: 'utils.js', init: 'initUtils' },
+  headers:   { src: 'headers.js', init: 'initHeaders' },
+  envmarker: { src: 'envmarker.js', init: 'initEnvMarker' },
+};
+
+function ensurePanelReady(tabId) {
+  const spec = PANEL_MODULE_MAP[tabId];
+  if (!spec) return Promise.resolve();
+  const key = spec.init;
+  if (_panelReadyPromises.has(key)) return _panelReadyPromises.get(key);
+  if (typeof window[spec.init] === 'function') {
+    try { window[spec.init](); } catch (e) { console.error('[QAKit] Failed to initialize', spec.src, e); }
+    const resolved = Promise.resolve();
+    _panelReadyPromises.set(key, resolved);
+    return resolved;
+  }
+  const promise = loadScriptOnce(spec.src).then(() => {
+    const fn = window[spec.init];
+    if (typeof fn === 'function') fn();
+  }).catch((e) => {
+    _panelReadyPromises.delete(key);
+    console.error('[QAKit] Failed to initialize', spec.src, e);
+  });
+  _panelReadyPromises.set(key, promise);
+  return promise;
+}
+
+function ensureBeautifyLoaded() {
+  return loadScriptOnce('vendor/js-beautify/beautify.js')
+    .then(() => loadScriptOnce('vendor/js-beautify/beautify-css.js'));
+}
+
 function switchToTab(tabId) {
   const rulesPopover = document.getElementById('homeRulesSubPopover');
   if (tabId !== 'home' && rulesPopover?.matches(':popover-open')) {
@@ -1331,6 +1389,13 @@ function switchToTab(tabId) {
 
   if (tabId === 'rules' && typeof refreshUnifiedRulesPanel === 'function') {
     setTimeout(refreshUnifiedRulesPanel, 80);
+  }
+  if (PANEL_MODULE_MAP[tabId]) {
+    ensurePanelReady(tabId).then(() => {
+      if (tabId === 'cookies' && activeTab === 'cookies' && typeof loadCookies === 'function') {
+        loadCookies();
+      }
+    });
   }
 }
 
@@ -1424,6 +1489,12 @@ async function loadEvents() {
 
 // ── Listen for new events ─────────────────────────────────────────────────────
 chrome.runtime.onMessage.addListener((msg) => {
+  if (msg.action === 'DELIVER_CROPPED_SCREENSHOT' && msg.dataUrl && !window.__qakitPageToolsReady) {
+    ensurePanelReady('pagetools').then(() => {
+      window.__qakitShowScreenshotToast?.(msg.dataUrl, msg.label || 'Screenshot captured');
+    });
+    return;
+  }
   if (msg.action === 'NEW_EVENT') {
     allEvents.push(msg.event);
     if (activeTab === 'ddl') renderDDL();
@@ -1484,66 +1555,67 @@ function updateHomePanel() {
   const panel = document.getElementById('panel-home');
   if (!panel) return;
 
-  // Domain + scope badge
-  try {
-    chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
-      const domainEl = document.getElementById('homeDomain');
-      const scopeEl  = document.getElementById('homeScopeBadge');
-      if (!domainEl || !scopeEl) return;
-      if (!tab || !tab.url || tab.url.startsWith('chrome://')) {
-        domainEl.textContent = 'no page';
-        scopeEl.textContent = 'OUT OF SCOPE';
-        scopeEl.classList.add('out');
-      } else {
-        try {
-          domainEl.textContent = new URL(tab.url).hostname;
-        } catch { domainEl.textContent = tab.url; }
-        if (isAllowedTab) {
-          scopeEl.textContent = 'IN SCOPE';
-          scopeEl.classList.remove('out');
-        } else {
-          scopeEl.textContent = 'OUT OF SCOPE';
-          scopeEl.classList.add('out');
-        }
-      }
-    }).catch(() => {});
-  } catch (_) {}
-
-  // Session age
-  const sessionEl = document.getElementById('homeSession');
-  if (sessionEl) sessionEl.textContent = 'session · ' + formatSessionAge();
-
   // Metrics — read from existing allEvents state
   const evs = (typeof allEvents !== 'undefined' && Array.isArray(allEvents)) ? allEvents : [];
-  const clicks = evs.filter(e => e.event === 'click' || e.category === 'click').length;
   const errors = evs.filter(e =>
     e.type === 'console.error' || e.type === 'window.error' ||
     e.type === 'unhandledrejection' || e.category === 'console' ||
     e.event === 'console.error'
   ).length;
 
-  const evEl = document.getElementById('homeEvents');
-  const erEl = document.getElementById('homeErrors');
-  if (evEl) evEl.textContent = evs.length;
-  if (erEl) erEl.textContent = errors;
-
-  // Status strip — show errors only when count > 0
-  const errStrip   = document.getElementById('homeStatErrors');
-  const errSep     = document.getElementById('homeStatErrorsSep');
-  if (errStrip) errStrip.style.display = errors > 0 ? '' : 'none';
-  if (errSep)   errSep.style.display   = errors > 0 ? '' : 'none';
-
   // Tile hint for analytics events
   const hintEvents = document.getElementById('homeHintEvents');
   if (hintEvents) hintEvents.textContent = evs.length + (evs.length === 1 ? ' event' : ' events');
 
-  // Mocks — show dot on Net Mock tile when active count > 0
-  chrome.storage.local.get('qnet_rules').then(s => {
+  // Batch Home storage reads into a single round-trip
+  chrome.storage.local.get([
+    'qnet_rules',
+    'qa_audit_last',
+    'qakit_geo_override',
+    'qakit_env_marker_envs',
+  ]).then(s => {
     const activeMocks = (s.qnet_rules || []).filter(r => r.active).length;
     const hintMocks = document.getElementById('homeHintMocks');
     if (hintMocks) hintMocks.textContent = activeMocks + (activeMocks === 1 ? ' rule active' : ' rules active');
     const mockDot = document.getElementById('homeMockDot');
     if (mockDot) mockDot.style.display = activeMocks > 0 ? '' : 'none';
+
+    const last = s.qa_audit_last;
+    const tilePill  = document.getElementById('homeAuditTilePill');
+    const hintAudit = document.getElementById('homeHintAudit');
+    if (last && last.score != null && last.grade) {
+      if (tilePill) {
+        tilePill.style.display = '';
+        tilePill.textContent = last.grade;
+        tilePill.className = 'audit-pill grade-' + last.grade.toLowerCase();
+      }
+      if (hintAudit) hintAudit.textContent = last.grade + ' · ' + last.score;
+    } else {
+      if (tilePill) tilePill.style.display = 'none';
+      if (hintAudit) hintAudit.textContent = 'a11y · perf · sec';
+    }
+
+    const override = s.qakit_geo_override;
+    const hintGeo2 = document.getElementById('homeHintGeo2');
+    const isActive = override && override.active && override.label;
+    if (hintGeo2) {
+      if (isActive) {
+        hintGeo2.textContent = override.label + ' override';
+        hintGeo2.className = 'home-list-hint active';
+      } else {
+        hintGeo2.textContent = 'no override';
+        hintGeo2.className = 'home-list-hint';
+      }
+    }
+
+    const envs = s.qakit_env_marker_envs || [];
+    const enabledCount = envs.filter(e => e.enabled).length;
+    const hintEnv = document.getElementById('homeHintEnv');
+    const envDot  = document.getElementById('homeEnvDot');
+    if (hintEnv) {
+      hintEnv.textContent = enabledCount + (enabledCount === 1 ? ' env' : ' envs') + ' enabled';
+    }
+    if (envDot) envDot.style.display = enabledCount > 0 ? '' : 'none';
   }).catch(() => {});
 
   chrome.runtime.sendMessage({ action: 'GET_UNIFIED_RULES' }, (res) => {
@@ -1557,98 +1629,28 @@ function updateHomePanel() {
     hintUnified.textContent = count + (count === 1 ? ' unified rule' : ' unified rules');
   });
 
-  // Last audit grade — show pill in status strip + tile when present
-  chrome.storage.local.get('qa_audit_last').then(s => {
-    const last = s.qa_audit_last;
-    const auditStrip = document.getElementById('homeStatAudit');
-    const auditSep   = document.getElementById('homeStatAuditSep');
-    const stripPill  = document.getElementById('homeAuditPill');
-    const tilePill   = document.getElementById('homeAuditTilePill');
-    const hintAudit  = document.getElementById('homeHintAudit');
-    if (last && last.score != null && last.grade) {
-      if (auditStrip) auditStrip.style.display = '';
-      if (auditSep)   auditSep.style.display   = '';
-      if (stripPill) {
-        stripPill.textContent = last.grade + ' ' + last.score;
-        stripPill.className = 'audit-pill grade-' + last.grade.toLowerCase();
-      }
-      if (tilePill) {
-        tilePill.style.display = '';
-        tilePill.textContent = last.grade;
-        tilePill.className = 'audit-pill grade-' + last.grade.toLowerCase();
-      }
-      if (hintAudit) hintAudit.textContent = last.grade + ' · ' + last.score;
-    } else {
-      if (auditStrip) auditStrip.style.display = 'none';
-      if (auditSep)   auditSep.style.display   = 'none';
-      if (tilePill)   tilePill.style.display   = 'none';
-      if (hintAudit)  hintAudit.textContent = 'a11y · perf · sec';
-    }
-  }).catch(() => {});
-
-  // Cookies count — strip + list tile
+  // Single active-tab query for Cookies count & Storage key count
   chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
-    if (!tab?.url) return;
-    try {
-      const domain = new URL(tab.url).hostname;
-      chrome.cookies.getAll({ domain }).then(cookies => {
-        const hintCookies  = document.getElementById('homeHintCookies');
-        const hintCookies2 = document.getElementById('homeHintCookies2');
-        if (hintCookies)  hintCookies.textContent  = '🍪 ' + cookies.length;
-        if (hintCookies2) hintCookies2.textContent = cookies.length + (cookies.length === 1 ? ' cookie' : ' cookies');
+    if (tab?.url) {
+      try {
+        const domain = new URL(tab.url).hostname;
+        chrome.cookies.getAll({ domain }).then(cookies => {
+          const hintCookies2 = document.getElementById('homeHintCookies2');
+          if (hintCookies2) hintCookies2.textContent = cookies.length + (cookies.length === 1 ? ' cookie' : ' cookies');
+        }).catch(() => {});
+      } catch (_) {}
+    }
+    if (tab?.id) {
+      chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        func: () => Object.keys(localStorage).length,
+      }).then(([res]) => {
+        const hintStorage = document.getElementById('homeHintStorage');
+        if (hintStorage && res?.result != null) {
+          hintStorage.textContent = res.result + (res.result === 1 ? ' key' : ' keys');
+        }
       }).catch(() => {});
-    } catch (_) {}
-  }).catch(() => {});
-
-  // Geo override — show in strip only when active
-  chrome.storage.local.get('qakit_geo_override').then(s => {
-    const override = s.qakit_geo_override;
-    const geoStrip   = document.getElementById('homeStatGeo');
-    const geoSep     = document.getElementById('homeStatGeoSep');
-    const hintGeo    = document.getElementById('homeHintGeo');
-    const hintGeo2   = document.getElementById('homeHintGeo2');
-    const isActive = override && override.active && override.label;
-    if (geoStrip) geoStrip.style.display = isActive ? '' : 'none';
-    if (geoSep)   geoSep.style.display   = isActive ? '' : 'none';
-    if (isActive) {
-      if (hintGeo)  hintGeo.textContent  = override.label;
-      if (hintGeo2) {
-        hintGeo2.textContent = override.label + ' override';
-        hintGeo2.className = 'home-list-hint active';
-      }
-    } else {
-      if (hintGeo)  hintGeo.textContent  = '—';
-      if (hintGeo2) {
-        hintGeo2.textContent = 'no override';
-        hintGeo2.className = 'home-list-hint';
-      }
     }
-  }).catch(() => {});
-
-  // Storage key count
-  chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
-    if (!tab?.id) return;
-    chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      func: () => Object.keys(localStorage).length,
-    }).then(([res]) => {
-      const hintStorage = document.getElementById('homeHintStorage');
-      if (hintStorage && res?.result != null) {
-        hintStorage.textContent = res.result + (res.result === 1 ? ' key' : ' keys');
-      }
-    }).catch(() => {});
-  }).catch(() => {});
-
-  // Env Marker — show dot when any enabled env matches the current URL
-  chrome.storage.local.get(['qakit_env_marker_envs']).then(s => {
-    const envs = s.qakit_env_marker_envs || [];
-    const enabledCount = envs.filter(e => e.enabled).length;
-    const hintEnv = document.getElementById('homeHintEnv');
-    const envDot  = document.getElementById('homeEnvDot');
-    if (hintEnv) {
-      hintEnv.textContent = enabledCount + (enabledCount === 1 ? ' env' : ' envs') + ' enabled';
-    }
-    if (envDot) envDot.style.display = enabledCount > 0 ? '' : 'none';
   }).catch(() => {});
 
   // Contextual alerts
@@ -2384,6 +2386,7 @@ function initWorkspaceScriptEditor(fields, existingScripts = null) {
             await navigator.clipboard.writeText(editor.value);
             status.textContent = 'Code copied.';
           } else if (action === 'format') {
+            await ensureBeautifyLoaded();
             const formatter = language.value === 'css' ? window.css_beautify : window.js_beautify;
             if (typeof formatter !== 'function') throw new Error('The local code formatter could not be loaded.');
             editor.value = formatter(editor.value, { indent_size: 2, end_with_newline: true });
@@ -4546,11 +4549,15 @@ document.querySelectorAll('#panel-home .home-tile, #panel-home .home-list-tile')
     switch (action) {
       case 'annotate':
         persistActiveTab('home');
-        document.getElementById('ss-annotatePageBtn')?.click();
+        ensurePanelReady('pagetools').then(() => {
+          document.getElementById('ss-annotatePageBtn')?.click();
+        });
         break;
       case 'region':
         persistActiveTab('home');
-        document.getElementById('ss-regionBtn')?.click();
+        ensurePanelReady('pagetools').then(() => {
+          document.getElementById('ss-regionBtn')?.click();
+        });
         break;
       case 'fullpage':
         // Background does capture+stitch+toast; popup closes immediately (Fix 70)
@@ -4569,26 +4576,34 @@ document.querySelectorAll('#panel-home .home-tile, #panel-home .home-list-tile')
       // Inspect tools — open Page Kit to the inspect sub-tab
       case 'inspect':
         switchToTab('pagetools');
-        setTimeout(() => {
-          document.querySelector('.pt-subtab[data-sub="inspect"]')?.click();
-          setTimeout(() => document.getElementById('pt-inspectBtn')?.click(), 80);
-        }, 60);
+        ensurePanelReady('pagetools').then(() => {
+          setTimeout(() => {
+            document.querySelector('.pt-subtab[data-sub="inspect"]')?.click();
+            setTimeout(() => document.getElementById('pt-inspectBtn')?.click(), 80);
+          }, 60);
+        });
         break;
       case 'spacing':
         switchToTab('pagetools');
-        setTimeout(() => {
-          document.querySelector('.pt-subtab[data-sub="inspect"]')?.click();
-          setTimeout(() => document.getElementById('pt-spacingBtn')?.click(), 80);
-        }, 60);
+        ensurePanelReady('pagetools').then(() => {
+          setTimeout(() => {
+            document.querySelector('.pt-subtab[data-sub="inspect"]')?.click();
+            setTimeout(() => document.getElementById('pt-spacingBtn')?.click(), 80);
+          }, 60);
+        });
         break;
 
       case 'viewports':
         switchToTab('pagetools');
-        setTimeout(() => document.querySelector('.pt-subtab[data-sub="responsive"]')?.click(), 60);
+        ensurePanelReady('pagetools').then(() => {
+          setTimeout(() => document.querySelector('.pt-subtab[data-sub="responsive"]')?.click(), 60);
+        });
         break;
       case 'metadata':
         switchToTab('meta');
-        setTimeout(() => { document.getElementById('metaRefreshBtn2')?.click(); }, 200);
+        ensurePanelReady('meta').then(() => {
+          setTimeout(() => { document.getElementById('metaRefreshBtn2')?.click(); }, 100);
+        });
         break;
       case 'open-jsondiff':
         chrome.tabs.create({ url: chrome.runtime.getURL('json-diff-tool.html') });
@@ -5466,26 +5481,7 @@ document.getElementById('spacingBtn').addEventListener('click', async () => {
   document.title = 'QAKit v' + version;
 })();
 if (!isRulesWindow) {
-  try {
-    if (typeof initPageTools === 'function') initPageTools();
-  } catch(e) {
-    console.error('[QAKit] initPageTools failed:', e);
-    const pt = document.getElementById('panel-pagetools');
-    if (pt) {
-      const errDiv = document.createElement('div');
-      errDiv.style.cssText = 'padding:20px;color:var(--warn);font-size:10px';
-      errDiv.textContent = '⚠ Page Kit failed to load: ' + (e?.message || String(e));
-      pt.replaceChildren(errDiv);
-    }
-  }
-  if (typeof initNetworkMock   === 'function') initNetworkMock();
-  if (typeof initPageAudit     === 'function') initPageAudit();
-  if (typeof initCookieManager === 'function') initCookieManager();
-  if (typeof initGeolocation   === 'function') initGeolocation();
-  if (typeof initTime          === 'function') initTime();
-  if (typeof initUtils         === 'function') initUtils();
-  if (typeof initHeaders       === 'function') initHeaders();
-  if (typeof initEnvMarker     === 'function') initEnvMarker();
+  if (typeof initNetworkMock === 'function') initNetworkMock();
 }
 
 // Close active modal overlays via top-right close button or Escape
@@ -5626,12 +5622,12 @@ document.getElementById('settingsCloseBtn')?.addEventListener('click', closeSett
 // ── Init ──────────────────────────────────────────────────────────────────────
 if (!isRulesWindow && !isWorkspacePanel) {
   checkCurrentTab();
-  loadEvents();
   checkInspectorState();
   restoreLastTab(); // open on the tab the user was last on
 
   // Initial Home panel populate + 30s tick so session age stays fresh
   updateHomePanel();
+  setTimeout(loadEvents, 0);
   setInterval(updateHomePanel, 30_000);
 }
 const WS_HEAD_ICON_PATHS = {
@@ -5727,10 +5723,14 @@ if (isWorkspacePanel) {
     }
     switchToTab(panel);
     if (panel === 'pagetools' && ['inspect', 'screenshot', 'responsive', 'meta'].includes(sub)) {
-      document.querySelector('#panel-pagetools .pt-subtab[data-sub="' + sub + '"]')?.click();
+      ensurePanelReady('pagetools').then(() => {
+        document.querySelector('#panel-pagetools .pt-subtab[data-sub="' + sub + '"]')?.click();
+      });
     }
     if (panel === 'time' && ['clock', 'timestamp'].includes(sub)) {
-      document.querySelector('#panel-time .time-subtab[data-sub="' + sub + '"]')?.click();
+      ensurePanelReady('time').then(() => {
+        document.querySelector('#panel-time .time-subtab[data-sub="' + sub + '"]')?.click();
+      });
     }
     checkCurrentTab();
     loadEvents();
@@ -5760,12 +5760,10 @@ async function processPendingAction() {
     if (action === 'run-audit') {
       // Switch to Page Audit tab and kick off the scan.
       switchToTab('audit');
-      // runPageAudit is exposed globally by page-audit.js (via window.initPageAudit
-      // binding the click handler); we can also invoke it programmatically by
-      // clicking the Run button once the tab DOM is settled.
+      await ensurePanelReady('audit');
       setTimeout(() => {
         document.getElementById('auditRunBtn')?.click();
-      }, 80);
+      }, 40);
     }
   } catch (e) {
     console.warn('[QAKit] pending action failed:', e.message);
