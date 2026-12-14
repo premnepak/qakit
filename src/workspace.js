@@ -5,7 +5,7 @@ const routes = {
   viewports: ['pagetools', 'responsive'],
   metadata: ['pagetools', 'meta'],
   audit: ['audit'], analytics: ['ddl'], console: ['console'],
-  rules: ['rules'], network: ['net'], headers: ['headers'],
+  rules: ['rules'], 'intercept-log': ['intercept-log'], network: ['net'], headers: ['headers'],
   cookies: ['cookies'], storage: ['ls'], geolocation: ['geo'],
   environment: ['envmarker'], time: ['time'], settings: ['settings'],
   json: 'json-diff-tool.html', encode: 'encoder-decoder.html',
@@ -64,6 +64,7 @@ const ICON_PATHS = {
   analytics: ['M13 2L3 14h9l-1 8 10-12h-9l1-8z'],
   console: ['M4 17l6-6-6-6', 'M12 19h8'],
   rules: ['M12 3v3m0 12v3M3 12h3m12 0h3', 'M7.5 7.5l2.1 2.1m4.8 4.8l2.1 2.1m0-9l-2.1 2.1m-4.8 4.8l-2.1 2.1'],
+  'intercept-log': ['M4 6h16', 'M4 12h10', 'M4 18h14', 'M18 14v6', 'M15 17l3 3 3-3'],
   network: ['M17 1l4 4-4 4', 'M3 11V9a4 4 0 0 1 4-4h14', 'M7 23l-4-4 4-4', 'M21 13v2a4 4 0 0 1-4 4H3'],
   headers: ['M4 6h16', 'M4 12h16', 'M4 18h10'],
   cookies: ['M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5', 'M8.5 8.5h.01', 'M16 15.5h.01', 'M12 12h.01', 'M11 17h.01'],
@@ -90,6 +91,7 @@ const CARD_DESCRIPTIONS = {
   analytics: 'Monitor GTM, GA4, and dataLayer events',
   console: 'Capture page logs, warnings, and errors',
   rules: 'Rewrite URLs, headers, responses, and scripts',
+  'intercept-log': 'Live log and inspector for all 11 Network Rule types',
   'rules/redirect-request': 'Reroute matching requests to another URL or environment',
   'rules/replace-string': 'Rewrite parts of a URL using RE2 regular expressions',
   'rules/query-param': 'Add, replace, or remove URL query parameters',
@@ -120,7 +122,7 @@ const CARD_DESCRIPTIONS = {
 const ICON_TONES = {
   inspect: 'emerald', screenshots: 'blue', viewports: 'indigo', metadata: 'amber',
   audit: 'emerald', analytics: 'violet', console: 'rose',
-  rules: 'emerald', network: 'blue', headers: 'cyan', cookies: 'amber',
+  rules: 'emerald', 'intercept-log': 'cyan', network: 'blue', headers: 'cyan', cookies: 'amber',
   storage: 'violet', geolocation: 'rose', environment: 'orange',
   json: 'indigo', encode: 'emerald', compare: 'blue', time: 'orange',
   settings: 'slate', help: 'cyan', changelog: 'indigo', privacy: 'emerald', welcome: 'amber',
@@ -256,7 +258,7 @@ document.querySelectorAll('nav .nav-group').forEach(group => {
   if (groupRulesSubmenu) {
     const networkLinks = [
       ...groupRulesSubmenu.querySelectorAll('.nav-sublink'),
-      ...['#network', '#headers'].map(href => group.querySelector(`a[href="${href}"]`)).filter(Boolean),
+      ...['#intercept-log', '#network', '#headers'].map(href => group.querySelector(`a[href="${href}"]`)).filter(Boolean),
     ];
     const sessionLinks = ['#cookies', '#storage', '#geolocation', '#environment']
       .map(href => group.querySelector(`a[href="${href}"]`))

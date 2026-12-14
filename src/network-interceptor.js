@@ -50,28 +50,70 @@
     const unified = unifiedRulesFor(url, 'mock-response')[0];
     if (unified) {
       return {
+        id: unified.id,
         name: unified.name,
+        ruleType: 'mock-response',
+        matchType: unified.source?.matchType || 'wildcard',
+        pattern: unified.source?.urlPattern || '*',
         responseStatus: unified.action?.responseStatus || 200,
         responseBody: unified.action?.responseBody ?? '{}',
         contentType: unified.action?.contentType || 'application/json',
       };
     }
-    return (window.__qNetRules || []).find(rule => rule.active && matchLegacyRule(url, rule)) || null;
+    const legacy = (window.__qNetRules || []).find(rule => rule.active && matchLegacyRule(url, rule));
+    return legacy ? {
+      id: legacy.id,
+      name: legacy.name,
+      ruleType: 'mock-response',
+      matchType: legacy.matchType || 'contains',
+      pattern: legacy.pattern || '*',
+      responseStatus: legacy.responseStatus || 200,
+      responseBody: legacy.responseBody ?? '{}',
+      contentType: legacy.contentType || 'application/json',
+    } : null;
   }
 
   function findLocalResponse(url) {
     const rule = unifiedRulesFor(url, 'modify-api-response').find(candidate => candidate.action?.serveLocally);
     if (!rule) return null;
     return {
+      id: rule.id,
       name: rule.name,
+      ruleType: 'modify-api-response',
+      matchType: rule.source?.matchType || 'wildcard',
+      pattern: rule.source?.urlPattern || '*',
       responseStatus: Number(rule.action?.responseStatus) || 200,
       responseBody: rule.action?.responseBody ?? '',
       contentType: rule.action?.contentType || 'application/json',
     };
   }
 
-  function logIt(url, rule, status) {
-    const entry = { url, ruleName: rule.name, status, timestamp: new Date().toISOString() };
+  function previewPayload(value, maxLen = 4000) {
+    if (value == null) return null;
+    const text = typeof value === 'string' ? value : asText(value);
+    if (text.length <= maxLen) return text;
+    return text.slice(0, maxLen) + '\n… (truncated, ' + text.length + ' chars total)';
+  }
+
+  function logIt(url, rule, status, extra = {}) {
+    const entry = {
+      url,
+      ruleId: String(rule?.id || ''),
+      ruleName: rule?.name || 'Network Rule',
+      ruleType: extra.ruleType || rule?.ruleType || rule?.type || 'mock-response',
+      engine: 'page-interceptor',
+      method: String(extra.method || 'GET').toUpperCase(),
+      transport: extra.transport || 'fetch',
+      status: status ?? null,
+      outcome: extra.outcome || 'mocked',
+      summary: extra.summary || '',
+      details: {
+        matchType: rule?.matchType || rule?.source?.matchType || '',
+        pattern: rule?.pattern || rule?.source?.urlPattern || '',
+        ...(extra.details || {}),
+      },
+      timestamp: new Date().toISOString(),
+    };
     window.__qNetLog.unshift(entry);
     if (window.__qNetLog.length > 100) window.__qNetLog.pop();
     window.dispatchEvent(new CustomEvent('__qNetIntercepted', { detail: entry }));
@@ -87,14 +129,18 @@
       candidate.type === 'modify-request-body' &&
       matchUnifiedRule(typeof input === 'string' ? input : input.url, candidate)
     );
-    if (!rule) return { input, init };
+    if (!rule) return { input, init, matchedRule: null, body: null };
     const body = String(rule.action?.body ?? '');
-    if (input instanceof Request) return { input: new Request(input, { ...init, body }), init: undefined };
-    return { input, init: { ...(init || {}), body } };
+    if (input instanceof Request) return { input: new Request(input, { ...init, body }), init: undefined, matchedRule: rule, body };
+    return { input, init: { ...(init || {}), body }, matchedRule: rule, body };
+  }
+
+  function delayRulesFor(url) {
+    return unifiedRulesFor(url, 'delay-request').filter(r => Math.max(0, Number(r.action?.delayMs) || 0) > 0);
   }
 
   function delayFor(url) {
-    return Math.min(5000, unifiedRulesFor(url, 'delay-request')
+    return Math.min(5000, delayRulesFor(url)
       .reduce((total, rule) => total + Math.max(0, Number(rule.action?.delayMs) || 0), 0));
   }
 
@@ -118,27 +164,59 @@
     const rawUrl = typeof input === 'string' ? input : (input?.url || String(input));
     let url = rawUrl;
     try { url = new URL(rawUrl, location.href).href; } catch {}
+    const method = String(init?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
     const mock = findMock(url) || findLocalResponse(url);
     if (mock) {
       const status = mock.responseStatus || 200;
-      logIt(url, mock, status);
       const body = [204, 205, 304].includes(status) ? null : asText(mock.responseBody);
+      logIt(url, mock, status, {
+        method,
+        transport: 'fetch',
+        outcome: mock.ruleType === 'modify-api-response' ? 'modified' : 'mocked',
+        summary: (mock.ruleType === 'modify-api-response' ? 'Served local response ' : 'Mocked ') + status + (body ? ' (' + body.length + ' chars)' : ''),
+        details: { after: previewPayload(body), contentType: mock.contentType || 'application/json' },
+      });
       return new Response(body, {
         status,
         headers: { 'Content-Type': mock.contentType || 'application/json', 'X-Mocked-By': 'QAKit' },
       });
     }
 
-    const method = String(init?.method || (input instanceof Request ? input.method : 'GET'));
     const request = modifiedRequest(input, init, method, window.__qUnifiedNetworkRules || []);
-    const delay = delayFor(url);
-    if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+    if (request.matchedRule) {
+      logIt(url, request.matchedRule, null, {
+        method,
+        transport: 'fetch',
+        outcome: 'modified',
+        summary: 'Overrode request body (' + (request.body || '').length + ' chars)',
+        details: {
+          before: typeof init?.body === 'string' ? previewPayload(init.body) : null,
+          after: previewPayload(request.body),
+        },
+      });
+    }
+    const matchedDelayRules = delayRulesFor(url);
+    const delay = Math.min(5000, matchedDelayRules.reduce((total, rule) => total + Math.max(0, Number(rule.action?.delayMs) || 0), 0));
+    if (delay) {
+      matchedDelayRules.forEach(rule => {
+        const ms = Math.max(0, Number(rule.action?.delayMs) || 0);
+        logIt(url, rule, null, {
+          method,
+          transport: 'fetch',
+          outcome: 'delayed',
+          summary: 'Delayed +' + ms + 'ms' + (delay < ms ? ' (capped at 5000ms)' : ''),
+          details: { delayMs: ms, totalDelayMs: delay },
+        });
+      });
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
 
     let response = await originalFetch.call(this, request.input, request.init);
     const responseRules = unifiedRulesFor(url, 'modify-api-response');
     if (!responseRules.length || response.status === 0 || [204, 205, 304].includes(response.status)) return response;
 
-    const { text, status, contentType } = applyResponseText(await response.clone().text(), responseRules);
+    const origText = await response.clone().text();
+    const { text, status, contentType } = applyResponseText(origText, responseRules);
     const headers = new Headers(response.headers);
     headers.delete('content-length');
     headers.delete('content-encoding');
@@ -149,7 +227,13 @@
       statusText: response.statusText,
       headers,
     });
-    responseRules.forEach(rule => logIt(url, rule, status || response.status));
+    responseRules.forEach(rule => logIt(url, rule, responseStatus, {
+      method,
+      transport: 'fetch',
+      outcome: 'modified',
+      summary: 'Modified API response (' + responseStatus + ', ' + text.length + ' chars)',
+      details: { before: previewPayload(origText), after: previewPayload(text) },
+    }));
     return response;
   };
 
@@ -202,7 +286,13 @@
             },
           });
         }
-        responseRules.forEach(rule => logIt(requestUrl, rule, status || xhr.status));
+        responseRules.forEach(rule => logIt(requestUrl, rule, finalStatus, {
+          method,
+          transport: 'xhr',
+          outcome: 'modified',
+          summary: 'Modified XHR response (' + finalStatus + ', ' + responseText.length + ' chars)',
+          details: { before: previewPayload(raw), after: previewPayload(responseText) },
+        }));
       } catch (error) {
         console.warn('[QAKit] Could not modify XHR response:', error.message);
       }
@@ -263,7 +353,13 @@
               String(name).toLowerCase() === 'content-type' ? contentType : null },
             getAllResponseHeaders: { configurable: true, value: () => 'content-type: ' + contentType + '\r\n' },
           });
-          logIt(requestUrl, syntheticResponse, status);
+          logIt(requestUrl, syntheticResponse, status, {
+            method,
+            transport: 'xhr',
+            outcome: syntheticResponse.ruleType === 'modify-api-response' ? 'modified' : 'mocked',
+            summary: (syntheticResponse.ruleType === 'modify-api-response' ? 'Served local XHR ' : 'Mocked XHR ') + status + (text ? ' (' + text.length + ' chars)' : ''),
+            details: { after: previewPayload(text), contentType },
+          });
           for (const nextState of [2, 3]) {
             state = nextState;
             xhr.dispatchEvent(new Event('readystatechange'));
@@ -284,8 +380,34 @@
 
       const unified = window.__qUnifiedNetworkRules || [];
       const requestRule = modifiedRequest(requestUrl, null, method, unified);
+      if (requestRule.matchedRule) {
+        logIt(requestUrl, requestRule.matchedRule, null, {
+          method,
+          transport: 'xhr',
+          outcome: 'modified',
+          summary: 'Overrode XHR request body (' + (requestRule.body || '').length + ' chars)',
+          details: {
+            before: typeof body === 'string' ? previewPayload(body) : null,
+            after: previewPayload(requestRule.body),
+          },
+        });
+      }
       const outgoingBody = requestRule.init?.body ?? body;
-      const delay = delayFor(requestUrl);
+      const matchedDelayRules = delayRulesFor(requestUrl);
+      const delay = Math.min(5000, matchedDelayRules.reduce((total, rule) => total + Math.max(0, Number(rule.action?.delayMs) || 0), 0));
+
+      if (delay) {
+        matchedDelayRules.forEach(rule => {
+          const ms = Math.max(0, Number(rule.action?.delayMs) || 0);
+          logIt(requestUrl, rule, null, {
+            method,
+            transport: 'xhr',
+            outcome: 'delayed',
+            summary: 'Delayed XHR +' + ms + 'ms' + (delay < ms ? ' (capped at 5000ms)' : ''),
+            details: { delayMs: ms, totalDelayMs: delay },
+          });
+        });
+      }
 
       if (delay && async) {
         delayTimer = setTimeout(() => originalSend(outgoingBody), delay);

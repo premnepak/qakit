@@ -6739,3 +6739,338 @@
   .audit-subrun-bar button {
     padding: 3px 8px; font-size: 9px;
   }
+
+
+/* ── Unified Network Intercept Log ─────────────────────────────────────── */
+#panel-intercept-log.active {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg);
+}
+.ilog-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 20px 16px;
+  height: 100%;
+  min-height: 0;
+}
+.ilog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.ilog-title-wrap h2 {
+  margin: 2px 0 3px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+.ilog-title-wrap p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ilog-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ilog-live-btn {
+  color: var(--accent) !important;
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border)) !important;
+  background: var(--accent-light) !important;
+  font-weight: 700;
+}
+.ilog-live-btn.is-paused {
+  color: var(--amber) !important;
+  border-color: color-mix(in srgb, var(--amber) 45%, var(--border)) !important;
+  background: var(--amber-light) !important;
+}
+#ilogTargetToggle.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+.ilog-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 8px;
+}
+.ilog-search, .ilog-type-select {
+  height: 34px;
+  font-size: 12px !important;
+}
+.ilog-summary-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ilog-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-soft);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ilog-pill:hover {
+  border-color: var(--border-strong);
+  background: var(--card);
+}
+.ilog-pill.active {
+  border-color: var(--accent);
+  background: var(--accent-light);
+  color: var(--accent);
+}
+.ilog-pill-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+.ilog-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+.ilog-list, .ilog-detail {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-height: 0;
+  overflow: auto;
+}
+.ilog-list {
+  display: flex;
+  flex-direction: column;
+}
+.ilog-row {
+  display: grid;
+  grid-template-columns: 74px 56px 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  font-size: 12px;
+}
+.ilog-row:hover {
+  background: var(--card);
+}
+.ilog-row.selected {
+  background: var(--accent-light);
+}
+.ilog-row-time {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ilog-row-method {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-soft);
+  text-align: center;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--card);
+}
+.ilog-row-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ilog-row-url {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ilog-row-sub {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ilog-type-badge, .ilog-outcome-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tone-emerald { background: var(--accent-light); color: var(--accent); }
+.tone-blue    { background: var(--info-light); color: var(--info); }
+.tone-cyan    { background: var(--info-light); color: var(--info); }
+.tone-indigo  { background: color-mix(in srgb, #6366f1 14%, transparent); color: #6366f1; }
+.tone-violet  { background: color-mix(in srgb, #8b5cf6 15%, transparent); color: #7c3aed; }
+.tone-amber   { background: var(--amber-light); color: var(--amber); }
+.tone-rose    { background: var(--warn-light); color: var(--warn); }
+.tone-slate   { background: var(--card); color: var(--muted); }
+body.dark-theme .tone-indigo { color: #a5b4fc; }
+body.dark-theme .tone-violet { color: #c4b5fd; }
+
+.ilog-empty, .ilog-detail-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 36px 20px;
+  height: 100%;
+  gap: 8px;
+}
+.ilog-empty-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.ilog-empty-desc {
+  margin: 0;
+  max-width: 340px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.ilog-detail {
+  display: flex;
+  flex-direction: column;
+}
+.ilog-detail-head {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.ilog-detail-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.ilog-detail-rule-name {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.ilog-detail-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ilog-detail-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 16px 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+.ilog-tab {
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ilog-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.ilog-detail-body {
+  padding: 14px 16px;
+  overflow: auto;
+  flex: 1;
+}
+.ilog-kv {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 8px 10px;
+  margin: 0;
+  font-size: 12px;
+}
+.ilog-kv dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+.ilog-kv dd {
+  margin: 0;
+  color: var(--text);
+}
+.ilog-mono { font-family: var(--mono); font-size: 11.5px; }
+.ilog-wrap { word-break: break-all; }
+.ilog-muted { color: var(--muted); }
+.ilog-change-summary {
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: var(--card);
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.ilog-diff-block { margin-bottom: 10px; }
+.ilog-diff-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+.ilog-pre {
+  margin: 0;
+  padding: 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 320px;
+  overflow: auto;
+}
+.ilog-payload-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 820px) {
+  .ilog-split {
+    grid-template-columns: 1fr;
+  }
+  .ilog-toolbar {
+    grid-template-columns: 1fr;
+  }
+}

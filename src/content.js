@@ -407,7 +407,10 @@
   window.addEventListener('__qNetIntercepted', (e) => {
     try {
       if (!chrome.runtime?.id) return;
-      chrome.runtime.sendMessage({ action: 'NET_INTERCEPTED', entry: e.detail }).catch(() => {});
+      const entry = e.detail && typeof e.detail === 'object'
+        ? { pageUrl: location.href, ...e.detail }
+        : e.detail;
+      chrome.runtime.sendMessage({ action: 'NET_INTERCEPTED', entry }).catch(() => {});
     } catch(_) {}
   });
 

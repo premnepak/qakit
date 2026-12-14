@@ -63,6 +63,7 @@ test('workspace lists all destinations and keeps header links accessible', async
     return [
       ...topLinks.slice(0, consoleIdx + 1),
       ...ruleSubLinks,
+      byHref('#intercept-log'),
       byHref('#network'),
       byHref('#headers'),
       byHref('#cookies'),

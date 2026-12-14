@@ -16,6 +16,7 @@ QAKit requests the following Chrome permissions. Each is used solely for the cor
 | `userScripts` | Registering user-authored Insert Scripts rules in the page's MAIN world |
 | `declarativeNetRequest` | Network Mock and Headers Modifier features |
 | `declarativeNetRequestWithHostAccess` | Network Mock + Headers Modifier across user-chosen domains |
+| `declarativeNetRequestFeedback` | Attributing matched Declarative Net Request rules in the Network Intercept Log |
 | `windows` | Focusing active windows and opening Responsive Preview windows |
 | `contextMenus` | Right-click shortcuts |
 | `<all_urls>` host permission | Working on any site the user is testing |
@@ -42,6 +43,9 @@ QAKit requests the following Chrome permissions. Each is used solely for the cor
 
 ### `declarativeNetRequestWithHostAccess`
 > Required alongside `declarativeNetRequest` so that Network Mock and Headers Modifier rules can match requests on any domain the user chooses to test. Rules only apply to URLs matching the user's configured patterns.
+
+### `declarativeNetRequestFeedback`
+> Required so QAKit can attribute matched `declarativeNetRequest` rules (Redirect, Replace String, Query Param, Modify Headers, User-Agent, and Block) in the local Network Intercept Log and update rule hit counts. No matched request data leaves the user's device.
 
 ### Host permission (`<all_urls>`)
 > QAKit is a general-purpose QA tool that must work on any website the user is testing. Host permission is required so that content scripts, inspection tools, screenshot capture, analytics monitoring, and network mocking function on all domains. Users can restrict which domains QAKit activates on via Settings → Allowed Domains.

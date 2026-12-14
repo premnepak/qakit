@@ -1246,6 +1246,7 @@ const PANEL_LABELS = {
   ddl:        'Analytics',
   net:        'Network Mock',
   rules:      'Network Rules',
+  'intercept-log': 'Intercept Log',
   headers:    'Headers Modifier',
   ls:         'Storage',
   time:       'Time & Epoch',
@@ -1386,6 +1387,10 @@ function switchToTab(tabId) {
 
   if (tabId === 'rules' && typeof refreshUnifiedRulesPanel === 'function') {
     setTimeout(refreshUnifiedRulesPanel, 80);
+  }
+  if (tabId === 'intercept-log' && typeof window.initInterceptLog === 'function') {
+    window.initInterceptLog();
+    window.refreshInterceptLog?.();
   }
   if (PANEL_MODULE_MAP[tabId]) {
     ensurePanelReady(tabId).then(() => {
@@ -3318,6 +3323,16 @@ function initWorkspaceRulesUi() {
   document.getElementById('rulesWorkspaceResetBtn')?.addEventListener('click', () => {
     const currentType = new URLSearchParams(location.search).get('ruleType') || 'redirect-request';
     renderWorkspaceRuleForm(WORKSPACE_RULE_TYPES[currentType] ? currentType : 'redirect-request');
+  });
+  document.getElementById('rulesOpenLogWsBtn')?.addEventListener('click', () => {
+    if (window.parent && window.parent !== window) {
+      window.parent.location.hash = '#intercept-log';
+    } else {
+      chrome.tabs?.create?.({ url: chrome.runtime.getURL('workspace.html#intercept-log') });
+    }
+  });
+  document.getElementById('rulesOpenLogBtn')?.addEventListener('click', () => {
+    chrome.tabs?.create?.({ url: chrome.runtime.getURL('workspace.html#intercept-log') });
   });
   document.getElementById('rulesJumpBtn')?.addEventListener('click', () => {
     manager.open = true;

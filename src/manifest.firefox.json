@@ -15,6 +15,7 @@
     "userScripts",
     "declarativeNetRequest",
     "declarativeNetRequestWithHostAccess",
+    "declarativeNetRequestFeedback",
     "windows",
     "contextMenus"
   ],

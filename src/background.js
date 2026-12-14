@@ -587,21 +587,99 @@ async function saveAndApplyUnifiedRules(rules, infoPatch, previousRules, previou
   }
 }
 
+const INTERCEPT_LOG_KEY = 'qakit_intercept_log_v1';
+const DNR_RULE_META_KEY = 'qakit_dnr_rule_meta_v1';
+const MAX_INTERCEPT_LOG = 500;
+let _interceptLog = null;
+let _dnrRuleMetaById = null;
+const _seenDnrHits = new Set();
+
+function summarizeDnrRuleAction(rule) {
+  const action = rule?.action || {};
+  switch (rule?.type) {
+    case 'redirect-request':
+      return 'Redirected to ' + String(action.redirectUrl || action.to || '');
+    case 'replace-string':
+      return 'Rewrote URL with ' + String(action.replacement || '');
+    case 'query-param':
+      return (action.queryMode === 'remove' ? 'Removed query param ' : 'Set query param ') + String(action.paramName || '');
+    case 'modify-header':
+    case 'user-agent': {
+      const hdr = rule.type === 'user-agent' ? 'User-Agent' : String(action.header || '');
+      const op = rule.type === 'user-agent' ? 'set' : String(action.op || 'set');
+      const val = rule.type === 'user-agent' ? action.userAgent : action.value;
+      return op === 'remove' ? 'Removed header ' + hdr : op + ' ' + hdr + (val ? ': ' + String(val).slice(0, 60) : '');
+    }
+    case 'cancel-request':
+      return 'Blocked request';
+    default:
+      return 'Matched network rule';
+  }
+}
+
+function dnrOutcomeForType(ruleType) {
+  switch (ruleType) {
+    case 'redirect-request':
+    case 'replace-string':
+    case 'query-param':
+      return 'redirected';
+    case 'cancel-request':
+      return 'blocked';
+    case 'modify-header':
+    case 'user-agent':
+      return 'modified';
+    default:
+      return 'matched';
+  }
+}
+
+function dnrRuleDetails(rule) {
+  const action = rule?.action || {};
+  return {
+    matchType: String(rule?.source?.matchType || 'wildcard'),
+    pattern: String(rule?.source?.urlPattern || '*'),
+    target: action.target || undefined,
+    header: action.header || (rule?.type === 'user-agent' ? 'user-agent' : undefined),
+    op: action.op || undefined,
+    before: String(rule?.source?.urlPattern || '*'),
+    after: action.redirectUrl || action.to || action.replacement || action.userAgent || action.value || (action.paramName ? action.paramName + '=' + (action.paramValue || '') : ''),
+  };
+}
+
 async function applyDnrRulesFromUnified() {
   const rules = await getUnifiedRules();
   const info = await getUnifiedRulesInfo();
   const effective = rules.filter(r => isRuleEffectivelyEnabled(r, info));
   const addRules = [];
+  const nextMeta = {};
   let id = 1000;
+  const recordMeta = (dnrId, rule) => {
+    nextMeta[String(dnrId)] = {
+      ruleId: String(rule.id || ''),
+      ruleName: rule.name || 'Network Rule',
+      ruleType: rule.type || 'custom',
+      outcome: dnrOutcomeForType(rule.type),
+      summary: summarizeDnrRuleAction(rule),
+      details: dnrRuleDetails(rule),
+    };
+  };
   effective.forEach(rule => {
     if (rule.type === 'redirect-request') {
       const built = buildRedirectDnrRules(rule, () => ++id);
-      built.forEach(d => addRules.push(d));
+      built.forEach(d => {
+        addRules.push(d);
+        recordMeta(d.id, rule);
+      });
     } else {
       const dnr = dnrRuleFromUnified(rule, ++id);
-      if (dnr) addRules.push(dnr);
+      if (dnr) {
+        addRules.push(dnr);
+        recordMeta(dnr.id, rule);
+      }
     }
   });
+  _dnrRuleMetaById = nextMeta;
+  await _sessionStorage.set({ [DNR_RULE_META_KEY]: nextMeta }).catch(() => {});
   await applyDnrRules(addRules);
   let userScriptError = '';
   try {
@@ -773,11 +851,126 @@ async function reInjectUnifiedNetworkRules(tabId) {
   await refreshUnifiedNetworkRulesInOpenTabs(effective, [tabId]);
 }
 
-async function recordUnifiedRuleHit(ruleType, ruleName, url) {
-  if (!ruleType || !ruleName) return;
+async function loadInterceptLog() {
+  if (Array.isArray(_interceptLog)) return _interceptLog;
+  try {
+    const stored = await _sessionStorage.get(INTERCEPT_LOG_KEY);
+    _interceptLog = Array.isArray(stored?.[INTERCEPT_LOG_KEY]) ? stored[INTERCEPT_LOG_KEY] : [];
+  } catch {
+    _interceptLog = [];
+  }
+  return _interceptLog;
+}
+
+async function getDnrRuleMeta(dnrRuleId) {
+  if (!_dnrRuleMetaById) {
+    try {
+      const stored = await _sessionStorage.get(DNR_RULE_META_KEY);
+      _dnrRuleMetaById = stored?.[DNR_RULE_META_KEY] || {};
+    } catch {
+      _dnrRuleMetaById = {};
+    }
+  }
+  return _dnrRuleMetaById[String(dnrRuleId)] || null;
+}
+
+function normalizeInterceptEntry(raw, fallbackTabId) {
+  const ts = raw?.timestamp || new Date().toISOString();
+  const ruleType = String(raw?.ruleType || 'mock-response');
+  return {
+    id: raw?.id || ('evt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+    timestamp: ts,
+    tabId: Number.isFinite(raw?.tabId) ? raw.tabId : (Number.isFinite(fallbackTabId) ? fallbackTabId : null),
+    url: String(raw?.url || raw?.pageUrl || ''),
+    pageUrl: raw?.pageUrl ? String(raw.pageUrl) : '',
+    ruleId: String(raw?.ruleId || ''),
+    ruleName: String(raw?.ruleName || 'Network Rule'),
+    ruleType,
+    engine: String(raw?.engine || 'page-interceptor'),
+    method: String(raw?.method || 'GET').toUpperCase(),
+    transport: String(raw?.transport || 'fetch'),
+    status: raw?.status ?? null,
+    outcome: String(raw?.outcome || 'mocked'),
+    summary: String(raw?.summary || ''),
+    details: raw?.details && typeof raw.details === 'object' ? raw.details : {},
+  };
+}
+
+async function appendInterceptLogEntry(raw, fallbackTabId) {
+  const entry = normalizeInterceptEntry(raw, fallbackTabId);
+  const log = await loadInterceptLog();
+  log.unshift(entry);
+  if (log.length > MAX_INTERCEPT_LOG) log.length = MAX_INTERCEPT_LOG;
+  await _sessionStorage.set({ [INTERCEPT_LOG_KEY]: log }).catch(() => {});
+  recordUnifiedRuleHit(entry.ruleType, entry.ruleName, entry.url || entry.pageUrl, entry.ruleId);
+  chrome.runtime.sendMessage({ action: 'INTERCEPT_LOG_ADDED', entry }).catch(() => {});
+  chrome.runtime.sendMessage({ action: 'NET_INTERCEPTED', entry }).catch(() => {});
+  return entry;
+}
+
+async function handleDnrRuleMatch(info, source) {
+  const dnrRuleId = info?.rule?.ruleId;
+  if (!Number.isFinite(dnrRuleId)) return;
+  const tabId = Number.isFinite(info?.request?.tabId) ? info.request.tabId : (Number.isFinite(info?.tabId) ? info.tabId : -1);
+  const tsMs = Number.isFinite(info?.timeStamp) ? Math.floor(info.timeStamp) : Date.now();
+  const dedupBucket = Math.floor(tsMs / 250);
+  const dedupKey = `${dnrRuleId}:${tabId}:${dedupBucket}`;
+  if (_seenDnrHits.has(dedupKey)) return;
+  _seenDnrHits.add(dedupKey);
+  if (_seenDnrHits.size > 1000) {
+    const first = _seenDnrHits.values().next().value;
+    _seenDnrHits.delete(first);
+  }
+  const meta = await getDnrRuleMeta(dnrRuleId);
+  if (!meta) return;
+  const reqUrl = info?.request?.url || meta.details?.pattern || '';
+  const reqMethod = info?.request?.method || (info?.request?.type ? String(info.request.type).toUpperCase() : 'DNR');
+  await appendInterceptLogEntry({
+    timestamp: new Date(tsMs).toISOString(),
+    tabId: tabId >= 0 ? tabId : null,
+    url: reqUrl,
+    ruleId: meta.ruleId,
+    ruleName: meta.ruleName,
+    ruleType: meta.ruleType,
+    engine: 'declarativeNetRequest',
+    method: reqMethod,
+    transport: info?.request?.type || 'dnr',
+    status: meta.ruleType === 'cancel-request' ? 0 : null,
+    outcome: meta.outcome,
+    summary: meta.summary,
+    details: {
+      ...meta.details,
+      dnrRuleId,
+      feedbackSource: source,
+      urlExact: Boolean(info?.request?.url),
+    },
+  }, tabId >= 0 ? tabId : null);
+}
+
+let _lastDnrSyncMs = 0;
+async function syncDnrMatchedRules() {
+  if (!chrome.declarativeNetRequest?.getMatchedRules) return;
+  try {
+    const res = await chrome.declarativeNetRequest.getMatchedRules({ minTimeStamp: _lastDnrSyncMs || undefined });
+    const matched = Array.isArray(res?.rulesMatchedInfo) ? res.rulesMatchedInfo : [];
+    for (const item of matched) {
+      if (item?.timeStamp && item.timeStamp > _lastDnrSyncMs) _lastDnrSyncMs = item.timeStamp;
+      await handleDnrRuleMatch(item, 'getMatchedRules');
+    }
+  } catch (_) {}
+}
+
+chrome.declarativeNetRequest?.onRuleMatchedDebug?.addListener(info => {
+  handleDnrRuleMatch(info, 'onRuleMatchedDebug');
+});
+
+async function recordUnifiedRuleHit(ruleType, ruleName, url, ruleId) {
+  if (!ruleId && (!ruleType || !ruleName)) return;
   try {
     const rules = await getUnifiedRules();
-    const idx = rules.findIndex(r => r.type === ruleType && r.name === ruleName);
+    const idx = ruleId
+      ? rules.findIndex(r => String(r.id) === String(ruleId))
+      : rules.findIndex(r => r.type === ruleType && r.name === ruleName);
     if (idx < 0) return;
     const prevMeta = rules[idx].metadata || {};
     const prevDiag = prevMeta.diagnostics || {};
@@ -1964,6 +2157,28 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
+  if (msg.action === 'GET_INTERCEPT_LOG') {
+    (async () => {
+      await ensureUnifiedRulesMigrated();
+      await syncDnrMatchedRules();
+      const entries = await loadInterceptLog();
+      const rules = await getUnifiedRules();
+      const info = await getUnifiedRulesInfo();
+      const activeRuleCount = rules.filter(r => isRuleEffectivelyEnabled(r, info)).length;
+      sendResponse({ ok: true, entries, activeRuleCount, paused: !!info.paused });
+    })().catch(e => sendResponse({ ok: false, error: e.message }));
+    return true;
+  }
+
+  if (msg.action === 'CLEAR_INTERCEPT_LOG') {
+    (async () => {
+      _interceptLog = [];
+      await _sessionStorage.set({ [INTERCEPT_LOG_KEY]: [] }).catch(() => {});
+      sendResponse({ ok: true });
+    })().catch(e => sendResponse({ ok: false, error: e.message }));
+    return true;
+  }
+
   // Page scripts: inject on demand
   if (msg.action === 'INJECT_PAGE_SCRIPTS') {
     const extensionPage = sender.url?.startsWith(chrome.runtime.getURL(''));
@@ -2236,10 +2451,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
-  // Network mock intercept — relay to popup (replaces 2s polling from popup).
+  // Network intercept — store in unified log, update hitCount, and relay to UI.
   if (msg.action === 'NET_INTERCEPTED') {
-    recordUnifiedRuleHit('mock-response', msg.entry?.ruleName, msg.entry?.url);
-    chrome.runtime.sendMessage({ action: 'NET_INTERCEPTED', entry: msg.entry }).catch(() => {});
+    appendInterceptLogEntry(msg.entry, sender?.tab?.id ?? null);
     return;
   }
 
@@ -2911,10 +3125,45 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   // everywhere they've configured a rule, including in-dev environments.
   if (changeInfo.status === 'complete' && tab.url && !tab.url.startsWith('chrome://') && !tab.url.startsWith('about:')) {
     injectEnvMarker(tabId, tab.url);
+    logMatchedInsertScriptsForTab(tabId, tab.url);
   }
 });
 
-// ── Environment Marker injection ─────────────────────────────────────────
+async function logMatchedInsertScriptsForTab(tabId, url) {
+  if (!url || !/^https?:/.test(url)) return;
+  try {
+    const available = await isUserScriptsAvailable();
+    if (!available) return;
+    const rules = await getUnifiedRules();
+    const info = await getUnifiedRulesInfo();
+    const scriptRules = rules.filter(r => r.type === 'insert-scripts' && isRuleEffectivelyEnabled(r, info));
+    for (const rule of scriptRules) {
+      const pattern = String(rule.source?.urlPattern || '').trim();
+      if (!pattern) continue;
+      const rxStr = '^' + pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$';
+      if (!new RegExp(rxStr, 'i').test(url)) continue;
+      const action = rule.action || {};
+      const blocks = Array.isArray(action.scripts) ? action.scripts : [
+        ...(action.javascript ? [{ language: 'javascript' }] : []),
+        ...(action.css ? [{ language: 'css' }] : []),
+      ];
+      await appendInterceptLogEntry({
+        url,
+        pageUrl: url,
+        ruleId: String(rule.id || ''),
+        ruleName: rule.name || 'Insert Scripts',
+        ruleType: 'insert-scripts',
+        engine: 'user-scripts',
+        method: 'DOCUMENT',
+        transport: 'userScripts',
+        status: null,
+        outcome: 'injected',
+        summary: 'Injected ' + blocks.length + ' script/CSS block' + (blocks.length === 1 ? '' : 's'),
+        details: { matchType: 'wildcard', pattern, blockCount: blocks.length },
+      }, tabId);
+    }
+  } catch (_) {}
+}
 // Reads stored environments, finds the first one whose pattern matches the
 // current URL, and injects env-marker.js with the matching config.
 async function injectEnvMarker(tabId, url) {

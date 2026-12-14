@@ -630,7 +630,10 @@
     <div class="pt-net-log-card">
       <div class="net-log-header">
         <span>Intercept Log</span>
-        <button class="net-log-clear btn-ghost" id="netLogClearBtn" data-testid="net-log-clear-btn">Clear</button>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button type="button" class="net-log-clear btn-ghost" id="netLogViewAllBtn" data-testid="net-log-view-all-btn" title="Open unified Intercept Log for all Network Rules">All Rules ↗</button>
+          <button class="net-log-clear btn-ghost" id="netLogClearBtn" data-testid="net-log-clear-btn">Clear</button>
+        </div>
       </div>
       <div class="net-log" id="netLog" data-testid="net-log">
         <div class="net-log-empty">No intercepted requests yet</div>
@@ -934,6 +937,7 @@
             <p id="rulesWorkspaceDescription" data-testid="rules-workspace-description">Map matching requests to a different destination URL.</p>
           </div>
           <div class="rules-workspace-header-actions">
+            <button type="button" class="btn-ghost" id="rulesOpenLogWsBtn" data-testid="rules-open-log-ws-btn">Intercept Log ↗</button>
             <button type="button" class="btn-ghost" id="rulesJumpBtn" data-testid="rules-jump-btn">Existing Rules <span class="rules-manage-badge" id="rulesHeaderCountBadge">0</span></button>
           </div>
         </header>
@@ -958,7 +962,10 @@
           <h2>Create a rule</h2>
           <p id="rulesComposerHint" data-testid="rules-composer-hint">Pick a rule type to configure how matching requests behave.</p>
         </div>
-        <button class="inspect-btn" id="rulesOpenWindowBtn" data-testid="rules-open-window-btn" title="Open in Workspace (transfers current draft)">↗ Open in Workspace</button>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button type="button" class="inspect-btn" id="rulesOpenLogBtn" data-testid="rules-open-log-btn" title="Open unified Network Intercept Log">Live Log ↗</button>
+          <button class="inspect-btn" id="rulesOpenWindowBtn" data-testid="rules-open-window-btn" title="Open in Workspace (transfers current draft)">↗ Open in Workspace</button>
+        </div>
       </div>
       <div class="rules-composer-layout">
         <aside class="rules-type-picker">
@@ -1151,6 +1158,39 @@
         <div style="padding:8px 10px;font-size:9px;color:var(--muted)">No unified rules loaded</div>
       </div>
     </details>
+  </div>
+</div>
+
+<!-- Unified Network Intercept Log Panel -->
+<div class="panel" id="panel-intercept-log" data-testid="panel-intercept-log">
+  <div class="ilog-shell">
+    <header class="ilog-header">
+      <div class="ilog-title-wrap">
+        <span class="rules-workspace-kicker">Network Rules</span>
+        <h2>Intercept Log</h2>
+        <p>Live stream of matched requests, rewrites, headers, mocks, delays, blocks, and injected scripts.</p>
+      </div>
+      <div class="ilog-header-actions">
+        <button type="button" class="btn-ghost ilog-live-btn" id="ilogPauseBtn" data-testid="ilog-pause-btn">● Live</button>
+        <button type="button" class="btn-ghost" id="ilogTargetToggle" data-testid="ilog-target-toggle" hidden>Target Tab Only</button>
+        <button type="button" class="btn-ghost" id="ilogExportBtn" data-testid="ilog-export-btn">⬇ Export</button>
+        <button type="button" class="btn-ghost" id="ilogClearBtn" data-testid="ilog-clear-btn">Clear</button>
+      </div>
+    </header>
+
+    <div class="ilog-toolbar">
+      <input type="search" class="net-input ilog-search" id="ilogSearch" data-testid="ilog-search" placeholder="Search URL, rule name, method, or status…" />
+      <select class="net-select ilog-type-select" id="ilogTypeFilter" data-testid="ilog-type-filter" aria-label="Filter by rule type">
+        <option value="all">All Rule Types (11)</option>
+      </select>
+    </div>
+
+    <div class="ilog-summary-bar" id="ilogSummaryBar" data-testid="ilog-summary-bar"></div>
+
+    <div class="ilog-split">
+      <div class="ilog-list" id="ilogList" data-testid="ilog-list"></div>
+      <aside class="ilog-detail" id="ilogDetail" data-testid="ilog-detail" aria-label="Intercept details"></aside>
+    </div>
   </div>
 </div>
 
@@ -1767,6 +1807,7 @@
 <script defer src="utils.js"></script>
 <script defer src="headers.js"></script>
 <script defer src="envmarker.js"></script>
+<script defer src="intercept-log.js"></script>
 <script defer src="popup.js"></script>
 </body>
 </html>

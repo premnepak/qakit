@@ -211,14 +211,23 @@ function renderNetLog() {
     const div = document.createElement('div');
     div.className = 'net-log-entry';
     const time = new Date(entry.timestamp).toLocaleTimeString('en-US', { hour12: false });
-    const statusClass = entry.status >= 500 ? 'err' : entry.status >= 400 ? 'err' : 'mock';
+    const statusText = entry.outcome === 'blocked'
+      ? 'BLK'
+      : entry.outcome === 'delayed'
+        ? (entry.details?.delayMs ? '+' + entry.details.delayMs + 'ms' : 'DLY')
+        : entry.status != null && entry.status > 0
+          ? String(entry.status)
+          : (entry.outcome || 'HIT').slice(0, 4).toUpperCase();
+    const statusClass = (entry.outcome === 'blocked' || (entry.status != null && entry.status >= 400)) ? 'err' : 'mock';
+    const typeTag = entry.ruleType && entry.ruleType !== 'mock-response' ? entry.ruleType + ' · ' : '';
+    const displayUrl = (entry.url || '').replace(/^https?:\/\/[^/]+/, '') || entry.url || '';
     div.innerHTML =
       '<div class="net-log-time">' + time + '</div>' +
-      '<div class="net-log-url" title="' + entry.url + '">' +
-        '<span style="color:var(--muted)">[' + entry.ruleName + ']</span> ' +
-        entry.url.replace(/^https?:\/\/[^/]+/, '') +
+      '<div class="net-log-url" title="' + (entry.url || '') + '">' +
+        '<span style="color:var(--muted)">[' + typeTag + (entry.ruleName || 'Rule') + ']</span> ' +
+        displayUrl +
       '</div>' +
-      '<div class="net-log-status ' + statusClass + '">' + entry.status + '</div>';
+      '<div class="net-log-status ' + statusClass + '">' + statusText + '</div>';
     log.appendChild(div);
   });
 }
@@ -386,19 +395,41 @@ async function initNetworkMock() {
   // Clear log
   document.getElementById('netLogClearBtn').addEventListener('click', () => {
     netLog = [];
+    chrome.runtime.sendMessage({ action: 'CLEAR_INTERCEPT_LOG' }).catch(() => {});
     renderNetLog();
   });
+
+  document.getElementById('netLogViewAllBtn')?.addEventListener('click', () => {
+    if (window.parent && window.parent !== window) {
+      window.parent.location.hash = '#intercept-log';
+    } else {
+      chrome.tabs?.create?.({ url: chrome.runtime.getURL('workspace.html#intercept-log') });
+    }
+  });
+
+  // Hydrate shared log from background
+  chrome.runtime.sendMessage({ action: 'GET_INTERCEPT_LOG' }).then(res => {
+    if (res?.ok && Array.isArray(res.entries) && res.entries.length > 0) {
+      netLog = res.entries.slice(0, 100);
+      renderNetLog();
+    }
+  }).catch(() => {});
 
   // Auto-inject interceptor when switching to net tab
   document.querySelector('[data-tab="net"]').addEventListener('click', async () => {
     const tab = await getActiveTabForNet();
     if (tab && netRules.some(r => r.active)) await injectInterceptor(tab.id);
-    renderNetLog();
+    chrome.runtime.sendMessage({ action: 'GET_INTERCEPT_LOG' }).then(res => {
+      if (res?.ok && Array.isArray(res.entries)) {
+        netLog = res.entries.slice(0, 100);
+        renderNetLog();
+      }
+    }).catch(() => renderNetLog());
   });
 
-  // Receive intercept events pushed from background (bridged from page's MAIN world)
+  // Receive intercept events pushed from background (bridged from page's MAIN world & DNR)
   chrome.runtime.onMessage.addListener((msg) => {
-    if (msg?.action === 'NET_INTERCEPTED' && msg.entry) {
+    if (msg?.action === 'INTERCEPT_LOG_ADDED' && msg.entry) {
       onNetIntercepted(msg.entry);
     }
   });
