@@ -1404,16 +1404,58 @@ async function appendAuditAiSummaryButton(hdr, data) {
     btn.textContent = '✨ Local AI Summary';
     const out = document.createElement('div');
     out.id = 'auditAiSummaryOut';
-    out.style.cssText = 'display:none;margin-top:5px;padding:6px 8px;border-radius:6px;background:var(--surface);border:1px solid var(--border);font-size:11px;line-height:1.45;color:var(--text);white-space:pre-wrap';
+    out.className = 'audit-ai-summary-out';
+    out.setAttribute('data-testid', 'audit-ai-summary-out');
+    out.style.display = 'none';
+
+    const outHead = document.createElement('div');
+    outHead.className = 'audit-ai-summary-head';
+    const outTitle = document.createElement('span');
+    outTitle.className = 'audit-ai-summary-title';
+    outTitle.textContent = '✨ Local AI Summary';
+    const closeBtn = document.createElement('button');
+    closeBtn.id = 'auditAiSummaryCloseBtn';
+    closeBtn.type = 'button';
+    closeBtn.className = 'audit-ai-summary-close';
+    closeBtn.setAttribute('data-testid', 'audit-ai-summary-close');
+    closeBtn.setAttribute('aria-label', 'Close AI summary');
+    closeBtn.title = 'Close AI summary';
+    closeBtn.textContent = '×';
+    outHead.append(outTitle, closeBtn);
+
+    const outText = document.createElement('div');
+    outText.id = 'auditAiSummaryText';
+    outText.className = 'audit-ai-summary-text';
+    out.append(outHead, outText);
+
     let isSummarizing = false;
+    let activeRunId = 0;
+    let activeSession = null;
+
+    function resetSummaryBtn() {
+      isSummarizing = false;
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+      btn.textContent = '✨ Local AI Summary';
+    }
+
+    closeBtn.addEventListener('click', () => {
+      activeRunId++;
+      try { activeSession?.destroy?.(); } catch (_) {}
+      activeSession = null;
+      out.style.display = 'none';
+      resetSummaryBtn();
+    });
+
     btn.addEventListener('click', async () => {
       if (isSummarizing) return;
+      const runId = ++activeRunId;
       isSummarizing = true;
       btn.disabled = true;
       btn.setAttribute('aria-busy', 'true');
       btn.textContent = '✨ Summarizing locally…';
       out.style.display = 'block';
-      out.textContent = avail === 'available'
+      outText.textContent = avail === 'available'
         ? 'Preparing local AI summary…'
         : 'Downloading local AI model… (this may take a moment on first use)';
       let session = null;
@@ -1421,8 +1463,9 @@ async function appendAuditAiSummaryButton(hdr, data) {
         const systemContent = 'You are a concise QA engineer. Summarize the page audit findings and top priorities in 3 short bullet points.';
         const monitor = (m) => {
           m.addEventListener('downloadprogress', (e) => {
+            if (runId !== activeRunId) return;
             const pct = e.total ? Math.floor((e.loaded / e.total) * 100) : 0;
-            out.textContent = `Downloading local AI model: ${pct}%`;
+            outText.textContent = `Downloading local AI model: ${pct}%`;
           });
         };
         try {
@@ -1441,6 +1484,11 @@ async function appendAuditAiSummaryButton(hdr, data) {
             monitor,
           });
         }
+        if (runId !== activeRunId) {
+          try { session?.destroy?.(); } catch (_) {}
+          return;
+        }
+        activeSession = session;
         const brokenLinks = (data.linkResults || []).filter(l => !l.ok && !l.inconclusive).length;
         const brokenImgs = (data.images || []).length;
         const a11yCount = (data.a11y || []).length;
@@ -1452,31 +1500,33 @@ async function appendAuditAiSummaryButton(hdr, data) {
           `Broken links: ${brokenLinks}, Broken/missing-alt images: ${brokenImgs}, A11y issues: ${a11yCount}, Spelling flags: ${spellingCount}`,
           `Missing security headers: ${missingHeaders}`,
         ].join('\n');
-        out.textContent = 'Generating summary…';
+        outText.textContent = 'Generating summary…';
         if (typeof session.promptStreaming === 'function') {
           const stream = session.promptStreaming(prompt);
           let received = '';
           for await (const chunk of stream) {
+            if (runId !== activeRunId) return;
             received += chunk;
-            out.textContent = received;
+            outText.textContent = received;
           }
-          if (!received.trim()) {
-            out.textContent = 'No summary was returned by the local model.';
+          if (runId === activeRunId && !received.trim()) {
+            outText.textContent = 'No summary was returned by the local model.';
           }
         } else if (typeof session.prompt === 'function') {
-          out.textContent = await session.prompt(prompt);
+          const res = await session.prompt(prompt);
+          if (runId !== activeRunId) return;
+          outText.textContent = res;
         } else {
           throw new Error('Prompt API session has no promptStreaming or prompt method.');
         }
       } catch (err) {
+        if (runId !== activeRunId) return;
         console.warn('[QAKit] AI Summary failed:', err);
-        out.textContent = 'Could not generate local summary: ' + (err?.message || String(err));
+        outText.textContent = 'Could not generate local summary: ' + (err?.message || String(err));
       } finally {
         try { session?.destroy?.(); } catch (_) {}
-        isSummarizing = false;
-        btn.disabled = false;
-        btn.removeAttribute('aria-busy');
-        btn.textContent = '✨ Local AI Summary';
+        if (activeSession === session) activeSession = null;
+        if (runId === activeRunId) resetSummaryBtn();
       }
     });
     hdr.append(btn, out);
@@ -1672,21 +1722,23 @@ function renderAuditResults(data) {
           '<div class="audit-overall-num">' + (overallScore != null ? overallScore + '/100' : '—') + '</div>' +
         '</div>' +
         '<div class="audit-score-grid">' +
-          scoreCell('Perf',     perfScore,  'perf') +
+          scoreCell(document.body.classList.contains('workspace-panel') ? 'Performance' : 'Perf', perfScore, 'perf') +
           scoreCell('Security', secScore,   'security') +
-          scoreCell('A11y',     a11yScore,  'a11y') +
+          scoreCell(document.body.classList.contains('workspace-panel') ? 'Accessibility' : 'A11y', a11yScore, 'a11y') +
         '</div>' +
       '</div>' +
       (cwvHtml ? '<div class="audit-cwv-row">' + cwvHtml + '</div>' : '') +
     '</div>';
 
-  let html = diffBanner + dashHtml + '<div class="audit-summary">';
-  html += auditChip(brokenLinks.length === 0 ? '✓' : brokenLinks.length, 'Broken Links', brokenLinks.length > 0 ? 'warn' : 'ok', 'broken-links');
-  html += auditChip(redirectCount      === 0 ? '✓' : redirectCount,      'Redirects',    redirectCount > 0 ? 'info' : 'ok', 'redirects');
-  html += auditChip(broken.length      === 0 ? '✓' : broken.length,      'Images',       broken.length > 0 ? 'warn' : 'ok', 'images');
-  html += auditChip(spelling.length    === 0 ? '✓' : spelling.length,    'Spelling',     spelling.length > 0 ? 'info' : 'ok', 'spelling');
-  html += auditChip((a11yErrors+a11yWarns) === 0 ? '✓' : (a11yErrors+a11yWarns), 'A11y issues', a11yErrors > 0 ? 'warn' : a11yWarns > 0 ? 'info' : 'ok', 'a11y');
-  html += '</div>';
+  let fixedHtml = '<div class="audit-overview-fixed" data-testid="audit-overview-fixed">' + diffBanner + dashHtml + '<div class="audit-summary">';
+  fixedHtml += auditChip(brokenLinks.length === 0 ? '✓' : brokenLinks.length, 'Broken Links', brokenLinks.length > 0 ? 'warn' : 'ok', 'broken-links');
+  fixedHtml += auditChip(redirectCount      === 0 ? '✓' : redirectCount,      'Redirects',    redirectCount > 0 ? 'info' : 'ok', 'redirects');
+  fixedHtml += auditChip(broken.length      === 0 ? '✓' : broken.length,      'Images',       broken.length > 0 ? 'warn' : 'ok', 'images');
+  fixedHtml += auditChip(spelling.length    === 0 ? '✓' : spelling.length,    'Spelling',     spelling.length > 0 ? 'info' : 'ok', 'spelling');
+  fixedHtml += auditChip((a11yErrors+a11yWarns) === 0 ? '✓' : (a11yErrors+a11yWarns), 'A11y issues', a11yErrors > 0 ? 'warn' : a11yWarns > 0 ? 'info' : 'ok', 'a11y');
+  fixedHtml += '</div></div>';
+
+  let html = '';
 
   // Links — broken and redirected shown separately
   const redirectedLinks = allLinks.filter(l => l.ok && l.redirected);
@@ -1762,7 +1814,7 @@ function renderAuditResults(data) {
   }
 
   // Spelling — rendered async so we can filter custom dict
-  el.innerHTML = html + '<div id="spellSection"></div>';
+  el.innerHTML = fixedHtml + '<div class="audit-overview-scroll" data-testid="audit-overview-scroll">' + html + '<div id="spellSection"></div></div>';
   renderSpellingSection(spelling);
 
   // Show sub-tab bar and populate dedicated panels

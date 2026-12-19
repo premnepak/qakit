@@ -81,6 +81,16 @@ test.describe('Page Audit UI — Dashboard & New Checks', () => {
     await expect(content.locator('.audit-score-card')).toHaveCount(3);
     await expect(content.locator('.audit-cwv-pill')).toHaveCount(4);
 
+    // Overview dashboard + summary chips stay fixed while scrolling details
+    const overviewFixed = content.getByTestId('audit-overview-fixed');
+    const overviewScroll = content.getByTestId('audit-overview-scroll');
+    await expect(overviewFixed).toBeVisible();
+    await expect(overviewScroll).toBeVisible();
+    const fixedBefore = await overviewFixed.boundingBox();
+    await overviewScroll.evaluate(el => { el.scrollTop = 200; });
+    const fixedAfter = await overviewFixed.boundingBox();
+    expect(fixedAfter?.y).toBe(fixedBefore?.y);
+
     // Switch to A11y tab and verify new checks appear
     await page.getByTestId('audit-subtab-a11y').click();
     const a11yPanel = page.getByTestId('audit-a11y-content');
@@ -89,5 +99,47 @@ test.describe('Page Audit UI — Dashboard & New Checks', () => {
     await expect(a11yPanel).toContainText('Missing DOCTYPE declaration');
     await expect(a11yPanel).toContainText('Heading hierarchy skipped');
     await expect(a11yPanel).toContainText('missing width/height');
+
+    // Verify audit page header has a card border, full labels in workspace mode, and subtabs are prominent
+    await expect(page.getByTestId('audit-subtab-perf').locator('.audit-label-ws')).toBeVisible();
+    await expect(page.getByTestId('audit-subtab-perf').locator('.audit-label-ws')).toHaveText('Performance');
+    await expect(page.getByTestId('audit-subtab-perf').locator('.audit-label-popup')).toBeHidden();
+    await expect(content.locator('.audit-score-card').first()).toContainText('Performance');
+    await expect(page.getByTestId('audit-subtab-a11y').locator('.audit-label-ws')).toBeVisible();
+    await expect(page.getByTestId('audit-subtab-a11y').locator('.audit-label-ws')).toHaveText('Accessibility');
+    await expect(page.getByTestId('audit-subtab-a11y').locator('.audit-label-popup')).toBeHidden();
+    await expect(content.locator('.audit-score-card').nth(2)).toContainText('Accessibility');
+    const headerBorder = await page.getByTestId('audit-page-header').evaluate(el => getComputedStyle(el).borderTopWidth);
+    expect(headerBorder).toBe('1px');
+    const tabBarBorder = await page.getByTestId('audit-subtab-bar').evaluate(el => getComputedStyle(el).borderTopWidth);
+    expect(tabBarBorder).toBe('1px');
+    const activeTabBg = await page.getByTestId('audit-subtab-a11y').evaluate(el => getComputedStyle(el).backgroundColor);
+    expect(activeTabBg).not.toBe('rgba(0, 0, 0, 0)');
+  });
+
+  test('allows closing the Local AI Summary panel', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.LanguageModel = {
+        availability: () => Promise.resolve('available'),
+        create: () => Promise.resolve({
+          prompt: () => Promise.resolve('- Fix missing headers\n- Check contrast'),
+          destroy: () => {},
+        }),
+      };
+    });
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await page.goto(`${POPUP_URL}?workspace=panel&panel=audit&target=101`);
+
+    await page.getByTestId('audit-run-btn').click();
+    const summaryBtn = page.locator('#auditAiSummaryBtn');
+    await expect(summaryBtn).toBeVisible();
+    await summaryBtn.click();
+
+    const summaryOut = page.getByTestId('audit-ai-summary-out');
+    await expect(summaryOut).toBeVisible();
+    await expect(summaryOut).toContainText('Fix missing headers');
+
+    await page.getByTestId('audit-ai-summary-close').click();
+    await expect(summaryOut).toBeHidden();
   });
 });
