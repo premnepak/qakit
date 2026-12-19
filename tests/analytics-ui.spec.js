@@ -123,4 +123,50 @@ test.describe('Analytics Panel UI — Filtering, Pause/Resume, and JSON Highligh
     );
     expect(statusMsgs).toEqual([true, false]);
   });
+
+  test('keeps Analytics header layout intact when an event name is very long', async ({ page }) => {
+    const longEvent = 'https://www.freestylelibre.com.au/customer/account/login/referer/aHR0cHM6Ly93d3cuZnJlZXN0eWxlbGlicmUuY29tLmF1L2ZyZWVzdHlsZWxpYnJlMi10cmlhbC8%3D/';
+    await page.addInitScript((evtName) => {
+      const origSend = window.chrome.runtime.sendMessage;
+      window.chrome.runtime.sendMessage = (msg, cb) => {
+        if (msg.action === 'GET_EVENTS' && typeof cb === 'function') {
+          cb({
+            events: [
+              {
+                seq: 14,
+                tabId: 101,
+                event: evtName,
+                category: 'Adobe',
+                timestamp: Date.now(),
+                url: 'https://www.freestylelibre.com.au/freestylelibre2-trial#trialnow-anchor',
+                data: { linkName: evtName, linkType: 'o' },
+              },
+            ],
+            paused: false,
+          });
+          return Promise.resolve();
+        }
+        return origSend(msg, cb);
+      };
+    }, longEvent);
+
+    await page.setViewportSize({ width: 1100, height: 750 });
+    await page.goto(`${POPUP_URL}?workspace=panel&panel=ddl&target=101`);
+
+    const typeFilter = page.getByTestId('ddl-event-type-filter');
+    await typeFilter.selectOption(longEvent);
+
+    await expect(typeFilter).toHaveAttribute('title', longEvent);
+    const box = await typeFilter.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box.width).toBeLessThanOrEqual(220);
+
+    // Header stays compact on a single row at 1100px width
+    const headBox = await page.locator('.pt-ddl-head').boundingBox();
+    const searchBox = await page.locator('.ddl-search-wrap').boundingBox();
+    const platformBox = await page.getByTestId('ddl-platform-filter').boundingBox();
+    expect(headBox.height).toBeLessThanOrEqual(64);
+    expect(Math.abs(searchBox.y - box.y)).toBeLessThanOrEqual(4);
+    expect(Math.abs(platformBox.y - box.y)).toBeLessThanOrEqual(4);
+  });
 });

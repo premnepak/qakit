@@ -475,8 +475,9 @@ async function renderDDL() {
   if (typeSelect) {
     const currentType = typeSelect.value;
     const types = [...new Set(scoped.map(e => e.event).filter(Boolean))].sort();
+    typeSelect.title = currentType || 'Filter by event type';
     typeSelect.innerHTML = '<option value="">All types</option>' +
-      types.map(t => '<option value="' + escapeHtml(t) + '"' + (t === currentType ? ' selected' : '') + '>' + escapeHtml(t) + '</option>').join('');
+      types.map(t => '<option value="' + escapeHtml(t) + '" title="' + escapeHtml(t) + '"' + (t === currentType ? ' selected' : '') + '>' + escapeHtml(t) + '</option>').join('');
   }
 
   // Category → provider map for the provider filter (settings.analyticsProviders)
