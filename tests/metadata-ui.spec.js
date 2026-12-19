@@ -96,10 +96,24 @@ test.describe('Page Metadata UI', () => {
     await expect(page.getByTestId('meta-copy-btn')).toBeEnabled();
     await expect(page.getByTestId('meta-export-btn')).toBeEnabled();
 
-    // Live filter narrows down rows
+    // Live filter narrows down tag rows while keeping page previews, stats & health fixed
+    const summaryFixed = content.getByTestId('meta-summary-fixed');
+    const summaryBoxBefore = await summaryFixed.boundingBox();
     await page.getByTestId('meta-search-input').fill('twitter:');
-    await expect(content).toContainText('Twitter Card');
-    await expect(content).not.toContainText('Google Search');
+    const tagsScroll = content.getByTestId('meta-tags-scroll');
+    await expect(tagsScroll).toContainText('Twitter Card');
+    await expect(tagsScroll).not.toContainText('Core SEO');
+    await expect(summaryFixed).toContainText('Google Search');
+    await expect(summaryFixed).toContainText('Open Graph / Social');
+    await expect(summaryFixed.locator('.meta-stat-tile')).toHaveCount(4);
+    await expect(summaryFixed.getByTestId('meta-issues-bar')).toBeVisible();
+    await expect(summaryFixed.getByTestId('meta-issues-bar')).toContainText('Title too short');
+
+    // Clear filter and verify summary stays fixed when scrolling tags
+    await page.getByTestId('meta-search-input').fill('');
+    await tagsScroll.evaluate(el => { el.scrollTop = el.scrollHeight; });
+    const summaryBoxAfter = await summaryFixed.boundingBox();
+    expect(summaryBoxAfter?.y).toBe(summaryBoxBefore?.y);
   });
 
   test('aligns row Copy button on the right in extension popup mode', async ({ page }) => {

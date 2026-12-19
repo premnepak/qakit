@@ -1771,6 +1771,24 @@
     width: 13px; height: 13px; flex-shrink: 0; stroke: currentColor; fill: none;
     stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
   }
+  #metaContent,
+  #metaContent2 {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .meta-summary-fixed {
+    flex-shrink: 0;
+    max-height: 55%;
+    overflow-y: auto;
+    background: var(--surface);
+  }
+  .meta-tags-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
   .meta-previews {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--bg);
@@ -1876,6 +1894,7 @@
   .meta-issues-list {
     border-top: 1px solid var(--border); background: var(--card);
     padding: 6px 12px; display: flex; flex-direction: column; gap: 4px;
+    max-height: 180px; overflow-y: auto;
   }
   .meta-issue-row {
     display: flex; align-items: baseline; gap: 8px; font-size: 11.5px; line-height: 1.35;

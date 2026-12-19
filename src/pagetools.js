@@ -892,18 +892,20 @@ window.initPageTools = function () {
       '</div>';
     }
 
+    let summaryHtml = '';
     let h = '';
 
-    // SERP & Social Previews (shown when not actively filtering)
-    if (!q) {
+    // SERP, Social Previews, stats & health (kept fixed while scrolling or filtering)
+    {
       let hostname = '';
       try { hostname = new URL(d.url).hostname; } catch (_) {}
       const titleLen = (d.title || '').length;
       const descLen = (d.desc || '').length;
       const ogImg = safeImgSrc(d.ogImage || d.og?.image);
 
-      h += '<div class="meta-previews">';
-      h += '<div class="meta-preview-card">' +
+      summaryHtml += '<div class="meta-summary-fixed" data-testid="meta-summary-fixed">';
+      summaryHtml += '<div class="meta-previews">';
+      summaryHtml += '<div class="meta-preview-card">' +
         '<div class="meta-preview-eyebrow"><span>Google Search</span>' +
           '<span>' +
             '<span class="meta-len-pill ' + (titleLen > 60 ? 'meta-len-warn' : 'meta-len-ok') + '">T ' + titleLen + '/60</span>' +
@@ -918,7 +920,7 @@ window.initPageTools = function () {
       const ogTitle = d.ogTitle || d.og?.title || d.title || '';
       const ogDesc = d.og?.description || d.desc || '';
       if (ogImg || Object.keys(d.og || {}).length) {
-        h += '<div class="meta-preview-card">' +
+        summaryHtml += '<div class="meta-preview-card">' +
           '<div class="meta-preview-eyebrow"><span>Open Graph / Social</span>' +
             '<span class="meta-count-pill">' + Object.keys(d.og || {}).length + ' OG</span>' +
           '</div>' +
@@ -932,9 +934,9 @@ window.initPageTools = function () {
           '</div>' +
         '</div>';
       }
-      h += '</div>';
+      summaryHtml += '</div>';
 
-      h += '<div class="meta-stats-strip">' +
+      summaryHtml += '<div class="meta-stats-strip">' +
         '<div class="meta-stat-tile" data-tone="blue"><span class="meta-stat-num">' + escMeta(d.links ?? 0) + '</span><span class="meta-stat-lbl">Links</span></div>' +
         '<div class="meta-stat-tile" data-tone="emerald"><span class="meta-stat-num">' + escMeta(d.images ?? 0) + '</span><span class="meta-stat-lbl">Images</span></div>' +
         '<div class="meta-stat-tile" data-tone="amber"><span class="meta-stat-num">' + escMeta(d.scripts ?? 0) + '</span><span class="meta-stat-lbl">Scripts</span></div>' +
@@ -945,7 +947,7 @@ window.initPageTools = function () {
       const errCount = issues.filter(i => i.level === 'err').length;
       const warnCount = issues.filter(i => i.level === 'warn').length;
       if (issues.length === 0) {
-        h += '<div class="meta-issues-bar" data-testid="meta-issues-bar">' +
+        summaryHtml += '<div class="meta-issues-bar" data-testid="meta-issues-bar">' +
           '<div class="meta-issues-summary"><span>Metadata Health</span><span class="meta-issue-pill ok">✓ All checks passed</span></div>' +
         '</div>';
       } else {
@@ -959,11 +961,12 @@ window.initPageTools = function () {
             (it.detail ? '<span class="meta-issue-detail">— ' + escMeta(it.detail) + '</span>' : '') +
           '</div>'
         ).join('');
-        h += '<details class="meta-issues-bar" data-testid="meta-issues-bar">' +
+        summaryHtml += '<details class="meta-issues-bar" data-testid="meta-issues-bar">' +
           '<summary class="meta-issues-summary"><span>Metadata Health</span><span class="meta-issues-badges">' + badges + '<span style="font-size:11px;color:var(--muted)">▸ Details</span></span></summary>' +
           '<div class="meta-issues-list">' + rowsHtml + '</div>' +
         '</details>';
       }
+      summaryHtml += '</div>';
     }
 
     const coreRows =
@@ -1020,9 +1023,18 @@ window.initPageTools = function () {
       }
     }
 
-    const finalHtml = h || '<div class="meta-empty-card"><div style="font-size:12.5px;font-weight:600;color:var(--text)">No matching metadata tags</div></div>';
-    if (mc) mc.innerHTML = finalHtml;
-    if (mc2) mc2.innerHTML = finalHtml;
+    const tagsHtml = h || '<div class="meta-empty-card"><div style="font-size:12.5px;font-weight:600;color:var(--text)">No matching metadata tags</div></div>';
+    [mc, mc2].forEach(container => {
+      if (!container) return;
+      const existingScroll = container.querySelector('.meta-tags-scroll');
+      if (container._metaRef === d && existingScroll && container.querySelector('.meta-summary-fixed')) {
+        existingScroll.innerHTML = tagsHtml;
+        existingScroll.scrollTop = 0;
+      } else {
+        container.innerHTML = summaryHtml + '<div class="meta-tags-scroll" data-testid="meta-tags-scroll">' + tagsHtml + '</div>';
+        container._metaRef = d;
+      }
+    });
   }
 
   document.getElementById('metaSearchInput')?.addEventListener('input', e => {
@@ -1044,8 +1056,8 @@ window.initPageTools = function () {
     const mc  = document.getElementById('metaContent');
     const mc2 = document.getElementById('metaContent2');
     const loading = '<div class="meta-empty-card"><div style="font-size:12.5px;font-weight:600;color:var(--text)">Loading page metadata…</div></div>';
-    if (mc)  mc.innerHTML  = loading;
-    if (mc2) mc2.innerHTML = loading;
+    if (mc)  { mc.innerHTML  = loading; mc._metaRef  = null; }
+    if (mc2) { mc2.innerHTML = loading; mc2._metaRef = null; }
     const tab = await getActiveTab();
     if (!tab?.id) {
       const noTab = '<div class="meta-empty-card"><div style="font-size:12.5px;font-weight:600;color:var(--muted)">Select a target web page above, then click Load.</div></div>';
